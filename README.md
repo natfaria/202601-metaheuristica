@@ -12,17 +12,34 @@ A arquitetura do código segue as melhores práticas de Engenharia de Software p
 
 ```text
 202601-METAHEURISTICA/
-├── instances/              # Diretório contendo os arquivos brutos das instâncias (.vrp)
-│   ├── A/                  # Instâncias do Grupo A (Augerat et al.)
-│   └── ...                 # (Futuros grupos de instâncias)
+├── instances/           # Arquivos brutos das instâncias (.vrp)
+│   ├── A/               # Instâncias do Grupo A (Augerat et al.)
+│   └── ...              # Outros grupos (B, P, etc.)
 │
-├── solutions/              # Diretório para salvar os logs e rotas das melhores soluções (.sol)
+├── solutions/           # Logs e rotas das melhores soluções (.sol)
 │
-├── src/                    # Código-fonte do otimizador
-│   ├── parser.py           # Leitura do arquivo e extração dos dados físicos (ProblemInstance)
-│   ├── solution.py         # Estrutura de dados do estado atual (Classe Solution)
-│   ├── construction.py     # Heurísticas construtivas (ex: Clarke & Wright Savings)
-│   ├── local_search.py     # Estruturas de vizinhança (2-Opt, Swap, Shift)
-│   └── main.py             # Orquestrador principal e cronômetro da competição
+├── src/                 # Código-fonte
+│   ├── parser.py        # Extração de dados físicos (ProblemInstance)
+│   ├── objective.py     # Cálculo da Função Objetivo (Custo de rotas)
+│   ├── solution.py      # Gerenciamento de estado (Classe Solution)
+│   ├── construction.py  # Heurística de Clarke & Wright (Savings)
+│   ├── local_search.py  # Operadores de vizinhança (2-Opt, Shift)
+│   └── main.py          # Orquestrador e execução principal
 │
-└── README.md               # Documentação do projeto
+├── .gitignore           # Filtro de arquivos para o Git
+├── requirements.txt     # Dependências do projeto
+└── README.md            # Documentação
+```
+
+## 🚀 Como Executar
+
+1. **Configurar o ambiente:**
+   ```bash
+   python -m venv metaheuristica2026
+   source metaheuristica2026/bin/activate
+   pip install -r requirements.txt
+   ````
+2. ** Executar o otimizador
+   ```bash
+   python src/main.py
+   ````
