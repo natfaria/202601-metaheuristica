@@ -1,0 +1,20 @@
+# Python (Arquivos compilados)
+__pycache__/
+*.pyc
+
+# macOS (Arquivos de sistema)
+.DS_Store
+
+# VS Code (Configurações locais)
+.vscode/
+
+# Ambientes Virtuais
+venv/
+.venv/
+env/
+.env/
+
+# Bibliotecas instaladas via pip
+bin/
+lib/
+share/
