@@ -39,7 +39,7 @@ A arquitetura do código segue as melhores práticas de Engenharia de Software p
    source metaheuristica2026/bin/activate
    pip install -r requirements.txt
    ````
-2. ** Executar o otimizador
+2. **Executar o otimizador**
    ```bash
    python src/main.py
    ````
