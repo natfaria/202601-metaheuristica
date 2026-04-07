@@ -40,9 +40,62 @@ def run_2opt(solution: Solution) -> Solution:
                         solution.routes[r_idx] = new_route
                         best_route_cost = new_cost
                         improved = True
+            
+    return solution
+
+def run_shift(solution: Solution) -> Solution:
+    """
+    Tenta mover um cliente de uma rota para outra (Inter-Route Shift).
+    Testa todas as inserções possíveis em todas as rotas vizinhas.
+    """
+    improved = True
+    problem = solution.problem
+    
+    while improved:
+        improved = False
         
-        # Não precisamos chamar calculate_cost(). 
-        # Na próxima vez que acessarmos solution.total_cost, o valor estará certo.
+        # Testa cada par de rotas (Rota de Origem e Rota de Destino)
+        for idx_origem in range(len(solution.routes)):
+            for idx_destino in range(len(solution.routes)):
+                if idx_origem == idx_destino:
+                    continue
+                
+                route_origem = solution.routes[idx_origem]
+                route_destino = solution.routes[idx_destino]
+                
+                # Para cada cliente na rota de origem...
+                for i, cliente in enumerate(route_origem):
+                    # 1. Verifica restrição de capacidade na rota de destino
+                    if solution.route_demands[idx_destino] + problem.demands[cliente] > problem.capacity:
+                        continue
+                    
+                    # Custo atual das duas rotas envolvidas
+                    custo_atual_par = get_route_cost(route_origem, problem) + \
+                                      get_route_cost(route_destino, problem)
+                    
+                    # 2. Tenta inserir o cliente em cada posição possível da rota de destino
+                    for j in range(len(route_destino) + 1):
+                        temp_origem = route_origem[:i] + route_origem[i+1:]
+                        temp_destino = route_destino[:j] + [cliente] + route_destino[j:]
+                        
+                        novo_custo_par = get_route_cost(temp_origem, problem) + \
+                                         get_route_cost(temp_destino, problem)
+                        
+                        # 3. Se melhorou, oficializa a mudança
+                        if novo_custo_par < custo_atual_par:
+                            solution.routes[idx_origem] = temp_origem
+                            solution.routes[idx_destino] = temp_destino
+                            solution.route_demands[idx_origem] -= problem.demands[cliente]
+                            solution.route_demands[idx_destino] += problem.demands[cliente]
+                            improved = True
+                            break
+                    if improved: break
+                if improved: break
+                
+        # Limpeza: se uma rota ficou vazia, será removida na próxima iteração do loop principal
+        if improved:
+            solution.routes = [r for r in solution.routes if r]
+            solution.route_demands = [d for d in solution.route_demands if d > 0]
             
     return solution
 
@@ -65,8 +118,12 @@ if __name__ == "__main__":
         
         # 2. Refina com Busca Local
         refined_sol = run_2opt(sol)
-        
         print(f"Custo após 2-Opt: {refined_sol.total_cost}")
+
+        # 3. Tenta Shift Inter-Route
+        sol = run_shift(sol)
+        print(f"Custo após Shift (Inter): {sol.total_cost}")
+
         print(f"Melhoria total: {custo_inicial - refined_sol.total_cost}")
         print(f"Viável? {refined_sol.is_feasible()}")
     else:

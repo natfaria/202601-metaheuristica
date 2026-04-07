@@ -14,6 +14,9 @@ venv/
 env/
 .env/
 
+# Ambiente Virtual específico do projeto
+metaheuristica2026/
+
 # Bibliotecas instaladas via pip
 bin/
 lib/
