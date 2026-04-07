@@ -1,11 +1,12 @@
 """
-Módulo de leitura (Parser) para instâncias do Capacitated Vehicle Routing Problem (CVRP).
+Módulo de leitura para instâncias do Capacitated Vehicle Routing Problem (CVRP).
 Focado no formato TSPLIB .
 """
 import math
 import os
 from dataclasses import dataclass
 from typing import List, Tuple
+
 
 @dataclass
 class ProblemInstance:
