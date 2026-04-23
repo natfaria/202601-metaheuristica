@@ -3,7 +3,7 @@ Módulo responsável por representar e gerenciar o estado de uma solução do CV
 """
 import copy
 from typing import List
-from parser import ProblemInstance
+import parser
 from objective import get_total_cost
 
 class Solution:
@@ -25,7 +25,7 @@ class Solution:
         Mantida sincronizada manualmente pelos operadores de busca local.
     """
     
-    def __init__(self, problem: ProblemInstance):
+    def __init__(self, problem: parser.ProblemInstance):
         """
         Inicializa a solução no estado trivial: cada cliente em sua própria rota.
 

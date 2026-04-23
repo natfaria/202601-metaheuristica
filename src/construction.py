@@ -2,7 +2,10 @@
 Módulo responsável pelas Heurísticas Construtivas.
 Gera uma solução inicial viável a partir dos dados brutos do problema.
 """
+<<<<<<< HEAD
 import time
+=======
+>>>>>>> 9f5be01f6b6544300f250fa5424175c6e69f88b9
 from typing import Callable, List, Optional, Tuple
 from parser import ProblemInstance, read_vrp_instance
 from solution import Solution
@@ -208,7 +211,11 @@ def multi_start_clarke_wright(
     problem: ProblemInstance,
     pipeline_fn: Callable[['Solution'], 'Solution'],
     lambdas: Optional[List[float]] = None,
+<<<<<<< HEAD
 ) -> Tuple['Solution', float, float]:
+=======
+) -> Tuple['Solution', float]:
+>>>>>>> 9f5be01f6b6544300f250fa5424175c6e69f88b9
     """
     Executa Clarke & Wright para múltiplos valores de λ, aplica um pipeline
     de busca local a cada solução construída e devolve a de menor custo.
@@ -217,8 +224,12 @@ def multi_start_clarke_wright(
 
     1. Constrói uma solução inicial via :func:`clarke_wright_lambda`.
     2. Aplica ``pipeline_fn`` à solução construída.
+<<<<<<< HEAD
     3. Actualiza o melhor resultado se o custo for inferior ao mínimo corrente
        e regista o instante de melhoria.
+=======
+    3. Actualiza o melhor resultado se o custo for inferior ao mínimo corrente.
+>>>>>>> 9f5be01f6b6544300f250fa5424175c6e69f88b9
 
     Parameters
     ----------
@@ -237,11 +248,14 @@ def multi_start_clarke_wright(
         Solução de custo mínimo encontrada após todos os arranques.
     best_lambda : float
         Valor de λ que produziu ``best_solution``.
+<<<<<<< HEAD
     time_to_best : float
         Tempo decorrido em segundos desde o início da função até ao momento
         em que ``best_solution`` foi encontrada pela última vez.  Representa
         o tempo efectivamente necessário para obter o melhor resultado,
         excluindo os arranques posteriores que não trouxeram melhoria.
+=======
+>>>>>>> 9f5be01f6b6544300f250fa5424175c6e69f88b9
 
     Notes
     -----
@@ -261,8 +275,11 @@ def multi_start_clarke_wright(
     best_solution = None
     best_lambda = lambdas[0]
     best_cost = float('inf')
+<<<<<<< HEAD
     time_to_best = 0.0
     _start = time.time()
+=======
+>>>>>>> 9f5be01f6b6544300f250fa5424175c6e69f88b9
 
     for lam in lambdas:
         sol = clarke_wright_lambda(problem, lam)
@@ -272,9 +289,14 @@ def multi_start_clarke_wright(
             best_cost = cost
             best_solution = sol
             best_lambda = lam
+<<<<<<< HEAD
             time_to_best = time.time() - _start
 
     return best_solution, best_lambda, time_to_best
+=======
+
+    return best_solution, best_lambda
+>>>>>>> 9f5be01f6b6544300f250fa5424175c6e69f88b9
 
 
 if __name__ == "__main__":
