@@ -1,35 +1,81 @@
 """
 Ponto de entrada principal para o Projeto 3 - CVRP.
-Pipeline completo: C&W -> 2-Opt -> Shift -> Swap -> 2-Opt (Final)
+Pipeline completo via Multi-Start C&W(λ): para cada λ em {0.6…1.4} constrói
+uma solução com Clarke & Wright parametrizado e aplica o pipeline de busca
+local 2-Opt → Shift → Swap → 2-Opt* → 2-Opt, retendo a melhor solução.
 """
 import os
 import glob
 import time
 from parser import read_vrp_instance
-from construction import clarke_wright
+from construction import clarke_wright, multi_start_clarke_wright
 from local_search import run_2opt, run_shift, run_swap, run_2opt_star
 from utils import salvar_solucao  # <--- Importando da sua nova caixa de ferramentas
 
+
+def _run_pipeline(sol):
+    """
+    Aplica o pipeline completo de busca local a uma solução do CVRP.
+
+    Encadeia os cinco operadores de refinamento na ordem óptima determinada
+    pela análise do espaço de vizinhança de cada operador::
+
+        2-Opt → Shift → Swap → 2-Opt* → 2-Opt
+
+    Parameters
+    ----------
+    sol : Solution
+        Solução inicial (geralmente produzida por uma heurística construtiva).
+        Modificada in-place pelos operadores de busca local.
+
+    Returns
+    -------
+    Solution
+        Solução refinada após convergência de todos os operadores.
+
+    Notes
+    -----
+    Ordem de aplicação e justificação:
+
+    1. **2-Opt (inicial)** — elimina cruzamentos intra-rota imediatamente após
+       a construção, antes dos operadores inter-rota verem a solução.
+    2. **Shift** — redistribuição grosseira de clientes individuais entre
+       rotas; aproveita a liberdade de capacidade antes que o Swap a consuma.
+    3. **Swap (1,1)** — troca bilateral fina de clientes quando o Shift já
+       convergiu.
+    4. **2-Opt*** — troca de sufixos entre pares de rotas; supera a barreira
+       de capacidade do Swap ao compensar cargas de forma agregada.
+    5. **2-Opt (final)** — recorrente para eliminar cruzamentos intra-rota
+       reintroduzidos pelas trocas de sufixos do 2-Opt*.
+    """
+    sol = run_2opt(sol)
+    sol = run_shift(sol)
+    sol = run_swap(sol)
+    sol = run_2opt_star(sol)
+    sol = run_2opt(sol)
+    return sol
+
+
 def run_all_instances(folder_path: str):
     """
-    Executa o pipeline completo de otimização para todas as instâncias .vrp
+    Executa o pipeline de otimização Multi-Start para todas as instâncias .vrp
     encontradas em ``folder_path``.
 
     Pipeline por instância
     ----------------------
     1. Leitura via ``read_vrp_instance``.
-    2. Construção com Clarke & Wright (``clarke_wright``).
-    3. Refinamento intra-rota com 2-Opt inicial (``run_2opt``).
-    4. Refinamento inter-rota com Shift (``run_shift``).
-    5. Refinamento inter-rota com Swap 1-1 (``run_swap``).
-    6. Segundo refinamento intra-rota com 2-Opt final (``run_2opt``).
-    7. Salvamento do arquivo ``.sol`` individual via ``salvar_solucao``.
+    2. Multi-Start Clarke & Wright (``multi_start_clarke_wright``): constrói
+       soluções com λ ∈ {0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4} e
+       aplica o pipeline de busca local ``_run_pipeline`` (2-Opt → Shift →
+       Swap → 2-Opt* → 2-Opt) a cada arranque, retendo a solução de menor
+       custo e o λ correspondente.
+    3. Salvamento do arquivo ``.sol`` individual via ``salvar_solucao``.
 
     Saídas produzidas
     -----------------
     * Tabela formatada por instância no terminal.
     * ``resultados_projeto3.csv`` com colunas separadas por ``;``,
-      contendo custos em cada etapa, tempo, viabilidade, ótimo e gap.
+      contendo o melhor λ, custo final, tempo, viabilidade, ótimo e gap.
     * ``solution_<grupo>_proj3.txt`` com a mesma tabela em arquivo texto.
     * Um arquivo ``.sol`` por instância dentro de
       ``solutions/projeto_3/<grupo>/``.
@@ -62,11 +108,11 @@ def run_all_instances(folder_path: str):
 
     with open(arquivo_csv, 'w') as csv_file, open(arquivo_relatorio_txt, 'w') as txt_file:
         # Cabeçalho do CSV
-        csv_file.write("Instancia;Dim;Cap;CW;2Opt_I;Shift;Swap;2Opt*;2Opt_F;Tempo;Viavel;Otimo;Gap\n")
+        csv_file.write("Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Otimo;Gap\n")
         
         # Cabeçalho da Tabela
-        cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'CW':<5} | {'2Opt(I)':<7} | {'Shift':<5} | "
-                     f"{'Swap':<5} | {'2Opt*':<7} | {'2Opt(F)':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
+        cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'Best_λ':<6} | "
+                     f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
         
         # Escreve o cabeçalho no arquivo de relatório .txt
         txt_file.write(f"EXECUÇÃO PROJETO 3 - GRUPO {grupo}\n")
@@ -90,25 +136,10 @@ def run_all_instances(folder_path: str):
             start_time = time.time()
             
             try:
-                # Otimização
+                # Otimização via Multi-Start C&W(λ)
                 problem = read_vrp_instance(filepath)
-                sol = clarke_wright(problem)
-                custo_cw = sol.total_cost
-                
-                sol = run_2opt(sol)
-                custo_2opt_i = sol.total_cost
-                
-                sol = run_shift(sol)
-                custo_shift = sol.total_cost
-                
-                sol = run_swap(sol)
-                custo_swap = sol.total_cost
-
-                sol = run_2opt_star(sol)
-                custo_2opt_star = sol.total_cost
-
-                sol = run_2opt(sol)
-                custo_2opt_f = sol.total_cost
+                sol, best_lam = multi_start_clarke_wright(problem, _run_pipeline)
+                custo_final = sol.total_cost
                 
                 tempo_total = time.time() - start_time
                 viavel = sol.is_feasible()
@@ -116,7 +147,7 @@ def run_all_instances(folder_path: str):
                 # Cálculo do Gap
                 otimo = problem.optimal_value
                 if otimo:
-                    gap = ((custo_2opt_f - otimo) / otimo) * 100
+                    gap = ((custo_final - otimo) / otimo) * 100
                     gap_str = f"{gap:.1f}%"
                     otimo_str = str(otimo)
                 else:
@@ -128,14 +159,13 @@ def run_all_instances(folder_path: str):
                 
                 # 2. Escrever no CSV
                 csv_file.write(f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                               f"{custo_cw};{custo_2opt_i};{custo_shift};{custo_swap};{custo_2opt_star};{custo_2opt_f};"
+                               f"{best_lam:.1f};{custo_final};"
                                f"{tempo_total:.3f};{viavel};{otimo_str};{gap_str}\n")
                 
                 # 3. Montar a linha da tabela e imprimir
                 v_status = "Y" if viavel else "N"
-                linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {custo_cw:<5} | "
-                         f"{custo_2opt_i:<7} | {custo_shift:<5} | {custo_swap:<5} | "
-                         f"{custo_2opt_star:<7} | {custo_2opt_f:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
+                linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {best_lam:<6.1f} | "
+                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
                 
                 print(linha)
                 txt_file.write(linha + "\n") # Salva também no relatório TXT
