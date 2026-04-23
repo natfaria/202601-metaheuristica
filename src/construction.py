@@ -2,7 +2,8 @@
 Módulo responsável pelas Heurísticas Construtivas.
 Gera uma solução inicial viável a partir dos dados brutos do problema.
 """
-from typing import List, Tuple
+import time
+from typing import Callable, List, Optional, Tuple
 from parser import ProblemInstance, read_vrp_instance
 from solution import Solution
 
@@ -111,6 +112,170 @@ def clarke_wright(problem: ProblemInstance) -> Solution:
 
     
     return solution
+
+
+def clarke_wright_lambda(problem: ProblemInstance, lam: float = 1.0) -> Solution:
+    """
+    Constrói uma solução inicial para o CVRP usando o algoritmo de Clarke & Wright
+    com um parâmetro de escala λ aplicado à distância directa entre clientes.
+
+    A fórmula de savings parametrizada é::
+
+        s(i, j) = d(0, i) + d(0, j) - λ · d(i, j)
+
+    Para λ < 1, a penalização da aresta directa é reduzida, favorecendo fusões
+    entre clientes geograficamente dispersos (rotas "abertas").
+    Para λ > 1, a penalização aumenta, privilegiando clientes compactos
+    (rotas "fechadas").  O caso λ = 1.0 é equivalente ao algoritmo clássico
+    :func:`clarke_wright`.
+
+    Parameters
+    ----------
+    problem : ProblemInstance
+        Instância do problema com capacidade, demandas e matriz de distâncias.
+    lam : float, optional
+        Multiplicador aplicado à distância directa ``d(i, j)`` na fórmula de
+        savings.  Por omissão ``1.0`` (comportamento clássico de C&W).
+
+    Returns
+    -------
+    Solution
+        Solução viável construída pela heurística de savings parametrizada,
+        com rotas consolidadas e sem rotas vazias.
+
+    See Also
+    --------
+    clarke_wright : Versão clássica (equivalente a ``lam=1.0``).
+    multi_start_clarke_wright : Orquestrador que explora múltiplos valores de λ.
+    """
+    solution = Solution(problem)
+    dist = problem.dist_matrix
+    n = problem.dimension
+
+    savings = []
+    for i in range(1, n):
+        for j in range(i + 1, n):
+            s = dist[0][i] + dist[0][j] - lam * dist[i][j]
+            savings.append((s, i, j))
+    savings.sort(key=lambda x: x[0], reverse=True)
+
+    node_to_route_idx = {i: i - 1 for i in range(1, n)}
+
+    for saving, i, j in savings:
+        idx_i = node_to_route_idx[i]
+        idx_j = node_to_route_idx[j]
+
+        if idx_i == idx_j:
+            continue
+        if solution.route_demands[idx_i] + solution.route_demands[idx_j] > problem.capacity:
+            continue
+
+        route_i = solution.routes[idx_i]
+        route_j = solution.routes[idx_j]
+
+        is_i_start, is_i_end = (route_i[0] == i), (route_i[-1] == i)
+        is_j_start, is_j_end = (route_j[0] == j), (route_j[-1] == j)
+
+        if not (is_i_start or is_i_end) or not (is_j_start or is_j_end):
+            continue
+
+        if is_i_end and is_j_start:
+            new_route = route_i + route_j
+        elif is_i_start and is_j_end:
+            new_route = route_j + route_i
+        elif is_i_end and is_j_end:
+            new_route = route_i + list(reversed(route_j))
+        elif is_i_start and is_j_start:
+            new_route = list(reversed(route_i)) + route_j
+        else:
+            continue
+
+        solution.routes[idx_i] = new_route
+        solution.route_demands[idx_i] += solution.route_demands[idx_j]
+        solution.routes[idx_j] = []
+        solution.route_demands[idx_j] = 0
+
+        for node in new_route:
+            node_to_route_idx[node] = idx_i
+
+    solution.routes = [r for r in solution.routes if len(r) > 0]
+    solution.route_demands = [d for d in solution.route_demands if d > 0]
+
+    return solution
+
+
+def multi_start_clarke_wright(
+    problem: ProblemInstance,
+    pipeline_fn: Callable[['Solution'], 'Solution'],
+    lambdas: Optional[List[float]] = None,
+) -> Tuple['Solution', float, float]:
+    """
+    Executa Clarke & Wright para múltiplos valores de λ, aplica um pipeline
+    de busca local a cada solução construída e devolve a de menor custo.
+
+    Para cada λ em ``lambdas``:
+
+    1. Constrói uma solução inicial via :func:`clarke_wright_lambda`.
+    2. Aplica ``pipeline_fn`` à solução construída.
+    3. Actualiza o melhor resultado se o custo for inferior ao mínimo corrente
+       e regista o instante de melhoria.
+
+    Parameters
+    ----------
+    problem : ProblemInstance
+        Instância do problema com capacidade, demandas e matriz de distâncias.
+    pipeline_fn : Callable[[Solution], Solution]
+        Função que recebe uma ``Solution`` e devolve a solução após o pipeline
+        de busca local completo.
+    lambdas : list of float, optional
+        Lista de multiplicadores λ a explorar.  Por omissão,
+        ``[0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4]``.
+
+    Returns
+    -------
+    best_solution : Solution
+        Solução de custo mínimo encontrada após todos os arranques.
+    best_lambda : float
+        Valor de λ que produziu ``best_solution``.
+    time_to_best : float
+        Tempo decorrido em segundos desde o início da função até ao momento
+        em que ``best_solution`` foi encontrada pela última vez.  Representa
+        o tempo efectivamente necessário para obter o melhor resultado,
+        excluindo os arranques posteriores que não trouxeram melhoria.
+
+    Notes
+    -----
+    A diversidade entre arranques decorre da ordem de fusão de rotas induzida
+    por cada λ, gerando topologias iniciais distintas que podem convergir para
+    bacias de atracção diferentes sob a busca local.
+
+    O tempo total de execução escala linearmente com ``len(lambdas)``.
+
+    See Also
+    --------
+    clarke_wright_lambda : Construtiva paramétrica usada em cada arranque.
+    """
+    if lambdas is None:
+        lambdas = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4]
+
+    best_solution = None
+    best_lambda = lambdas[0]
+    best_cost = float('inf')
+    time_to_best = 0.0
+    _start = time.time()
+
+    for lam in lambdas:
+        sol = clarke_wright_lambda(problem, lam)
+        sol = pipeline_fn(sol)
+        cost = sol.total_cost
+        if cost < best_cost:
+            best_cost = cost
+            best_solution = sol
+            best_lambda = lam
+            time_to_best = time.time() - _start
+
+    return best_solution, best_lambda, time_to_best
+
 
 if __name__ == "__main__":
     import os
