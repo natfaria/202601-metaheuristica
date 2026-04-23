@@ -8,12 +8,33 @@ from objective import get_total_cost
 
 class Solution:
     """
-    Representa uma solução para o CVRP. 
-    Atua como um contêiner de dados para rotas e demandas.
+    Representa e gerencia o estado dinâmico de uma solução do CVRP.
+
+    Atua como contêiner mutável de rotas e demandas, expondo o custo
+    total como propriedade calculada sob demanda.
+
+    Attributes
+    ----------
+    problem : ProblemInstance
+        Referência ao problema associado (imutável).
+    routes : List[List[int]]
+        Lista de rotas; cada rota é uma lista de índices de clientes
+        (inteiros de 1 a ``problem.dimension - 1``), sem incluir o depósito.
+    route_demands : List[int]
+        Carga atual de cada rota, na mesma ordem de ``routes``.
+        Mantida sincronizada manualmente pelos operadores de busca local.
     """
     
     def __init__(self, problem: ProblemInstance):
-        """Inicializa a solução no estado trivial (um cliente por rota)."""
+        """
+        Inicializa a solução no estado trivial: cada cliente em sua própria rota.
+
+        Parameters
+        ----------
+        problem : ProblemInstance
+            Instância do problema cujos dados serão usados para construir
+            e validar a solução.
+        """
         self.problem = problem
         
         # Cada cliente (1 a N-1) começa em sua própria rota
@@ -25,17 +46,45 @@ class Solution:
     @property
     def total_cost(self) -> int:
         """
-        Calcula o custo total dinamicamente.
-        Garante que o custo nunca esteja 'desatualizado' em relação às rotas.
+        Custo total da solução, calculado dinamicamente.
+
+        Soma o custo de todas as rotas via ``get_total_cost``, garantindo
+        que o valor nunca fique desatualizado em relação ao estado de
+        ``routes``.
+
+        Returns
+        -------
+        int
+            Somatório das distâncias percorridas em todas as rotas,
+            incluindo os trechos depósito→primeiro e último→depósito.
         """
         return get_total_cost(self.routes, self.problem)
 
     def is_feasible(self) -> bool:
-        """Verifica a viabilidade baseada na capacidade Q."""
+        """
+        Verifica se a solução respeita a restrição de capacidade dos veículos.
+
+        Returns
+        -------
+        bool
+            ``True`` se todas as rotas tiverem demanda acumulada menor ou
+            igual a ``problem.capacity``; ``False`` caso contrário.
+        """
         return all(demand <= self.problem.capacity for demand in self.route_demands)
 
     def clone(self) -> 'Solution':
-        """Retorna uma cópia profunda da solução para testes de movimentos."""
+        """
+        Cria e retorna uma cópia profunda da solução.
+
+        Útil para testar movimentos de busca local sem modificar o
+        objeto original.
+
+        Returns
+        -------
+        Solution
+            Nova instância com ``routes`` e ``route_demands`` completamente
+            independentes da solução original.
+        """
         new_sol = Solution(self.problem)
         new_sol.routes = copy.deepcopy(self.routes)
         new_sol.route_demands = self.route_demands.copy()
