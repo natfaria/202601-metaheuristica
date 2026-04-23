@@ -7,7 +7,23 @@ from parser import ProblemInstance, read_vrp_instance
 from solution import Solution
 
 def calculate_savings(problem: ProblemInstance) -> List[Tuple[int, int, int]]:
-    """Calcula a lista de economias (savings) ordenada de forma decrescente."""
+    """
+    Calcula a lista de economias (savings) do algoritmo de Clarke & Wright.
+
+    Para cada par de clientes (i, j), a economia é definida como:
+    ``s(i,j) = d(0,i) + d(0,j) - d(i,j)``, onde 0 é o depósito.
+
+    Parameters
+    ----------
+    problem : ProblemInstance
+        Instância do problema contendo a matriz de distâncias e a dimensão.
+
+    Returns
+    -------
+    List[Tuple[int, int, int]]
+        Lista de tuplas ``(saving, i, j)`` ordenada de forma decrescente
+        pelo valor de saving.
+    """
     savings = []
     dist = problem.dist_matrix
     n = problem.dimension
@@ -21,7 +37,24 @@ def calculate_savings(problem: ProblemInstance) -> List[Tuple[int, int, int]]:
     return savings
 
 def clarke_wright(problem: ProblemInstance) -> Solution:
-    """Algoritmo de Clarke & Wright (Savings)."""
+    """
+    Constrói uma solução inicial para o CVRP usando o algoritmo de Clarke & Wright.
+
+    Parte do estado trivial (um veículo por cliente) e itera sobre a lista
+    de economias em ordem decrescente, fundindo pares de rotas sempre que
+    a fusão for viável (restrição de capacidade e de extremidades).
+
+    Parameters
+    ----------
+    problem : ProblemInstance
+        Instância do problema com capacidade, demandas e matriz de distâncias.
+
+    Returns
+    -------
+    Solution
+        Solução viável construída pela heurística de savings, com rotas
+        consolidadas e sem rotas vazias.
+    """
     solution = Solution(problem)
     savings_list = calculate_savings(problem)
     
@@ -75,8 +108,7 @@ def clarke_wright(problem: ProblemInstance) -> Solution:
     solution.routes = [r for r in solution.routes if len(r) > 0]
     solution.route_demands = [d for d in solution.route_demands if d > 0]
     
-    # REMOVIDO: solution.calculate_cost() 
-    # Agora o custo é acessado via property sol.total_cost no print
+
     
     return solution
 
