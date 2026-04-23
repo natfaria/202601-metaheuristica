@@ -136,8 +136,15 @@ def run_all_instances(folder_path: str):
             try:
                 # Otimização via Multi-Start C&W(λ)
                 problem = read_vrp_instance(filepath)
+<<<<<<< HEAD
                 sol, best_lam, tempo_total = multi_start_clarke_wright(problem, _run_pipeline)
                 custo_final = sol.total_cost
+=======
+                sol, best_lam = multi_start_clarke_wright(problem, _run_pipeline)
+                custo_final = sol.total_cost
+                
+                tempo_total = time.time() - start_time
+>>>>>>> 9f5be01f6b6544300f250fa5424175c6e69f88b9
                 viavel = sol.is_feasible()
                 
                 # Cálculo do Gap
