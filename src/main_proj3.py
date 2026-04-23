@@ -7,7 +7,7 @@ import glob
 import time
 from parser import read_vrp_instance
 from construction import clarke_wright
-from local_search import run_2opt, run_shift, run_swap
+from local_search import run_2opt, run_shift, run_swap, run_2opt_star
 from utils import salvar_solucao  # <--- Importando da sua nova caixa de ferramentas
 
 def run_all_instances(folder_path: str):
@@ -62,11 +62,11 @@ def run_all_instances(folder_path: str):
 
     with open(arquivo_csv, 'w') as csv_file, open(arquivo_relatorio_txt, 'w') as txt_file:
         # Cabeçalho do CSV
-        csv_file.write("Instancia;Dim;Cap;CW;2Opt_I;Shift;Swap;2Opt_F;Tempo;Viavel;Otimo;Gap\n")
+        csv_file.write("Instancia;Dim;Cap;CW;2Opt_I;Shift;Swap;2Opt*;2Opt_F;Tempo;Viavel;Otimo;Gap\n")
         
         # Cabeçalho da Tabela
         cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'CW':<5} | {'2Opt(I)':<7} | {'Shift':<5} | "
-                     f"{'Swap':<5} | {'2Opt(F)':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
+                     f"{'Swap':<5} | {'2Opt*':<7} | {'2Opt(F)':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
         
         # Escreve o cabeçalho no arquivo de relatório .txt
         txt_file.write(f"EXECUÇÃO PROJETO 3 - GRUPO {grupo}\n")
@@ -103,7 +103,10 @@ def run_all_instances(folder_path: str):
                 
                 sol = run_swap(sol)
                 custo_swap = sol.total_cost
-                
+
+                sol = run_2opt_star(sol)
+                custo_2opt_star = sol.total_cost
+
                 sol = run_2opt(sol)
                 custo_2opt_f = sol.total_cost
                 
@@ -125,14 +128,14 @@ def run_all_instances(folder_path: str):
                 
                 # 2. Escrever no CSV
                 csv_file.write(f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                               f"{custo_cw};{custo_2opt_i};{custo_shift};{custo_swap};{custo_2opt_f};"
+                               f"{custo_cw};{custo_2opt_i};{custo_shift};{custo_swap};{custo_2opt_star};{custo_2opt_f};"
                                f"{tempo_total:.3f};{viavel};{otimo_str};{gap_str}\n")
                 
                 # 3. Montar a linha da tabela e imprimir
                 v_status = "Y" if viavel else "N"
                 linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {custo_cw:<5} | "
                          f"{custo_2opt_i:<7} | {custo_shift:<5} | {custo_swap:<5} | "
-                         f"{custo_2opt_f:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
+                         f"{custo_2opt_star:<7} | {custo_2opt_f:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
                 
                 print(linha)
                 txt_file.write(linha + "\n") # Salva também no relatório TXT

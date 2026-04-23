@@ -218,6 +218,133 @@ def run_swap(solution: Solution) -> Solution:
     return solution
 
 
+def run_2opt_star(solution: Solution) -> Solution:
+    """
+    Refina a solução com a heurística inter-rota 2-Opt* (Potvin & Rousseau, 1995).
+
+    Para cada par de rotas ``(r1, r2)``, experimenta todos os pontos de corte
+    ``(cut_i, cut_j)`` e gera rotas candidatas pela troca dos sufixos::
+
+        new_r1 = r1[:cut_i+1] + r2[cut_j+1:]
+        new_r2 = r2[:cut_j+1] + r1[cut_i+1:]
+
+    O custo de cada movimento é avaliado em O(1) comparando apenas as duas
+    arestas de junção que mudam::
+
+        delta = (dist[a][b] + dist[c][d]) - (dist[a][d] + dist[c][b])
+
+    onde ``a = r1[cut_i]``, ``b = r1[cut_i+1]`` (ou depósito se fim de rota),
+    ``c = r2[cut_j]`` e ``d = r2[cut_j+1]`` (ou depósito se fim de rota).
+
+    Aplica exclusivamente o movimento de maior redução de custo
+    (Best Improvement) e reinicia a varredura até convergência global.
+
+    Parameters
+    ----------
+    solution : Solution
+        Solução a ser refinada. Modificada in-place.
+
+    Returns
+    -------
+    Solution
+        A mesma instância de ``solution`` após convergência do 2-Opt*.
+
+    Notes
+    -----
+    A vantagem sobre o Swap (1,1) é a capacidade de rebalancear cargas de
+    forma agregada: ao trocar segmentos inteiros, ``sd1 ≈ sd2`` é muito mais
+    frequente do que ``demands[c1] == demands[c2]``, contornando a restrição
+    de capacidade em rotas próximas do limite ``Q``.
+
+    As demandas de sufixo são pré-computadas para cada par de rotas com um
+    acumulador reverso, reduzindo o custo de avaliação de viabilidade para O(1).
+
+    Rotas que ficarem vazias após uma troca de sufixos são removidas ao final
+    de cada iteração do laço externo.
+    """
+    improved = True
+    problem = solution.problem
+    dist = problem.dist_matrix
+
+    while improved:
+        improved = False
+        best_delta = 0
+        best_move = None  # (r1_idx, cut_i, r2_idx, cut_j)
+
+        for r1_idx in range(len(solution.routes)):
+            route1 = solution.routes[r1_idx]
+            n1 = len(route1)
+            load1 = solution.route_demands[r1_idx]
+
+            # suf_demand1[k] = soma das demandas de route1[k:]
+            suf_demand1 = [0] * (n1 + 1)
+            for k in range(n1 - 1, -1, -1):
+                suf_demand1[k] = suf_demand1[k + 1] + problem.demands[route1[k]]
+
+            for r2_idx in range(r1_idx + 1, len(solution.routes)):
+                route2 = solution.routes[r2_idx]
+                n2 = len(route2)
+                load2 = solution.route_demands[r2_idx]
+
+                # suf_demand2[k] = soma das demandas de route2[k:]
+                suf_demand2 = [0] * (n2 + 1)
+                for k in range(n2 - 1, -1, -1):
+                    suf_demand2[k] = suf_demand2[k + 1] + problem.demands[route2[k]]
+
+                for cut_i in range(n1):
+                    a = route1[cut_i]
+                    b = route1[cut_i + 1] if cut_i + 1 < n1 else 0
+                    sd1 = suf_demand1[cut_i + 1]
+
+                    for cut_j in range(n2):
+                        c = route2[cut_j]
+                        d = route2[cut_j + 1] if cut_j + 1 < n2 else 0
+                        sd2 = suf_demand2[cut_j + 1]
+
+                        # Verifica viabilidade de capacidade nas duas novas rotas
+                        if load1 - sd1 + sd2 > problem.capacity:
+                            continue
+                        if load2 - sd2 + sd1 > problem.capacity:
+                            continue
+
+                        # Avaliação O(1): apenas as arestas de junção mudam
+                        delta = (dist[a][b] + dist[c][d]) - (dist[a][d] + dist[c][b])
+
+                        if delta > best_delta:
+                            best_delta = delta
+                            best_move = (r1_idx, cut_i, r2_idx, cut_j)
+
+        if best_move:
+            r1_idx, cut_i, r2_idx, cut_j = best_move
+            route1 = solution.routes[r1_idx]
+            route2 = solution.routes[r2_idx]
+
+            suffix1 = route1[cut_i + 1:]
+            suffix2 = route2[cut_j + 1:]
+
+            sd1 = sum(problem.demands[c] for c in suffix1)
+            sd2 = sum(problem.demands[c] for c in suffix2)
+
+            solution.routes[r1_idx] = route1[:cut_i + 1] + suffix2
+            solution.routes[r2_idx] = route2[:cut_j + 1] + suffix1
+
+            solution.route_demands[r1_idx] += sd2 - sd1
+            solution.route_demands[r2_idx] += sd1 - sd2
+
+            # Limpeza: remove rotas que ficaram vazias após a troca de sufixos
+            new_routes, new_demands = [], []
+            for r, d in zip(solution.routes, solution.route_demands):
+                if r:
+                    new_routes.append(r)
+                    new_demands.append(d)
+            solution.routes = new_routes
+            solution.route_demands = new_demands
+
+            improved = True
+
+    return solution
+
+
 if __name__ == "__main__":
     import os
     from parser import read_vrp_instance
