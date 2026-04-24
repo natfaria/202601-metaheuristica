@@ -1,0 +1,126 @@
+id_disciplina;nome;creditos
+10427;Princípios e Técnicas de Encefalografia em Neurociên;---
+2471;Programação Orientada a Objetos;4
+2475;Álgebra Linear;4
+2609;Probabilidade e Estatística;4
+2612;Sistemas Operacionais;4
+2616;Linguagens Formais e Autômatos;4
+2650;Geometria Análitica;---
+2672;Ciência, Tecnologia e Sociedade;2
+2831;Banco de Dados;4
+2832;Algoritmos e Estruturas de Dados I;4
+2833;Algoritmos e Estruturas de Dados II;4
+2975;Teoria de Grafos;4
+3050;Validação e Verificação de Software;4
+3490;Inteligência Artificial;4
+3491;TCC I - BCC;---
+3518;Circuitos Digitais;4
+3579;Projeto e Análise de Algoritmos;4
+3582;TCC II - BCC;---
+4146;Álgebra Linear Computacional;4
+4148;Otimização Linear;4
+4164;Metaheurística;---
+4165;Imagens Biomédicas;---
+4348;Fenômenos do Contínuo;4
+4350;Química Orgânica;4
+4402;Otimização Não-Linear;---
+4405;Espaços Métricos;---
+4537;Tecnologia e Meio Ambiente;2
+4538;Fenômenos Mecânicos Experimental;2
+4544;TCC I - BMC;---
+4545;Eq. Diferenciais Parciais;---
+4714;Introdução à Ecologia;4
+4772;Química Inorgânica;4
+4775;Macroeconomia;2
+4780;TCC II - BMC;---
+4782;Aspectos de Implementação de Banco de Dados;4
+5121;Microbiologia Aplicada e Industrial;4
+5132;Análise de Sinais;4
+5136;Fenômenos de Transporte;4
+5137;Fenômenos Eletromagnéticos Experimental;2
+5142;Materiais Cerâmicos;4
+5143;Materiais Metálicos;4
+5144;Materiais Poliméricos;4
+5145;Resistência dos Materiais;4
+5168;Projeto Orientado a Objetos;4
+5169;Introdução à Nanotecnologia;2
+5170;Biomateriais;---
+5359;Cálculo em várias variáveis;4
+5372;Introdução à Bioinformática;4
+5384;Bioética e Biossegurança;2
+5398;Sistemas Mecânicos;4
+5408;Econometria;4
+5414;Algoritmos em Bioinformática;4
+5702;Cálculo em uma variável;6
+5703;Fundamentos de Biologia Moderna;4
+5704;Química Geral;4
+5739;Biologia do Desenvolvimento;2
+5741;Biologia Molecular da Célula;4
+5746;Física Geral;4
+5760;Bioquimica Analítica;4
+5762;Engenharia Bioquímica I;4
+5763;Transdução de Grandezas Biomédicas;---
+5773;Análise Real I;4
+5776;Biomecânica;---
+5784;Matérias Primas-Cerâmicas;4
+5785;Reologia dos Materiais;2
+5786;Síntese de Polímeros;4
+5787;Técnicas Experimentais;4
+5845;Laboratório de Bioquímica;4
+5855;Imunologia Geral;4
+5865;Biotecnologia Ambiental II;4
+5866;Modelos Animais;4
+5867;Biotecnologia Vegetal;4
+5871;Estrutura e Propriedades de Polímeros (4) - Alteração de PPC;---
+5877;Processamento de Materiais Metálicos;4
+5878;Metalurgia Extrativa;2
+5879;Processamento de Termoplásticos;4
+5881;Corrosão;4
+5888;Metalurgia do Pó;2
+5903;Circuitos Elétricos II;4
+6033;Sistemas Embarcados;4
+6062;Elementos de Álgebra;4
+6076;Cultura dos Jogos Digitais;2
+6079;Tópicos em Ciência e Tecnologia II;2
+6084;Direitos Humanos, Multiculturalismo e Ciência e Tecno;---
+6088;Biotecnologia de Energias Renováveis I;4
+6089;Laboratório de Circuitos Elétricos;---
+6090;Laboratório de Sistemas Computacionais: Arquitetura;---
+6098;Lab. de Sist. Comp.: Compiladores;4
+6111;Bioengenharia;---
+6168;Tópicos em Tecnologia da Computação I;4
+6180;TTC I - EM;---
+6181;TCC I - EB;---
+6182;TCC II - EB;---
+6183;TCC II - EM;---
+6671;Metalurgia Física;4
+6674;Reciclagem de Materiais (2)  (reof 5T);---
+6682;Engenharia de Produtos Cerâmicos;4
+6927;Materiais de construção civil (reof 6T);---
+7217;Tópicos em Tecnologia da Computação III (Bioinformá;---
+7218;Tópicos em Tecnologia da Computação IV (Comunica;---
+7671;Empreendedorismo;2
+7684;Laboratório de Matemática;2
+7751;ECOS - EM;---
+7752;Estagio BBT;---
+7753;ECOS - EB;---
+7754;ECOS - EC;---
+8215;Fisiologia Humana I;4
+8217;Instrumentos Eletromédicos;---
+8240;PRÁTICA EM PROJETOS EXTENSIONISTAS I;---
+8271;Lab. de Sist. Comp.: Comunicação Digital;4
+9394;Lógica de Programação;4
+9792;Métodos Matemáticos para Engenharia;4
+9793;Introdução à Economia;---
+9794;Fundamentos de Administração;2
+9798;Projetos Extensionistas da EM;---
+9802;Introdução aos Materiais Elétricos;2
+9804;TCC I - EC;---
+9805;TCC II - EC;---
+9806;Lab. de Controle Aplicado;2
+9819;INICIAÇÃO AOS PEPICT I;---
+9826;Resolução de Problemas Via Modelagem Matemática;---
+9875;TCC I - BBT;---
+9876;TCC II - BBT;---
+9880;Interação Humano-Computador e Experiência do Usu;---
+9882;Projetos em Engenharia de Computação;4

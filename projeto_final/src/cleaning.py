@@ -1,7 +1,6 @@
 import re
 
 def extrair_id_e_andar(nome_bruto):
-    """Localiza o número da sala e define o andar pelo primeiro dígito."""
     match = re.search(r'\b([1-4]\d{2})\b', str(nome_bruto))
     if match:
         id_sala = str(match.group(1))
@@ -9,7 +8,6 @@ def extrair_id_e_andar(nome_bruto):
     return "ALT", -1
 
 def limpar_nome_sala(nome_bruto):
-    """Remove informações redundantes para deixar o nome limpo."""
     nome = str(nome_bruto)
     nome = re.sub(r'-?\s*\d+\s*lugares', '', nome, flags=re.IGNORECASE)
     nome = re.sub(r'-?\s*\d+º\s*andar', '', nome, flags=re.IGNORECASE)
@@ -17,7 +15,6 @@ def limpar_nome_sala(nome_bruto):
     return nome.strip(" -:").title() or "Sala Teórica"
 
 def mapear_recursos(row):
-    """Analisa colunas de equipamentos e retorna lista de tags."""
     tags = []
     mapeamento = {
         'Quantidade de computadores': 'computadores',
@@ -33,16 +30,29 @@ def mapear_recursos(row):
     return ",".join(tags) if tags else "nenhum"
 
 def normalizar_codigo_uc(valor):
-    """Remove o .0 de códigos interpretados como decimais pelo pandas."""
     return str(valor).split('.')[0].strip()
 
-def inferir_recurso_por_nome(disciplina):
-    """Define a necessidade de recursos com base em palavras-chave no nome da UC."""
+def inferir_recurso(disciplina, alocacao_historica=""):
+    """
+    Infere necessidade de recurso cruzando o nome da disciplina e a anotação da secretaria.
+    """
     disc_lower = str(disciplina).lower()
-    if any(x in disc_lower for x in ['computação', 'algoritmos', 'sistemas', 'programação', 'software', 'embarcados']):
+    aloc_lower = str(alocacao_historica).lower()
+    
+    # Se a anotação da secretaria menciona especificamente um laboratório
+    is_lab = 'lab' in aloc_lower
+
+    if is_lab or any(x in disc_lower for x in ['computação', 'algoritmos', 'sistemas', 'programação', 'software', 'embarcados']):
         return 'computadores'
     if any(x in disc_lower for x in ['química', 'quimica', 'biologia', 'bio']):
         return 'bancada'
     if any(x in disc_lower for x in ['física', 'fisica', 'materiais']):
         return 'equipamentos_fisica'
     return 'nenhum'
+
+def decompor_disciplina(texto_uc):
+    texto = str(texto_uc).replace('"', '').strip()
+    match = re.search(r'^(\d+)\s*-\s*(.*?)(?:\s*\((\d+)\))?$', texto)
+    if match:
+        return match.group(1), match.group(2).strip(), match.group(3) if match.group(3) else "---"
+    return "---", texto, "---"
