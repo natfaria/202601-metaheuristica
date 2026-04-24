@@ -140,18 +140,22 @@ def run_all_instances(folder_path: str):
                 custo_final = sol.total_cost
                 viavel = sol.is_feasible()
                 
-                # Cálculo do Gap
+                # Cálculo do Gap (apenas para soluções viáveis)
                 otimo = problem.optimal_value
-                if otimo:
+                if otimo and viavel:
                     gap = ((custo_final - otimo) / otimo) * 100
                     gap_str = f"{gap:.1f}%"
+                    otimo_str = str(otimo)
+                elif otimo:
+                    gap_str = "N/A(inf)"
                     otimo_str = str(otimo)
                 else:
                     gap_str = "N/A"
                     otimo_str = "N/A"
 
-                # 1. Guardar ficheiro .sol individual (agora usando o utils)
-                salvar_solucao(sol, nome_base, pasta_solucoes_grupo)
+                # 1. Guardar ficheiro .sol individual apenas se viável
+                if viavel:
+                    salvar_solucao(sol, nome_base, pasta_solucoes_grupo)
                 
                 # 2. Escrever no CSV
                 csv_file.write(f"{nome_arquivo};{problem.dimension};{problem.capacity};"
@@ -177,4 +181,4 @@ def run_all_instances(folder_path: str):
     print(f"✅ Relatório salvo em: {arquivo_relatorio_txt}")
 
 if __name__ == "__main__":
-    run_all_instances("instances/B")
+    run_all_instances("instances/A")

@@ -201,6 +201,10 @@ def clarke_wright_lambda(problem: ProblemInstance, lam: float = 1.0) -> Solution
     solution.routes = [r for r in solution.routes if len(r) > 0]
     solution.route_demands = [d for d in solution.route_demands if d > 0]
 
+    # Verifica se todos os clientes foram incluídos nas rotas
+    total_clientes = sum(len(r) for r in solution.routes)
+    if total_clientes != (problem.dimension - 1):
+        raise ValueError(f"Solução corrompida: {total_clientes} nós encontrados.")
     return solution
 
 
@@ -211,14 +215,16 @@ def multi_start_clarke_wright(
 ) -> Tuple['Solution', float, float]:
     """
     Executa Clarke & Wright para múltiplos valores de λ, aplica um pipeline
-    de busca local a cada solução construída e devolve a de menor custo.
+    de busca local a cada solução construída e devolve a de menor custo viável.
 
     Para cada λ em ``lambdas``:
 
     1. Constrói uma solução inicial via :func:`clarke_wright_lambda`.
     2. Aplica ``pipeline_fn`` à solução construída.
-    3. Actualiza o melhor resultado se o custo for inferior ao mínimo corrente
-       e regista o instante de melhoria.
+    3. Se a solução for viável e o custo for inferior ao mínimo corrente,
+       actualiza o melhor resultado e regista o instante de melhoria.
+    4. **Early stopping**: se o custo atingir exactamente ``problem.optimal_value``
+       e a solução for viável, interrompe imediatamente os restantes arranques.
 
     Parameters
     ----------
@@ -228,51 +234,63 @@ def multi_start_clarke_wright(
         Função que recebe uma ``Solution`` e devolve a solução após o pipeline
         de busca local completo.
     lambdas : list of float, optional
-        Lista de multiplicadores λ a explorar.  Por omissão,
-        ``[0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4]``.
+        Lista de multiplicadores λ a explorar.  
+        Por omissão, é gerada a lista ``[0.1, 0.2, ..., 1.1]`` .
 
     Returns
     -------
     best_solution : Solution
-        Solução de custo mínimo encontrada após todos os arranques.
+        Solução viável de custo mínimo encontrada após todos os arranques.
     best_lambda : float
         Valor de λ que produziu ``best_solution``.
     time_to_best : float
         Tempo decorrido em segundos desde o início da função até ao momento
-        em que ``best_solution`` foi encontrada pela última vez.  Representa
-        o tempo efectivamente necessário para obter o melhor resultado,
-        excluindo os arranques posteriores que não trouxeram melhoria.
+        em que ``best_solution`` foi encontrada pela última vez.
 
     Notes
     -----
-    A diversidade entre arranques decorre da ordem de fusão de rotas induzida
-    por cada λ, gerando topologias iniciais distintas que podem convergir para
-    bacias de atracção diferentes sob a busca local.
-
-    O tempo total de execução escala linearmente com ``len(lambdas)``.
-
-    See Also
-    --------
-    clarke_wright_lambda : Construtiva paramétrica usada em cada arranque.
+    Apenas soluções viáveis (capacidade e limite de veículos) são consideradas
+    candidatas ao melhor resultado.  Se nenhum arranque produzir uma solução
+    viável, é devolvida a solução do último arranque com ``time_to_best=0``.
     """
     if lambdas is None:
-        lambdas = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4]
+        #lambdas = [0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4]
+        lambdas = [round(x * 0.1, 1) for x in range(1, 12)]
 
     best_solution = None
     best_lambda = lambdas[0]
     best_cost = float('inf')
     time_to_best = 0.0
+    last_solution = None
     _start = time.time()
 
     for lam in lambdas:
         sol = clarke_wright_lambda(problem, lam)
         sol = pipeline_fn(sol)
+        last_solution = sol
+        
+        total_nodes = sum(len(r) for r in sol.routes)
+        if total_nodes != (problem.dimension - 1):
+            continue # Pula se a busca local corrompeu a solução
+
+        if not sol.is_feasible():
+            continue
+
         cost = sol.total_cost
         if cost < best_cost:
             best_cost = cost
             best_solution = sol
             best_lambda = lam
             time_to_best = time.time() - _start
+
+            # Early stopping: atingiu o valor ótimo conhecido
+            if problem.optimal_value is not None and cost <= problem.optimal_value:
+                break
+
+    # Fallback: se nenhuma solução viável foi encontrada, retorna a última
+    if best_solution is None:
+        best_solution = last_solution
+        time_to_best = time.time() - _start
 
     return best_solution, best_lambda, time_to_best
 

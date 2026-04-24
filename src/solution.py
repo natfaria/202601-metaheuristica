@@ -62,15 +62,22 @@ class Solution:
 
     def is_feasible(self) -> bool:
         """
-        Verifica se a solução respeita a restrição de capacidade dos veículos.
+        Verifica se a solução respeita as restrições de capacidade e número de veículos.
 
         Returns
         -------
         bool
-            ``True`` se todas as rotas tiverem demanda acumulada menor ou
-            igual a ``problem.capacity``; ``False`` caso contrário.
+            ``True`` se todas as rotas tiverem demanda acumulada menor ou igual a
+            ``problem.capacity`` e o número de rotas não exceder
+            ``problem.min_vehicles`` (quando definido); ``False`` caso contrário.
         """
-        return all(demand <= self.problem.capacity for demand in self.route_demands)
+        # Checa capacidade de cada rota
+        if not all(demand <= self.problem.capacity for demand in self.route_demands):
+            return False
+        # Checa numero de veículos apenas se min_vehicles for conhecido (não None)
+        if (self.problem.min_vehicles is not None) and (len(self.routes) > self.problem.min_vehicles):
+            return False
+        return True
 
     def clone(self) -> 'Solution':
         """
