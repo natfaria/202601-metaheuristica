@@ -276,18 +276,6 @@ def multi_start_clarke_wright(
 
     return best_solution, best_lambda, time_to_best
 
-
-if __name__ == "__main__":
-    import os
-    test_path = "instances/A/A-n32-k5.vrp"
-    if os.path.exists(test_path):
-        problem_data = read_vrp_instance(test_path)
-        constructed_sol = clarke_wright(problem_data)
-        
-        print(f"--- Heurística Construtiva: {problem_data.name} ---")
-        # O acesso abaixo aciona a função do objective.py automaticamente (via property)
-        print(f"Custo Final: {constructed_sol.total_cost}") 
-        print(f"Nº de Rotas: {len(constructed_sol.routes)}")
-        print(f"Viável? {constructed_sol.is_feasible()}")
+feasible()}")
     else:
         print("Instância não encontrada.")
