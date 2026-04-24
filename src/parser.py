@@ -4,6 +4,7 @@ Focado no formato TSPLIB.
 """
 import math
 import os
+import re
 from dataclasses import dataclass
 from typing import List, Tuple, Optional
 
@@ -42,7 +43,8 @@ class ProblemInstance:
     coords: List[Tuple[float, float]]
     demands: List[int]
     dist_matrix: List[List[int]]
-    optimal_value: Optional[int] = None  # <--- NOVA PROPRIEDADE
+    optimal_value: Optional[int] = None
+    min_vehicles: Optional[int] = None
 
 def read_vrp_instance(filepath: str) -> ProblemInstance:
     """
@@ -75,7 +77,8 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
     name = ""
     dimension = 0
     capacity = 0
-    optimal_value = None  # Variável temporária para guardar o ótimo
+    optimal_value = None
+    min_vehicles = None
     coords = []
     demands = []
 
@@ -92,13 +95,18 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
             dimension = int(line.split(":")[-1])
         elif line.startswith("CAPACITY"): 
             capacity = int(line.split(":")[-1])
-        # NOVA LÓGICA: Extrair o valor ótimo da linha COMMENT
-        elif line.startswith("COMMENT") and "Optimal value:" in line:
-            try:
-                opt_str = line.split("Optimal value:")[-1].replace(")", "").strip()
-                optimal_value = int(opt_str)
-            except ValueError:
-                pass
+        elif line.startswith("COMMENT"):
+            # Extrair valor ótimo
+            if "Optimal value:" in line:
+                try:
+                    opt_str = line.split("Optimal value:")[-1].replace(")", "").strip()
+                    optimal_value = int(opt_str)
+                except ValueError:
+                    pass
+            # Extrair limite de veículos da linha COMMENT ("No of trucks: N")
+            trucks_match = re.search(r"No of trucks:\s*(\d+)", line)
+            if trucks_match:
+                min_vehicles = int(trucks_match.group(1))
         
         # Controle de seções
         elif line.startswith("NODE_COORD_SECTION"):
@@ -123,12 +131,18 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
     dist_matrix = [[0] * dimension for _ in range(dimension)]
     for i in range(dimension):
         for j in range(dimension):
-            if i == j: 
-                continue
+            if i == j: continue
             x1, y1 = coords[i]
             x2, y2 = coords[j]
-            dist = math.sqrt((x1 - x2)**2 + (y1 - y2)**2)
-            dist_matrix[i][j] = int(dist + 0.5) 
+            # Padrão oficial TSPLIB EUC_2D
+            d = math.sqrt((x1 - x2)**2 + (y1 - y2)**2)
+            dist_matrix[i][j] = int(round(d))
+
+    # Fallback: extrair min_vehicles do nome da instância (ex: A-n51-k7 -> 7)
+    if min_vehicles is None:
+        k_match = re.search(r"-k(\d+)", os.path.basename(filepath), re.IGNORECASE)
+        if k_match:
+            min_vehicles = int(k_match.group(1))
 
     return ProblemInstance(
         name=name,
@@ -137,7 +151,8 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
         coords=coords,
         demands=demands,
         dist_matrix=dist_matrix,
-        optimal_value=optimal_value  # Passando o valor para a classe
+        optimal_value=optimal_value,
+        min_vehicles=min_vehicles,
     )
 
 if __name__ == "__main__":
