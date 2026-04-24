@@ -301,7 +301,7 @@ def _apply_move(sol: Solution, move: tuple) -> None:
 
 def run_simulated_annealing(
     initial_sol: Solution,
-    alpha: float = 0.9998,
+    alpha: float = 0.9999,
     T_min: float = 1.0,
     max_iter: int = 100_000,
     no_improve_limit: int = 10_000,

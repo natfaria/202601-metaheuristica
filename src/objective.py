@@ -25,21 +25,17 @@ def get_route_cost(route: List[int], problem: ProblemInstance) -> int:
     int
         Custo inteiro total da rota (distância euclidiana arredondada).
     """
-    if not route: return 0
-    d = problem.dist_matrix
+    if not route:
+        return 0
     
-    # Arco 1: Depósito -> Primeiro cliente
-    c1 = d[0][route[0]]
+    dist = problem.dist_matrix
+    cost = dist[0][route[0]]  # Depósito -> Primeiro
     
-    # Arcos intermediários
-    c_mid = 0
     for i in range(len(route) - 1):
-        c_mid += d[route[i]][route[i+1]]
+        cost += dist[route[i]][route[i+1]]
         
-    # Arco final: Último cliente -> Depósito
-    c_last = d[route[-1]][0]
-    
-    return c1 + c_mid + c_last
+    cost += dist[route[-1]][0]  # Último -> Depósito
+    return cost
 
 def get_total_cost(routes: List[List[int]], problem: ProblemInstance) -> int:
     """
