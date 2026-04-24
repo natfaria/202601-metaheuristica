@@ -1,4 +1,4 @@
-id_sala;nome_exibicao;capacidade;andar;unidade;tipo;recursos
+id_sala;nome;capacidade;andar;unidade;tipo;recursos
 201;Sala Teórica;100;2;PQ;Teórica;computadores,projetor
 203;Sala Teórica;69;2;PQ;Teórica;computadores,projetor
 204;Sala Teórica;110;2;PQ;Teórica;computadores,projetor
