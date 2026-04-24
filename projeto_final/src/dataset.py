@@ -1,9 +1,39 @@
+"""Etapas de ingestao e flattening para gerar dados intermediarios.
+
+O modulo transforma planilhas brutas de inventario e agendamento em tabelas
+intermediarias mais regulares, adequadas para a construcao da instancia de
+otimizacao de horarios universitarios. O foco aqui e remover ruido de entrada e
+achatar eventos compostos em registros atomicos por dia, horario e alocacao
+historica.
+
+Functions
+---------
+processar_salas_para_interim
+    Filtra e padroniza o inventario bruto de salas e laboratorios.
+processar_agendamentos_para_interim
+    Converte a grade bruta em eventos achatados para o pipeline.
+"""
+
 import pandas as pd
 import os
 import re
 from cleaning import normalizar_codigo_uc
 
 def processar_salas_para_interim(path_raw, path_interim):
+    """Gera o dataset intermediario de salas a partir do CSV bruto.
+
+    Parameters
+    ----------
+    path_raw : str
+        Caminho para o arquivo bruto de inventario de salas.
+    path_interim : str
+        Caminho de saida do arquivo intermediario padronizado.
+
+    Returns
+    -------
+    int
+        Quantidade de registros de salas mantidos apos limpeza e filtragem.
+    """
     df = pd.read_csv(path_raw, sep=';', header=1)
     
     colunas_desejadas = [
@@ -19,6 +49,7 @@ def processar_salas_para_interim(path_raw, path_interim):
     for _, row in df.iterrows():
         nb = str(row.get('Sala/Laboratório', '')).strip()
         if not nb or nb.lower() == 'nan': continue
+        # Descarta espacos nao alocaveis que aparecem no inventario administrativo.
         if any(t in nb.lower() for t in termos_proibidos): continue
         if 'Parque' in str(row.get('Unidade (Talim ou Parque Tecnológico)')) and 'Videoconferência' in nb: continue
         registros.append({col: (row.get(col, '---') if pd.notna(row.get(col)) else '---') for col in colunas_desejadas})
@@ -27,6 +58,26 @@ def processar_salas_para_interim(path_raw, path_interim):
     return len(registros)
 
 def processar_agendamentos_para_interim(path_raw, path_interim):
+    """Achata o agendamento bruto em eventos elementares da instancia.
+
+    Parameters
+    ----------
+    path_raw : str
+        Caminho para a planilha bruta de agendamentos academicos.
+    path_interim : str
+        Caminho de saida do CSV intermediario com eventos achatados.
+
+    Returns
+    -------
+    int
+        Numero de registros produzidos apos a expansao por dia, horario e sala.
+
+    Notes
+    -----
+    Esta etapa realiza o flattening da grade original. Uma unica linha pode
+    gerar varios eventos quando possui multiplos dias, horarios ou salas
+    historicas associadas.
+    """
     df = pd.read_csv(path_raw, sep=';', header=1, dtype=str, na_filter=False)
     df.columns = [str(c).strip() for c in df.columns]
     
@@ -43,7 +94,7 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
         vagas = int(float(vagas_str)) if vagas_str else 0
         docente = str(row.get('DOCENTE', '')).strip()
         
-        # Coleta a anotação da secretaria e separa por barras
+        # Separa anotacoes compostas da secretaria para redistribuir por dia.
         alocacao_raw = str(row.get('RESERVADO SECRETARIA', '')).strip()
         partes_alocacao = [p.strip() for p in alocacao_raw.split('/') if p.strip()]
 
@@ -54,25 +105,25 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
             if dia and hor and dia != 'nan':
                 salas_para_o_dia = []
                 
-                # Lógica de direcionamento genérico
+                # Replica a alocacao historica quando nao ha um dia explicito.
                 if not partes_alocacao:
                     salas_para_o_dia.append('---')
                 else:
                     for p in partes_alocacao:
-                        # Verifica se a string possui um dia entre parênteses (ex: (QUA))
+                        # Respeita anotacoes no formato "sala (dia)" sem perder casos genericos.
                         match_dia = re.search(r'\((seg|ter|qua|qui|sex|sab)\)', p, re.IGNORECASE)
                         if match_dia:
                             if match_dia.group(1).lower() == dia:
                                 salas_para_o_dia.append(p)
                         else:
-                            # Sem dia especificado, aplica-se a todos os dias desta linha (Clonagem)
+                            # Sem dia especificado, a mesma sala alimenta todos os slots da linha.
                             salas_para_o_dia.append(p)
 
-                # Garantia de criação do evento caso nenhuma regra corresponda
+                # Mantem o evento na instancia mesmo sem correspondencia explicita de sala.
                 if not salas_para_o_dia:
                     salas_para_o_dia.append('---')
 
-                # Cada sala necessária gera uma linha no interim
+                # O flattening final gera um registro por combinacao dia-horario-sala.
                 for sala_hist in salas_para_o_dia:
                     registros_achatados.append({
                         'ID_AGRUPADOR': idx_row, # Link para reconstrução de eventos múltiplos

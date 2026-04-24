@@ -1,3 +1,17 @@
+"""Script de orquestracao do pipeline de dados do timetabling.
+
+O objetivo deste modulo e executar, em ordem, as etapas de leitura dos arquivos
+brutos, geracao dos datasets intermediarios e construcao dos artefatos finais da
+instancia de otimizacao. Ele tambem imprime verificacoes visuais uteis para
+inspecionar casos de flattening e clonagem de eventos.
+
+Functions
+---------
+main
+    Coordena toda a geracao de dados em ``data/raw``, ``data/interim`` e
+    ``data/processed``.
+"""
+
 import os
 import sys
 import pandas as pd
@@ -8,6 +22,18 @@ from dataset import processar_salas_para_interim, processar_agendamentos_para_in
 from features import gerar_salas_processed, gerar_eventos_processed
 
 def main():
+    """Executa o pipeline completo de preparacao de dados.
+
+    Returns
+    -------
+    None
+        A funcao produz arquivos em disco e logs de acompanhamento no terminal.
+
+    Notes
+    -----
+    O fluxo gera o inventario final de salas, a instancia de eventos e tabelas
+    auxiliares consumidas pelo loader e pelo decoder da meta-heuristica.
+    """
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
     
     RAW_DIR = os.path.join(BASE_DIR, 'data', 'raw')
@@ -42,16 +68,14 @@ def main():
         print(f"✔ Lista de Disciplinas: {disc} registros.")
         print(f"✔ Lista de Professores: {prof} registros.")
 
-        # ==========================================
-        # VERIFICAÇÃO VISUAL DOS CASOS ESPECIAIS
-        # ==========================================
+        # Inspeciona no terminal casos que costumam gerar eventos clonados.
         print("\n" + "-"*80)
         print("🔍 VERIFICAÇÃO DE CASOS COMPLEXOS NO TERMINAL")
         print("-" * 80)
         
         df_ev = pd.read_csv(os.path.join(PRO_DIR, 'eventos_processados.csv'), sep=';')
         
-        # 1. Busca específica pela disciplina de TCC que tem SL 307 / LAB 402
+        # Busca um caso conhecido com mais de uma alocacao historica simultanea.
         tcc_ec = df_ev[df_ev['disciplina'].str.contains('TCC I - EC', na=False, case=False)]
         
         print("\nCASO 1: SALAS SIMULTÂNEAS (Clonagem de Evento)")
@@ -62,7 +86,7 @@ def main():
         else:
             print("Disciplina 'TCC I - EC' não encontrada no filtro.")
 
-        # 2. Amostra dos 10 primeiros registros gerais
+        # Exibe uma amostra curta para validar o flattening da instancia gerada.
         print("\nCASO 2: AMOSTRA GERAL DE EVENTOS ACHATADOS")
         print(df_ev[['id_evento', 'id_agrupador', 'disciplina', 'dia', 'horario', 'alocacao_historica', 'recurso_exigido']].head(10).to_string(index=False))
 
