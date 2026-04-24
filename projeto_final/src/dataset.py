@@ -1,27 +1,18 @@
 import pandas as pd
 import os
+from cleaning import normalizar_codigo_uc
 
 def processar_salas_para_interim(path_raw, path_interim):
-    # O raw tem o título na linha 0, os dados começam na linha 1 (header=1)
+    # Lemos normalmente
     df = pd.read_csv(path_raw, sep=';', header=1)
     
-    # Lista exata das colunas solicitadas
     colunas_desejadas = [
-        'Data da informação',
-        'Unidade (Talim ou Parque Tecnológico)',
-        'Sala/Laboratório',
-        'Quantidade de carteiras de alunos 2026',
-        'Quantidade de cadeiras (diversos modelos e alturas)',
-        'Mesas de computadores individuais',
-        'Mesas diversas',
-        'Quantidade de computadores',
-        'Quantidade de projetores',
-        'Televisores',
-        'Microondas',
-        'Geladeiras'
+        'Data da informação', 'Unidade (Talim ou Parque Tecnológico)', 'Sala/Laboratório',
+        'Quantidade de carteiras de alunos 2026', 'Quantidade de cadeiras (diversos modelos e alturas)',
+        'Mesas de computadores individuais', 'Mesas diversas', 'Quantidade de computadores',
+        'Quantidade de projetores', 'Televisores', 'Microondas', 'Geladeiras'
     ]
 
-    # Termos que indicam que o espaço NÃO deve ser incluído (Filtro)
     termos_proibidos = [
         'biblioteca', 'hall', 'coordena', 'quadra', 'emergência', 
         'sesmt', 'bombeiro', 'cantina', 'lanchonete', 'docentes', 
@@ -29,37 +20,57 @@ def processar_salas_para_interim(path_raw, path_interim):
     ]
     
     registros_filtrados = []
-
-    # Iteração para aplicar o filtro de regras de negócio
     for _, row in df.iterrows():
         nome_bruto = str(row.get('Sala/Laboratório', '')).strip()
-        
-        # 1. Ignora se estiver vazio
-        if not nome_bruto or nome_bruto.lower() == 'nan':
-            continue
-            
-        # 2. FILTRO SOLID: Ignora se contiver termos proibidos
-        # (Isso remove bibliotecas, cantinas, coordenações, etc.)
-        if any(termo in nome_bruto.lower() for termo in termos_proibidos):
-            continue
-            
-        # 3. Caso específico: No Pq Tec, ignoramos Videoconferência por padrão conforme o seu modelo
+        if not nome_bruto or nome_bruto.lower() == 'nan': continue
+        if any(termo in nome_bruto.lower() for termo in termos_proibidos): continue
         if 'Parque Tecnológico' in str(row.get('Unidade (Talim ou Parque Tecnológico)')) and 'Videoconferência' in nome_bruto:
             continue
 
-        # Seleciona apenas as colunas desejadas para esta linha
-        linha_limpa = {}
-        for col in colunas_desejadas:
-            valor = row.get(col, '---')
-            # Garante que valores nulos fiquem como '---'
-            linha_limpa[col] = valor if pd.notna(valor) and str(valor).strip() != '' else '---'
-        
+        linha_limpa = {col: (row.get(col, '---') if pd.notna(row.get(col)) else '---') for col in colunas_desejadas}
         registros_filtrados.append(linha_limpa)
 
-    # Cria o DataFrame final com a ordem correta das colunas
-    df_interim = pd.DataFrame(registros_filtrados, columns=colunas_desejadas)
+    pd.DataFrame(registros_filtrados, columns=colunas_desejadas).to_csv(path_interim, sep=';', index=False, encoding='utf-8')
+    return len(registros_filtrados)
+
+def processar_agendamentos_para_interim(path_raw, path_interim):
+    # O PULO DO GATO: na_filter=False impede que a Turma "NA" vire NaN e que inteiros virem float
+    df = pd.read_csv(path_raw, sep=';', header=1, dtype=str, na_filter=False)
     
-    # Grava o ficheiro interim
+    df.columns = [str(c).strip() for c in df.columns]
+    registros_achatados = []
+
+    for _, row in df.iterrows():
+        disciplina = str(row.get('UNIDADE CURRICULAR', '')).strip()
+        
+        if not disciplina or disciplina.upper() == 'UNIDADE CURRICULAR' or 'Atividades de extensão' in disciplina:
+            continue
+
+        cod_uc = normalizar_codigo_uc(row.get('CÓD. UC', ''))
+        turma = str(row.get('TURMA', '')).strip()
+        
+        # Garante que vagas seja um inteiro limpo
+        vagas_str = str(row.get('Vagas', '0')).strip()
+        vagas = int(float(vagas_str)) if vagas_str else 0
+        
+        docente = str(row.get('DOCENTE', '')).strip()
+        
+        for i in range(1, 4):
+            dia = str(row.get(f'Dia {i}', '')).strip()
+            hor = str(row.get(f'Hor.{i}', '')).strip()
+            
+            if dia and hor:
+                registros_achatados.append({
+                    'CÓD. UC': cod_uc,
+                    'UNIDADE CURRICULAR': disciplina,
+                    'TURMA': turma,
+                    'VAGAS': vagas,
+                    'DOCENTE': docente,
+                    'DIA': dia.lower(),
+                    'HORARIO': hor
+                })
+
+    df_interim = pd.DataFrame(registros_achatados)
     df_interim.to_csv(path_interim, sep=';', index=False, encoding='utf-8')
     
     return len(df_interim)

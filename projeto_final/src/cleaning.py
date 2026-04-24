@@ -1,6 +1,7 @@
 import re
 
 def extrair_id_e_andar(nome_bruto):
+    """Localiza o número da sala e define o andar pelo primeiro dígito."""
     match = re.search(r'\b([1-4]\d{2})\b', str(nome_bruto))
     if match:
         id_sala = str(match.group(1))
@@ -8,7 +9,9 @@ def extrair_id_e_andar(nome_bruto):
     return "ALT", -1
 
 def limpar_nome_sala(nome_bruto):
-    nome = re.sub(r'-?\s*\d+\s*lugares', '', str(nome_bruto), flags=re.IGNORECASE)
+    """Remove informações redundantes para deixar o nome limpo."""
+    nome = str(nome_bruto)
+    nome = re.sub(r'-?\s*\d+\s*lugares', '', nome, flags=re.IGNORECASE)
     nome = re.sub(r'-?\s*\d+º\s*andar', '', nome, flags=re.IGNORECASE)
     nome = re.sub(r'(lab\.?|sala)\s*\d+', '', nome, flags=re.IGNORECASE)
     return nome.strip(" -:").title() or "Sala Teórica"
@@ -16,8 +19,6 @@ def limpar_nome_sala(nome_bruto):
 def mapear_recursos(row):
     """Analisa colunas de equipamentos e retorna lista de tags."""
     tags = []
-    
-    # Mapeamento de colunas para tags amigáveis
     mapeamento = {
         'Quantidade de computadores': 'computadores',
         'Quantidade de projetores': 'projetor',
@@ -25,11 +26,23 @@ def mapear_recursos(row):
         'Microondas': 'microondas',
         'Geladeiras': 'geladeira'
     }
-    
     for coluna, tag in mapeamento.items():
         valor = str(row.get(coluna, '---')).strip()
-        # Se houver número > 0 ou não for o marcador de vazio '---'
         if valor != '---' and valor != '0':
             tags.append(tag)
-            
     return ",".join(tags) if tags else "nenhum"
+
+def normalizar_codigo_uc(valor):
+    """Remove o .0 de códigos interpretados como decimais pelo pandas."""
+    return str(valor).split('.')[0].strip()
+
+def inferir_recurso_por_nome(disciplina):
+    """Define a necessidade de recursos com base em palavras-chave no nome da UC."""
+    disc_lower = str(disciplina).lower()
+    if any(x in disc_lower for x in ['computação', 'algoritmos', 'sistemas', 'programação', 'software', 'embarcados']):
+        return 'computadores'
+    if any(x in disc_lower for x in ['química', 'quimica', 'biologia', 'bio']):
+        return 'bancada'
+    if any(x in disc_lower for x in ['física', 'fisica', 'materiais']):
+        return 'equipamentos_fisica'
+    return 'nenhum'
