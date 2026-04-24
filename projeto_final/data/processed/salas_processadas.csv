@@ -1,0 +1,48 @@
+id_sala;nome_exibicao;capacidade;andar;unidade;tipo;recursos
+201;Sala Teórica;100;2;PQ;Teórica;computadores,projetor
+203;Sala Teórica;69;2;PQ;Teórica;computadores,projetor
+204;Sala Teórica;110;2;PQ;Teórica;computadores,projetor
+205;Sala Teórica;56;2;PQ;Teórica;computadores,projetor
+206;Sala Teórica;100;2;PQ;Teórica;computadores,projetor
+207;Sala Teórica;56;2;PQ;Teórica;computadores,projetor
+208;Sala Teórica;97;2;PQ;Teórica;computadores,projetor
+209;Sala Teórica;56;2;PQ;Teórica;computadores,projetor
+210;Sala Teórica;110;2;PQ;Teórica;computadores,projetor
+301;Sala Teórica;73;3;PQ;Teórica;computadores,projetor
+302;Sala Teórica;69;3;PQ;Teórica;computadores,projetor
+303;Sala Teórica;100;3;PQ;Teórica;computadores,projetor
+304;Sala Teórica;99;3;PQ;Teórica;computadores,projetor
+305;Sala Teórica;51;3;PQ;Teórica;computadores,projetor
+306;Sala Teórica;112;3;PQ;Teórica;computadores,projetor
+307;Sala Teórica;58;3;PQ;Teórica;computadores,projetor
+308;Sala Teórica;90;3;PQ;Teórica;computadores,projetor
+309;Sala Teórica;56;3;PQ;Teórica;computadores,projetor
+310;Sala Teórica;99;3;PQ;Teórica;computadores,projetor
+401;Engenharia De Computação I: Sistemas Computacionais;30;4;PQ;Laboratório;computadores,projetor
+402;Engenharia De Computação Ii: Sistemas Embarcados;29;4;PQ;Laboratório;computadores,projetor
+403;Inf.;58;4;PQ;Laboratório;computadores,projetor
+404;Inf.;50;4;PQ;Laboratório;computadores,projetor
+405;Inf.;53;4;PQ;Laboratório;computadores,projetor
+406;Engenharia De Computação Iii: Robótica E Controle Aplicado;26;4;PQ;Laboratório;computadores,projetor
+407;Inf.;63;4;PQ;Laboratório;computadores,projetor
+ALT;Térreo - Ensaios Mecânicos;19;-1;PQ;Laboratório;computadores,tv
+216;Fí­Sica Ii;---;2;PQ;Laboratório;computadores
+214;Fí­Sica I;---;2;PQ;Laboratório;computadores
+213;Processamento De Materiais Metálicos E Polímericos;12;2;PQ;Laboratório;nenhum
+212;Materiais Cerâmicos;---;2;PQ;Laboratório;nenhum
+217;Metalografia E Ceramografia;---;2;PQ;Laboratório;computadores,geladeira
+218;Procesamento De Mat. Cerâmicos;---;2;PQ;Laboratório;nenhum
+312;Eletrônica;1;3;PQ;Laboratório;computadores
+313;Bio Engenharia E Instrumentaçãoo Biomédica;1;3;PQ;Laboratório;computadores
+315;Quí­Mica Organica E Sìntese;---;3;PQ;Laboratório;nenhum
+316;Química Geral I;---;3;PQ;Laboratório;nenhum
+314;Quí­Mica Geral Ii;---;3;PQ;Laboratório;computadores
+215;2° Andar - Trat. Térmicos;---;2;PQ;Laboratório;nenhum
+317;3° Andar - Bio I;---;3;PQ;Laboratório;computadores,microondas,geladeira
+318;3° Andar - Bio Ii/Fisiologia;---;3;PQ;Laboratório;computadores,geladeira
+ALT;Auditório - Pq Tec;---;-1;PQ;Teórica;computadores,projetor
+ALT;Auditório - Talim;0;-1;TALIM;Teórica;computadores,projetor
+ALT;Lab. Inf. Anexo;6;-1;TALIM;Laboratório;computadores,projetor
+103;Sala Teórica;51;1;TALIM;Teórica;computadores,projetor
+215;Videoconferência - Máximo;3;2;TALIM;Teórica;computadores,tv
+ALT;Sala De Estudos Talim (Pós-Graduação);---;-1;TALIM;Teórica;computadores
