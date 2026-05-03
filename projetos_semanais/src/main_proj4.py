@@ -15,7 +15,6 @@ import os
 import time
 
 from construction import clarke_wright
-from objective import get_total_cost
 from parser import read_vrp_instance
 from sa import run_simulated_annealing
 from utils import salvar_solucao
