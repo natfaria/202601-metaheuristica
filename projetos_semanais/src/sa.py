@@ -565,6 +565,13 @@ def run_simulated_annealing(
         best_routes  = [r[:] for r in routes]
         best_demands = route_demands[:]
 
+        # ── Early stop: solução inicial já é ótima ────────────────────────
+        if problem.optimal_value is not None and best_feasible_cost <= problem.optimal_value:
+            result_sol = Solution(problem)
+            result_sol.routes        = best_routes
+            result_sol.route_demands = best_demands
+            return result_sol
+
     # ── Parâmetros do laço ───────────────────────────────────────────────────
     T: float          = T_initial
     markov_length: int = markov_factor * problem.dimension
@@ -643,6 +650,13 @@ def run_simulated_annealing(
                 best_feasible_cost = current_cost
                 best_routes  = [r[:] for r in routes]
                 best_demands = route_demands[:]
+
+                # ── Early stop: ótimo global encontrado ───────────────────
+                if problem.optimal_value is not None and best_feasible_cost <= problem.optimal_value:
+                    result_sol = Solution(problem)
+                    result_sol.routes        = best_routes
+                    result_sol.route_demands = best_demands
+                    return result_sol
 
         # ── Resfriamento geométrico ────────────────────────────────────────
         T *= cooling_rate

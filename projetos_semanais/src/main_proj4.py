@@ -19,7 +19,15 @@ from objective import get_total_cost
 from parser import read_vrp_instance
 from sa import run_simulated_annealing
 from utils import salvar_solucao
+from local_search import run_2opt, run_shift, run_swap, run_2opt_star
 
+def polimento_final(sol):
+    sol = run_2opt(sol)
+    sol = run_shift(sol)
+    sol = run_swap(sol)
+    sol = run_2opt_star(sol)
+    sol = run_2opt(sol)
+    return sol
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -107,6 +115,17 @@ def run_all_instances(folder_path: str) -> None:
 
                 custo_sa = sol_sa.total_cost
                 viavel   = sol_sa.is_feasible()
+
+                # Bypass do polimento final se o SA já atingiu o ótimo conhecido
+                if problem.optimal_value is not None and sol_sa.total_cost <= problem.optimal_value:
+                    sol_final = sol_sa
+                    # tempo_sa já captura o instante exato do early stop — não sobrescreve
+                else:
+                    sol_final = polimento_final(sol_sa)
+                    tempo_sa = time.time() - t_start
+
+                custo_sa = sol_final.total_cost
+                viavel = sol_final.is_feasible()
 
                 # Cálculo do Gap
                 otimo = problem.optimal_value

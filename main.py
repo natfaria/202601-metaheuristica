@@ -1,0 +1,189 @@
+"""
+Menu de Orquestração dos Projetos de CVRP.
+
+Permite selecionar interativamente qual projeto executar e em qual
+conjunto de instâncias.  Cada projeto é isolado em sua própria função
+``run_project_N``, mantendo o código modular e os módulos originais intactos.
+
+Uso
+---
+Execute a partir da raiz do workspace::
+
+    python main.py
+
+Estrutura esperada do workspace
+--------------------------------
+::
+
+    202601-Metaheuristica/
+    ├── main.py                   ← este arquivo
+    └── projetos_semanais/
+        ├── instances/
+        │   ├── A/  *.vrp
+        │   └── B/  *.vrp
+        ├── solutions/
+        └── src/
+            ├── main_proj3.py
+            ├── main_proj4.py
+            └── ...
+"""
+import os
+import sys
+
+# ── Configuração de paths ────────────────────────────────────────────────────
+_ROOT          = os.path.dirname(os.path.abspath(__file__))
+_PROJ_DIR      = os.path.join(_ROOT, "projetos_semanais")
+_SRC_DIR       = os.path.join(_PROJ_DIR, "src")
+_INSTANCES_DIR = os.path.join(_PROJ_DIR, "instances")
+
+# Adiciona src/ ao path para que os imports internos funcionem
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+# Os pipelines dos projetos usam caminhos relativos (ex.: "solutions/...")
+# portanto precisam que o CWD seja projetos_semanais/
+os.chdir(_PROJ_DIR)
+
+
+# ── Funções de projeto ───────────────────────────────────────────────────────
+
+def run_project_3(folder_path: str) -> None:
+    """
+    Executa o Projeto 3: Heurísticas Construtivas + Busca Local Determinística.
+
+    Pipeline Multi-Start Clarke & Wright (λ ∈ {0.6 … 1.4}) seguido de
+    2-Opt → Shift → Swap → 2-Opt* → 2-Opt para cada solução construída.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_proj3 import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+
+
+def run_project_4(folder_path: str) -> None:
+    """
+    Executa o Projeto 4: Simulated Annealing.
+
+    Solução inicial via Clarke & Wright clássico (λ = 1.0), refinada pelo
+    motor de SA com resfriamento geométrico e vizinhança estocástica.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_proj4 import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+
+
+def run_project_5(folder_path: str) -> None:
+    """
+    Placeholder para o Projeto 5: Algoritmos Genéticos.
+
+    Este projeto ainda não foi implementado.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp`` (ignorado).
+    """
+    print("\n[Projeto 5] Algoritmos Genéticos — Em desenvolvimento.")
+    print("Este projeto ainda não foi implementado.")
+
+
+# ── Seleção de pasta de instâncias ──────────────────────────────────────────
+
+def _ask_folder() -> str:
+    """
+    Exibe as subpastas disponíveis em ``instances/`` e solicita uma escolha.
+
+    O usuário pode selecionar uma pasta pelo número ou digitar um caminho
+    personalizado.
+
+    Returns
+    -------
+    str
+        Caminho absoluto para a pasta de instâncias escolhida.
+    """
+    if not os.path.isdir(_INSTANCES_DIR):
+        print(f"Aviso: pasta de instâncias não encontrada em {_INSTANCES_DIR}")
+        path = input("Informe o caminho completo para a pasta de instâncias: ").strip()
+        return path
+
+    subfolders = sorted(
+        d for d in os.listdir(_INSTANCES_DIR)
+        if os.path.isdir(os.path.join(_INSTANCES_DIR, d))
+    )
+
+    print("\nPastas de instâncias disponíveis:")
+    for idx, name in enumerate(subfolders, start=1):
+        print(f"  {idx:>2}. {name}")
+    print(f"   0. Digitar caminho manualmente")
+
+    while True:
+        raw = input("Escolha uma opção: ").strip()
+
+        if raw == "0":
+            path = input("Caminho para a pasta de instâncias: ").strip()
+            if os.path.isdir(path):
+                return path
+            print("  Caminho inválido. Tente novamente.")
+
+        elif raw.isdigit() and 1 <= int(raw) <= len(subfolders):
+            return os.path.join(_INSTANCES_DIR, subfolders[int(raw) - 1])
+
+        else:
+            print(f"  Opção inválida. Digite um número de 0 a {len(subfolders)}.")
+
+
+# ── Menu principal ───────────────────────────────────────────────────────────
+
+_MENU = """\
+
+╔══════════════════════════════════════════════════╗
+║       CVRP — Metaheurísticas (2026/1)            ║
+╠══════════════════════════════════════════════════╣
+║  1.  Projeto 3 — Heurísticas Construtivas        ║
+║                  + Busca Local Determinística    ║
+║  2.  Projeto 4 — Simulated Annealing             ║
+║  3.  Projeto 5 — Algoritmos Genéticos            ║
+║                  (placeholder)                   ║
+║  0.  Sair                                        ║
+╚══════════════════════════════════════════════════╝"""
+
+_HANDLERS = {
+    "1": run_project_3,
+    "2": run_project_4,
+    "3": run_project_5,
+}
+
+
+def main() -> None:
+    """Loop principal do menu de orquestração."""
+    while True:
+        print(_MENU)
+        choice = input("Escolha um projeto: ").strip()
+
+        if choice == "0":
+            print("Encerrando. Até logo!")
+            break
+
+        if choice not in _HANDLERS:
+            print(f"  Opção inválida. Digite 0, 1, 2 ou 3.")
+            continue
+
+        folder = _ask_folder()
+
+        try:
+            _HANDLERS[choice](folder)
+        except KeyboardInterrupt:
+            print("\n  Execução interrompida pelo usuário.")
+        except Exception as exc:
+            print(f"\n  Erro durante a execução: {exc}")
+
+
+if __name__ == "__main__":
+    main()
