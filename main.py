@@ -107,7 +107,7 @@ def run_project_final(folder_path: str) -> None:
     from projeto_final.src.main import main as run_projeto_final  # importação adiada para isolar contexto
     run_projeto_final()
     print("\n[Projeto Final] — Em desenvolvimento.")
-    print("Este projeto ainda não foi implementado.")
+    print("UNIFESP - Classroom Assignment Problem (CAP).")
 
 
 # ── Seleção de pasta de instâncias ──────────────────────────────────────────
@@ -175,7 +175,7 @@ _HANDLERS = {
     "1": run_project_3,
     "2": run_project_4,
     "3": run_project_5,
-    "11": run_project_final,  # Projeto Final ainda não implementado
+    "11": run_project_final,
 }
 
 
@@ -193,7 +193,7 @@ def main() -> None:
             print(f"  Opção inválida. Digite 0, 1, 2, 3 ou 11.")
             continue
         elif choice == "11":
-            print("\nCAP - Classroom Assignment Problem.")
+            print("\nCAP - Classroom Assignment Problem.\n\n")
             folder = None  # O Projeto Final não requer pasta de instâncias
         else:
             folder = _ask_folder()

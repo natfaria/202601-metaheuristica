@@ -572,7 +572,7 @@ def run_simulated_annealing(
     solution: Solution,
     T_initial: Optional[float] = None,
     T_final: float = 0.1,
-    cooling_rate: float = 0.997,
+    cooling_rate: float = 0.996,
     alpha: float = 100.0,
     beta: float = 1000.0,
     markov_factor: int = 10,
@@ -587,10 +587,11 @@ def run_simulated_annealing(
 
         T ← T × cooling_rate
 
-    O comprimento da cadeia de Markov (loop interno) é proporcional à
-    dimensão do problema::
+    O comprimento da cadeia de Markov (loop interno) escala com a dimensão
+    do problema elevada a 1.5, garantindo exploração suficiente em instâncias
+    grandes::
 
-        markov_length = markov_factor × problem.dimension
+        markov_length = markov_factor × problem.dimension ** 1.5
 
     Função objetivo penalizada
     --------------------------
@@ -646,7 +647,8 @@ def run_simulated_annealing(
         o uso de veículos extras.  Por omissão ``1000.0``.
     markov_factor : int, optional
         Multiplicador para o comprimento da cadeia de Markov.
-        Por omissão ``10``.
+        ``markov_length = markov_factor × dimension ** 1.5``.
+        Por omissão ``50``.
     seed : int, optional
         Semente para o gerador de números aleatórios (reprodutibilidade).
 
@@ -677,7 +679,7 @@ def run_simulated_annealing(
 
     # ── Temperatura inicial auto-calculada ───────────────────────────────────
     if T_initial is None:
-        T_initial = max(1.0, current_cost * 0.20)
+        T_initial = max(1.0, current_cost * 0.10)
 
     # ── Melhor solução viável vista até agora ────────────────────────────────
     best_feasible_cost: float = float("inf")
@@ -698,7 +700,7 @@ def run_simulated_annealing(
 
     # ── Parâmetros do laço ───────────────────────────────────────────────────
     T: float           = T_initial
-    markov_length: int = markov_factor * problem.dimension
+    markov_length: int = int(markov_factor * (problem.dimension ** 1.5))
 
     # ── Laço principal (cadeia de Markov por nível de temperatura) ───────────
     while T > T_final:
@@ -808,11 +810,12 @@ _MOVE_2OPT      = 2
 _MOVE_OR_OPT    = 3
 _MOVE_2OPT_STAR = 4
 
-# Pesos: SHIFT 25 %, SWAP 25 %, 2-OPT 20 %, OR-OPT 15 %, 2-OPT* 15 %
+# Pesos: 2-OPT 40 %, SHIFT 30 %, SWAP 15 %, 2-OPT* 10 %, OR-OPT 5 %
+# (20 slots totais: 8 + 6 + 3 + 2 + 1)
 _MOVE_WEIGHTS: List[int] = (
-    [_MOVE_SHIFT]       * 5
-    + [_MOVE_SWAP]      * 5
-    + [_MOVE_2OPT]      * 4
-    + [_MOVE_OR_OPT]    * 3
-    + [_MOVE_2OPT_STAR] * 3
+    [_MOVE_2OPT]        * 8
+    + [_MOVE_SHIFT]     * 6
+    + [_MOVE_SWAP]      * 3
+    + [_MOVE_2OPT_STAR] * 2
+    + [_MOVE_OR_OPT]    * 1
 )
