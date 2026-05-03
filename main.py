@@ -81,17 +81,17 @@ def run_project_4(folder_path: str) -> None:
 
 def run_project_5(folder_path: str) -> None:
     """
-    Placeholder para o Projeto 5: Algoritmos Genéticos.
-
-    Este projeto ainda não foi implementado.
+    Executa o Projeto 5: Algoritmos Genéticos.
 
     Parameters
     ----------
     folder_path : str
-        Caminho absoluto para a pasta de instâncias ``.vrp`` (ignorado).
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    print("\n[Projeto 5] Algoritmos Genéticos — Em desenvolvimento.")
-    print("Este projeto ainda não foi implementado.")
+    from main_proj5 import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+    
+
 
 def run_project_final(folder_path: str) -> None:
     """
@@ -165,7 +165,6 @@ _MENU = """\
 ║  1.  Heurísticas Construtivas + Busca Local      ║
 ║  2.  SA - Simulated Annealing                    ║
 ║  3.  GA - Algoritmos Genéticos                   ║
-║                  (placeholder)                   ║
 ║                                                  ║
 ║  11. Projeto Final                               ║
 ║  0.  Sair                                        ║
