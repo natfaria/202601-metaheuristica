@@ -93,6 +93,22 @@ def run_project_5(folder_path: str) -> None:
     print("\n[Projeto 5] Algoritmos Genéticos — Em desenvolvimento.")
     print("Este projeto ainda não foi implementado.")
 
+def run_project_final(folder_path: str) -> None:
+    """
+    Placeholder para o Projeto Final.
+
+    Este projeto ainda não foi implementado.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp`` (ignorado).
+    """
+    from projeto_final.src.main import main as run_projeto_final  # importação adiada para isolar contexto
+    run_projeto_final()
+    print("\n[Projeto Final] — Em desenvolvimento.")
+    print("Este projeto ainda não foi implementado.")
+
 
 # ── Seleção de pasta de instâncias ──────────────────────────────────────────
 
@@ -146,11 +162,12 @@ _MENU = """\
 ╔══════════════════════════════════════════════════╗
 ║       CVRP — Metaheurísticas (2026/1)            ║
 ╠══════════════════════════════════════════════════╣
-║  1.  Projeto 3 — Heurísticas Construtivas        ║
-║                  + Busca Local Determinística    ║
-║  2.  Projeto 4 — Simulated Annealing             ║
-║  3.  Projeto 5 — Algoritmos Genéticos            ║
+║  1.  Heurísticas Construtivas + Busca Local      ║
+║  2.  SA - Simulated Annealing                    ║
+║  3.  GA - Algoritmos Genéticos                   ║
 ║                  (placeholder)                   ║
+║                                                  ║
+║  11. Projeto Final                               ║
 ║  0.  Sair                                        ║
 ╚══════════════════════════════════════════════════╝"""
 
@@ -158,6 +175,7 @@ _HANDLERS = {
     "1": run_project_3,
     "2": run_project_4,
     "3": run_project_5,
+    "11": run_project_final,  # Projeto Final ainda não implementado
 }
 
 
@@ -172,10 +190,13 @@ def main() -> None:
             break
 
         if choice not in _HANDLERS:
-            print(f"  Opção inválida. Digite 0, 1, 2 ou 3.")
+            print(f"  Opção inválida. Digite 0, 1, 2, 3 ou 11.")
             continue
-
-        folder = _ask_folder()
+        elif choice == "11":
+            print("\nCAP - Classroom Assignment Problem.")
+            folder = None  # O Projeto Final não requer pasta de instâncias
+        else:
+            folder = _ask_folder()
 
         try:
             _HANDLERS[choice](folder)
