@@ -1,0 +1,669 @@
+"""
+Motor de Simulated Annealing (SA) para o CVRP.
+
+Implementa vizinhança estocástica O(1) com avaliação de delta baseada
+exclusivamente nas arestas modificadas, função objetivo com penalidade
+para permitir exploração infeasível e esquema de resfriamento geométrico
+com cadeia de Markov proporcional à dimensão do problema.
+
+Moves implementados
+-------------------
+* ``random_shift``    — move um cliente entre rotas (inter-rota).
+* ``random_swap``     — troca dois clientes entre rotas (inter-rota).
+* ``random_2opt``     — inverte um segmento dentro de uma rota (intra-rota).
+* ``random_2opt_star``— troca sufixos entre duas rotas (inter-rota).
+
+Função objetivo penalizada
+--------------------------
+``f(s) = Custo_Total + α · Σ max(0, demand_r - Q) + β · max(0, |rotas| - k)``
+
+Onde ``k`` é o número máximo de veículos (extraído de ``problem.min_vehicles``).
+"""
+from __future__ import annotations
+
+import math
+import random
+from typing import List, Optional, Tuple
+
+from objective import get_total_cost
+from parser import ProblemInstance
+from solution import Solution
+
+# ---------------------------------------------------------------------------
+# Tipos auxiliares
+# ---------------------------------------------------------------------------
+Routes = List[List[int]]   # lista de rotas; cada rota é lista de índices de clientes
+Demands = List[int]        # demanda acumulada por rota, na mesma ordem de Routes
+
+
+# ---------------------------------------------------------------------------
+# Utilitários de penalidade
+# ---------------------------------------------------------------------------
+
+def _compute_overload(route_demands: Demands, capacity: int) -> int:
+    """Retorna a soma total de capacidade extrapolada em todas as rotas."""
+    return sum(max(0, d - capacity) for d in route_demands)
+
+
+def _compute_extra_vehicles(n_routes: int, k: int) -> int:
+    """Retorna o número de veículos além do limite ``k``."""
+    return max(0, n_routes - k)
+
+
+# ---------------------------------------------------------------------------
+# Move 1 – random_shift (inter-rota)
+# ---------------------------------------------------------------------------
+
+def _delta_shift(
+    routes: Routes,
+    route_demands: Demands,
+    problem: ProblemInstance,
+    k: int,
+    alpha: float,
+    beta: float,
+) -> Optional[Tuple[float, int, int, int, int]]:
+    """
+    Amostra aleatoriamente um movimento Shift e calcula seu delta penalizado.
+
+    Remove um cliente ``c`` da posição ``i`` da rota ``r1`` e o insere na
+    posição ``j`` da rota ``r2 ≠ r1``.  O custo é avaliado em O(1)
+    considerando apenas as arestas que mudam.
+
+    Parameters
+    ----------
+    routes : Routes
+        Estado atual das rotas (não modificado).
+    route_demands : Demands
+        Demandas acumuladas por rota (não modificado).
+    problem : ProblemInstance
+        Instância do problema.
+    k : int
+        Número máximo de veículos permitido (usado na penalidade ``β``).
+    alpha : float
+        Coeficiente de penalidade por excesso de capacidade.
+    beta : float
+        Coeficiente de penalidade por excesso de veículos.
+
+    Returns
+    -------
+    Tuple[float, int, int, int, int]
+        ``(delta_total, r1_idx, i, r2_idx, j)`` ou ``None`` se o move
+        não for aplicável (menos de 2 rotas).
+    """
+    n_routes = len(routes)
+    if n_routes < 2:
+        return None
+
+    r1_idx = random.randrange(n_routes)
+    route1 = routes[r1_idx]
+    n1 = len(route1)
+    if n1 == 0:
+        return None
+
+    # Rota de destino diferente da origem
+    r2_idx = random.randrange(n_routes - 1)
+    if r2_idx >= r1_idx:
+        r2_idx += 1
+
+    route2 = routes[r2_idx]
+    n2 = len(route2)
+
+    dist = problem.dist_matrix
+    cap = problem.capacity
+
+    i = random.randrange(n1)
+    j = random.randrange(n2 + 1)  # posição de inserção em route2
+
+    c = route1[i]
+    prev_c = route1[i - 1] if i > 0 else 0
+    next_c = route1[i + 1] if i < n1 - 1 else 0
+
+    # ── Delta de custo: remoção de c de route1 ──────────────────────────────
+    if n1 == 1:
+        # Rota fica vazia: remove os dois arcos depósito↔c
+        delta_cost_remove = -(dist[0][c] + dist[c][0])
+    else:
+        # Remove arcos (prev→c) e (c→next); adiciona (prev→next)
+        delta_cost_remove = dist[prev_c][next_c] - dist[prev_c][c] - dist[c][next_c]
+
+    # ── Delta de custo: inserção de c em route2 na posição j ────────────────
+    before_j = route2[j - 1] if j > 0 else 0
+    after_j  = route2[j]     if j < n2 else 0
+    delta_cost_insert = dist[before_j][c] + dist[c][after_j] - dist[before_j][after_j]
+
+    delta_cost = delta_cost_remove + delta_cost_insert
+
+    # ── Delta de penalidade de capacidade ──────────────────────────────────
+    d_c = problem.demands[c]
+    old_ol_r1 = max(0, route_demands[r1_idx] - cap)
+    new_ol_r1 = max(0, route_demands[r1_idx] - d_c - cap)
+    old_ol_r2 = max(0, route_demands[r2_idx] - cap)
+    new_ol_r2 = max(0, route_demands[r2_idx] + d_c - cap)
+    delta_overload = (new_ol_r1 - old_ol_r1) + (new_ol_r2 - old_ol_r2)
+
+    # ── Delta de penalidade de veículos (rota fica vazia se n1 == 1) ────────
+    new_n_routes = n_routes - 1 if n1 == 1 else n_routes
+    delta_extra = (
+        _compute_extra_vehicles(new_n_routes, k)
+        - _compute_extra_vehicles(n_routes, k)
+    )
+
+    delta_total = delta_cost + alpha * delta_overload + beta * delta_extra
+    return delta_total, r1_idx, i, r2_idx, j
+
+
+def _apply_shift(
+    routes: Routes,
+    route_demands: Demands,
+    demands: List[int],
+    r1_idx: int,
+    i: int,
+    r2_idx: int,
+    j: int,
+) -> None:
+    """
+    Aplica o movimento Shift in-place e remove a rota de origem se ficar vazia.
+
+    A inserção em ``r2`` ocorre antes da eventual remoção de ``r1`` para que
+    os índices permaneçam válidos independentemente da ordenação relativa de
+    ``r1_idx`` e ``r2_idx``.
+    """
+    c   = routes[r1_idx][i]
+    d_c = demands[c]
+
+    # Remove c de route1
+    del routes[r1_idx][i]
+    route_demands[r1_idx] -= d_c
+
+    # Insere c em route2 (índice ainda válido antes do pop)
+    routes[r2_idx].insert(j, c)
+    route_demands[r2_idx] += d_c
+
+    # Remove route1 se ficou vazia
+    if not routes[r1_idx]:
+        routes.pop(r1_idx)
+        route_demands.pop(r1_idx)
+
+
+# ---------------------------------------------------------------------------
+# Move 2 – random_swap (inter-rota)
+# ---------------------------------------------------------------------------
+
+def _delta_swap(
+    routes: Routes,
+    route_demands: Demands,
+    problem: ProblemInstance,
+    k: int,
+    alpha: float,
+    beta: float,
+) -> Optional[Tuple[float, int, int, int, int]]:
+    """
+    Amostra aleatoriamente um movimento Swap e calcula seu delta penalizado.
+
+    Troca o cliente ``c1`` (posição ``i`` em ``r1``) com o cliente ``c2``
+    (posição ``j`` em ``r2 ≠ r1``).  Delta de custo em O(1) via comparação
+    de arestas.  O número de rotas não muda.
+
+    Returns
+    -------
+    Tuple[float, int, int, int, int]
+        ``(delta_total, r1_idx, i, r2_idx, j)`` ou ``None`` se não aplicável.
+    """
+    n_routes = len(routes)
+    if n_routes < 2:
+        return None
+
+    r1_idx = random.randrange(n_routes)
+    route1 = routes[r1_idx]
+    n1 = len(route1)
+    if n1 == 0:
+        return None
+
+    r2_idx = random.randrange(n_routes - 1)
+    if r2_idx >= r1_idx:
+        r2_idx += 1
+
+    route2 = routes[r2_idx]
+    n2 = len(route2)
+    if n2 == 0:
+        return None
+
+    dist = problem.dist_matrix
+    cap  = problem.capacity
+
+    i = random.randrange(n1)
+    j = random.randrange(n2)
+
+    c1 = route1[i]
+    c2 = route2[j]
+
+    prev1 = route1[i - 1] if i > 0       else 0
+    next1 = route1[i + 1] if i < n1 - 1  else 0
+    prev2 = route2[j - 1] if j > 0       else 0
+    next2 = route2[j + 1] if j < n2 - 1  else 0
+
+    # ── Delta de custo ───────────────────────────────────────────────────────
+    # route1: substituir c1 por c2
+    delta_r1 = (
+        dist[prev1][c2] + dist[c2][next1]
+        - dist[prev1][c1] - dist[c1][next1]
+    )
+    # route2: substituir c2 por c1
+    delta_r2 = (
+        dist[prev2][c1] + dist[c1][next2]
+        - dist[prev2][c2] - dist[c2][next2]
+    )
+    delta_cost = delta_r1 + delta_r2
+
+    # ── Delta de penalidade de capacidade ──────────────────────────────────
+    d_c1, d_c2 = problem.demands[c1], problem.demands[c2]
+    new_d_r1 = route_demands[r1_idx] - d_c1 + d_c2
+    new_d_r2 = route_demands[r2_idx] - d_c2 + d_c1
+    old_ol = max(0, route_demands[r1_idx] - cap) + max(0, route_demands[r2_idx] - cap)
+    new_ol = max(0, new_d_r1 - cap) + max(0, new_d_r2 - cap)
+    delta_overload = new_ol - old_ol
+
+    # Swap não altera contagem de rotas
+    delta_total = delta_cost + alpha * delta_overload
+    return delta_total, r1_idx, i, r2_idx, j
+
+
+def _apply_swap(
+    routes: Routes,
+    route_demands: Demands,
+    demands: List[int],
+    r1_idx: int,
+    i: int,
+    r2_idx: int,
+    j: int,
+) -> None:
+    """Aplica o movimento Swap in-place."""
+    c1 = routes[r1_idx][i]
+    c2 = routes[r2_idx][j]
+    routes[r1_idx][i] = c2
+    routes[r2_idx][j] = c1
+    route_demands[r1_idx] += demands[c2] - demands[c1]
+    route_demands[r2_idx] += demands[c1] - demands[c2]
+
+
+# ---------------------------------------------------------------------------
+# Move 3 – random_2opt (intra-rota)
+# ---------------------------------------------------------------------------
+
+def _delta_2opt(
+    routes: Routes,
+    problem: ProblemInstance,
+) -> Optional[Tuple[float, int, int, int]]:
+    """
+    Amostra um movimento 2-Opt intra-rota e calcula seu delta em O(1).
+
+    Inverte o segmento ``route[i:j+1]``.  Apenas os arcos
+    ``(prev_i → route[i])`` e ``(route[j] → next_j)`` mudam.
+
+    O movimento não afeta demandas nem contagem de rotas, portanto não há
+    delta de penalidade.
+
+    Returns
+    -------
+    Tuple[float, int, int, int]
+        ``(delta_cost, r_idx, i, j)`` ou ``None`` se nenhuma rota tiver
+        pelo menos 2 clientes.
+    """
+    # Filtra rotas com pelo menos 2 clientes
+    eligible: List[int] = [idx for idx, r in enumerate(routes) if len(r) >= 2]
+    if not eligible:
+        return None
+
+    r_idx = random.choice(eligible)
+    route = routes[r_idx]
+    n = len(route)
+    dist = problem.dist_matrix
+
+    i = random.randrange(n - 1)
+    j = random.randrange(i + 1, n)
+
+    a = route[i - 1] if i > 0      else 0
+    b = route[i]
+    c = route[j]
+    d = route[j + 1] if j + 1 < n  else 0
+
+    # Antes: dist[a→b] + dist[c→d]
+    # Depois: dist[a→c] + dist[b→d]  (segmento i..j invertido)
+    delta_cost = (dist[a][c] + dist[b][d]) - (dist[a][b] + dist[c][d])
+    return float(delta_cost), r_idx, i, j
+
+
+def _apply_2opt(routes: Routes, r_idx: int, i: int, j: int) -> None:
+    """Aplica o movimento 2-Opt in-place revertendo o segmento ``[i:j+1]``."""
+    route = routes[r_idx]
+    routes[r_idx] = route[:i] + route[i:j + 1][::-1] + route[j + 1:]
+
+
+# ---------------------------------------------------------------------------
+# Move 4 – random_2opt_star (inter-rota)
+# ---------------------------------------------------------------------------
+
+def _delta_2opt_star(
+    routes: Routes,
+    route_demands: Demands,
+    problem: ProblemInstance,
+    k: int,
+    alpha: float,
+    beta: float,
+) -> Optional[Tuple[float, int, int, int, int, int, int]]:
+    """
+    Amostra um movimento 2-Opt* inter-rota e calcula seu delta penalizado.
+
+    Troca os sufixos de dois cortes escolhidos aleatoriamente::
+
+        new_r1 = route1[:cut_i+1] + route2[cut_j+1:]
+        new_r2 = route2[:cut_j+1] + route1[cut_i+1:]
+
+    O delta de custo é O(1) via arestas de junção.  O delta de overload
+    requer o cálculo das demandas dos sufixos (O(sufixo)), mas é necessário
+    para avaliar a penalidade com exatidão.
+
+    Returns
+    -------
+    Tuple[float, int, int, int, int, int, int]
+        ``(delta_total, r1_idx, cut_i, r2_idx, cut_j, suf_dem1, suf_dem2)``
+        ou ``None`` se não aplicável.
+    """
+    n_routes = len(routes)
+    if n_routes < 2:
+        return None
+
+    r1_idx = random.randrange(n_routes)
+    route1 = routes[r1_idx]
+    n1 = len(route1)
+    if n1 == 0:
+        return None
+
+    r2_idx = random.randrange(n_routes - 1)
+    if r2_idx >= r1_idx:
+        r2_idx += 1
+
+    route2 = routes[r2_idx]
+    n2 = len(route2)
+    if n2 == 0:
+        return None
+
+    dist = problem.dist_matrix
+    cap  = problem.capacity
+
+    cut_i = random.randrange(n1)
+    cut_j = random.randrange(n2)
+
+    a = route1[cut_i]
+    b = route1[cut_i + 1] if cut_i + 1 < n1 else 0
+    c = route2[cut_j]
+    d = route2[cut_j + 1] if cut_j + 1 < n2 else 0
+
+    # ── Delta de custo O(1) ─────────────────────────────────────────────────
+    # Antes: dist[a→b] + dist[c→d]
+    # Depois: dist[a→d] + dist[c→b]
+    delta_cost = (dist[a][d] + dist[c][b]) - (dist[a][b] + dist[c][d])
+
+    # ── Demanda dos sufixos (necessária para delta de overload) ─────────────
+    suf_dem1 = sum(problem.demands[v] for v in route1[cut_i + 1:])
+    suf_dem2 = sum(problem.demands[v] for v in route2[cut_j + 1:])
+
+    new_d_r1 = route_demands[r1_idx] - suf_dem1 + suf_dem2
+    new_d_r2 = route_demands[r2_idx] - suf_dem2 + suf_dem1
+    old_ol = max(0, route_demands[r1_idx] - cap) + max(0, route_demands[r2_idx] - cap)
+    new_ol = max(0, new_d_r1 - cap) + max(0, new_d_r2 - cap)
+    delta_overload = new_ol - old_ol
+
+    # 2-Opt* nunca esvazia rotas (prefixos têm pelo menos 1 elemento)
+    delta_total = delta_cost + alpha * delta_overload
+    return delta_total, r1_idx, cut_i, r2_idx, cut_j, suf_dem1, suf_dem2
+
+
+def _apply_2opt_star(
+    routes: Routes,
+    route_demands: Demands,
+    r1_idx: int,
+    cut_i: int,
+    r2_idx: int,
+    cut_j: int,
+    suf_dem1: int,
+    suf_dem2: int,
+) -> None:
+    """Aplica o movimento 2-Opt* in-place trocando os sufixos das rotas."""
+    route1 = routes[r1_idx]
+    route2 = routes[r2_idx]
+
+    routes[r1_idx] = route1[:cut_i + 1] + route2[cut_j + 1:]
+    routes[r2_idx] = route2[:cut_j + 1] + route1[cut_i + 1:]
+
+    route_demands[r1_idx] += suf_dem2 - suf_dem1
+    route_demands[r2_idx] += suf_dem1 - suf_dem2
+
+
+# ---------------------------------------------------------------------------
+# Motor principal do SA
+# ---------------------------------------------------------------------------
+
+def run_simulated_annealing(
+    solution: Solution,
+    T_initial: Optional[float] = None,
+    T_final: float = 0.1,
+    cooling_rate: float = 0.995,
+    alpha: float = 100.0,
+    beta: float = 1000.0,
+    markov_factor: int = 10,
+    seed: Optional[int] = None,
+) -> Solution:
+    """
+    Executa o Simulated Annealing para o CVRP a partir de uma solução inicial.
+
+    Esquema de resfriamento geométrico
+    -----------------------------------
+    A temperatura decresce após cada cadeia de Markov completa::
+
+        T ← T × cooling_rate
+
+    O comprimento da cadeia de Markov (loop interno) é proporcional à
+    dimensão do problema::
+
+        markov_length = markov_factor × problem.dimension
+
+    Função objetivo penalizada
+    --------------------------
+    Para permitir escapar de ótimos locais via exploração infeasível::
+
+        f(s) = Custo_Total
+               + α · Σ_r max(0, demand_r − Q)
+               + β · max(0, |rotas| − k)
+
+    Critério de aceitação de Metropolis
+    ------------------------------------
+    Um movimento com variação ``Δ`` é aceito se:
+
+    * ``Δ ≤ 0``  (melhoria ou neutro), ou
+    * com probabilidade ``exp(−Δ / T)``  (piora).
+
+    Rastreamento da melhor solução viável
+    --------------------------------------
+    A melhor solução **viável** encontrada durante toda a busca é guardada
+    e retornada.  Se nenhuma solução viável for encontrada (raro, pois a
+    solução inicial de C&W é sempre viável), retorna o estado corrente.
+
+    Performance
+    -----------
+    * Evita ``copy.deepcopy`` no laço interno: copia rotas com
+      ``[r[:] for r in routes]`` apenas ao salvar a melhor solução.
+    * Deltas de custo, overload e veículos são mantidos incrementalmente
+      (aritmética inteira exata, sem deriva).
+    * Movimentos inaplicáveis (ex.: 2-Opt em rota com 1 cliente) retornam
+      ``None`` e a iteração é simplesmente descartada.
+
+    Parameters
+    ----------
+    solution : Solution
+        Solução inicial (tipicamente produzida por Clarke & Wright).
+        **Não é modificada**; o SA trabalha sobre uma cópia interna.
+    T_initial : float, optional
+        Temperatura inicial.  Se ``None``, é calculada automaticamente como
+        ``10 % do custo da solução inicial`` (heurística de escala).
+    T_final : float, optional
+        Temperatura de parada.  Por omissão ``0.1``.
+    cooling_rate : float, optional
+        Taxa de resfriamento geométrico ``0 < cooling_rate < 1``.
+        Por omissão ``0.995``.
+    alpha : float, optional
+        Coeficiente de penalidade por unidade de excesso de capacidade.
+        Deve ser da ordem de ``T_initial`` para que violações unitárias
+        sejam aceitas com ~30 % de probabilidade no início do resfriamento.
+        Por omissão ``100.0``.
+    beta : float, optional
+        Coeficiente de penalidade por veículo além de ``k``.
+        Deve ser muito maior que ``alpha`` para praticamente proibir
+        o uso de veículos extras.  Por omissão ``1000.0``.
+    markov_factor : int, optional
+        Multiplicador para o comprimento da cadeia de Markov.
+        Por omissão ``10``.
+    seed : int, optional
+        Semente para o gerador de números aleatórios (reprodutibilidade).
+
+    Returns
+    -------
+    Solution
+        Melhor solução viável encontrada durante a busca.  Se nenhuma
+        solução viável for atingida, retorna o estado corrente (infeasível).
+    """
+    if seed is not None:
+        random.seed(seed)
+
+    problem = solution.problem
+    k: int = (
+        problem.min_vehicles
+        if problem.min_vehicles is not None
+        else len(solution.routes)
+    )
+
+    # ── Cópia de trabalho (não modifica a solução original) ─────────────────
+    routes: Routes   = [r[:] for r in solution.routes]
+    route_demands: Demands = solution.route_demands[:]
+
+    # ── Estado incremental (todos inteiros → sem deriva) ─────────────────────
+    current_cost:     int = get_total_cost(routes, problem)
+    current_overload: int = _compute_overload(route_demands, problem.capacity)
+    current_extra:    int = _compute_extra_vehicles(len(routes), k)
+
+    # ── Temperatura inicial auto-calculada ───────────────────────────────────
+    if T_initial is None:
+        T_initial = max(1.0, current_cost * 0.10)
+
+    # ── Melhor solução viável vista até agora ────────────────────────────────
+    best_feasible_cost: float = float("inf")
+    best_routes:   Optional[Routes]  = None
+    best_demands:  Optional[Demands] = None
+
+    if current_overload == 0 and current_extra == 0:
+        best_feasible_cost = current_cost
+        best_routes  = [r[:] for r in routes]
+        best_demands = route_demands[:]
+
+    # ── Parâmetros do laço ───────────────────────────────────────────────────
+    T: float          = T_initial
+    markov_length: int = markov_factor * problem.dimension
+
+    # ── Laço principal (cadeia de Markov por nível de temperatura) ───────────
+    while T > T_final:
+        for _ in range(markov_length):
+
+            move_id = random.randrange(4)
+
+            # ── Avaliação do delta ─────────────────────────────────────────
+            if move_id == _MOVE_SHIFT:
+                result = _delta_shift(
+                    routes, route_demands, problem, k, alpha, beta
+                )
+                if result is None:
+                    continue
+                delta_total, r1_idx, i, r2_idx, j = result
+
+            elif move_id == _MOVE_SWAP:
+                result = _delta_swap(
+                    routes, route_demands, problem, k, alpha, beta
+                )
+                if result is None:
+                    continue
+                delta_total, r1_idx, i, r2_idx, j = result
+
+            elif move_id == _MOVE_2OPT:
+                result = _delta_2opt(routes, problem)
+                if result is None:
+                    continue
+                delta_total, r_idx, i, j = result
+
+            else:  # _MOVE_2OPT_STAR
+                result = _delta_2opt_star(
+                    routes, route_demands, problem, k, alpha, beta
+                )
+                if result is None:
+                    continue
+                delta_total, r1_idx, cut_i, r2_idx, cut_j, suf_dem1, suf_dem2 = result
+
+            # ── Critério de Metropolis ────────────────────────────────────
+            if delta_total > 0.0:
+                prob = math.exp(-delta_total / T)
+                if random.random() >= prob:
+                    continue  # rejeita
+
+            # ── Aplicação do movimento in-place ───────────────────────────
+            if move_id == _MOVE_SHIFT:
+                # Recalcula incrementos de custo/overload/extra exatos
+                _apply_shift(routes, route_demands, problem.demands, r1_idx, i, r2_idx, j)
+            elif move_id == _MOVE_SWAP:
+                _apply_swap(routes, route_demands, problem.demands, r1_idx, i, r2_idx, j)
+            elif move_id == _MOVE_2OPT:
+                _apply_2opt(routes, r_idx, i, j)
+            else:
+                _apply_2opt_star(
+                    routes, route_demands,
+                    r1_idx, cut_i, r2_idx, cut_j, suf_dem1, suf_dem2,
+                )
+
+            # ── Atualização incremental do estado ─────────────────────────
+            # Para shift: recalcula o custo exato após remoção/inserção
+            # (delta_total já incorpora custo + penalidade, mas precisamos
+            # dos componentes separados para rastrear feasibility)
+            current_cost     = get_total_cost(routes, problem)
+            current_overload = _compute_overload(route_demands, problem.capacity)
+            current_extra    = _compute_extra_vehicles(len(routes), k)
+
+            # ── Rastreamento da melhor solução viável ─────────────────────
+            if (
+                current_overload == 0
+                and current_extra == 0
+                and current_cost < best_feasible_cost
+            ):
+                best_feasible_cost = current_cost
+                best_routes  = [r[:] for r in routes]
+                best_demands = route_demands[:]
+
+        # ── Resfriamento geométrico ────────────────────────────────────────
+        T *= cooling_rate
+
+    # ── Construção da solução de retorno ─────────────────────────────────────
+    result_sol = Solution(problem)
+    if best_routes is not None:
+        result_sol.routes        = best_routes
+        result_sol.route_demands = best_demands
+    else:
+        # Fallback: retorna estado atual (infeasível)
+        result_sol.routes        = [r[:] for r in routes]
+        result_sol.route_demands = route_demands[:]
+
+    return result_sol
+
+
+# ---------------------------------------------------------------------------
+# Constantes internas para o seletor de movimentos
+# ---------------------------------------------------------------------------
+_MOVE_SHIFT     = 0
+_MOVE_SWAP      = 1
+_MOVE_2OPT      = 2
+_MOVE_2OPT_STAR = 3

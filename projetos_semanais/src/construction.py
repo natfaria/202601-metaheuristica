@@ -276,6 +276,13 @@ def multi_start_clarke_wright(
 
     return best_solution, best_lambda, time_to_best
 
-feasible()}")
+
+if __name__ == "__main__":
+    import os
+    test_path = "instances/A/A-n32-k5.vrp"
+    if os.path.exists(test_path):
+        problem = read_vrp_instance(test_path)
+        sol = clarke_wright(problem)
+        print(f"Instância: {problem.name}  |  Rotas: {len(sol.routes)}  |  Viável: {sol.is_feasible()}")
     else:
         print("Instância não encontrada.")
