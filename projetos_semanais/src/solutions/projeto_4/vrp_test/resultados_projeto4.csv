@@ -1,5 +1,0 @@
-Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Otimo;Gap
-A-n32-k5.vrp;32;100;842;828;1.257;True;784;5.6%
-A-n33-k5.vrp;33;100;716;661;0.890;True;661;0.0%
-A-n33-k6.vrp;33;100;774;743;1.263;True;742;0.1%
-A-n34-k5.vrp;34;100;809;778;0.767;True;778;0.0%

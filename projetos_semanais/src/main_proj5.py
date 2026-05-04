@@ -71,12 +71,12 @@ def run_all_instances(folder_path: str) -> None:
 
         # ── Cabeçalhos ───────────────────────────────────────────────────────
         csv_file.write(
-            "Instancia;Dim;Cap;Custo_Inicial;Custo_GA;Tempo;Viavel;Otimo;Gap\n"
+            "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap\n"
         )
 
         cabecalho = (
             f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-            f"{'Inicial':<7} | {'GA':<7} | {'Tempo(s)':<8} | "
+            f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
             f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
         )
         sep = "-" * len(cabecalho)
@@ -91,13 +91,11 @@ def run_all_instances(folder_path: str) -> None:
         print("=" * len(cabecalho))
         print(cabecalho)
         print(sep)
-
+         
         # ── Loop por instância ───────────────────────────────────────────────
         for filepath in arquivos:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
-
-            print(f" -> Processando {nome_arquivo}...", end="\r")
 
             try:
                 problem = read_vrp_instance(filepath)
@@ -106,10 +104,31 @@ def run_all_instances(folder_path: str) -> None:
                 sol_inicial   = clarke_wright(problem)
                 custo_inicial = sol_inicial.total_cost
 
-                # Algoritmo Genético
+                # Algoritmo Genético (semeia a população com a solução C&W)
                 t_start  = time.time()
-                # O GA geralmente inicializa sua própria população, mas recebe o problem
-                sol_ga   = run_genetic_algorithm(problem) 
+                
+                N = problem.dimension - 1
+                # Tempo limite dinâmico: escala quadrática com N.
+                # Fórmula: T = max(10, N² / 80)
+                # N=32 → ~13s | N=45 → ~25s | N=65 → ~53s | N=80 → 80s
+                dyn_time_limit   = max(10.0, (N * N) / 80.0)
+                dyn_pop_size     = min(250, int(3.0 * N))
+                # Gerações ilimitadas: o tempo (max_time) é o único critério de parada.
+                # Evita que o GA termine cedo por contador de gerações antes de esgotar o budget.
+                dyn_generations  = 999_999
+                dyn_stagnation   = int(3 * N)
+                print(f" -> {nome_arquivo}: N={N}, limite={dyn_time_limit:.0f}s ...", end="\r")
+                
+                sol_ga, _, _, restarts   = run_genetic_algorithm(
+                    problem, 
+                    sol_inicial=sol_inicial, 
+                    pop_size=dyn_pop_size, 
+                    generations=dyn_generations,
+                    mutation_rate=0.12,  
+                    stagnation_limit=dyn_stagnation,
+                    tournament_size=2,
+                    max_time=dyn_time_limit,
+                )
                 tempo_ga = time.time() - t_start
 
                 custo_ga = sol_ga.total_cost
@@ -146,7 +165,7 @@ def run_all_instances(folder_path: str) -> None:
                 # CSV
                 csv_file.write(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{custo_inicial};{custo_ga};"
+                    f"{custo_inicial};{restarts};{custo_ga};"
                     f"{tempo_ga:.3f};{viavel};{otimo_str};{gap_str}\n"
                 )
 
@@ -154,7 +173,7 @@ def run_all_instances(folder_path: str) -> None:
                 v_status = "Y" if viavel else "N"
                 linha = (
                     f"{nome_arquivo:<15} | {problem.dimension:<3} | "
-                    f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_ga:<7} | "
+                    f"{problem.capacity:<4} | {custo_inicial:<7} | {restarts:<8} | {custo_ga:<7} | "
                     f"{tempo_ga:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
                 )
                 print(linha)

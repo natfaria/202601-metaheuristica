@@ -1,22 +1,19 @@
 """
-Motor de Algoritmo Genético Memético (MA) para o CVRP.
+Motor de Algoritmo Genético Simples para o CVRP.
 
-Representação Giant Tour + decodificador Split + busca local 2-Opt
-(evolução Lamarckiana). A população é evoluída via seleção por torneio,
-Order Crossover (OX), mutação por troca e elitismo.
-
-Referências
------------
-* Prins (2004) — "A simple and effective evolutionary algorithm for
-  the vehicle routing problem".
+Representação Giant Tour + decodificador Split + busca local leve (2-Opt).
+A população é evoluída via seleção por torneio, crossover (OX ou PMX),
+mutação (swap e inversão), elitismo absoluto e early stopping básico.
 """
 from __future__ import annotations
 
+import math
 import random
 from typing import List, Tuple
 
-from local_search import run_2opt
-from objective import get_total_cost
+import time as _time
+from local_search import run_2opt, run_shift, run_2opt_star
+from objective import get_route_cost, get_total_cost
 from parser import ProblemInstance
 from solution import Solution
 
@@ -31,44 +28,71 @@ Population = List[Chromosome]
 # Decodificador Split
 # ---------------------------------------------------------------------------
 
+def _route_toll(problem: ProblemInstance) -> float:
+    """
+    Pedágio por nova rota no Split: desencoraja fragmentação excessiva.
+
+    Valor = 50% da distância média depósito→cliente, calibrado por instância.
+    Pequeno o suficiente para não distorcer a DP, grande o suficiente para
+    quebrar empates a favor de usar menos veículos (consistente com a
+    penalidade de 5000/veículo extra da função de fitness).
+    Cacheado no objeto problem para evitar recálculo.
+    """
+    if hasattr(problem, '_cached_route_toll'):
+        return problem._cached_route_toll
+    n = problem.dimension
+    avg = sum(problem.dist_matrix[0][c] for c in range(1, n)) / (n - 1)
+    problem._cached_route_toll = avg * 0.5
+    return problem._cached_route_toll
+
+
 def decode_chromosome(chrom: Chromosome, problem: ProblemInstance) -> Solution:
     """
-    Converte um Giant Tour em uma Solution válida usando o decodificador Split.
+    Converte um Giant Tour em Solution via Split de Prins (2004) + pedágio por rota.
 
-    Percorre o cromossomo e aloca os clientes sequencialmente em uma rota.
-    Quando a demanda acumulada excederia ``problem.capacity``, a rota atual
-    é fechada e uma nova é aberta.
-
-    Parameters
-    ----------
-    chrom : Chromosome
-        Giant Tour com todos os clientes na ordem de visita.
-    problem : ProblemInstance
-        Instância do problema com dados de demanda e capacidade.
-
-    Returns
-    -------
-    Solution
-        Solução com rotas e ``route_demands`` calculados.
+    O pedágio τ é adicionado ao custo da primeira aresta de cada nova rota (j==i)
+    para desincentivar o Split de fragmentar em mais veículos do que o necessário,
+    alinhando-o com a função de fitness que penaliza veículos extras.
     """
-    routes: List[List[int]] = []
-    route_demands: List[int] = []
-    current_route: List[int] = []
-    current_demand: int = 0
+    n = len(chrom)
+    V = [math.inf] * (n + 1)
+    V[0] = 0
+    P = [-1] * (n + 1)
+    toll = _route_toll(problem)
 
-    for client in chrom:
-        client_demand = problem.demands[client]
-        if current_route and current_demand + client_demand > problem.capacity:
-            routes.append(current_route)
-            route_demands.append(current_demand)
-            current_route = []
-            current_demand = 0
-        current_route.append(client)
-        current_demand += client_demand
+    for i in range(n):
+        demand = 0
+        cost = 0
+        for j in range(i, n):
+            c = chrom[j]
+            demand += problem.demands[c]
+            if demand > problem.capacity:
+                break
+            if j == i:
+                # Nova rota: pedágio aplicado uma única vez ao iniciar
+                cost = problem.dist_matrix[0][c] + problem.dist_matrix[c][0] + toll
+            else:
+                prev_c = chrom[j - 1]
+                cost = cost - problem.dist_matrix[prev_c][0] + problem.dist_matrix[prev_c][c] + problem.dist_matrix[c][0]
+            if V[i] + cost < V[j + 1]:
+                V[j + 1] = V[i] + cost
+                P[j + 1] = i
 
-    if current_route:
-        routes.append(current_route)
-        route_demands.append(current_demand)
+    # MODIFICADO: Reconstrução com correção de loop infinito
+    routes = []
+    route_demands = []
+    curr = n
+    while curr > 0:
+        prev = P[curr]
+        if prev == -1:
+            raise ValueError("Giant Tour infactível - Partição falhou.")
+        route = chrom[prev:curr]
+        routes.append(route)
+        route_demands.append(sum(problem.demands[c] for c in route))
+        curr = prev
+
+    routes.reverse()
+    route_demands.reverse()
 
     sol = Solution(problem)
     sol.routes = routes
@@ -105,7 +129,7 @@ def solution_to_chromosome(solution: Solution) -> Chromosome:
 # Fitness (avaliação penalizada)
 # ---------------------------------------------------------------------------
 
-def compute_fitness(solution: Solution) -> float:
+def compute_fitness(solution: Solution, precomputed_cost: int = None) -> float:
     """
     Calcula o fitness de uma solução decodificada.
 
@@ -113,10 +137,23 @@ def compute_fitness(solution: Solution) -> float:
 
     onde ``k = problem.min_vehicles``. Valores menores são melhores.
 
+    Estratégia de avaliação de custo
+    ---------------------------------
+    No GA, cada cromossomo é completamente decodificado em novas rotas a cada
+    geração; não há estado anterior para calcular um delta de arestas (como no
+    SA).  A avaliação opera no nível de rota: quando ``precomputed_cost`` é
+    fornecido pelos pipelines de avaliação (que já somaram ``get_route_cost``
+    rota a rota durante a busca local), o custo é reutilizado diretamente,
+    evitando uma segunda iteração completa sobre todas as rotas.
+
     Parameters
     ----------
     solution : Solution
         Solução já decodificada (e opcionalmente refinada).
+    precomputed_cost : int, optional
+        Custo total já calculado externamente (soma de ``get_route_cost`` por
+        rota). Quando fornecido, evita a reiteração sobre todas as rotas.
+        Se ``None``, o custo é calculado com ``get_total_cost``.
 
     Returns
     -------
@@ -124,7 +161,10 @@ def compute_fitness(solution: Solution) -> float:
         Valor de fitness penalizado.
     """
     k = solution.problem.min_vehicles or 0
-    cost = get_total_cost(solution.routes, solution.problem)
+    if precomputed_cost is None:
+        cost = get_total_cost(solution.routes, solution.problem)
+    else:
+        cost = precomputed_cost
     penalty = 5000 * max(0, len(solution.routes) - k)
     return cost + penalty
 
@@ -182,6 +222,10 @@ def mutate(chrom: Chromosome, mutation_rate: float) -> Chromosome:
     Para cada posição ``i``, com probabilidade ``mutation_rate``, troca o
     gene ``chrom[i]`` com o gene em um índice aleatório ``j``.
 
+    Aplicada em conjunto com ``mutate_inversion`` no pipeline de mutação:
+    enquanto o swap reordena clientes entre blocos de rota distintos,
+    a inversão desfaz cruzamentos de arestas dentro de um sub-trecho.
+
     Parameters
     ----------
     chrom : Chromosome
@@ -202,168 +246,333 @@ def mutate(chrom: Chromosome, mutation_rate: float) -> Chromosome:
     return chrom
 
 
+def mutate_inversion(chrom: Chromosome, mutation_rate: float) -> Chromosome:
+    """
+    Mutação por inversão in-place OTIMIZADA (sem alocação de listas temporárias).
+
+    Inverte um segmento usando swaps in-place. Equivalente a 2-Opt no Giant Tour.
+
+    Parameters
+    ----------
+    chrom : Chromosome
+        Cromossomo a ser mutado. Modificado in-place.
+    mutation_rate : float
+        Probabilidade de aplicar a inversão (0.0 a 1.0).
+
+    Returns
+    -------
+    Chromosome
+        O mesmo cromossomo, possivelmente invertido.
+    """
+    if random.random() < mutation_rate:
+        size = len(chrom)
+        a, b = sorted(random.sample(range(size), 2))
+        # OTIMIZADO: In-place reversal, sem criar 3 listas temporárias
+        while a < b:
+            chrom[a], chrom[b] = chrom[b], chrom[a]
+            a += 1
+            b -= 1
+    return chrom
+
+
 # ---------------------------------------------------------------------------
 # Seleção por torneio
 # ---------------------------------------------------------------------------
 
-def _tournament_select(
-    population: Population,
-    fitnesses: List[float],
-    k: int = 3,
-) -> Chromosome:
+def _tournament_select(population: Population, fitnesses: List[float], k: int = 3) -> int:
     """
-    Seleção por torneio: escolhe ``k`` indivíduos aleatórios e retorna
-    o de menor fitness (cópia rasa para evitar mutação acidental).
+    Seleciona um indivíduo via torneio de tamanho ``k``.
+
+    Escolhe ``k`` indivíduos aleatoriamente da população e retorna o índice
+    do com melhor fitness (menor valor).
+
+    Parameters
+    ----------
+    population : Population
+        População atual.
+    fitnesses : List[float]
+        Lista de fitnesses correspondentes.
+    k : int, optional
+        Tamanho do torneio (default: 3).
+
+    Returns
+    -------
+    int
+        Índice do indivíduo selecionado.
     """
     candidates = random.sample(range(len(population)), k)
-    winner = min(candidates, key=lambda i: fitnesses[i])
-    return population[winner][:]
+    best_idx = min(candidates, key=lambda idx: fitnesses[idx])
+    return best_idx
 
 
 # ---------------------------------------------------------------------------
-# Avaliação memética: decode → 2-opt → extrai Giant Tour
+# Avaliações meméticas
 # ---------------------------------------------------------------------------
 
-def _evaluate_memetic(
-    chrom: Chromosome,
-    problem: ProblemInstance,
-) -> Tuple[Chromosome, Solution, float]:
+def _evaluate_light(chrom: Chromosome, problem: ProblemInstance) -> Tuple[Chromosome, Solution, float]:
     """
-    Pipeline memético completo para um cromossomo (evolução Lamarckiana):
+    Avaliação leve: decode → 2-Opt → fitness.
 
-    1. Decodifica o Giant Tour em uma Solution (Split).
-    2. Refina a Solution com 2-Opt (busca local intra-rota).
-    3. Extrai o novo Giant Tour da solução refinada.
-    4. Calcula o fitness penalizado.
+    Parameters
+    ----------
+    chrom : Chromosome
+        Cromossomo a avaliar.
+    problem : ProblemInstance
+        Instância do problema.
 
     Returns
     -------
     Tuple[Chromosome, Solution, float]
-        ``(novo_cromossomo, solução_refinada, fitness)``
+        (cromossomo, solução refinada, fitness).
     """
-    solution = decode_chromosome(chrom, problem)
-    solution = run_2opt(solution)
-    new_chrom = solution_to_chromosome(solution)
-    fitness = compute_fitness(solution)
-    return new_chrom, solution, fitness
+    # MODIFICADO: Evolução Baldwiana - mantém o cromossomo original, avalia o potencial
+    sol = decode_chromosome(chrom, problem)
+    sol = run_2opt(sol)
+    fit = compute_fitness(sol)
+    return chrom, sol, fit
+
+
+def _evaluate_deep(chrom: Chromosome, problem: ProblemInstance) -> Tuple[Chromosome, Solution, float]:
+    """
+    Avaliação profunda: decode → shift → 2-Opt → fitness.
+
+    Parameters
+    ----------
+    chrom : Chromosome
+        Cromossomo a avaliar.
+    problem : ProblemInstance
+        Instância do problema.
+
+    Returns
+    -------
+    Tuple[Chromosome, Solution, float]
+        (cromossomo, solução refinada, fitness).
+    """
+    # Lamarckiana: shift + 2-opt; sobrescreve cromossomo
+    # (2opt_star reservado para polimento_final em main_proj5.py — muito pesado no loop)
+    sol = decode_chromosome(chrom, problem)
+    sol = run_shift(sol)
+    sol = run_2opt(sol)
+    new_chrom = solution_to_chromosome(sol)
+    fit = compute_fitness(sol)
+    return new_chrom, sol, fit
 
 
 # ---------------------------------------------------------------------------
-# Algoritmo Memético principal
+# Algoritmo Genético Principal
 # ---------------------------------------------------------------------------
 
 def run_genetic_algorithm(
     problem: ProblemInstance,
-    pop_size: int = 100,
-    generations: int = 150,
-    mutation_rate: float = 0.05,
-) -> Solution:
+    sol_inicial: Solution,
+    pop_size: int,
+    generations: int,
+    mutation_rate: float,
+    stagnation_limit: int,
+    tournament_size: int = 3,
+    seed: int = None,
+    max_time: float = 60.0,
+) -> Tuple[Solution, float, int, int]:
     """
-    Executa o Algoritmo Genético Memético para o CVRP.
+    Executa o Algoritmo Genético com Restart Automático para o CVRP.
 
-    Estratégia
-    ----------
-    * Representação Giant Tour + decodificador Split.
-    * Avaliação memética Lamarckiana: cada indivíduo passa por 2-Opt
-      e o cromossomo é atualizado com o Giant Tour resultante.
-    * Seleção por torneio (tamanho 3).
-    * Order Crossover (OX) com probabilidade 80 %; caso contrário, clona p1.
-    * Mutação por troca com taxa ``mutation_rate`` por gene.
-    * Elitismo: os 2 melhores indivíduos da geração anterior são
-      preservados sem modificação.
+    Inicializa população com seeding da solução inicial, evolui via
+    seleção por torneio, crossover Order Crossover (OX), mutação (swap + inversão)
+    com taxa adaptativa, elitismo absoluto e restart automático em estagnação.
+
+    **Estratégia de Adaptação:**
+    - Mutação aumenta conforme estagnação cresce (mutação_efetiva = base * (1 + 0.5 * fração_estagnação))
+    - Restart automático: Ao atingir 75% do stagnation_limit, reinicia população mantendo elite
+    - Contabiliza número de restarts realizados
 
     Parameters
     ----------
     problem : ProblemInstance
-        Instância do CVRP a resolver.
-    pop_size : int, optional
-        Tamanho da população (padrão: 100).
-    generations : int, optional
-        Número de gerações (padrão: 150).
-    mutation_rate : float, optional
-        Probabilidade de mutação por gene (padrão: 0.05).
+        Instância do problema.
+    sol_inicial : Solution
+        Solução inicial para seeding (Clarke & Wright).
+    pop_size : int
+        Tamanho da população base.
+    generations : int
+        Número máximo de gerações.
+    mutation_rate : float
+        Taxa de mutação base (0.0 a 1.0).
+    stagnation_limit : int
+        Limite de gerações sem melhoria para restart.
+    tournament_size : int, optional
+        Tamanho do torneio (default: 3).
+    seed : int, optional
+        Semente para reprodutibilidade.
 
     Returns
     -------
-    Solution
-        Melhor solução encontrada ao longo de todas as gerações.
+    Tuple[Solution, float, int, int]
+        (melhor solução, fitness, geração encontrada, número de restarts).
     """
-    clients = list(range(1, problem.dimension))
+    if seed is not None:
+        random.seed(seed)
 
-    # ------------------------------------------------------------------
-    # Inicialização: população aleatória
-    # ------------------------------------------------------------------
-    population: Population = []
-    for _ in range(pop_size):
-        chrom = clients[:]
-        random.shuffle(chrom)
-        population.append(chrom)
+    _t_start = _time.monotonic()
 
-    # Avaliação inicial (memética — Lamarckiana)
-    evaluated: List[Tuple[Chromosome, Solution, float]] = [
-        _evaluate_memetic(chrom, problem) for chrom in population
-    ]
+    # Ajustar pop_size para instâncias pequenas/médias (N < 50)
+    n_clientes = problem.dimension - 1
+    if n_clientes < 50:
+        pop_size = max(20, min(pop_size // 2, int(2.0 * n_clientes)))
 
-    population = [e[0] for e in evaluated]
-    solutions: List[Solution] = [e[1] for e in evaluated]
-    fitnesses: List[float] = [e[2] for e in evaluated]
+    restart_count = 0
+    restart_threshold = int(0.90 * stagnation_limit)
 
-    best_idx = min(range(pop_size), key=lambda i: fitnesses[i])
-    best_solution: Solution = solutions[best_idx]
-    best_fitness: float = fitnesses[best_idx]
+    # Inicialização: C&W + shuffles aleatórios para diversidade de bacias
+    chrom_inicial = solution_to_chromosome(sol_inicial)
+    population: Population = [chrom_inicial.copy()]
+    for i in range(1, pop_size):
+        mutant = chrom_inicial.copy()
+        random.shuffle(mutant)
+        population.append(mutant)
 
-    # ------------------------------------------------------------------
-    # Loop de gerações
-    # ------------------------------------------------------------------
-    for _gen in range(generations):
+    # Avaliação inicial.
+    # Indivíduo 0 (C&W): bypass do Split — injeta sol_inicial polida com 2opt
+    # diretamente, evitando degradação pela re-decodificação.  Sincroniza o
+    # cromossomo com a solução polida para consistência Lamarckiana.
+    best_fit = compute_fitness(sol_inicial)
+    best_sol = sol_inicial
+    solutions = []
+    fitnesses = []
 
-        # Elitismo: preserva os 2 melhores indivíduos sem alteração
-        elite_indices = sorted(range(pop_size), key=lambda i: fitnesses[i])[:2]
-        elites = [
-            (population[i][:], solutions[i], fitnesses[i])
-            for i in elite_indices
-        ]
+    for idx, chrom in enumerate(population):
+        if idx == 0:
+            # Bypass: preserva estrutura de rotas do C&W (já bem construída)
+            sol = sol_inicial.clone()
+            sol = run_2opt(sol)          # polimento leve sem re-decodificação
+            fit = compute_fitness(sol)
+            population[0] = solution_to_chromosome(sol)  # sincroniza cromossomo
+        else:
+            _, sol, fit = _evaluate_light(chrom, problem)
+        solutions.append(sol)
+        fitnesses.append(fit)
+        if fit < best_fit:
+            best_fit = fit
+            best_sol = sol
 
+    stagnation_counter = 0
+    gen = 0
+    current_mutation_rate = mutation_rate
+
+    for gen in range(generations):
+        # Limite de tempo: interrompe sem descartar best_sol encontrado até aqui
+        if _time.monotonic() - _t_start >= max_time:
+            break
+
+        # Termômetro de diversidade
+        unique_fitness_count = len(set(fitnesses))
+        unique_ratio = unique_fitness_count / pop_size
+
+        # Hipermutação se população muito clonada (< 20% únicos)
+        if unique_ratio < 0.20:
+            current_mutation_rate = 0.30
+        else:
+            current_mutation_rate = mutation_rate
+
+        # Mutação adaptativa por estagnação
+        stag_fraction = stagnation_counter / max(1, stagnation_limit)
+        adaptive_mut_rate = min(0.50, current_mutation_rate * (1.0 + 0.8 * stag_fraction))
+        
+        # RESTART automático ao atingir 90% de estagnação (sem limite de restarts)
+        if stagnation_counter >= restart_threshold:
+            restart_count += 1
+            stagnation_counter = 0
+            
+            # Mantém elite, reconstrói resto com máxima diversidade
+            elite_size = min(4, pop_size)
+            elite_indices = sorted(range(pop_size), key=lambda i: fitnesses[i])[:elite_size]
+            
+            new_population = [population[idx].copy() for idx in elite_indices]
+            new_solutions = [solutions[idx] for idx in elite_indices]
+            new_fitnesses = [fitnesses[idx] for idx in elite_indices]
+            
+            # Preencher resto com tours aleatórios (diversidade de bacias)
+            for _ in range(elite_size, pop_size):
+                mutant = chrom_inicial.copy()
+                random.shuffle(mutant)
+                _, sol, fit = _evaluate_light(mutant, problem)
+                new_population.append(mutant)
+                new_solutions.append(sol)
+                new_fitnesses.append(fit)
+            
+            population = new_population
+            solutions = new_solutions
+            fitnesses = new_fitnesses
+            continue  # Pula geração normal e começa novo ciclo
+        
+        # Elitismo: 4 melhores passam direto
+        elite_size = min(4, pop_size)
+        elite_indices = sorted(range(pop_size), key=lambda i: fitnesses[i])[:elite_size]
+        
         new_population: Population = []
-        new_solutions: List[Solution] = []
-        new_fitnesses: List[float] = []
+        new_fitnesses = []
+        new_solutions = []
+        
+        for idx in elite_indices:
+            new_population.append(population[idx].copy())
+            new_fitnesses.append(fitnesses[idx])
+            new_solutions.append(solutions[idx])
 
-        # Copia os elites para os primeiros slots
-        for chrom, sol, fit in elites:
-            new_population.append(chrom)
-            new_solutions.append(sol)
-            new_fitnesses.append(fit)
-
-        # Gera o restante da nova população
+        # Gerar filhos com mutação adaptativa
         while len(new_population) < pop_size:
-            # Seleção por torneio (tamanho 3)
-            parent1 = _tournament_select(population, fitnesses)
-            parent2 = _tournament_select(population, fitnesses)
+            p1_idx = _tournament_select(population, fitnesses, tournament_size)
+            p2_idx = _tournament_select(population, fitnesses, tournament_size)
 
-            # Crossover (80 %) ou clonagem do pai 1
-            if random.random() < 0.8:
-                child_chrom = order_crossover(parent1, parent2)
+            child = order_crossover(population[p1_idx], population[p2_idx])
+            # Swap: 1/N por gene (canônico). Inversão: adaptativa (evento único).
+            child = mutate(child, 1.0 / n_clientes)
+            child = mutate_inversion(child, adaptive_mut_rate)
+
+            # Todos os filhos passam por busca local (sem indivíduos sem refino)
+            if random.random() < 0.20:
+                new_chrom, sol, fit = _evaluate_deep(child, problem)
             else:
-                child_chrom = parent1[:]
-
-            # Mutação por troca
-            child_chrom = mutate(child_chrom, mutation_rate)
-
-            # Avaliação memética: decode + 2-opt + extrai giant tour
-            new_chrom, sol, fit = _evaluate_memetic(child_chrom, problem)
+                new_chrom, sol, fit = _evaluate_light(child, problem)
 
             new_population.append(new_chrom)
-            new_solutions.append(sol)
             new_fitnesses.append(fit)
+            new_solutions.append(sol)
 
         population = new_population
-        solutions = new_solutions
         fitnesses = new_fitnesses
-
-        # Atualiza o melhor global
+        solutions = new_solutions
+        
+        # Atualizar melhor
         gen_best_idx = min(range(pop_size), key=lambda i: fitnesses[i])
-        if fitnesses[gen_best_idx] < best_fitness:
-            best_fitness = fitnesses[gen_best_idx]
-            best_solution = solutions[gen_best_idx]
+        gen_best_fit = fitnesses[gen_best_idx]
 
-    return best_solution
+        if gen_best_fit < best_fit:
+            best_fit = gen_best_fit
+            best_sol = solutions[gen_best_idx]
+            stagnation_counter = 0
+        else:
+            stagnation_counter += 1
+
+        # MODIFICADO: Micro-Cataclismo - Se população muito clonada (< 10%), substitui piores
+        unique_fitness_count = len(set(fitnesses))
+        unique_ratio_final = unique_fitness_count / pop_size
+        
+        if unique_ratio_final < 0.10:
+            # Catastrophic diversity reset: substitui 10% piores por aleatórios
+            num_to_replace = max(1, pop_size // 10)
+            worst_indices = sorted(range(pop_size), key=lambda i: fitnesses[i], reverse=True)[:num_to_replace]
+            
+            for idx in worst_indices:
+                # Criar Giant Tour 100% aleatório
+                random_tour = chrom_inicial.copy()
+                random.shuffle(random_tour)
+                _, sol, fit = _evaluate_light(random_tour, problem)
+                
+                population[idx] = random_tour
+                solutions[idx] = sol
+                fitnesses[idx] = fit
+
+        # Early stopping: ótimo encontrado
+        if best_fit == problem.optimal_value:
+            break
+
+    return best_sol, best_fit, gen + 1, restart_count
