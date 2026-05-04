@@ -165,7 +165,28 @@ def compute_fitness(solution: Solution, precomputed_cost: int = None) -> float:
         cost = get_total_cost(solution.routes, solution.problem)
     else:
         cost = precomputed_cost
-    penalty = 5000 * max(0, len(solution.routes) - k)
+    n_extra = max(0, len(solution.routes) - k)
+    if n_extra > 0:
+        # Penalidade adaptativa proporcional ao custo médio de rota.
+        # penalty = α × avg_route_cost × n_extra_routes,  α = 2.0
+        #
+        # Motivação topológica:
+        #   - Penalidade flat (5000) cria um abismo: QUALQUER solução com k rotas
+        #     bate qualquer solução com k+1 rotas, mesmo que seja muito pior em custo.
+        #     O GA foge imediatamente para soluções com k rotas de baixa qualidade.
+        #   - Penalidade adaptativa cria um threshold: uma solução com k rotas só
+        #     vence se custo_k < custo_{k+1} + α × avg_route_cost_{k+1}.
+        #     Soluções ruins com k rotas continuam perdendo para boas soluções com
+        #     k+1 rotas, mantendo diversidade genética útil na população.
+        #   - α = 2.0: calibrado para que uma solução k+1-rota de boa qualidade
+        #     (ex: C&W) seja competitiva contra soluções k-rota medianas.
+        #     Margens empíricas: 237–402 acima do ótimo, suficiente para guiar
+        #     a busca sem criar abismo. Alinhado com custo marginal real de uma
+        #     rota (≈ 2 × arestas do depósito ≈ 1–2 × avg_route_cost).
+        avg_route_cost = cost / len(solution.routes)
+        penalty = 2.0 * avg_route_cost * n_extra
+    else:
+        penalty = 0
     return cost + penalty
 
 
@@ -348,11 +369,13 @@ def _evaluate_deep(chrom: Chromosome, problem: ProblemInstance) -> Tuple[Chromos
     Tuple[Chromosome, Solution, float]
         (cromossomo, solução refinada, fitness).
     """
-    # Lamarckiana: shift + 2-opt; sobrescreve cromossomo
+    # Lamarckiana: shift + 2-opt (1 passe); sobrescreve cromossomo.
+    # max_passes=1 reduz ~50% do tempo de 2-opt no loop preservando convergência;
+    # polimento_final usa passes ilimitados para qualidade máxima.
     # (2opt_star reservado para polimento_final em main_proj5.py — muito pesado no loop)
     sol = decode_chromosome(chrom, problem)
     sol = run_shift(sol)
-    sol = run_2opt(sol)
+    sol = run_2opt(sol, max_passes=1)
     new_chrom = solution_to_chromosome(sol)
     fit = compute_fitness(sol)
     return new_chrom, sol, fit
@@ -431,20 +454,27 @@ def run_genetic_algorithm(
         population.append(mutant)
 
     # Avaliação inicial.
-    # Indivíduo 0 (C&W): bypass do Split — injeta sol_inicial polida com 2opt
+    # FIX 2: semeia best_sol com C&W polido por shift+2opt em vez do C&W cru.
+    # Motivação: quando o C&W gera min_vehicles+1 rotas, seu fitness inclui 5000
+    # de penalidade. Qualquer solução com min_vehicles rotas — mesmo cara — vence
+    # na fitness, causando regressão. O shift pode naturalmente mesclar a rota
+    # extra, levando best_sol para um estado sem penalidade antes do loop GA.
+    # Indivíduo 0 (C&W): bypass do Split — injeta sol_inicial polida com shift+2opt
     # diretamente, evitando degradação pela re-decodificação.  Sincroniza o
     # cromossomo com a solução polida para consistência Lamarckiana.
-    best_fit = compute_fitness(sol_inicial)
-    best_sol = sol_inicial
+    _sol_seed = sol_inicial.clone()
+    _sol_seed = run_shift(_sol_seed)
+    _sol_seed = run_2opt(_sol_seed)
+    best_fit = compute_fitness(_sol_seed)
+    best_sol = _sol_seed
     solutions = []
     fitnesses = []
 
     for idx, chrom in enumerate(population):
         if idx == 0:
-            # Bypass: preserva estrutura de rotas do C&W (já bem construída)
-            sol = sol_inicial.clone()
-            sol = run_2opt(sol)          # polimento leve sem re-decodificação
-            fit = compute_fitness(sol)
+            # Bypass: reutiliza _sol_seed (C&W + shift + 2opt) já calculado acima
+            sol = _sol_seed
+            fit = best_fit
             population[0] = solution_to_chromosome(sol)  # sincroniza cromossomo
         else:
             _, sol, fit = _evaluate_light(chrom, problem)

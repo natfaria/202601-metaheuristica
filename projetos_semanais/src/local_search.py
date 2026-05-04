@@ -23,7 +23,7 @@ def _evaluate_2opt_delta(route, i, j, dist_matrix):
     return (old_left + old_right) - (new_left + new_right)
 
 
-def run_2opt(solution: Solution) -> Solution:
+def run_2opt(solution: Solution, max_passes: int = 0) -> Solution:
     """
     Refina cada rota com 2-Opt OTIMIZADO (Delta O(1), sem cópias desnecessárias).
 
@@ -34,6 +34,10 @@ def run_2opt(solution: Solution) -> Solution:
     ----------
     solution : Solution
         Solução a ser refinada. Modificada in-place.
+    max_passes : int, optional
+        Número máximo de passes sobre todas as rotas (0 = ilimitado).
+        Use max_passes=1 no loop do GA para economizar tempo;
+        use 0 (padrão) no polimento final para convergência completa.
 
     Returns
     -------
@@ -43,8 +47,10 @@ def run_2opt(solution: Solution) -> Solution:
     improved = True
     problem = solution.problem
     dist = problem.dist_matrix
-    
-    while improved:
+    _pass = 0
+
+    while improved and (max_passes == 0 or _pass < max_passes):
+        _pass += 1
         improved = False
         
         for r_idx in range(len(solution.routes)):

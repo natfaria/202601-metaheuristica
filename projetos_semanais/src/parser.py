@@ -128,15 +128,20 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
             demands.append(int(parts[1]))
 
     # Pré-cálculo da matriz de distâncias
+    # Fórmula: math.floor(d + 0.5) — equivalente exato ao (int)round() do C
+    # usado pelo controlador DIMACS (iSolution.cpp).
+    # Diferença em relação ao round() do Python: round() usa banker's rounding
+    # (arredonda .5 para o par mais próximo), enquanto C round() e floor(d+0.5)
+    # arredondam .5 sempre para cima. Para instâncias sem distâncias x.5 (sets
+    # A e B) o resultado é idêntico; para instâncias X e CMT pode diferir.
     dist_matrix = [[0] * dimension for _ in range(dimension)]
     for i in range(dimension):
         for j in range(dimension):
             if i == j: continue
             x1, y1 = coords[i]
             x2, y2 = coords[j]
-            # Padrão oficial TSPLIB EUC_2D
             d = math.sqrt((x1 - x2)**2 + (y1 - y2)**2)
-            dist_matrix[i][j] = int(round(d))
+            dist_matrix[i][j] = math.floor(d + 0.5)
 
     # Fallback: extrair min_vehicles do nome da instância (ex: A-n51-k7 -> 7)
     if min_vehicles is None:
