@@ -60,12 +60,12 @@ def run_all_instances(folder_path: str) -> None:
 
     # ── Preparação de pastas ─────────────────────────────────────────────────
     grupo                = os.path.basename(folder_path)
-    pasta_projeto        = os.path.join("solutions", "projeto_5")
+    pasta_projeto        = os.path.join("solutions", "ga")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_projeto5.csv")
-    arquivo_relatorio   = os.path.join(pasta_projeto, f"solution_{grupo}_proj5.txt")
+    arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_ga.csv")
+    arquivo_relatorio   = os.path.join(pasta_projeto, f"solution_{grupo}_ga.txt")
 
     with open(arquivo_csv, "w") as csv_file, open(arquivo_relatorio, "w") as txt_file:
 
@@ -81,13 +81,13 @@ def run_all_instances(folder_path: str) -> None:
         )
         sep = "-" * len(cabecalho)
 
-        txt_file.write(f"EXECUÇÃO PROJETO 5 (GA) - GRUPO {grupo}\n")
+        txt_file.write(f"EXECUÇÃO GA - GRUPO {grupo}\n")
         txt_file.write("=" * len(cabecalho) + "\n")
         txt_file.write(cabecalho + "\n")
         txt_file.write(sep + "\n")
 
         print(f"\n{'=' * len(cabecalho)}")
-        print(f"EXECUÇÃO PROJETO 5 (GA) - GRUPO {grupo}")
+        print(f"EXECUÇÃO GA - GRUPO {grupo}")
         print("=" * len(cabecalho))
         print(cabecalho)
         print(sep)
