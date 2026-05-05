@@ -50,6 +50,7 @@ Notas
 """
 from __future__ import annotations
 
+import copy
 import time
 from typing import Optional
 
@@ -87,10 +88,14 @@ def _vnd(sol: Solution) -> Solution:
         Mesma instância após convergência total no VND.
     """
     operators = [run_2opt, run_shift, run_or_opt, run_2opt_star]
+    optimal = sol.problem.optimal_value
     l = 0
     while l < len(operators):
         cost_before = sol.total_cost
         sol = operators[l](sol)
+        # Early stopping: ótimo conhecido atingido — não vale chamar o próximo operador
+        if optimal is not None and sol.total_cost <= optimal:
+            return sol
         if sol.total_cost < cost_before:
             l = 0       # melhoria → reinicia do N1
         else:
@@ -188,14 +193,13 @@ def run_vns(
     k_max = max(1, min(5, problem.dimension // 20))
 
     # ── Fase 1: polir solução inicial ────────────────────────────────────────
-    # double_bridge retorna nova Solution; precisamos copiar para VND in-place.
-    # Como sol_inicial não é modificada pelo double_bridge, o primeiro VND
-    # precisa de uma cópia rasa segura: basta chamar _vnd sobre a solução
-    # inicial já que os operadores retornam a mesma instância modificada.
-    # Para proteger sol_inicial, usamos double_bridge(sol_inicial, k=0) não
-    # existe — ao invés, importamos copy e fazemos deepcopy apenas aqui.
-    import copy
+    # deepcopy protege sol_inicial; os operadores do VND modificam in-place.
     best = _vnd(copy.deepcopy(sol_inicial))
+
+    # Early stopping após VND inicial
+    optimal = problem.optimal_value
+    if optimal is not None and best.total_cost <= optimal:
+        return best
 
     t_start = time.time()
     k = 1
@@ -211,6 +215,9 @@ def run_vns(
         if candidate.total_cost < best.total_cost:
             best = candidate
             k = 1                   # melhoria: reinicia perturbação mínima
+            # Early stopping: ótimo atingido — encerra o loop imediatamente
+            if optimal is not None and best.total_cost <= optimal:
+                break
         else:
             k += 1
             if k > k_max:
