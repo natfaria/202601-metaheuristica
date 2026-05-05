@@ -98,10 +98,11 @@ def run_all_instances(folder_path: str) -> None:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
-            print(f" -> Processando {nome_arquivo}...", end="\r")
-
             try:
                 problem = read_vrp_instance(filepath)
+                N = problem.dimension
+                limite_sa = float(N)   # DIMACS: 1 s por nó
+                print(f" -> {nome_arquivo}: N={N}, limite={limite_sa:.0f}s ...", end="\r")
 
                 # Solução inicial rápida (C&W clássico, λ = 1.0)
                 sol_inicial   = clarke_wright(problem)

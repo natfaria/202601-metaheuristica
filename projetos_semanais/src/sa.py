@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import math
 import random
+import time
 from typing import List, Optional, Tuple
 
 from objective import get_total_cost
@@ -37,6 +38,26 @@ Demands = List[int]        # demanda acumulada por rota, na mesma ordem de Route
 
 
 # ---------------------------------------------------------------------------
+# Constantes do seletor de movimentos  (definidas aqui para visibilidade imediata)
+# ---------------------------------------------------------------------------
+_MOVE_SHIFT     = 0
+_MOVE_SWAP      = 1
+_MOVE_2OPT      = 2
+_MOVE_OR_OPT    = 3
+_MOVE_2OPT_STAR = 4
+
+# Pesos: 2-OPT 40 %, SHIFT 30 %, SWAP 15 %, 2-OPT* 10 %, OR-OPT 5 %
+# (20 slots totais: 8 + 6 + 3 + 2 + 1)
+_MOVE_WEIGHTS: List[int] = (
+    [_MOVE_2OPT]        * 8
+    + [_MOVE_SHIFT]     * 6
+    + [_MOVE_SWAP]      * 3
+    + [_MOVE_2OPT_STAR] * 2
+    + [_MOVE_OR_OPT]    * 1
+)
+
+
+# ---------------------------------------------------------------------------
 # Utilitários de penalidade
 # ---------------------------------------------------------------------------
 
@@ -48,6 +69,20 @@ def _compute_overload(route_demands: Demands, capacity: int) -> int:
 def _compute_extra_vehicles(n_routes: int, k: int) -> int:
     """Retorna o número de veículos além do limite ``k``."""
     return max(0, n_routes - k)
+
+
+def _pick_two_routes(n_routes: int) -> Tuple[int, int]:
+    """
+    Sorteia dois índices de rota distintos em O(1).
+
+    Usa o truque de renumeração para garantir r1 ≠ r2 sem rejeição:
+    sorteia r2 em [0, n-2] e desloca se r2 >= r1.
+    """
+    r1 = random.randrange(n_routes)
+    r2 = random.randrange(n_routes - 1)
+    if r2 >= r1:
+        r2 += 1
+    return r1, r2
 
 
 # ---------------------------------------------------------------------------
@@ -88,16 +123,11 @@ def _delta_shift(
     if n_routes < 2:
         return None
 
-    r1_idx = random.randrange(n_routes)
+    r1_idx, r2_idx = _pick_two_routes(n_routes)
     route1 = routes[r1_idx]
     n1 = len(route1)
     if n1 == 0:
         return None
-
-    # Rota de destino diferente da origem
-    r2_idx = random.randrange(n_routes - 1)
-    if r2_idx >= r1_idx:
-        r2_idx += 1
 
     route2 = routes[r2_idx]
     n2 = len(route2)
@@ -136,11 +166,9 @@ def _delta_shift(
     delta_overload = (new_ol_r1 - old_ol_r1) + (new_ol_r2 - old_ol_r2)
 
     # ── Delta de penalidade de veículos (rota fica vazia se n1 == 1) ────────
-    new_n_routes = n_routes - 1 if n1 == 1 else n_routes
-    delta_extra = (
-        _compute_extra_vehicles(new_n_routes, k)
-        - _compute_extra_vehicles(n_routes, k)
-    )
+    # n_routes só diminui quando a rota de origem fica vazia (n1==1).
+    # O delta é sempre 0 ou -1, nunca positivo.
+    delta_extra = -1 if (n1 == 1 and n_routes > k) else 0
 
     return delta_cost, delta_overload, delta_extra, r1_idx, i, r2_idx, j
 
@@ -204,15 +232,11 @@ def _delta_swap(
     if n_routes < 2:
         return None
 
-    r1_idx = random.randrange(n_routes)
+    r1_idx, r2_idx = _pick_two_routes(n_routes)
     route1 = routes[r1_idx]
     n1 = len(route1)
     if n1 == 0:
         return None
-
-    r2_idx = random.randrange(n_routes - 1)
-    if r2_idx >= r1_idx:
-        r2_idx += 1
 
     route2 = routes[r2_idx]
     n2 = len(route2)
@@ -283,6 +307,7 @@ def _apply_swap(
 def _delta_2opt(
     routes: Routes,
     problem: ProblemInstance,
+    eligible: List[int],
 ) -> Optional[Tuple[float, int, int, int]]:
     """
     Amostra um movimento 2-Opt intra-rota e calcula seu delta em O(1).
@@ -299,8 +324,7 @@ def _delta_2opt(
         ``(delta_cost, r_idx, i, j)`` ou ``None`` se nenhuma rota tiver
         pelo menos 2 clientes.
     """
-    # Filtra rotas com pelo menos 2 clientes
-    eligible: List[int] = [idx for idx, r in enumerate(routes) if len(r) >= 2]
+    # eligible é passado pelo loop principal (cacheado) para evitar recriar a lista a cada iteração
     if not eligible:
         return None
 
@@ -326,8 +350,7 @@ def _delta_2opt(
 
 def _apply_2opt(routes: Routes, r_idx: int, i: int, j: int) -> None:
     """Aplica o movimento 2-Opt in-place revertendo o segmento ``[i:j+1]``."""
-    route = routes[r_idx]
-    routes[r_idx] = route[:i] + route[i:j + 1][::-1] + route[j + 1:]
+    routes[r_idx][i:j + 1] = routes[r_idx][i:j + 1][::-1]
 
 
 # ---------------------------------------------------------------------------
@@ -360,15 +383,11 @@ def _delta_2opt_star(
     if n_routes < 2:
         return None
 
-    r1_idx = random.randrange(n_routes)
+    r1_idx, r2_idx = _pick_two_routes(n_routes)
     route1 = routes[r1_idx]
     n1 = len(route1)
     if n1 == 0:
         return None
-
-    r2_idx = random.randrange(n_routes - 1)
-    if r2_idx >= r1_idx:
-        r2_idx += 1
 
     route2 = routes[r2_idx]
     n2 = len(route2)
@@ -391,9 +410,10 @@ def _delta_2opt_star(
     # Depois: dist[a→d] + dist[c→b]
     delta_cost = (dist[a][d] + dist[c][b]) - (dist[a][b] + dist[c][d])
 
-    # ── Demanda dos sufixos (necessária para delta de overload) ─────────────
-    suf_dem1 = sum(problem.demands[v] for v in route1[cut_i + 1:])
-    suf_dem2 = sum(problem.demands[v] for v in route2[cut_j + 1:])
+    # ── Demanda dos sufixos via sum() direto ────────────────────────────────
+    dem = problem.demands
+    suf_dem1 = sum(dem[v] for v in route1[cut_i + 1:])
+    suf_dem2 = sum(dem[v] for v in route2[cut_j + 1:])
 
     new_d_r1 = route_demands[r1_idx] - suf_dem1 + suf_dem2
     new_d_r2 = route_demands[r2_idx] - suf_dem2 + suf_dem1
@@ -435,6 +455,7 @@ def _delta_or_opt(
     route_demands: Demands,
     problem: ProblemInstance,
     k: int,
+    eligible: List[int],
 ) -> Optional[Tuple[int, int, int, int, int, int, int, int]]:
     """
     Amostra um movimento Or-Opt (segmento de 2) e calcula seu delta em O(1).
@@ -474,13 +495,15 @@ def _delta_or_opt(
     if n_routes < 2:
         return None
 
-    eligible: List[int] = [idx for idx, r in enumerate(routes) if len(r) >= 2]
+    # eligible é passado pelo loop principal (cacheado)
     if not eligible:
         return None
 
     r1_idx = random.choice(eligible)
     route1 = routes[r1_idx]
     n1     = len(route1)
+    if n1 < 2:  # guarda: eligible pode estar levemente defasado
+        return None
 
     r2_idx = random.randrange(n_routes - 1)
     if r2_idx >= r1_idx:
@@ -521,11 +544,8 @@ def _delta_or_opt(
     delta_overload = new_ol - old_ol
 
     # Δ veículos (route1 fica vazia quando n1 == 2)
-    new_n_routes = n_routes - 1 if n1 == 2 else n_routes
-    delta_extra  = (
-        _compute_extra_vehicles(new_n_routes, k)
-        - _compute_extra_vehicles(n_routes, k)
-    )
+    # delta é sempre 0 ou -1, nunca positivo.
+    delta_extra = -1 if (n1 == 2 and n_routes > k) else 0
 
     return delta_cost, delta_overload, delta_extra, r1_idx, i, r2_idx, j, dem_seg
 
@@ -573,9 +593,11 @@ def run_simulated_annealing(
     T_initial: Optional[float] = None,
     T_final: float = 0.1,
     cooling_rate: float = 0.996,
-    alpha: float = 100.0,
+    alpha_min: float = 60.0,
+    alpha_max: float = 200.0,
     beta: float = 1000.0,
-    markov_factor: int = 10,
+    markov_factor: Optional[int] = None,
+    time_limit: Optional[float] = None,
     seed: Optional[int] = None,
 ) -> Solution:
     """
@@ -636,19 +658,25 @@ def run_simulated_annealing(
     cooling_rate : float, optional
         Taxa de resfriamento geométrico ``0 < cooling_rate < 1``.
         Por omissão ``0.995``.
-    alpha : float, optional
-        Coeficiente de penalidade por unidade de excesso de capacidade.
-        Deve ser da ordem de ``T_initial`` para que violações unitárias
-        sejam aceitas com ~30 % de probabilidade no início do resfriamento.
-        Por omissão ``100.0``.
+    alpha_min : float, optional
+        Coeficiente de penalidade mínimo (início do resfriamento, T alta).
+        Valor baixo permite exploração de regiões infeasíveis.  Por omissão ``10.0``.
+    alpha_max : float, optional
+        Coeficiente de penalidade máximo (fim do resfriamento, T baixa).
+        Valor alto força convergência para soluções feasíveis.  Por omissão ``200.0``.
+        ``alpha(T) = alpha_max*(1 - T/T_initial) + alpha_min*(T/T_initial)``
     beta : float, optional
         Coeficiente de penalidade por veículo além de ``k``.
-        Deve ser muito maior que ``alpha`` para praticamente proibir
+        Deve ser muito maior que ``alpha_max`` para praticamente proibir
         o uso de veículos extras.  Por omissão ``1000.0``.
     markov_factor : int, optional
         Multiplicador para o comprimento da cadeia de Markov.
         ``markov_length = markov_factor × dimension ** 1.5``.
-        Por omissão ``50``.
+        Por omissão ``10``.
+    time_limit : float, optional
+        Limite de tempo em segundos.  Se ``None``, o SA roda até ``T < T_final``
+        (comportamento legado).  Recomendado: ``problem.dimension`` segundos
+        para alinhar com a métrica DIMACS (primal integral).
     seed : int, optional
         Semente para o gerador de números aleatórios (reprodutibilidade).
 
@@ -699,17 +727,54 @@ def run_simulated_annealing(
             return result_sol
 
     # ── Parâmetros do laço ───────────────────────────────────────────────────
-    T: float           = T_initial
-    markov_length: int = int(markov_factor * (problem.dimension ** 1.5))
+    T: float = T_initial
+    N: int = problem.dimension
+    if markov_factor is not None:
+        _mf = markov_factor
+    elif N <= 50:
+        # Instâncias pequenas/médias: mf fixo alto — qualidade máxima por nível
+        _mf = 50
+    else:
+        # Instâncias grandes: calibra mf para que o ciclo completo caiba no budget
+        # Derivação: budget ≈ n_levels × mf × N^1.5 × t_move
+        # Com budget=N s, n_levels≈1900, t_move≈3µs → mf ≈ 175/√N
+        _mf = max(15, int(175 / N ** 0.5))
+    markov_length: int = int(_mf * (N ** 1.5))
+
+    # ── Estruturas auxiliares cacheadas (evitam recriação a cada iteração) ───
+    # eligible: índices das rotas com >= 2 clientes (para 2-Opt e Or-Opt)
+    eligible: List[int] = [idx for idx, r in enumerate(routes) if len(r) >= 2]
+
+    # ── Cronômetro e orçamento de tempo (DIMACS: 1 s por nó) ────────────────
+    t_start: float = time.time()
+    if time_limit is None:
+        time_limit = float(problem.dimension)
+
 
     # ── Laço principal (cadeia de Markov por nível de temperatura) ───────────
     while T > T_final:
+        # ── Verificação de time_limit no início de cada nível ────────────
+        if time.time() - t_start >= time_limit:
+            break
+
+        # ── Alpha adaptativo: baixo no início (exploração), alto no fim (intensificação)
+        t_frac = T / T_initial          # 1.0 → 0.0 ao longo do resfriamento
+        alpha  = alpha_max * (1.0 - t_frac) + alpha_min * t_frac
+        inv_T  = 1.0 / T               # precomputado: evita divisão por T em cada iteração
+
         for _ in range(markov_length):
 
             move_id = random.choice(_MOVE_WEIGHTS)
 
             # ── Avaliação do delta — retorna (dc, do, de, ...args) ─────────
-            if move_id == _MOVE_SHIFT:
+            # Ordem: mais frequente primeiro (2-OPT 40%, SHIFT 30%, SWAP 15%, ...)
+            if move_id == _MOVE_2OPT:
+                result = _delta_2opt(routes, problem, eligible)
+                if result is None:
+                    continue
+                dc, do, de, r_idx, i, j = result
+
+            elif move_id == _MOVE_SHIFT:
                 result = _delta_shift(routes, route_demands, problem, k)
                 if result is None:
                     continue
@@ -721,31 +786,26 @@ def run_simulated_annealing(
                     continue
                 dc, do, de, r1_idx, i, r2_idx, j = result
 
-            elif move_id == _MOVE_2OPT:
-                result = _delta_2opt(routes, problem)
-                if result is None:
-                    continue
-                dc, do, de, r_idx, i, j = result
-
-            elif move_id == _MOVE_OR_OPT:
-                result = _delta_or_opt(routes, route_demands, problem, k)
-                if result is None:
-                    continue
-                dc, do, de, r1_idx, i, r2_idx, j, dem_seg = result
-
-            else:  # _MOVE_2OPT_STAR
+            elif move_id == _MOVE_2OPT_STAR:
                 result = _delta_2opt_star(routes, route_demands, problem)
                 if result is None:
                     continue
                 dc, do, de, r1_idx, cut_i, r2_idx, cut_j, suf_dem1, suf_dem2 = result
 
+            else:  # _MOVE_OR_OPT
+                result = _delta_or_opt(routes, route_demands, problem, k, eligible)
+                if result is None:
+                    continue
+                dc, do, de, r1_idx, i, r2_idx, j, dem_seg = result
+
             # ── Critério de Metropolis ────────────────────────────────────
             delta_total = dc + alpha * do + beta * de
             if delta_total > 0.0:
-                if random.random() >= math.exp(-delta_total / T):
+                if random.random() >= math.exp(-delta_total * inv_T):  # inv_T = 1/T
                     continue  # rejeita
 
             # ── Aplicação do movimento in-place ───────────────────────────
+            n_routes_before = len(routes)
             if move_id == _MOVE_SHIFT:
                 _apply_shift(routes, route_demands, problem.demands, r1_idx, i, r2_idx, j)
             elif move_id == _MOVE_SWAP:
@@ -764,6 +824,16 @@ def run_simulated_annealing(
             current_cost     += dc
             current_overload += do
             current_extra    += de
+
+            # ── Manutenção de eligible após move aceito ───────────────────
+            if move_id in (_MOVE_SHIFT, _MOVE_OR_OPT):
+                if len(routes) < n_routes_before:  # rota removida → rebuild completo
+                    eligible = [idx for idx, r in enumerate(routes) if len(r) >= 2]
+                elif len(routes[r1_idx]) < 2 or len(routes[r2_idx]) < 2:
+                    eligible = [idx for idx, r in enumerate(routes) if len(r) >= 2]
+            elif move_id == _MOVE_2OPT_STAR:
+                if len(routes[r1_idx]) < 2 or len(routes[r2_idx]) < 2:
+                    eligible = [idx for idx, r in enumerate(routes) if len(r) >= 2]
 
             # ── Rastreamento atômico da melhor solução viável ─────────────
             if (
@@ -801,21 +871,3 @@ def run_simulated_annealing(
     return result_sol
 
 
-# ---------------------------------------------------------------------------
-# Constantes internas para o seletor de movimentos
-# ---------------------------------------------------------------------------
-_MOVE_SHIFT     = 0
-_MOVE_SWAP      = 1
-_MOVE_2OPT      = 2
-_MOVE_OR_OPT    = 3
-_MOVE_2OPT_STAR = 4
-
-# Pesos: 2-OPT 40 %, SHIFT 30 %, SWAP 15 %, 2-OPT* 10 %, OR-OPT 5 %
-# (20 slots totais: 8 + 6 + 3 + 2 + 1)
-_MOVE_WEIGHTS: List[int] = (
-    [_MOVE_2OPT]        * 8
-    + [_MOVE_SHIFT]     * 6
-    + [_MOVE_SWAP]      * 3
-    + [_MOVE_2OPT_STAR] * 2
-    + [_MOVE_OR_OPT]    * 1
-)
