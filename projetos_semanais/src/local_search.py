@@ -216,6 +216,121 @@ def run_shift(solution: Solution) -> Solution:
     return solution
 
 
+def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
+    """
+    Or-Opt inter-rota: move segmentos de 2 ou 3 clientes consecutivos para
+    melhores posições em outras rotas. Usa Candidate Lists (k=7 vizinhos) para
+    focar apenas em rotas promissoras — O(N·k·seg) por passagem.
+
+    Complementa o run_shift (que move 1 cliente por vez): Or-Opt captura
+    melhorias que exigem deslocar blocos de clientes juntos, quebrando
+    platôs que shift+swap+2-opt não conseguem resolver.
+
+    Aplica First Improvement e reinicia até convergência.
+
+    Parameters
+    ----------
+    solution : Solution
+        Solução a refinada. Modificada in-place.
+    max_seg : int
+        Tamanho máximo do segmento a mover (padrão 3).
+
+    Returns
+    -------
+    Solution
+        A mesma instância após convergência.
+    """
+    problem = solution.problem
+    dist = problem.dist_matrix
+    demands = problem.demands
+    cap = problem.capacity
+    neighbor_lists = _build_neighbor_lists(problem, k=7)
+
+    improved = True
+    while improved:
+        improved = False
+
+        # Reconstrói mapa client → route_idx a cada iteração externa
+        node_route: dict = {}
+        for r_idx, route in enumerate(solution.routes):
+            for node in route:
+                node_route[node] = r_idx
+
+        n_routes = len(solution.routes)
+
+        for r1_idx in range(n_routes):
+            if improved:
+                break
+            route1 = solution.routes[r1_idx]
+            n1 = len(route1)
+
+            for seg_size in range(2, min(max_seg + 1, n1 + 1)):
+                if improved:
+                    break
+
+                for i in range(n1 - seg_size + 1):
+                    if improved:
+                        break
+
+                    c_first = route1[i]
+                    c_last  = route1[i + seg_size - 1]
+                    dem_seg = sum(demands[c] for c in route1[i:i + seg_size])
+
+                    prev_i = route1[i - 1]          if i > 0              else 0
+                    next_i = route1[i + seg_size]   if i + seg_size < n1  else 0
+
+                    # Ganho com a remoção do segmento de r1
+                    delta_remove = (
+                        dist[prev_i][c_first] + dist[c_last][next_i]
+                        - dist[prev_i][next_i]
+                    )
+
+                    # Rotas candidatas: contêm vizinhos de c_first ou c_last
+                    candidate_routes: set = set()
+                    for nb in neighbor_lists[c_first]:
+                        if nb in node_route and node_route[nb] != r1_idx:
+                            candidate_routes.add(node_route[nb])
+                    for nb in neighbor_lists[c_last]:
+                        if nb in node_route and node_route[nb] != r1_idx:
+                            candidate_routes.add(node_route[nb])
+
+                    for r2_idx in candidate_routes:
+                        if improved:
+                            break
+                        if solution.route_demands[r2_idx] + dem_seg > cap:
+                            continue
+
+                        route2 = solution.routes[r2_idx]
+                        n2 = len(route2)
+
+                        for j in range(n2 + 1):
+                            bj = route2[j - 1] if j > 0  else 0
+                            aj = route2[j]      if j < n2 else 0
+
+                            # Custo da inserção no destino
+                            delta_insert = (
+                                dist[bj][aj]
+                                - dist[bj][c_first]
+                                - dist[c_last][aj]
+                            )
+                            delta = delta_remove + delta_insert
+
+                            if delta > 1e-9:
+                                seg = route1[i:i + seg_size]
+                                solution.routes[r1_idx] = route1[:i] + route1[i + seg_size:]
+                                solution.routes[r2_idx] = route2[:j] + seg + route2[j:]
+                                solution.route_demands[r1_idx] -= dem_seg
+                                solution.route_demands[r2_idx] += dem_seg
+                                improved = True
+                                break
+
+        if improved:
+            solution.routes = [r for r in solution.routes if r]
+            solution.route_demands = [d for d in solution.route_demands if d > 0]
+
+    return solution
+
+
 def _evaluate_swap_delta(route1, i, route2, j, c1, c2, dist_matrix):
     """
     Delta de Swap inter-rota em O(1).

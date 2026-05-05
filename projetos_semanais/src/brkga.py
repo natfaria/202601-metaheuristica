@@ -75,21 +75,13 @@ def _route_toll(problem: ProblemInstance) -> float:
 # Decodificador: random keys → Giant Tour → Split → Solution
 # ---------------------------------------------------------------------------
 
-def _decode(keys: Individual, problem: ProblemInstance) -> Solution:
+def _split(tour: List[int], problem: ProblemInstance) -> Solution:
     """
-    Converte um vetor de random keys em Solution via Giant Tour + Split.
+    Split de Prins (2004): particiona um Giant Tour em rotas viáveis via DP.
 
-    Giant Tour: argsort dos keys (ordem crescente de key define prioridade
-    de visita), clientes indexados 1..N-1.
-
-    Split de Prins (2004):
-      DP sobre o Giant Tour que particiona em rotas sem violar capacidade.
-      V[0] = 0; V[j+1] = min_i ( V[i] + custo_rota(i..j) ) s.t. demand ≤ Q.
+    V[0] = 0; V[j+1] = min_i ( V[i] + custo_rota(i..j) )  s.t. demanda ≤ Q.
     """
-    n_clients = problem.dimension - 1
-    # Giant Tour: clientes 1..n ordenados pelo key crescente
-    tour: List[int] = (np.argsort(keys) + 1).tolist()
-
+    n_clients = len(tour)
     dist = problem.dist_matrix
     demands = problem.demands
     cap = problem.capacity
@@ -117,15 +109,12 @@ def _decode(keys: Individual, problem: ProblemInstance) -> Solution:
                 V[j + 1] = new_v
                 P[j + 1] = i
 
-    # Reconstrução das rotas pelo back-tracking do Split
     routes: List[List[int]] = []
     route_demands: List[int] = []
     curr = n_clients
     while curr > 0:
         prev = P[curr]
         if prev == -1:
-            # Fallback: coloca tudo em rota única (infactível pode ocorrer se
-            # a instância tiver demanda unitária > capacidade, o que não acontece)
             prev = 0
         segment = tour[prev:curr]
         routes.append(segment)
@@ -139,6 +128,59 @@ def _decode(keys: Individual, problem: ProblemInstance) -> Solution:
     sol.routes = routes
     sol.route_demands = route_demands
     return sol
+
+
+def _decode(keys: Individual, problem: ProblemInstance) -> Solution:
+    """
+    Converte um vetor de random keys em Solution via Giant Tour + Split.
+
+    Giant Tour: argsort dos keys (ordem crescente de key define prioridade
+    de visita), clientes indexados 1..N-1.
+    """
+    n_clients = problem.dimension - 1
+    tour: List[int] = (np.argsort(keys) + 1).tolist()
+    return _split(tour, problem)
+
+
+# ---------------------------------------------------------------------------
+# Double-Bridge perturbation (4-opt não-sequencial)
+# ---------------------------------------------------------------------------
+
+def _double_bridge(sol: Solution, problem: ProblemInstance,
+                   rng: np.random.Generator) -> Solution:
+    """
+    Perturbação Double-Bridge clássica para ILS em CVRP.
+
+    Extrai o Giant Tour (concatenação de todas as rotas), aplica 3 cortes
+    aleatórios e reconecta os 4 segmentos como A+C+B+D — move 4-opt
+    não-sequencial que não pode ser desfeito por nenhum 2-opt ou 3-opt.
+    Re-split via Prins (2004) para obter rotas viáveis.
+
+    Parameters
+    ----------
+    sol : Solution
+        Solução base para a perturbação.
+    problem : ProblemInstance
+        Dados do problema (matriz de distâncias, capacidade).
+    rng : np.random.Generator
+        Gerador de números aleatórios (NumPy).
+
+    Returns
+    -------
+    Solution
+        Nova solução perturbada (tour diferente, rotas possivelmente distintas).
+    """
+    tour = [c for r in sol.routes for c in r]
+    n = len(tour)
+    if n < 8:
+        return sol
+
+    # 3 posições de corte distintas em [1, n-1]; divide o tour em A, B, C, D
+    positions = sorted(int(x) for x in rng.choice(n - 1, size=3, replace=False) + 1)
+    a, b, c = positions
+    # Reconnexão não-sequencial: A + C + B + D
+    new_tour = tour[:a] + tour[c:] + tour[b:c] + tour[a:b]
+    return _split(new_tour, problem)
 
 
 # ---------------------------------------------------------------------------
@@ -332,7 +374,16 @@ def run_brkga(
     best_fit: float = _fitness(sol_inicial) if sol_inicial is not None else float("inf")
     _prev_best_fit = best_fit
 
-    # ── Fase 1: Evolução pura ────────────────────────────────────────────────
+    # ── Fase 1: Evolução pura com saída antecipada ───────────────────────────
+    # Saída antecipada baseada em tempo: sai quando `best_fit` não melhora por
+    # `phase1_stagnation` segundos seguidos. Isso escala naturalmente com N:
+    #   • N≤40 converge em ~2-4s → phase1_stagnation ≈ 5s → Phase 1 dura ~5-7s
+    #   • N=60 → phase1_stagnation ≈ 7s → Phase 1 dura mais antes de convergir
+    #   • N=80 → phase1_stagnation ≈ 10s → Phase 1 explora mais o espaço de keys
+    # Instâncias que continuam melhorando renovam o relógio e usam mais do budget.
+    phase1_stagnation = max(5.0, n_clients * 0.12)  # mínimo 5s, ~0.12s por cliente
+    last_improve_t1   = time.time()
+
     while time.time() - t_start < budget_evol:
 
         # Decodifica e avalia toda a população (sem LS)
@@ -350,6 +401,12 @@ def run_brkga(
         if fitnesses[0] < best_fit:
             best_fit = fitnesses[0]
             best_sol = _decode(population[0], problem)
+            last_improve_t1 = time.time()   # renova o relógio de estagnação da Fase 1
+
+        # Saída antecipada: se best_fit não melhora por phase1_stagnation segundos,
+        # a evolução convergiu → cede budget restante para ILS
+        if time.time() - last_improve_t1 > phase1_stagnation:
+            break
 
         # Detecção de estagnação → injeção de diversidade
         if best_fit < _prev_best_fit:
@@ -362,9 +419,7 @@ def run_brkga(
             # Reinicia não-elite com keys aleatórios; mantém elite intacta
             for i in range(n_elite, pop_size):
                 population[i] = rng.random(n_clients)
-            stagnation_count = 0
-
-        # Construção da nova geração
+            stagnation_count = 0        # Construção da nova geração
         new_pop: Population = []
 
         # Elite intacta
@@ -390,39 +445,80 @@ def run_brkga(
 
         population = new_pop
 
-    # ── Fase 2: LS agressiva nos melhores candidatos ─────────────────────────
-    # Decodifica os n_elite melhores indivíduos da última geração
-    # e aplica shift → swap → 2-opt → 2-opt* em cada um.
-    # Roda candidatos em ordem de fitness até esgotar o budget.
+    # ── Fase 2: ILS com Double-Bridge + LS completa e parada por estagnação ──
+    # Estratégia:
+    #   1. LS completa (todos os 5 operadores) nos n_elite melhores → seeding.
+    #   2. ILS greedy: Double-Bridge → LS completa → aceita se melhor.
+    #      Sempre reinicia do melhor global.
+    #   3. Parada por estagnação temporal: encerra quando nenhuma melhoria
+    #      ocorre por `no_improve_timeout` segundos seguidos — independente
+    #      de quantas iterações foram executadas. Isso permite:
+    #        • Instâncias fáceis (ótimo alcançado rápido): encerram em fração
+    #          do budget_ls, economizando até 60% do tempo da Fase 2.
+    #        • Instâncias difíceis (precisam explorar muito): usam o budget
+    #          completo sem degradação de qualidade.
+    #
+    # Todos os 5 operadores são usados em cada LS (inclusive swap):
+    #   swap troca 2 clientes individuais entre rotas — move distinto de
+    #   shift (1 cliente) e or_opt (blocos 2-3), necessário para escapar
+    #   de certos ótimos locais após Double-Bridge.
 
-    # Reordena a última geração antes de decodificar candidatos
+    n_clients = problem.dimension - 1
+    # Timeout de estagnação baseado no tempo RESTANTE real (não no budget pré-calculado):
+    # se a Fase 1 saiu cedo, a Fase 2 herda o tempo liberado e explora mais.
+    remaining = time_limit - (time.time() - t_start)
+    no_improve_timeout = max(2.0, remaining * 0.35)
+
+    def _full_ls(s: Solution) -> Solution:
+        s = run_shift(s)
+        s = run_or_opt(s)
+        s = run_swap(s)
+        s = run_2opt(s)
+        s = run_2opt_star(s)
+        return s
+
+    # Reordena a última geração por fitness e decodifica candidatos
     last_fits = []
     for ind in population:
-        sol = _decode(ind, problem)
-        last_fits.append((_fitness(sol), sol))
+        sol_tmp = _decode(ind, problem)
+        last_fits.append((_fitness(sol_tmp), sol_tmp))
     last_fits.sort(key=lambda x: x[0])
 
-    best_sol_cost = get_total_cost(best_sol.routes, problem) if best_sol else float("inf")
+    ils_best_cost = get_total_cost(best_sol.routes, problem) if best_sol else float("inf")
+    ils_best_sol  = best_sol
 
+    # Passo 1: seeding — LS completa nos n_elite melhores candidatos
     for _, cand_sol in last_fits[:n_elite]:
         if time.time() - t_start >= time_limit:
             break
-        # LS completa: shift → swap → 2-opt → 2-opt*
-        s = run_shift(cand_sol)
-        if time.time() - t_start < time_limit:
-            s = run_swap(s)
-        if time.time() - t_start < time_limit:
-            s = run_2opt(s)
-        if time.time() - t_start < time_limit:
-            s = run_2opt_star(s)
+        s = _full_ls(cand_sol)
         if s.is_feasible():
             c = get_total_cost(s.routes, problem)
-            if c < best_sol_cost:
-                best_sol_cost = c
-                best_sol = s
+            if c < ils_best_cost:
+                ils_best_cost = c
+                ils_best_sol  = s
+
+    # Passo 2: ILS greedy com parada por estagnação temporal
+    ils_current    = ils_best_sol
+    last_improve_t = time.time()
+    while time.time() - t_start < time_limit:
+        if time.time() - last_improve_t > no_improve_timeout:
+            break   # sem melhoria por no_improve_timeout segundos → para
+        s = _double_bridge(ils_current, problem, rng)
+        s = _full_ls(s)
+        if s.is_feasible():
+            c = get_total_cost(s.routes, problem)
+            if c < ils_best_cost:
+                ils_best_cost  = c
+                ils_best_sol   = s
+                last_improve_t = time.time()   # reinicia o relógio de estagnação
+        ils_current = ils_best_sol   # reinicia sempre do melhor global
+
+    best_sol = ils_best_sol
 
     # ── Fallback: garante retorno de solução viável ──────────────────────────
     if best_sol is None or not best_sol.is_feasible():
         best_sol = _decode(population[0], problem)
 
     return best_sol
+
