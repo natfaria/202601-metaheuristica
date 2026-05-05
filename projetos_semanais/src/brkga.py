@@ -39,15 +39,21 @@ o gargalo de aplicar LS em toda a população a cada geração.
 """
 from __future__ import annotations
 
-import math
 import time
 from typing import List, Optional, Tuple
 
 import numpy as np
 
+from decoders import (
+    random_keys_to_tour,
+    giant_tour_to_solution,
+    solution_to_keys,
+)
+from genetic_ops import uniform_crossover
 from local_search import run_2opt, run_shift, run_2opt_star, run_swap, run_or_opt
 from objective import get_total_cost
 from parser import ProblemInstance
+from perturbation import double_bridge
 from solution import Solution
 
 # ---------------------------------------------------------------------------
@@ -58,129 +64,12 @@ Population = List[Individual]
 
 
 # ---------------------------------------------------------------------------
-# Pedágio por rota (cache no objeto problem — mesmo padrão do GA)
+# Decodificador interno: random keys → Solution
 # ---------------------------------------------------------------------------
-
-def _route_toll(problem: ProblemInstance) -> float:
-    """50% da distância média depósito→cliente. Desencoraja fragmentação."""
-    if hasattr(problem, "_cached_route_toll"):
-        return problem._cached_route_toll
-    n = problem.dimension
-    avg = sum(problem.dist_matrix[0][c] for c in range(1, n)) / (n - 1)
-    problem._cached_route_toll = avg * 0.5
-    return problem._cached_route_toll
-
-
-# ---------------------------------------------------------------------------
-# Decodificador: random keys → Giant Tour → Split → Solution
-# ---------------------------------------------------------------------------
-
-def _split(tour: List[int], problem: ProblemInstance) -> Solution:
-    """
-    Split de Prins (2004): particiona um Giant Tour em rotas viáveis via DP.
-
-    V[0] = 0; V[j+1] = min_i ( V[i] + custo_rota(i..j) )  s.t. demanda ≤ Q.
-    """
-    n_clients = len(tour)
-    dist = problem.dist_matrix
-    demands = problem.demands
-    cap = problem.capacity
-    toll = _route_toll(problem)
-
-    V = [math.inf] * (n_clients + 1)
-    V[0] = 0.0
-    P = [-1] * (n_clients + 1)
-
-    for i in range(n_clients):
-        demand = 0
-        cost = 0.0
-        for j in range(i, n_clients):
-            c = tour[j]
-            demand += demands[c]
-            if demand > cap:
-                break
-            if j == i:
-                cost = dist[0][c] + dist[c][0] + toll
-            else:
-                prev_c = tour[j - 1]
-                cost = cost - dist[prev_c][0] + dist[prev_c][c] + dist[c][0]
-            new_v = V[i] + cost
-            if new_v < V[j + 1]:
-                V[j + 1] = new_v
-                P[j + 1] = i
-
-    routes: List[List[int]] = []
-    route_demands: List[int] = []
-    curr = n_clients
-    while curr > 0:
-        prev = P[curr]
-        if prev == -1:
-            prev = 0
-        segment = tour[prev:curr]
-        routes.append(segment)
-        route_demands.append(sum(demands[c] for c in segment))
-        curr = prev
-
-    routes.reverse()
-    route_demands.reverse()
-
-    sol = Solution(problem)
-    sol.routes = routes
-    sol.route_demands = route_demands
-    return sol
-
 
 def _decode(keys: Individual, problem: ProblemInstance) -> Solution:
-    """
-    Converte um vetor de random keys em Solution via Giant Tour + Split.
-
-    Giant Tour: argsort dos keys (ordem crescente de key define prioridade
-    de visita), clientes indexados 1..N-1.
-    """
-    n_clients = problem.dimension - 1
-    tour: List[int] = (np.argsort(keys) + 1).tolist()
-    return _split(tour, problem)
-
-
-# ---------------------------------------------------------------------------
-# Double-Bridge perturbation (4-opt não-sequencial)
-# ---------------------------------------------------------------------------
-
-def _double_bridge(sol: Solution, problem: ProblemInstance,
-                   rng: np.random.Generator) -> Solution:
-    """
-    Perturbação Double-Bridge clássica para ILS em CVRP.
-
-    Extrai o Giant Tour (concatenação de todas as rotas), aplica 3 cortes
-    aleatórios e reconecta os 4 segmentos como A+C+B+D — move 4-opt
-    não-sequencial que não pode ser desfeito por nenhum 2-opt ou 3-opt.
-    Re-split via Prins (2004) para obter rotas viáveis.
-
-    Parameters
-    ----------
-    sol : Solution
-        Solução base para a perturbação.
-    problem : ProblemInstance
-        Dados do problema (matriz de distâncias, capacidade).
-    rng : np.random.Generator
-        Gerador de números aleatórios (NumPy).
-
-    Returns
-    -------
-    Solution
-        Nova solução perturbada (tour diferente, rotas possivelmente distintas).
-    """
-    tour = [c for r in sol.routes for c in r]
-    n = len(tour)
-    if n < 8:
-        return sol
-
-    # 3 posições de corte distintas em [1, n-1]; divide o tour em A, B, C, D
-    positions = sorted(int(x) for x in rng.choice(n - 1, size=3, replace=False) + 1)
-    a, b, c = positions
-    # Reconnexão não-sequencial: A + C + B + D
-    new_tour = tour[:a] + tour[c:] + tour[b:c] + tour[a:b]
-    return _split(new_tour, problem)
+    """Converte random-keys em Solution via Giant Tour + Split de Prins."""
+    return giant_tour_to_solution(random_keys_to_tour(keys), problem)
 
 
 # ---------------------------------------------------------------------------
@@ -205,56 +94,9 @@ def _fitness(sol: Solution) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Crossover Uniforme Parametrizado (BRKGA)
+# Aliases — double_bridge vem de perturbation.py (importado acima)
 # ---------------------------------------------------------------------------
-
-def _parameterized_uniform_crossover(
-    elite: Individual,
-    non_elite: Individual,
-    p_elite: float,
-    rng: np.random.Generator,
-) -> Individual:
-    """
-    Para cada gene do filho, escolhe o gene do pai elite com probabilidade
-    p_elite; do pai não-elite com (1 - p_elite).
-
-    Operação vetorizada via NumPy: O(n_clients) sem loop Python.
-    """
-    mask = rng.random(len(elite)) < p_elite
-    return np.where(mask, elite, non_elite)
-
-
-# ---------------------------------------------------------------------------
-# Conversão inversa: Solution → random keys (Lamarckian update)
-# ---------------------------------------------------------------------------
-
-def _solution_to_keys(
-    sol: Solution,
-    n_clients: int,
-    rng: np.random.Generator,
-) -> Individual:
-    """
-    Codifica uma Solution como random keys preservando a ordem de visita.
-
-    Técnica: distribui keys em [0,1) na ordem do Giant Tour (concatenação
-    das rotas), com pequeno jitter para garantir que argsort seja estável
-    e para introduzir diversidade mínima entre indivíduos irmãos.
-
-    Este passo é essencial para a evolução Lamarckiana: após a LS melhorar
-    a solução de um indivíduo elite, seus keys são atualizados para refletir
-    a estrutura de rota melhorada — o crossover subsequente então herda essa
-    estrutura aprimorada, não o estado original antes da LS.
-    """
-    tour: List[int] = []
-    for route in sol.routes:
-        tour.extend(route)
-
-    keys = np.empty(n_clients, dtype=np.float64)
-    for rank, client in enumerate(tour):
-        # Base: rank/(n_clients) + jitter em [0, 0.5/n_clients) para unicidade
-        keys[client - 1] = (rank + rng.random() * 0.5) / n_clients
-
-    return np.clip(keys, 0.0, 1.0 - 1e-10)
+_double_bridge = double_bridge
 
 
 # ---------------------------------------------------------------------------
@@ -354,14 +196,8 @@ def run_brkga(
     population: Population = []
 
     if sol_inicial is not None:
-        # Indivíduo 0: seeding com C&W (preserva ordem de visita)
-        tour_cw: List[int] = []
-        for route in sol_inicial.routes:
-            tour_cw.extend(route)
-        seed_keys = np.empty(n_clients, dtype=np.float64)
-        for rank, client in enumerate(tour_cw):
-            seed_keys[client - 1] = (rank + 0.5 * rng.random()) / n_clients
-        population.append(np.clip(seed_keys, 0.0, 1.0 - 1e-10))
+        # Indivíduo 0: seeding com C&W via codificação Lamarckiana
+        population.append(solution_to_keys(sol_inicial, n_clients, rng))
     else:
         population.append(rng.random(n_clients))
 

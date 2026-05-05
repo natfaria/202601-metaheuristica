@@ -7,11 +7,17 @@ mutação (swap e inversão), elitismo absoluto e early stopping básico.
 """
 from __future__ import annotations
 
-import math
 import random
 from typing import List, Tuple
 
 import time as _time
+from decoders import giant_tour_to_solution, solution_to_tour
+from genetic_ops import (
+    order_crossover,
+    mutate_swap,
+    mutate_inversion,
+    tournament_select,
+)
 from local_search import run_2opt, run_shift, run_2opt_star
 from objective import get_route_cost, get_total_cost
 from parser import ProblemInstance
@@ -25,104 +31,18 @@ Population = List[Chromosome]
 
 
 # ---------------------------------------------------------------------------
-# Decodificador Split
+# Aliases locais — mantidos para compatibilidade com código externo que
+# importa decode_chromosome / solution_to_chromosome diretamente de ga.py
 # ---------------------------------------------------------------------------
-
-def _route_toll(problem: ProblemInstance) -> float:
-    """
-    Pedágio por nova rota no Split: desencoraja fragmentação excessiva.
-
-    Valor = 50% da distância média depósito→cliente, calibrado por instância.
-    Pequeno o suficiente para não distorcer a DP, grande o suficiente para
-    quebrar empates a favor de usar menos veículos (consistente com a
-    penalidade de 5000/veículo extra da função de fitness).
-    Cacheado no objeto problem para evitar recálculo.
-    """
-    if hasattr(problem, '_cached_route_toll'):
-        return problem._cached_route_toll
-    n = problem.dimension
-    avg = sum(problem.dist_matrix[0][c] for c in range(1, n)) / (n - 1)
-    problem._cached_route_toll = avg * 0.5
-    return problem._cached_route_toll
-
 
 def decode_chromosome(chrom: Chromosome, problem: ProblemInstance) -> Solution:
-    """
-    Converte um Giant Tour em Solution via Split de Prins (2004) + pedágio por rota.
+    """Alias de decoders.giant_tour_to_solution. Use decoders diretamente em código novo."""
+    return giant_tour_to_solution(chrom, problem)
 
-    O pedágio τ é adicionado ao custo da primeira aresta de cada nova rota (j==i)
-    para desincentivar o Split de fragmentar em mais veículos do que o necessário,
-    alinhando-o com a função de fitness que penaliza veículos extras.
-    """
-    n = len(chrom)
-    V = [math.inf] * (n + 1)
-    V[0] = 0
-    P = [-1] * (n + 1)
-    toll = _route_toll(problem)
-
-    for i in range(n):
-        demand = 0
-        cost = 0
-        for j in range(i, n):
-            c = chrom[j]
-            demand += problem.demands[c]
-            if demand > problem.capacity:
-                break
-            if j == i:
-                # Nova rota: pedágio aplicado uma única vez ao iniciar
-                cost = problem.dist_matrix[0][c] + problem.dist_matrix[c][0] + toll
-            else:
-                prev_c = chrom[j - 1]
-                cost = cost - problem.dist_matrix[prev_c][0] + problem.dist_matrix[prev_c][c] + problem.dist_matrix[c][0]
-            if V[i] + cost < V[j + 1]:
-                V[j + 1] = V[i] + cost
-                P[j + 1] = i
-
-    # MODIFICADO: Reconstrução com correção de loop infinito
-    routes = []
-    route_demands = []
-    curr = n
-    while curr > 0:
-        prev = P[curr]
-        if prev == -1:
-            raise ValueError("Giant Tour infactível - Partição falhou.")
-        route = chrom[prev:curr]
-        routes.append(route)
-        route_demands.append(sum(problem.demands[c] for c in route))
-        curr = prev
-
-    routes.reverse()
-    route_demands.reverse()
-
-    sol = Solution(problem)
-    sol.routes = routes
-    sol.route_demands = route_demands
-    return sol
-
-
-# ---------------------------------------------------------------------------
-# Extração do Giant Tour a partir de uma Solution
-# ---------------------------------------------------------------------------
 
 def solution_to_chromosome(solution: Solution) -> Chromosome:
-    """
-    Extrai o Giant Tour de uma Solution, concatenando todas as rotas
-    na ordem em que aparecem (sem o depósito).
-
-    Parameters
-    ----------
-    solution : Solution
-        Solução cujas rotas serão linearizadas.
-
-    Returns
-    -------
-    Chromosome
-        Lista de clientes na ordem de visita do Giant Tour.
-    """
-    chrom: Chromosome = []
-    for route in solution.routes:
-        chrom.extend(route)
-    return chrom
+    """Alias de decoders.solution_to_tour. Use decoders diretamente em código novo."""
+    return solution_to_tour(solution)
 
 
 # ---------------------------------------------------------------------------
@@ -190,140 +110,10 @@ def compute_fitness(solution: Solution, precomputed_cost: int = None) -> float:
     return cost + penalty
 
 
-# ---------------------------------------------------------------------------
-# Operadores genéticos
-# ---------------------------------------------------------------------------
-
-def order_crossover(p1: Chromosome, p2: Chromosome) -> Chromosome:
-    """
-    Order Crossover (OX) entre dois pais.
-
-    Sorteia dois pontos de corte ``a`` e ``b``. O segmento interno
-    ``p1[a:b+1]`` é copiado para o filho nas mesmas posições. Os genes
-    restantes são preenchidos em ordem a partir de ``p2``, ignorando
-    os genes já presentes no filho.
-
-    Parameters
-    ----------
-    p1 : Chromosome
-        Primeiro pai.
-    p2 : Chromosome
-        Segundo pai.
-
-    Returns
-    -------
-    Chromosome
-        Filho resultante do cruzamento.
-    """
-    size = len(p1)
-    a, b = sorted(random.sample(range(size), 2))
-
-    child: List[int] = [-1] * size
-    in_child: set = set()
-
-    # Copia o segmento interno de p1
-    for i in range(a, b + 1):
-        child[i] = p1[i]
-        in_child.add(p1[i])
-
-    # Preenche os espaços restantes com a ordem de p2
-    fill_pos = [i for i in range(size) if child[i] == -1]
-    fill_genes = [g for g in p2 if g not in in_child]
-
-    for pos, gene in zip(fill_pos, fill_genes):
-        child[pos] = gene
-
-    return child
-
-
-def mutate(chrom: Chromosome, mutation_rate: float) -> Chromosome:
-    """
-    Mutação por troca (swap) com probabilidade ``mutation_rate`` por gene.
-
-    Para cada posição ``i``, com probabilidade ``mutation_rate``, troca o
-    gene ``chrom[i]`` com o gene em um índice aleatório ``j``.
-
-    Aplicada em conjunto com ``mutate_inversion`` no pipeline de mutação:
-    enquanto o swap reordena clientes entre blocos de rota distintos,
-    a inversão desfaz cruzamentos de arestas dentro de um sub-trecho.
-
-    Parameters
-    ----------
-    chrom : Chromosome
-        Cromossomo a ser mutado (modificado in-place).
-    mutation_rate : float
-        Probabilidade de mutação por gene (0.0 a 1.0).
-
-    Returns
-    -------
-    Chromosome
-        O mesmo cromossomo, possivelmente com trocas aplicadas.
-    """
-    size = len(chrom)
-    for i in range(size):
-        if random.random() < mutation_rate:
-            j = random.randrange(size)
-            chrom[i], chrom[j] = chrom[j], chrom[i]
-    return chrom
-
-
-def mutate_inversion(chrom: Chromosome, mutation_rate: float) -> Chromosome:
-    """
-    Mutação por inversão in-place OTIMIZADA (sem alocação de listas temporárias).
-
-    Inverte um segmento usando swaps in-place. Equivalente a 2-Opt no Giant Tour.
-
-    Parameters
-    ----------
-    chrom : Chromosome
-        Cromossomo a ser mutado. Modificado in-place.
-    mutation_rate : float
-        Probabilidade de aplicar a inversão (0.0 a 1.0).
-
-    Returns
-    -------
-    Chromosome
-        O mesmo cromossomo, possivelmente invertido.
-    """
-    if random.random() < mutation_rate:
-        size = len(chrom)
-        a, b = sorted(random.sample(range(size), 2))
-        # OTIMIZADO: In-place reversal, sem criar 3 listas temporárias
-        while a < b:
-            chrom[a], chrom[b] = chrom[b], chrom[a]
-            a += 1
-            b -= 1
-    return chrom
-
-
-# ---------------------------------------------------------------------------
-# Seleção por torneio
-# ---------------------------------------------------------------------------
-
-def _tournament_select(population: Population, fitnesses: List[float], k: int = 3) -> int:
-    """
-    Seleciona um indivíduo via torneio de tamanho ``k``.
-
-    Escolhe ``k`` indivíduos aleatoriamente da população e retorna o índice
-    do com melhor fitness (menor valor).
-
-    Parameters
-    ----------
-    population : Population
-        População atual.
-    fitnesses : List[float]
-        Lista de fitnesses correspondentes.
-    k : int, optional
-        Tamanho do torneio (default: 3).
-
-    Returns
-    -------
-    int
-        Índice do indivíduo selecionado.
-    """
-    candidates = random.sample(range(len(population)), k)
-    best_idx = min(candidates, key=lambda idx: fitnesses[idx])
-    return best_idx
+# Operadores genéticos e seleção são providos por genetic_ops.py (importados acima).
+# Aliases locais para compatibilidade com código externo que chama ga.mutate etc.
+mutate = mutate_swap
+_tournament_select = lambda population, fitnesses, k=3: tournament_select(fitnesses, k)
 
 
 # ---------------------------------------------------------------------------
