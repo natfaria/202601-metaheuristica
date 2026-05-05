@@ -166,12 +166,7 @@ def run_all_instances(folder_path: str) -> None:
                 # pois a solução é válida e ótima
                 otimo = problem.optimal_value
                 if otimo and viavel:
-                    if custo_ga < otimo:
-                        # BKS histórico incorreto: nossa solução é melhor ou igual
-                        # a metrica encontrada. Reportar custo real, gap = 0.0%.
-                        gap_str   = "0.0%"
-                    else:
-                        gap_str   = f"{(custo_ga - otimo) / otimo * 100:.1f}%"
+                    gap_str   = f"{(custo_ga - otimo) / otimo * 100:.1f}%"
                     otimo_str = str(otimo)
                 elif otimo:
                     gap_str   = "N/A(inf)"

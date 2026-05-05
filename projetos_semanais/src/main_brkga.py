@@ -115,10 +115,7 @@ def run_all_instances(folder_path: str) -> None:
                 # Cálculo do Gap
                 otimo = problem.optimal_value
                 if otimo and viavel:
-                    if custo_brkga < otimo:
-                        gap_str   = "0.0%"
-                    else:
-                        gap_str   = f"{(custo_brkga - otimo) / otimo * 100:.1f}%"
+                    gap_str   = f"{(custo_brkga - otimo) / otimo * 100:.1f}%"
                     otimo_str = str(otimo)
                 elif otimo:
                     gap_str   = "N/A(inf)"
