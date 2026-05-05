@@ -18,7 +18,9 @@ from genetic_ops import (
     mutate_inversion,
     tournament_select,
 )
-from local_search import run_2opt, run_shift, run_2opt_star
+import numpy as np
+from local_search import run_2opt, run_shift, run_2opt_star, run_or_opt, run_swap
+from perturbation import double_bridge
 from objective import get_route_cost, get_total_cost
 from parser import ProblemInstance
 from solution import Solution
@@ -161,8 +163,7 @@ def _evaluate_deep(chrom: Chromosome, problem: ProblemInstance) -> Tuple[Chromos
     """
     # Lamarckiana: shift + 2-opt (1 passe); sobrescreve cromossomo.
     # max_passes=1 reduz ~50% do tempo de 2-opt no loop preservando convergência;
-    # polimento_final usa passes ilimitados para qualidade máxima.
-    # (2opt_star reservado para polimento_final em main_proj5.py — muito pesado no loop)
+    # or_opt e demais operadores pesados ficam reservados para o polimento da Fase 2.
     sol = decode_chromosome(chrom, problem)
     sol = run_shift(sol)
     sol = run_2opt(sol, max_passes=1)
@@ -227,9 +228,16 @@ def run_genetic_algorithm(
 
     _t_start = _time.monotonic()
 
-    # Ajustar pop_size para instâncias pequenas/médias (N < 50)
+    # Divide o budget de tempo: 25% reservado para a Fase 2 (ILS), 75% para evolução.
+    # Instâncias pequenas terminam muito antes de budget_evol pelo early-stop ótimo.
+    budget_ils  = max(5.0, max_time * 0.25)
+    budget_evol = max_time - budget_ils
+
+    # Ajustar pop_size para instâncias muito pequenas (N < 40):
+    # pouca diversidade no espaço de busca, população grande é desperdício.
+    # Para N≥40, mantém pop_size completo — diversidade é crítica nessa faixa.
     n_clientes = problem.dimension - 1
-    if n_clientes < 50:
+    if n_clientes < 40:
         pop_size = max(20, min(pop_size // 2, int(2.0 * n_clientes)))
 
     restart_count = 0
@@ -280,7 +288,7 @@ def run_genetic_algorithm(
 
     for gen in range(generations):
         # Limite de tempo: interrompe sem descartar best_sol encontrado até aqui
-        if _time.monotonic() - _t_start >= max_time:
+        if _time.monotonic() - _t_start >= budget_evol:
             break
 
         # Termômetro de diversidade
@@ -394,5 +402,45 @@ def run_genetic_algorithm(
         # Early stopping: ótimo encontrado
         if best_fit == problem.optimal_value:
             break
+
+    # ---------------------------------------------------------------------------
+    # Fase 2: ILS com Double-Bridge (análogo ao BRKGA Phase 2)
+    # ---------------------------------------------------------------------------
+    if best_fit != problem.optimal_value:
+        rng_ils = np.random.default_rng(seed)
+        no_improve_timeout = max(2.0, budget_ils * 0.35)
+
+        # Polimento completo antes do ILS — como o BRKGA semeia os candidatos elite.
+        # Garante que o ILS parte do melhor mínimo local alcançável com todos os operadores.
+        best_sol = run_shift(best_sol)
+        best_sol = run_or_opt(best_sol)
+        best_sol = run_swap(best_sol)
+        best_sol = run_2opt(best_sol)
+        best_sol = run_2opt_star(best_sol)
+
+        ils_best      = best_sol
+        ils_best_cost = get_total_cost(best_sol.routes, problem)
+        last_improve_t = _time.monotonic()
+
+        while _time.monotonic() - _t_start < max_time:
+            if _time.monotonic() - last_improve_t > no_improve_timeout:
+                break
+            s = double_bridge(ils_best, problem, rng_ils)
+            s = run_shift(s)
+            s = run_or_opt(s)
+            s = run_swap(s)
+            s = run_2opt(s)
+            s = run_2opt_star(s)
+            if s.is_feasible():
+                c = get_total_cost(s.routes, problem)
+                if c < ils_best_cost:
+                    ils_best_cost  = c
+                    ils_best       = s
+                    last_improve_t = _time.monotonic()
+                    if ils_best_cost == problem.optimal_value:
+                        break
+
+        best_sol = ils_best
+        best_fit = compute_fitness(best_sol)
 
     return best_sol, best_fit, gen + 1, restart_count

@@ -17,11 +17,12 @@ from construction import clarke_wright
 from parser import read_vrp_instance
 from ga import run_genetic_algorithm
 from utils import salvar_solucao
-from local_search import run_2opt, run_shift, run_swap, run_2opt_star
+from local_search import run_2opt, run_shift, run_swap, run_2opt_star, run_or_opt
 
 def polimento_final(sol):
     sol = run_2opt(sol)
     sol = run_shift(sol)
+    sol = run_or_opt(sol)
     sol = run_swap(sol)
     sol = run_2opt_star(sol)
     sol = run_2opt(sol)
