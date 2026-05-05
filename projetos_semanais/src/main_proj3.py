@@ -1,5 +1,6 @@
 """
-Ponto de entrada principal para o Projeto 3 - CVRP.
+Ponto de entrada principal para o Projeto de Heurísticas - CVRP.
+
 Pipeline completo via Multi-Start C&W(λ): para cada λ em {0.6…1.4} constrói
 uma solução com Clarke & Wright parametrizado e aplica o pipeline de busca
 local 2-Opt → Shift → Swap → 2-Opt* → 2-Opt, retendo a melhor solução.
@@ -74,11 +75,12 @@ def run_all_instances(folder_path: str):
     Saídas produzidas
     -----------------
     * Tabela formatada por instância no terminal.
-    * ``resultados_projeto3.csv`` com colunas separadas por ``;``,
+    * ``resultados_heuristics.csv`` com colunas separadas por ``;``,
       contendo o melhor λ, custo final, tempo, viabilidade, ótimo e gap.
-    * ``solution_<grupo>_proj3.txt`` com a mesma tabela em arquivo texto.
+    * ``solution_<grupo>_heuristics.txt`` com a mesma tabela em arquivo texto.
     * Um arquivo ``.sol`` por instância dentro de
-      ``solutions/projeto_3/<grupo>/``.
+      ``solutions/heuristics/<grupo>/``.
+
 
     Parameters
     ----------
@@ -97,14 +99,14 @@ def run_all_instances(folder_path: str):
 
     # Preparação de pastas
     grupo = os.path.basename(folder_path)
-    pasta_projeto = os.path.join("solutions", "projeto_3")
+    pasta_projeto = os.path.join("solutions", "heuristics")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
     
     # Caminhos para os arquivos aglomerados
-    arquivo_csv = os.path.join(pasta_solucoes_grupo, "resultados_projeto3.csv")
-    arquivo_relatorio_txt = os.path.join(pasta_projeto, f"solution_{grupo}_proj3.txt")
+    arquivo_csv = os.path.join(pasta_solucoes_grupo, "resultados_heuristics.csv")
+    arquivo_relatorio_txt = os.path.join(pasta_projeto, f"solution_{grupo}_heuristics.txt")
 
     with open(arquivo_csv, 'w') as csv_file, open(arquivo_relatorio_txt, 'w') as txt_file:
         # Cabeçalho do CSV
@@ -115,14 +117,14 @@ def run_all_instances(folder_path: str):
                      f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
         
         # Escreve o cabeçalho no arquivo de relatório .txt
-        txt_file.write(f"EXECUÇÃO PROJETO 3 - GRUPO {grupo}\n")
+        txt_file.write(f"EXECUÇÃO PROJETO HEURÍSTICAS - GRUPO {grupo}\n")
         txt_file.write("=" * len(cabecalho) + "\n")
         txt_file.write(cabecalho + "\n")
         txt_file.write("-" * len(cabecalho) + "\n")
 
         # Imprime o cabeçalho no terminal
         print("\n" + "="*len(cabecalho))
-        print(f"EXECUÇÃO PROJETO 3 - GRUPO {grupo}")
+        print(f"EXECUÇÃO PROJETO HEURÍSTICAS - GRUPO {grupo}")
         print("="*len(cabecalho))
         print(cabecalho)
         print("-" * len(cabecalho))

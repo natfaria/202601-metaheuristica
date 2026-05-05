@@ -136,9 +136,23 @@ def _delta_shift(
     cap = problem.capacity
 
     i = random.randrange(n1)
-    j = random.randrange(n2 + 1)  # posição de inserção em route2
-
     c = route1[i]
+    
+    # FASE 2: Usar candidate lists se disponível — reduz busca aleatória
+    if hasattr(problem, '_neighbor_lists') and problem._neighbor_lists:
+        neighbors = problem._neighbor_lists[c]
+        # Encontrar rotas que contêm vizinhos de c
+        candidate_r2 = set()
+        for nb in neighbors:
+            for idx, r in enumerate(routes):
+                if idx != r1_idx and nb in r:
+                    candidate_r2.add(idx)
+        if candidate_r2:
+            r2_idx = random.choice(list(candidate_r2))
+            route2 = routes[r2_idx]
+            n2 = len(route2)
+    
+    j = random.randrange(n2 + 1)  # posição de inserção em route2
     prev_c = route1[i - 1] if i > 0 else 0
     next_c = route1[i + 1] if i < n1 - 1 else 0
 
@@ -247,9 +261,21 @@ def _delta_swap(
     cap  = problem.capacity
 
     i = random.randrange(n1)
-    j = random.randrange(n2)
-
-    c1 = route1[i]
+    ci = route1[i]
+    
+    # FASE 2: Usar candidate lists se disponível — reduz busca aleatória
+    if hasattr(problem, '_neighbor_lists') and problem._neighbor_lists:
+        neighbors = problem._neighbor_lists[ci]
+        # Encontrar clientes vizinhos de ci em route2
+        candidates_j = [idx for idx, node in enumerate(route2) if node in neighbors]
+        if candidates_j:
+            j = random.choice(candidates_j)
+        else:
+            j = random.randrange(n2)
+    else:
+        j = random.randrange(n2)
+    
+    c1 = ci
     c2 = route2[j]
 
     prev1 = route1[i - 1] if i > 0       else 0
@@ -731,15 +757,23 @@ def run_simulated_annealing(
     N: int = problem.dimension
     if markov_factor is not None:
         _mf = markov_factor
-    elif N <= 50:
-        # Instâncias pequenas/médias: mf fixo alto — qualidade máxima por nível
-        _mf = 50
+    elif N <= 40:
+        # FASE 1: Instâncias pequenas — reduzir markov_factor dinamicamente
+        # N=32 → mf=7, N=40 → mf=5 (menos iterações = mais rápido)
+        _mf = max(5, int(30 / (N ** 0.5)))
+    elif N <= 60:
+        _mf = max(10, int(40 / (N ** 0.5)))
     else:
         # Instâncias grandes: calibra mf para que o ciclo completo caiba no budget
         # Derivação: budget ≈ n_levels × mf × N^1.5 × t_move
         # Com budget=N s, n_levels≈1900, t_move≈3µs → mf ≈ 175/√N
         _mf = max(15, int(175 / N ** 0.5))
     markov_length: int = int(_mf * (N ** 1.5))
+    
+    # FASE 1: T_final adaptativo — instâncias pequenas resfriam mais rápido
+    if N <= 40:
+        T_final = 0.001  # Queda mais agressiva
+    # else: mantém T_final=0.01 padrão
 
     # ── Estruturas auxiliares cacheadas (evitam recriação a cada iteração) ───
     # eligible: índices das rotas com >= 2 clientes (para 2-Opt e Or-Opt)
@@ -749,12 +783,26 @@ def run_simulated_annealing(
     t_start: float = time.time()
     if time_limit is None:
         time_limit = float(problem.dimension)
+    
+    # FASE 1: Early stopping — termina se não houver progresso por 3 segundos
+    t_last_improvement: float = t_start
+    # FASE 1: Para instâncias pequenas, threshold é mais agressivo (1.5s)
+    no_improve_threshold: float = 1.5 if N <= 40 else 3.0  # segundos sem melhoria antes de parar
 
 
     # ── Laço principal (cadeia de Markov por nível de temperatura) ───────────
     while T > T_final:
         # ── Verificação de time_limit no início de cada nível ────────────
-        if time.time() - t_start >= time_limit:
+        t_elapsed = time.time() - t_start
+        if t_elapsed >= time_limit:
+            break
+        
+        # FASE 1: Early stopping — se sem melhoria por >3s E >2×N segundos decorridos
+        if (time.time() - t_last_improvement) > no_improve_threshold and t_elapsed > max(2.0 * N, 5.0):
+            break
+        
+        # FASE 1: Early stopping — se sem melhoria por >3s E >2×N segundos decorridos
+        if (time.time() - t_last_improvement) > no_improve_threshold and t_elapsed > max(2.0 * N, 5.0):
             break
 
         # ── Alpha adaptativo: baixo no início (exploração), alto no fim (intensificação)
@@ -844,6 +892,7 @@ def run_simulated_annealing(
                 best_feasible_cost = current_cost
                 best_routes  = [r[:] for r in routes]
                 best_demands = route_demands[:]
+                t_last_improvement = time.time()  # FASE 1: reset timer
 
                 # ── Early stop atômico: ótimo global encontrado ───────────
                 if (
