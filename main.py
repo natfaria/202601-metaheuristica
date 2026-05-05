@@ -104,6 +104,22 @@ def run_project_brkga(folder_path: str) -> None:
     run_all_instances(folder_path)
 
 
+def run_vns(folder_path: str) -> None:
+    """
+    Executa o Projeto 7: VNS — Variable Neighborhood Search (GVNS).
+
+    Shaking via k Double-Bridge moves + VND interno
+    (2-Opt → Shift → Or-Opt → 2-Opt*) com reinício clássico.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_vns import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+
+
 def run_project_final(folder_path: str) -> None:
     """
     Placeholder para o Projeto Final.
@@ -177,6 +193,7 @@ _MENU = """\
 ║  2.  SA - Simulated Annealing                    ║
 ║  3.  GA - Algoritmos Genéticos                   ║
 ║  4.  BRKGA - Biased Random-Key Genetic Algorithm ║
+║  5.  VNS - Variable Neighborhood Search (GVNS)   ║
 ║                                                  ║
 ║  11. Projeto Final                               ║
 ║  0.  Sair                                        ║
@@ -187,6 +204,7 @@ _HANDLERS = {
     "2": run_sa,
     "3": run_project_ga,
     "4": run_project_brkga,
+    "5": run_vns,
     "11": run_project_final,
 }
 
@@ -202,7 +220,7 @@ def main() -> None:
             break
 
         if choice not in _HANDLERS:
-            print(f"  Opção inválida. Digite 0, 1, 2, 3 ou 11.")
+            print(f"  Opção inválida. Digite 0, 1, 2, 3, 4, 5 ou 11.")
             continue
         elif choice == "11":
             print("\nCAP - Classroom Assignment Problem.\n\n")
