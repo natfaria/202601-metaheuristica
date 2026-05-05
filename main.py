@@ -63,7 +63,7 @@ def run_project_3(folder_path: str) -> None:
     run_all_instances(folder_path)
 
 
-def run_project_4(folder_path: str) -> None:
+def run_sa(folder_path: str) -> None:
     """
     Executa o Projeto 4: Simulated Annealing.
 
@@ -75,11 +75,11 @@ def run_project_4(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_proj4 import run_all_instances  # importação adiada para isolar contexto
+    from main_sa import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
-def run_project_5(folder_path: str) -> None:
+def run_project_ga(folder_path: str) -> None:
     """
     Executa o Projeto 5: Algoritmos Genéticos.
 
@@ -88,9 +88,20 @@ def run_project_5(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_proj5 import run_all_instances  # importação adiada para isolar contexto
+    from main_ga import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
     
+def run_project_brkga(folder_path: str) -> None:
+    """
+    Executa o Projeto 6: Biased Random-Key Genetic Algorithm (BRKGA).
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_brkga import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
 
 
 def run_project_final(folder_path: str) -> None:
@@ -165,6 +176,7 @@ _MENU = """\
 ║  1.  Heurísticas Construtivas + Busca Local      ║
 ║  2.  SA - Simulated Annealing                    ║
 ║  3.  GA - Algoritmos Genéticos                   ║
+║  4.  BRKGA - Biased Random-Key Genetic Algorithm ║
 ║                                                  ║
 ║  11. Projeto Final                               ║
 ║  0.  Sair                                        ║
@@ -172,8 +184,9 @@ _MENU = """\
 
 _HANDLERS = {
     "1": run_project_3,
-    "2": run_project_4,
-    "3": run_project_5,
+    "2": run_sa,
+    "3": run_project_ga,
+    "4": run_project_brkga,
     "11": run_project_final,
 }
 

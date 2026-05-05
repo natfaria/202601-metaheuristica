@@ -1,0 +1,167 @@
+"""
+Ponto de entrada principal para o BRKGA - CVRP com Biased Random-Key Genetic Algorithm.
+
+Pipeline por instância
+----------------------
+1. Leitura da instância via ``read_vrp_instance``.
+2. Construção da solução inicial com ``clarke_wright`` (usada como baseline).
+3. Resolução via ``run_brkga`` com budget de tempo = problem.dimension segundos.
+4. Salvamento do arquivo ``.sol`` individual (apenas soluções viáveis).
+5. Relatório em CSV e TXT no mesmo padrão dos demais orquestradores.
+"""
+import glob
+import os
+import time
+
+from construction import clarke_wright
+from parser import read_vrp_instance
+from brkga import run_brkga
+from utils import salvar_solucao
+
+
+def run_all_instances(folder_path: str) -> None:
+    """
+    Executa o pipeline de BRKGA para todas as instâncias ``.vrp`` em ``folder_path``.
+
+    Para cada instância:
+
+    1. Mede o custo inicial de Clarke & Wright para baseline.
+    2. Aplica o BRKGA com budget de tempo = N segundos (DIMACS: 1 s/nó).
+    3. Salva o arquivo ``.sol`` se a solução final for viável.
+
+    Saídas produzidas
+    -----------------
+    * Tabela formatada por instância no terminal.
+    * ``resultados_brkga.csv`` com colunas separadas por ``;``.
+    * ``solution_<grupo>_brkga.txt`` com a tabela em arquivo texto.
+    * Um arquivo ``.sol`` por instância viável em
+      ``solutions/brkga/<grupo>/``.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho para a pasta que contém os arquivos ``.vrp``.
+        O basename da pasta é usado como identificador do grupo.
+    """
+    padrao   = os.path.join(folder_path, "*.vrp")
+    arquivos = sorted(glob.glob(padrao))
+
+    if not arquivos:
+        print(f"Erro: Nenhuma instância encontrada em {folder_path}")
+        return
+
+    # ── Preparação de pastas ─────────────────────────────────────────────────
+    grupo                = os.path.basename(folder_path)
+    pasta_projeto        = os.path.join("solutions", "brkga")
+    pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
+    os.makedirs(pasta_solucoes_grupo, exist_ok=True)
+
+    arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_brkga.csv")
+    arquivo_relatorio = os.path.join(pasta_projeto, f"solution_{grupo}_brkga.txt")
+
+    with open(arquivo_csv, "w") as csv_file, open(arquivo_relatorio, "w") as txt_file:
+
+        # ── Cabeçalhos ───────────────────────────────────────────────────────
+        csv_file.write(
+            "Instancia;Dim;Cap;Custo_Inicial;Custo_BRKGA;Tempo;Viavel;Otimo;Gap\n"
+        )
+
+        cabecalho = (
+            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+            f"{'Inicial':<7} | {'BRKGA':<7} | {'Tempo(s)':<8} | "
+            f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+        )
+        sep = "-" * len(cabecalho)
+
+        txt_file.write(f"EXECUÇÃO BRKGA - GRUPO {grupo}\n")
+        txt_file.write("=" * len(cabecalho) + "\n")
+        txt_file.write(cabecalho + "\n")
+        txt_file.write(sep + "\n")
+
+        print(f"\n{'=' * len(cabecalho)}")
+        print(f"EXECUÇÃO BRKGA - GRUPO {grupo}")
+        print("=" * len(cabecalho))
+        print(cabecalho)
+        print(sep)
+
+        # ── Loop por instância ───────────────────────────────────────────────
+        for filepath in arquivos:
+            nome_arquivo = os.path.basename(filepath)
+            nome_base    = os.path.splitext(nome_arquivo)[0]
+
+            try:
+                problem = read_vrp_instance(filepath)
+                N = problem.dimension
+                dyn_time_limit = float(N)  # DIMACS: 1 s por nó
+
+                # Baseline: Clarke & Wright
+                sol_inicial   = clarke_wright(problem)
+                custo_inicial = sol_inicial.total_cost
+
+                print(f" -> {nome_arquivo}: N={N}, limite={dyn_time_limit:.0f}s ...", end="\r")
+
+                # BRKGA
+                t_start    = time.time()
+                sol_brkga  = run_brkga(
+                    problem,
+                    sol_inicial=sol_inicial,
+                    time_limit=dyn_time_limit,
+                )
+                tempo_brkga = time.time() - t_start
+
+                custo_brkga = sol_brkga.total_cost
+                viavel      = sol_brkga.is_feasible()
+
+                # Cálculo do Gap
+                otimo = problem.optimal_value
+                if otimo and viavel:
+                    if custo_brkga < otimo:
+                        gap_str   = "0.0%"
+                    else:
+                        gap_str   = f"{(custo_brkga - otimo) / otimo * 100:.1f}%"
+                    otimo_str = str(otimo)
+                elif otimo:
+                    gap_str   = "N/A(inf)"
+                    otimo_str = str(otimo)
+                else:
+                    gap_str   = "N/A"
+                    otimo_str = "N/A"
+
+                # Persiste solução viável
+                if viavel:
+                    salvar_solucao(sol_brkga, nome_base, pasta_solucoes_grupo)
+
+                # CSV
+                csv_file.write(
+                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
+                    f"{custo_inicial};{custo_brkga};"
+                    f"{tempo_brkga:.3f};{viavel};{otimo_str};{gap_str}\n"
+                )
+
+                # Linha da tabela
+                v_status = "Y" if viavel else "N"
+                linha = (
+                    f"{nome_arquivo:<15} | {problem.dimension:<3} | "
+                    f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_brkga:<7} | "
+                    f"{tempo_brkga:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
+                )
+                print(linha)
+                txt_file.write(linha + "\n")
+
+            except Exception as exc:
+                msg = f"{nome_arquivo:<15} | ERRO: {exc}"
+                print(msg)
+                txt_file.write(msg + "\n")
+
+        # ── Rodapé ───────────────────────────────────────────────────────────
+        txt_file.write(sep + "\n")
+        txt_file.write(
+            f"Fim do processamento: {time.strftime('%d/%m/%Y %H:%M:%S')}\n"
+        )
+
+    print(sep)
+    print(f"Relatório salvo em: {arquivo_relatorio}")
+
+
+if __name__ == "__main__":
+    run_all_instances("instances/A")
