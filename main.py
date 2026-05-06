@@ -3,7 +3,7 @@ Menu de Orquestração dos Projetos de CVRP.
 
 Permite selecionar interativamente qual projeto executar e em qual
 conjunto de instâncias.  Cada projeto é isolado em sua própria função
-``run_project_N``, mantendo o código modular e os módulos originais intactos.
+``run_N``, mantendo o código modular e os módulos originais intactos.
 
 Uso
 ---
@@ -47,7 +47,7 @@ os.chdir(_PROJ_DIR)
 
 # ── Funções de projeto ───────────────────────────────────────────────────────
 
-def run_project_3(folder_path: str) -> None:
+def run_heuristic(folder_path: str) -> None:
     """
     Executa o Projeto 3: Heurísticas Construtivas + Busca Local Determinística.
 
@@ -79,7 +79,7 @@ def run_sa(folder_path: str) -> None:
     run_all_instances(folder_path)
 
 
-def run_project_ga(folder_path: str) -> None:
+def run_ga(folder_path: str) -> None:
     """
     Executa o Projeto 5: Algoritmos Genéticos.
 
@@ -91,7 +91,7 @@ def run_project_ga(folder_path: str) -> None:
     from main_ga import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
     
-def run_project_brkga(folder_path: str) -> None:
+def run_brkga(folder_path: str) -> None:
     """
     Executa o Projeto 6: Biased Random-Key Genetic Algorithm (BRKGA).
 
@@ -119,8 +119,23 @@ def run_vns(folder_path: str) -> None:
     from main_vns import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
+def run_grasp(folder_path: str) -> None:
+    """
+    Executa o Projeto 8: GRASP — Greedy Randomized Adaptive Search Procedure.
+    Pipeline por instância
+    ----------------------
+    1. Leitura da instância via ``read_vrp_instance``.
+    2. Construção da solução de referência com ``clarke_wright`` (baseline para
+       a coluna "Inicial" na tabela — o GRASP constrói internamente suas sementes).
+    3. Refinamento via ``run_grasp`` com budget = problem.dimension segundos (DIMACS).
+    4. Salvamento do arquivo ``.sol`` individual (apenas soluções viáveis).
+    5. Relatório em CSV e TXT no padrão dos demais projetos.       
+    """
+    from main_grasp import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
 
-def run_project_final(folder_path: str) -> None:
+
+def run_final(folder_path: str) -> None:
     """
     Placeholder para o Projeto Final.
 
@@ -186,26 +201,28 @@ def _ask_folder() -> str:
 
 _MENU = """\
 
-╔══════════════════════════════════════════════════╗
-║       CVRP — Metaheurísticas (2026/1)            ║
-╠══════════════════════════════════════════════════╣
-║  1.  Heurísticas Construtivas + Busca Local      ║
-║  2.  SA - Simulated Annealing                    ║
-║  3.  GA - Algoritmos Genéticos                   ║
-║  4.  BRKGA - Biased Random-Key Genetic Algorithm ║
-║  5.  VNS - Variable Neighborhood Search (GVNS)   ║
-║                                                  ║
-║  11. Projeto Final                               ║
-║  0.  Sair                                        ║
-╚══════════════════════════════════════════════════╝"""
+╔══════════════════════════════════════════════════════════╗
+║               Metaheurísticas (2026/1)                   ║
+╠══════════════════════════════════════════════════════════╣
+║  1.  Heurísticas Construtivas + Busca Local              ║
+║  2.  SA - Simulated Annealing                            ║
+║  3.  GA - Algoritmos Genéticos                           ║
+║  4.  BRKGA - Biased Random-Key Genetic Algorithm         ║
+║  5.  VNS - Variable Neighborhood Search (GVNS)           ║
+║  6.  GRASP - Greedy Randomized Adaptive Search Procedure ║
+║                                                          ║
+║  11. Projeto Final                                       ║
+║  0.  Sair                                                ║
+╚══════════════════════════════════════════════════════════╝"""
 
 _HANDLERS = {
-    "1": run_project_3,
+    "1": run_heuristic,
     "2": run_sa,
-    "3": run_project_ga,
-    "4": run_project_brkga,
+    "3": run_ga,
+    "4": run_brkga,
     "5": run_vns,
-    "11": run_project_final,
+    "6": run_grasp,
+    "11": run_final,
 }
 
 
@@ -220,7 +237,7 @@ def main() -> None:
             break
 
         if choice not in _HANDLERS:
-            print(f"  Opção inválida. Digite 0, 1, 2, 3, 4, 5 ou 11.")
+            print(f"  Opção inválida. Digite de 0 a 6 ou 11.")
             continue
         elif choice == "11":
             print("\nCAP - Classroom Assignment Problem.\n\n")
