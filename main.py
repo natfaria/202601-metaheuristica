@@ -133,7 +133,23 @@ def run_grasp(folder_path: str) -> None:
     """
     from main_grasp import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
+    
+def run_ils(folder_path: str) -> None:
+    """
+    Executa o Projeto 9: ILS — Iterated Local Search.
 
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_ils import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+ 
+    
+# =================================
+# Projeto Final
+# =================================
 
 def run_final(folder_path: str) -> None:
     """
@@ -154,17 +170,19 @@ def run_final(folder_path: str) -> None:
 
 # ── Seleção de pasta de instâncias ──────────────────────────────────────────
 
-def _ask_folder() -> str:
+def _ask_folder() -> "str | list[str]":
     """
     Exibe as subpastas disponíveis em ``instances/`` e solicita uma escolha.
 
-    O usuário pode selecionar uma pasta pelo número ou digitar um caminho
-    personalizado.
+    O usuário pode selecionar uma pasta pelo número, digitar um caminho
+    personalizado, ou escolher executar **todas** as subpastas de uma vez.
 
     Returns
     -------
     str
         Caminho absoluto para a pasta de instâncias escolhida.
+    list[str]
+        Lista de todos os caminhos absolutos quando o usuário escolhe "Todas".
     """
     if not os.path.isdir(_INSTANCES_DIR):
         print(f"Aviso: pasta de instâncias não encontrada em {_INSTANCES_DIR}")
@@ -176,9 +194,12 @@ def _ask_folder() -> str:
         if os.path.isdir(os.path.join(_INSTANCES_DIR, d))
     )
 
+    all_idx = len(subfolders) + 1
+
     print("\nPastas de instâncias disponíveis:")
     for idx, name in enumerate(subfolders, start=1):
         print(f"  {idx:>2}. {name}")
+    print(f"  {all_idx:>2}. Todas as instâncias (executa cada subpasta em sequência)")
     print(f"   0. Digitar caminho manualmente")
 
     while True:
@@ -190,11 +211,14 @@ def _ask_folder() -> str:
                 return path
             print("  Caminho inválido. Tente novamente.")
 
+        elif raw.isdigit() and int(raw) == all_idx:
+            return [os.path.join(_INSTANCES_DIR, d) for d in subfolders]
+
         elif raw.isdigit() and 1 <= int(raw) <= len(subfolders):
             return os.path.join(_INSTANCES_DIR, subfolders[int(raw) - 1])
 
         else:
-            print(f"  Opção inválida. Digite um número de 0 a {len(subfolders)}.")
+            print(f"  Opção inválida. Digite um número de 0 a {all_idx}.")
 
 
 # ── Menu principal ───────────────────────────────────────────────────────────
@@ -210,6 +234,7 @@ _MENU = """\
 ║  4.  BRKGA - Biased Random-Key Genetic Algorithm         ║
 ║  5.  VNS - Variable Neighborhood Search (GVNS)           ║
 ║  6.  GRASP - Greedy Randomized Adaptive Search Procedure ║
+║  7.  ILS - Iterated Local Search                         ║
 ║                                                          ║
 ║  11. Projeto Final                                       ║
 ║  0.  Sair                                                ║
@@ -222,6 +247,7 @@ _HANDLERS = {
     "4": run_brkga,
     "5": run_vns,
     "6": run_grasp,
+    "7": run_ils,
     "11": run_final,
 }
 
@@ -237,7 +263,7 @@ def main() -> None:
             break
 
         if choice not in _HANDLERS:
-            print(f"  Opção inválida. Digite de 0 a 6 ou 11.")
+            print(f"  Opção inválida. Digite de 0 a 7 ou 11.")
             continue
         elif choice == "11":
             print("\nCAP - Classroom Assignment Problem.\n\n")
@@ -246,7 +272,14 @@ def main() -> None:
             folder = _ask_folder()
 
         try:
-            _HANDLERS[choice](folder)
+            if isinstance(folder, list):
+                for subfolder in folder:
+                    print(f"\n{'─'*58}")
+                    print(f"  Executando: {os.path.basename(subfolder)}")
+                    print(f"{'─'*58}")
+                    _HANDLERS[choice](subfolder)
+            else:
+                _HANDLERS[choice](folder)
         except KeyboardInterrupt:
             print("\n  Execução interrompida pelo usuário.")
         except Exception as exc:
