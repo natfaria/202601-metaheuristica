@@ -265,6 +265,12 @@ def run_genetic_algorithm(
     _sol_seed = run_2opt(_sol_seed)
     best_fit = compute_fitness(_sol_seed)
     best_sol = _sol_seed
+    best_feasible_sol = _sol_seed if _sol_seed.is_feasible() else None
+    best_feasible_cost = (
+        get_total_cost(_sol_seed.routes, problem)
+        if best_feasible_sol is not None
+        else float('inf')
+    )
     solutions = []
     fitnesses = []
 
@@ -281,6 +287,11 @@ def run_genetic_algorithm(
         if fit < best_fit:
             best_fit = fit
             best_sol = sol
+        if sol.is_feasible():
+            sol_cost = get_total_cost(sol.routes, problem)
+            if sol_cost < best_feasible_cost:
+                best_feasible_cost = sol_cost
+                best_feasible_sol = sol
 
     stagnation_counter = 0
     gen = 0
@@ -364,6 +375,11 @@ def run_genetic_algorithm(
             new_population.append(new_chrom)
             new_fitnesses.append(fit)
             new_solutions.append(sol)
+            if sol.is_feasible():
+                sol_cost = get_total_cost(sol.routes, problem)
+                if sol_cost < best_feasible_cost:
+                    best_feasible_cost = sol_cost
+                    best_feasible_sol = sol
 
         population = new_population
         fitnesses = new_fitnesses
@@ -404,11 +420,15 @@ def run_genetic_algorithm(
             break
 
     # ---------------------------------------------------------------------------
+    # Escolhe a melhor solução viável encontrada antes do ILS, se houver.
+    if best_feasible_sol is not None:
+        best_sol = best_feasible_sol
+        best_fit = compute_fitness(best_sol)
+
     # Fase 2: ILS com Double-Bridge (análogo ao BRKGA Phase 2)
     # ---------------------------------------------------------------------------
     if best_fit != problem.optimal_value:
         rng_ils = np.random.default_rng(seed)
-        no_improve_timeout = max(2.0, budget_ils * 0.35)
 
         # Polimento completo antes do ILS — como o BRKGA semeia os candidatos elite.
         # Garante que o ILS parte do melhor mínimo local alcançável com todos os operadores.
@@ -420,10 +440,10 @@ def run_genetic_algorithm(
 
         ils_best      = best_sol
         ils_best_cost = get_total_cost(best_sol.routes, problem)
-        last_improve_t = _time.monotonic()
 
+        # Loop usa o budget inteiro — saída apenas por tempo ou ótimo encontrado
         while _time.monotonic() - _t_start < max_time:
-            if _time.monotonic() - last_improve_t > no_improve_timeout:
+            if ils_best_cost == problem.optimal_value:
                 break
             s = double_bridge(ils_best, problem, rng_ils)
             s = run_shift(s)
@@ -436,9 +456,6 @@ def run_genetic_algorithm(
                 if c < ils_best_cost:
                     ils_best_cost  = c
                     ils_best       = s
-                    last_improve_t = _time.monotonic()
-                    if ils_best_cost == problem.optimal_value:
-                        break
 
         best_sol = ils_best
         best_fit = compute_fitness(best_sol)

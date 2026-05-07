@@ -103,6 +103,29 @@ def _vnd(sol: Solution) -> Solution:
     return sol
 
 
+def _is_better_solution(candidate: Solution, current: Solution) -> bool:
+    """Retorna True se candidate for preferível a current.
+
+    A preferência é:
+    1. soluções viáveis > soluções inviáveis
+    2. menor custo entre soluções viáveis
+    3. menor excesso de veículos entre soluções inviáveis
+    4. menor custo entre soluções inviáveis com mesmo excesso
+    """
+    candidate_feas = candidate.is_feasible()
+    current_feas = current.is_feasible()
+
+    if candidate_feas != current_feas:
+        return candidate_feas
+    if candidate_feas:
+        return candidate.total_cost < current.total_cost
+    candidate_extra = candidate.extra_vehicles()
+    current_extra = current.extra_vehicles()
+    if candidate_extra != current_extra:
+        return candidate_extra < current_extra
+    return candidate.total_cost < current.total_cost
+
+
 # ---------------------------------------------------------------------------
 # Shaking — k Double-Bridge moves
 # ---------------------------------------------------------------------------
@@ -195,10 +218,11 @@ def run_vns(
     # ── Fase 1: polir solução inicial ────────────────────────────────────────
     # deepcopy protege sol_inicial; os operadores do VND modificam in-place.
     best = _vnd(copy.deepcopy(sol_inicial))
+    best_feasible: Optional[Solution] = best if best.is_feasible() else None
 
     # Early stopping após VND inicial
     optimal = problem.optimal_value
-    if optimal is not None and best.total_cost <= optimal:
+    if optimal is not None and best.is_feasible() and best.total_cost <= optimal:
         return best
 
     t_start = time.time()
@@ -212,15 +236,17 @@ def run_vns(
         # VND: refina até ótimo local VND
         candidate = _vnd(candidate)
 
-        if candidate.total_cost < best.total_cost:
+        if _is_better_solution(candidate, best):
             best = candidate
+            if candidate.is_feasible():
+                best_feasible = candidate
             k = 1                   # melhoria: reinicia perturbação mínima
             # Early stopping: ótimo atingido — encerra o loop imediatamente
-            if optimal is not None and best.total_cost <= optimal:
-                break
+            if optimal is not None and candidate.is_feasible() and candidate.total_cost <= optimal:
+                return candidate
         else:
             k += 1
             if k > k_max:
                 k = 1               # exauriu k_max: reinicia sem mudar best
 
-    return best
+    return best_feasible if best_feasible is not None else best

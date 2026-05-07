@@ -208,6 +208,14 @@ def run_brkga(
     # ── Melhor solução global (inicializada com C&W se disponível) ───────────
     best_sol: Optional[Solution] = sol_inicial
     best_fit: float = _fitness(sol_inicial) if sol_inicial is not None else float("inf")
+    best_feasible_sol: Optional[Solution] = (
+        sol_inicial if sol_inicial is not None and sol_inicial.is_feasible() else None
+    )
+    best_feasible_cost: float = (
+        get_total_cost(sol_inicial.routes, problem)
+        if best_feasible_sol is not None
+        else float("inf")
+    )
     _prev_best_fit = best_fit
 
     # ── Fase 1: Evolução pura com saída antecipada ───────────────────────────
@@ -237,6 +245,11 @@ def run_brkga(
         if fitnesses[0] < best_fit:
             best_fit = fitnesses[0]
             best_sol = _decode(population[0], problem)
+            if best_sol.is_feasible():
+                sol_cost = get_total_cost(best_sol.routes, problem)
+                if sol_cost < best_feasible_cost:
+                    best_feasible_cost = sol_cost
+                    best_feasible_sol = best_sol
             last_improve_t1 = time.time()   # renova o relógio de estagnação da Fase 1
 
         # Saída antecipada: se best_fit não melhora por phase1_stagnation segundos,
@@ -280,6 +293,11 @@ def run_brkga(
             new_pop.append(child)
 
         population = new_pop
+
+    # ── Seleciona o melhor viável encontrado na fase de evolução, se houver ─
+    if best_feasible_sol is not None:
+        best_sol = best_feasible_sol
+        best_fit = _fitness(best_sol)
 
     # ── Fase 2: ILS com Double-Bridge + LS completa e parada por estagnação ──
     # Estratégia:
@@ -334,12 +352,11 @@ def run_brkga(
                 ils_best_cost = c
                 ils_best_sol  = s
 
-    # Passo 2: ILS greedy com parada por estagnação temporal
+    # Passo 2: ILS greedy — usa o budget inteiro (saída apenas por tempo ou ótimo)
     ils_current    = ils_best_sol
-    last_improve_t = time.time()
     while time.time() - t_start < time_limit:
-        if time.time() - last_improve_t > no_improve_timeout:
-            break   # sem melhoria por no_improve_timeout segundos → para
+        if ils_best_cost == problem.optimal_value:
+            break
         s = _double_bridge(ils_current, problem, rng)
         s = _full_ls(s)
         if s.is_feasible():
@@ -347,12 +364,17 @@ def run_brkga(
             if c < ils_best_cost:
                 ils_best_cost  = c
                 ils_best_sol   = s
-                last_improve_t = time.time()   # reinicia o relógio de estagnação
         ils_current = ils_best_sol   # reinicia sempre do melhor global
 
     best_sol = ils_best_sol
 
-    # ── Fallback: garante retorno de solução viável ──────────────────────────
+    # ── Fallback: garante retorno de solução viável quando possível ───────
+    if best_sol is None or not best_sol.is_feasible():
+        for ind in population:
+            candidate = _decode(ind, problem)
+            if candidate.is_feasible():
+                best_sol = candidate
+                break
     if best_sol is None or not best_sol.is_feasible():
         best_sol = _decode(population[0], problem)
 

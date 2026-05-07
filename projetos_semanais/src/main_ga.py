@@ -150,10 +150,7 @@ def run_all_instances(folder_path: str) -> None:
                 # FIX 1 (seguro): resgata C&W apenas se for legalmente válido
                 # (respeita frota e capacidade) e tiver custo menor que o GA.
                 # Evita regredir para C&W com veículos extras acima do permitido.
-                cw_legal = (
-                    sol_inicial.is_feasible()
-                    and len(sol_inicial.routes) <= problem.min_vehicles
-                )
+                cw_legal = sol_inicial.is_feasible()
                 if cw_legal and sol_inicial.total_cost < custo_ga:
                     sol_final  = sol_inicial
                     custo_ga   = sol_final.total_cost

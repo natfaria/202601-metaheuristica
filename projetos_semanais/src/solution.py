@@ -62,15 +62,33 @@ class Solution:
 
     def is_feasible(self) -> bool:
         """
-        Verifica se a solução respeita a restrição de capacidade dos veículos.
+        Verifica se a solução respeita as restrições do CVRP.
+
+        Retorna ``True`` apenas se todas as rotas estiverem dentro da capacidade
+        do veículo e o número de rotas não exceder o limite de veículos da
+        instância (quando informado em ``problem.min_vehicles``).
 
         Returns
         -------
         bool
-            ``True`` se todas as rotas tiverem demanda acumulada menor ou
-            igual a ``problem.capacity``; ``False`` caso contrário.
+            ``True`` se a solução for viável; ``False`` caso contrário.
         """
-        return all(demand <= self.problem.capacity for demand in self.route_demands)
+        cap_ok = all(demand <= self.problem.capacity for demand in self.route_demands)
+        if not cap_ok:
+            return False
+        if self.problem.min_vehicles is None:
+            return True
+        return len(self.routes) <= self.problem.min_vehicles
+
+    def extra_vehicles(self) -> int:
+        """
+        Retorna o número de rotas acima do limite de veículos da instância.
+
+        Se ``problem.min_vehicles`` não for informado, retorna 0.
+        """
+        if self.problem.min_vehicles is None:
+            return 0
+        return max(0, len(self.routes) - self.problem.min_vehicles)
 
     def clone(self) -> 'Solution':
         """

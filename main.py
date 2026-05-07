@@ -145,6 +145,95 @@ def run_ils(folder_path: str) -> None:
     """
     from main_ils import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
+
+
+# =================================
+# Execução de todos os projetos
+# =================================
+
+def run_all_projects() -> None:
+    """
+    Executa todos os 7 projetos de metaheurísticas em sequência.
+
+    Para cada projeto, roda todas as instâncias disponíveis (A, B, C, etc.)
+    e salva os resultados em suas respectivas pastas de soluções.
+
+    O usuário pode interromper com Ctrl+C a qualquer momento.
+    """
+    # Lista de todos os projetos em ordem
+    _ALL_PROJECTS = [
+        ("1", run_heuristic, "Heurísticas Construtivas + Busca Local"),
+        ("2", run_sa, "SA - Simulated Annealing"),
+        ("3", run_ga, "GA - Algoritmos Genéticos"),
+        ("4", run_brkga, "BRKGA - Biased Random-Key Genetic Algorithm"),
+        ("5", run_vns, "VNS - Variable Neighborhood Search (GVNS)"),
+        ("6", run_grasp, "GRASP - Greedy Randomized Adaptive Search"),
+        ("7", run_ils, "ILS - Iterated Local Search"),
+    ]
+
+    # Obtém as pastas de instâncias disponíveis
+    if not os.path.isdir(_INSTANCES_DIR):
+        print(f"Erro: pasta de instâncias não encontrada em {_INSTANCES_DIR}")
+        return
+
+    subfolders = sorted(
+        d for d in os.listdir(_INSTANCES_DIR)
+        if os.path.isdir(os.path.join(_INSTANCES_DIR, d))
+    )
+
+    if not subfolders:
+        print(f"Erro: nenhuma pasta de instâncias encontrada em {_INSTANCES_DIR}")
+        return
+
+    instance_folders = [os.path.join(_INSTANCES_DIR, d) for d in subfolders]
+
+    print("\n" + "="*60)
+    print("  EXECUÇÃO BATCH DE TODOS OS PROJETOS")
+    print("="*60)
+    print(f"  Instâncias: {', '.join(subfolders)}")
+    print(f"  Projetos: 7 metaheurísticas")
+    print("="*60 + "\n")
+
+    project_count = 0
+    failed_projects = []
+
+    for project_id, runner, project_name in _ALL_PROJECTS:
+        project_count += 1
+        print(f"\n{'█'*60}")
+        print(f"  [{project_count}/7] {project_name}")
+        print(f"{'█'*60}\n")
+
+        try:
+            for instance_folder in instance_folders:
+                folder_name = os.path.basename(instance_folder)
+                print(f"\n  → Instâncias: {folder_name}")
+                print(f"  {'─'*56}")
+                runner(instance_folder)
+
+            print(f"\n  ✓ {project_name} — Concluído com sucesso")
+
+        except KeyboardInterrupt:
+            print(f"\n  ⚠ Execução interrompida pelo usuário durante {project_name}")
+            failed_projects.append(project_name)
+            raise
+        except Exception as exc:
+            print(f"\n  ✗ Erro em {project_name}: {exc}")
+            failed_projects.append(f"{project_name} (erro: {exc})")
+
+    print("\n" + "="*60)
+    print("  RESUMO DA EXECUÇÃO BATCH")
+    print("="*60)
+    print(f"  Projetos executados: {project_count - len(failed_projects)}/7")
+
+    if failed_projects:
+        print(f"\n  Projetos com problemas:")
+        for proj in failed_projects:
+            print(f"    - {proj}")
+    else:
+        print(f"\n  ✓ Todos os projetos executados com sucesso!")
+
+    print("="*60 + "\n")
+
  
     
 # =================================
@@ -228,6 +317,8 @@ _MENU = """\
 ╔══════════════════════════════════════════════════════════╗
 ║               Metaheurísticas (2026/1)                   ║
 ╠══════════════════════════════════════════════════════════╣
+║  0.  Rodar TODOS os projetos (sequência completa)        ║
+║                                                          ║
 ║  1.  Heurísticas Construtivas + Busca Local              ║
 ║  2.  SA - Simulated Annealing                            ║
 ║  3.  GA - Algoritmos Genéticos                           ║
@@ -237,10 +328,11 @@ _MENU = """\
 ║  7.  ILS - Iterated Local Search                         ║
 ║                                                          ║
 ║  11. Projeto Final                                       ║
-║  0.  Sair                                                ║
+║  Q.  Sair                                                ║
 ╚══════════════════════════════════════════════════════════╝"""
 
 _HANDLERS = {
+    "0": lambda folder: run_all_projects(),  # não usa folder
     "1": run_heuristic,
     "2": run_sa,
     "3": run_ga,
@@ -256,14 +348,24 @@ def main() -> None:
     """Loop principal do menu de orquestração."""
     while True:
         print(_MENU)
-        choice = input("Escolha um projeto: ").strip()
+        choice = input("Escolha um projeto: ").strip().lower()
 
-        if choice == "0":
+        if choice in ("q", "0-exit", "sair"):
             print("Encerrando. Até logo!")
             break
 
+        if choice == "0":
+            # Executa todos os projetos sem pedir pasta
+            try:
+                run_all_projects()
+            except KeyboardInterrupt:
+                print("\n  Execução batch interrompida pelo usuário.")
+            except Exception as exc:
+                print(f"\n  Erro durante execução batch: {exc}")
+            continue
+
         if choice not in _HANDLERS:
-            print(f"  Opção inválida. Digite de 0 a 7 ou 11.")
+            print(f"  Opção inválida. Digite 0-7, 11 ou Q para sair.")
             continue
         elif choice == "11":
             print("\nCAP - Classroom Assignment Problem.\n\n")

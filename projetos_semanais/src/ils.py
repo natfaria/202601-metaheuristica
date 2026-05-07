@@ -119,6 +119,20 @@ def _vnd(sol: Solution) -> Solution:
     return sol
 
 
+def _penalized_cost(sol: Solution) -> float:
+    """
+    Retorna custo total com penalidade por rotas extras.
+
+    Isso garante que o critério de aceitação do ILS penalize soluções com
+    ``len(routes) > problem.min_vehicles`` de forma consistente.
+    """
+    extra = sol.extra_vehicles()
+    if extra == 0:
+        return float(sol.total_cost)
+    avg = sol.total_cost / len(sol.routes)
+    return sol.total_cost + 2.0 * avg * extra
+
+
 # ---------------------------------------------------------------------------
 # Perturbação — k Double-Bridges consecutivos
 # ---------------------------------------------------------------------------
@@ -216,11 +230,14 @@ def run_ils(
     # ── Fase 1: polir solução inicial ────────────────────────────────────────
     incumbent   = _vnd(copy.deepcopy(sol_inicial))
     best_global = incumbent
+    best_feasible_global: Optional[Solution] = (
+        incumbent if incumbent.is_feasible() else None
+    )
 
     # Early stopping: ótimo já atingido
     optimal = problem.optimal_value
-    if optimal is not None and best_global.total_cost <= optimal:
-        return best_global
+    if best_feasible_global is not None and optimal is not None and best_feasible_global.total_cost <= optimal:
+        return best_feasible_global
 
     t_start         = time.time()
     stagnation_count = 0
@@ -251,9 +268,15 @@ def run_ils(
         # ── Refinamento ───────────────────────────────────────────────────────
         candidate = _vnd(candidate_raw)
 
+        if candidate.is_feasible():
+            if best_feasible_global is None or candidate.total_cost < best_feasible_global.total_cost:
+                best_feasible_global = candidate
+                if optimal is not None and best_feasible_global.total_cost <= optimal:
+                    break
+
         # ── Critério de Aceitação (Threshold Accepting) ───────────────────────
-        threshold_cost = incumbent.total_cost * (1.0 + theta)
-        accepted = candidate.total_cost <= threshold_cost
+        threshold_cost = _penalized_cost(incumbent) * (1.0 + theta)
+        accepted = _penalized_cost(candidate) <= threshold_cost
 
         if accepted:
             incumbent        = candidate
@@ -278,4 +301,4 @@ def run_ils(
             k                = 2
             stagnation_count = 0
 
-    return best_global
+    return best_feasible_global if best_feasible_global is not None else best_global

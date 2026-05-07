@@ -113,7 +113,7 @@ def _evaluate_shift_delta(route_orig, i_cliente, route_dest, j_insert, cliente, 
     return (destroyed_orig + destroyed_dest) - (created_orig + created_dest)
 
 
-def _build_neighbor_lists(problem, k=7):
+def _build_neighbor_lists(problem, k=None):
     """
     Pré-computa e cacheia as k listas de vizinhos mais próximos por nó.
 
@@ -121,12 +121,17 @@ def _build_neighbor_lists(problem, k=7):
     todas as rotas de destino, testa apenas rotas que contêm algum vizinho
     do cliente sendo movido. Reduz complexidade de O(N²) para O(N×k).
 
+    k é adaptativo: 10 para N>60, 7 para N≤60 (captura mais vizinhos em
+    instâncias grandes sem custo relevante para instâncias pequenas).
+
     O resultado é cacheado no objeto problem para evitar recálculo.
     """
     if hasattr(problem, '_neighbor_lists'):
         return problem._neighbor_lists
     n = problem.dimension
     dist = problem.dist_matrix
+    if k is None:
+        k = 10 if n > 60 else 7
     k = min(k, n - 2)
     nl = []
     for i in range(n):
@@ -160,7 +165,7 @@ def run_shift(solution: Solution) -> Solution:
     improved = True
     problem = solution.problem
     dist = problem.dist_matrix
-    neighbor_lists = _build_neighbor_lists(problem, k=7)
+    neighbor_lists = _build_neighbor_lists(problem)
 
     while improved:
         improved = False
@@ -244,7 +249,7 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
     dist = problem.dist_matrix
     demands = problem.demands
     cap = problem.capacity
-    neighbor_lists = _build_neighbor_lists(problem, k=7)
+    neighbor_lists = _build_neighbor_lists(problem)
 
     improved = True
     while improved:
@@ -307,7 +312,7 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
                             bj = route2[j - 1] if j > 0  else 0
                             aj = route2[j]      if j < n2 else 0
 
-                            # Custo da inserção no destino
+                            # Custo da inserção no destino (orientação normal)
                             delta_insert = (
                                 dist[bj][aj]
                                 - dist[bj][c_first]
@@ -323,6 +328,23 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
                                 solution.route_demands[r2_idx] += dem_seg
                                 improved = True
                                 break
+
+                            # Custo da inserção com segmento invertido (c_last entra primeiro)
+                            if seg_size > 1:
+                                delta_insert_rev = (
+                                    dist[bj][aj]
+                                    - dist[bj][c_last]
+                                    - dist[c_first][aj]
+                                )
+                                delta_rev = delta_remove + delta_insert_rev
+                                if delta_rev > 1e-9:
+                                    seg_rev = route1[i:i + seg_size][::-1]
+                                    solution.routes[r1_idx] = route1[:i] + route1[i + seg_size:]
+                                    solution.routes[r2_idx] = route2[:j] + seg_rev + route2[j:]
+                                    solution.route_demands[r1_idx] -= dem_seg
+                                    solution.route_demands[r2_idx] += dem_seg
+                                    improved = True
+                                    break
 
         if improved:
             solution.routes = [r for r in solution.routes if r]

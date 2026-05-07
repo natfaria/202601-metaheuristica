@@ -67,6 +67,7 @@ from typing import Optional
 import numpy as np
 
 from construction import calculate_savings
+from local_search import run_2opt, run_shift
 from parser import ProblemInstance
 from solution import Solution
 from vns import _vnd
@@ -78,9 +79,22 @@ from vns import _vnd
 
 _ALPHA_BINS: list[float] = [0.1, 0.2, 0.3, 0.4, 0.5]
 _N_BINS: int = len(_ALPHA_BINS)
-_UPDATE_FREQ: int = 50      # iterações entre actualizações de alpha_probs
-_POOL_SIZE: int = 10        # tamanho máximo do pool de elite
-_BETA_FRACTION: float = 0.1 # β = BETA_FRACTION * s_mean
+_UPDATE_FREQ: int = 50           # iterações entre actualizações de alpha_probs
+_POOL_SIZE: int = 10             # tamanho máximo do pool de elite
+_BETA_FRACTION: float = 0.1      # β = BETA_FRACTION * s_mean
+
+# Estratégia A — VND em dois níveis
+# Após VND rápido (N1+N2), só corre VND completo (N1→N4) se o custo
+# ficar dentro deste factor do melhor global.  Multiplica iterações em ~3-5×
+# para instâncias grandes sem sacrificar qualidade nos candidatos promissores.
+_VND_FULL_THRESHOLD: float = 1.05   # custo_fast ≤ best * 1.05 → roda VND completo
+
+# Estratégia B — Decaimento de frequências por estagnação
+# Quando passam _STAGNATION_FACTOR iterações de VND *completo* sem melhoria
+# no best, as frequências são divididas por 2 (bit-shift) para libertar o
+# algoritmo de bacias de atracção dominantes.
+_STAGNATION_FULL_VND_FACTOR: int = 10  # threshold = max(5, n // factor)
+_FREQ_DECAY_SHIFT: int = 1             # freq >>= 1  (÷2 por decaimento)
 
 
 # ---------------------------------------------------------------------------
@@ -119,6 +133,21 @@ class _ElitePool:
             for a, b in zip(nodes, nodes[1:]):
                 self.freq[a][b] += sign
                 self.freq[b][a] += sign   # simetria garantida
+
+    def decay_frequencies(self) -> None:
+        """Divide todas as frequências por 2 (bit-shift) para atenuar o bias.
+
+        Chamado quando o GRASP fica estagnado: o sinal de frequência acumulado
+        das melhores soluções conhecidas é preservado (shape mantida), mas o
+        peso absoluto é reduzido a metade, libertando a construção de bacias
+        de atracção dominantes sem apagar completamente a memória adquirida.
+        Marca o pool como modificado para forçar o lazy update dos savings.
+        """
+        n = len(self.freq)
+        for i in range(n):
+            for j in range(n):
+                self.freq[i][j] >>= _FREQ_DECAY_SHIFT
+        self.modified = True
 
     def try_insert(self, sol: Solution) -> bool:
         """Tenta inserir ``sol`` no pool. Retorna True se o pool foi alterado."""
@@ -192,6 +221,37 @@ def _update_alpha_probs(
             weights.append(best_cost / avg if avg > 0 else 1.0)
     total = sum(weights)
     return [w / total for w in weights]
+
+
+# ---------------------------------------------------------------------------
+# VND em dois níveis (Estratégia A)
+# ---------------------------------------------------------------------------
+
+def _vnd_fast(sol: Solution) -> Solution:
+    """
+    VND rápido: apenas N1 (2-Opt intra) e N2 (Shift inter).
+
+    Cobre a maior parte do ganho do VND completo em fracção do tempo.
+    Usado como filtro antes do VND completo: se o custo após este VND
+    rápido não for promissor, o VND completo é omitido, poupando 60-80 %
+    do tempo de busca local por iteração.
+
+    O reinício a N1 em caso de melhoria é mantido — mesma semântica do VND
+    completo mas com conjunto de vizinhanças reduzido.
+    """
+    operators = [run_2opt, run_shift]
+    optimal = sol.problem.optimal_value
+    l = 0
+    while l < len(operators):
+        cost_before = sol.total_cost
+        sol = operators[l](sol)
+        if optimal is not None and sol.total_cost <= optimal:
+            return sol
+        if sol.total_cost < cost_before:
+            l = 0
+        else:
+            l += 1
+    return sol
 
 
 # ---------------------------------------------------------------------------
@@ -379,10 +439,7 @@ def run_grasp(
 
     # ── Estado inicial ───────────────────────────────────────────────────────
     pool = _ElitePool(k=_POOL_SIZE, n=n)
-
-    # Savings iniciais sem bias (freq=0 → s'(i,j) = s(i,j))
-    # pool.modified=False: não recalcula até que o pool seja populado
-    biased_savings: list = list(savings_list)
+    biased_savings: list = list(savings_list)   # sem bias até o pool ser populado
 
     # Reactive GRASP
     alpha_count:    list[int]   = [0]           * _N_BINS
@@ -391,15 +448,20 @@ def run_grasp(
 
     best: Optional[Solution] = None
     best_cost: float = float('inf')
+    fallback_sol: Optional[Solution] = None
+    fallback_feasible: Optional[Solution] = None
     iter_count: int = 0
+
+    # Estratégia B — contador de estagnação em iterações de VND completo
+    stagnation_threshold: int = max(5, n // _STAGNATION_FULL_VND_FACTOR)
+    full_vnd_since_best: int = 0
 
     t_start = time.time()
 
     # ── Loop principal (usa 100% do budget) ──────────────────────────────────
     while time.time() - t_start < time_limit:
 
-        # ── Lazy update de savings guiados ────────────────────────────────
-        # Recalcula apenas quando o pool foi modificado na iteração anterior
+        # ── Lazy update de savings guiados (Estratégia B trigger) ─────────
         if pool.modified:
             biased_savings = _build_biased_savings(savings_list, pool.freq, beta)
             pool.modified = False
@@ -411,36 +473,66 @@ def run_grasp(
         # ── Fase 2: Construção guiada por memória de arcos ─────────────────
         sol = _randomized_clarke_wright(problem, biased_savings, alpha, rng)
 
-        # ── Fase 3: VND — busca local até ótimo VND completo ──────────────
-        sol = _vnd(sol)
+        # ── Fase 3a: VND rápido (N1+N2) — filtro de sementes ──────────────
+        # Estratégia A: a maioria das iterações para aqui.  Para instâncias
+        # grandes (N>50) isso multiplica o número de sementes exploradas em
+        # ~3-5× em relação ao VND completo em todas as iterações.
+        sol = _vnd_fast(sol)
+        cost_fast = sol.total_cost
 
-        cost = sol.total_cost
+        # Sempre acumula estatísticas com o custo pós-VND rápido (proxy
+        # rápido de qualidade da semente; evita inconsistência entre bins)
+        if sol.is_feasible():
+            alpha_count[bin_idx]    += 1
+            alpha_cost_sum[bin_idx] += cost_fast
+            if fallback_feasible is None:
+                fallback_feasible = sol
 
-        # ── Reactive GRASP: acumula estatísticas do bin ────────────────────
-        alpha_count[bin_idx]    += 1
-        alpha_cost_sum[bin_idx] += cost
+        # ── Fase 3b: VND completo (N1→N4) — apenas para candidatos ────────
+        # promissores: cost_fast dentro de _VND_FULL_THRESHOLD do best global.
+        # Na primeira iteração best_cost=inf, portanto o VND completo é
+        # sempre executado para estabelecer uma baseline sólida.
+        if cost_fast <= best_cost * _VND_FULL_THRESHOLD:
+            sol  = _vnd(sol)
+            cost = sol.total_cost
 
-        # ── Actualiza best global ──────────────────────────────────────────
-        if cost < best_cost:
-            best_cost = cost
-            best = sol
-            if optimal is not None and best_cost <= optimal:
-                return best
+            # ── Atualiza best global ──────────────────────────────────────
+            if sol.is_feasible() and cost < best_cost:
+                best_cost = cost
+                best = sol
+                full_vnd_since_best = 0
+                if optimal is not None and best_cost <= optimal:
+                    return best
+            else:
+                full_vnd_since_best += 1
 
-        # ── Tenta inserir no pool (actualiza freq_matrix se aceite) ───────
-        pool.try_insert(sol)
+            # ── Tenta inserir no pool (actualiza freq_matrix se aceite) ───
+            if sol.is_feasible():
+                pool.try_insert(sol)
+
+            # ── Estratégia B: decaimento de frequências por estagnação ────
+            # Após stagnation_threshold iterações de VND completo sem
+            # melhoria, divide as frequências por 2 para libertar o algoritmo
+            # de bacias de atracção dominantes sem perder a memória estrutural.
+            if full_vnd_since_best >= stagnation_threshold:
+                pool.decay_frequencies()
+                full_vnd_since_best = 0
 
         # ── Actualiza distribuição de α a cada UPDATE_FREQ iterações ──────
+        fallback_sol = sol if fallback_sol is None else fallback_sol
         iter_count += 1
-        if iter_count % _UPDATE_FREQ == 0:
+        if iter_count % _UPDATE_FREQ == 0 and best_cost < float('inf'):
             alpha_probs = _update_alpha_probs(
                 alpha_count, alpha_cost_sum, best_cost
             )
 
     # Fallback de segurança: budget expirou antes da primeira iteração completa
     if best is None:
-        best = _vnd(
-            _randomized_clarke_wright(problem, savings_list, 0.2, rng)
-        )
+        if fallback_feasible is not None:
+            best = fallback_feasible
+        else:
+            best = fallback_sol if fallback_sol is not None else _vnd(
+                _randomized_clarke_wright(problem, savings_list, 0.2, rng)
+            )
 
     return best
