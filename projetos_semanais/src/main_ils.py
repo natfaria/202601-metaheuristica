@@ -14,9 +14,10 @@ import os
 import time
 
 from construction import clarke_wright
+from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from ils import run_ils
-from utils import salvar_solucao
+from utils import salvar_solucao, CSVReportWriter
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -43,35 +44,22 @@ def run_all_instances(folder_path: str) -> None:
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
     arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_ils.csv")
-    arquivo_relatorio = os.path.join(pasta_projeto, f"solution_{grupo}_ils.txt")
 
-    with open(arquivo_csv, "w") as csv_file, open(arquivo_relatorio, "w") as txt_file:
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ILS;Tempo;Viavel;Otimo;Gap"
+    cabecalho = (
+        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+        f"{'Inicial':<7} | {'ILS':<7} | {'Tempo(s)':<8} | "
+        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+    )
+    sep = "-" * len(cabecalho)
 
-        # ── Cabeçalhos ───────────────────────────────────────────────────────
-        csv_file.write(
-            "Instancia;Dim;Cap;Custo_Inicial;Custo_ILS;Tempo;Viavel;Otimo;Gap\n"
-        )
+    print(f"\n{'=' * len(cabecalho)}")
+    print(f"EXECUÇÃO ILS - GRUPO {grupo}")
+    print("=" * len(cabecalho))
+    print(cabecalho)
+    print(sep)
 
-        cabecalho = (
-            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-            f"{'Inicial':<7} | {'ILS':<7} | {'Tempo(s)':<8} | "
-            f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-        )
-        sep = "-" * len(cabecalho)
-
-        txt_file.write(f"EXECUÇÃO ILS - GRUPO {grupo}\n")
-        txt_file.write("=" * len(cabecalho) + "\n")
-        txt_file.write(cabecalho + "\n")
-        txt_file.write(sep + "\n")
-
-        print(f"\n{'=' * len(cabecalho)}")
-        print(f"EXECUÇÃO ILS - GRUPO {grupo}")
-        print("=" * len(cabecalho))
-        print(cabecalho)
-        print(sep)
-
-        # ── Loop por instância ───────────────────────────────────────────────
-        for filepath in arquivos:
+    with CSVReportWriter(pasta_solucoes_grupo, "resultados_ils.csv", csv_header) as writer:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
@@ -79,6 +67,8 @@ def run_all_instances(folder_path: str) -> None:
                 problem = read_vrp_instance(filepath)
                 N       = problem.dimension
                 limite  = float(N)   # DIMACS: 1 s/nó
+                # Reserva os últimos segundos para refino com or-opt estendido
+                refine_secs = max(3.0, N * 0.08)
 
                 print(f" -> {nome_arquivo}: N={N}, limite={limite:.0f}s ...", end="\r")
 
@@ -86,13 +76,19 @@ def run_all_instances(folder_path: str) -> None:
                 sol_inicial   = clarke_wright(problem)
                 custo_inicial = sol_inicial.total_cost
 
-                # ILS principal
+                # ILS principal (recebe N - refine_secs)
                 t_start  = time.time()
-                sol_ils  = run_ils(sol_inicial, time_limit=limite)
+                sol_ils  = run_ils(sol_inicial, time_limit=limite - refine_secs)
                 tempo    = time.time() - t_start
 
                 custo_ils = sol_ils.total_cost
                 viavel    = sol_ils.is_feasible()
+
+                # Refino final com or-opt(max_seg=5) dentro do orçamento restante
+                if problem.optimal_value is None or sol_ils.total_cost > problem.optimal_value:
+                    sol_ils  = polimento_final_timed(sol_ils, t_start + limite)
+                    custo_ils = sol_ils.total_cost
+                    viavel    = sol_ils.is_feasible()
 
                 # Gap em relação ao ótimo conhecido
                 otimo = problem.optimal_value
@@ -118,16 +114,13 @@ def run_all_instances(folder_path: str) -> None:
                 )
 
                 print(f"\r{linha_terminal}")
-                txt_file.write(linha_terminal + "\n")
-                csv_file.write(linha_csv)
+                writer.write_row(linha_csv.rstrip())
 
             except Exception as e:
                 erro = f"{nome_arquivo:<15} | ERRO: {e}"
                 print(erro)
-                txt_file.write(erro + "\n")
 
-        txt_file.write(sep + "\n")
-        print(sep)
+    print(sep)
 
     print(f"\nResultados salvos em: {pasta_solucoes_grupo}")
 

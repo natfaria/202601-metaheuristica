@@ -15,20 +15,10 @@ import os
 import time
 
 from construction import clarke_wright
-from local_search import run_2opt, run_shift, run_swap, run_2opt_star
+from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from vns import run_vns
-from utils import salvar_solucao
-
-
-def polimento_final(sol):
-    """Polimento pós-VNS: aplica todos os operadores até convergência total."""
-    sol = run_2opt(sol)
-    sol = run_shift(sol)
-    sol = run_swap(sol)
-    sol = run_2opt_star(sol)
-    sol = run_2opt(sol)
-    return sol
+from utils import salvar_solucao, CSVReportWriter
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -68,34 +58,23 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_vns.csv")
-    arquivo_relatorio = os.path.join(pasta_projeto, f"solution_{grupo}_vns.txt")
+    arquivo_csv = os.path.join(pasta_projeto, f"resultados_vns_{grupo}.csv")
 
-    with open(arquivo_csv, "w") as csv_file, open(arquivo_relatorio, "w") as txt_file:
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_VNS;Tempo;Viavel;Otimo;Gap"
+    cabecalho = (
+        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+        f"{'Inicial':<7} | {'VNS':<7} | {'Tempo(s)':<8} | "
+        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+    )
+    sep = "-" * len(cabecalho)
 
-        # ── Cabeçalhos ───────────────────────────────────────────────────────
-        csv_file.write(
-            "Instancia;Dim;Cap;Custo_Inicial;Custo_VNS;Tempo;Viavel;Otimo;Gap\n"
-        )
+    print(f"\n{'=' * len(cabecalho)}")
+    print(f"EXECUÇÃO VNS - GRUPO {grupo}")
+    print("=" * len(cabecalho))
+    print(cabecalho)
+    print(sep)
 
-        cabecalho = (
-            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-            f"{'Inicial':<7} | {'VNS':<7} | {'Tempo(s)':<8} | "
-            f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-        )
-        sep = "-" * len(cabecalho)
-
-        txt_file.write(f"EXECUÇÃO VNS - GRUPO {grupo}\n")
-        txt_file.write("=" * len(cabecalho) + "\n")
-        txt_file.write(cabecalho + "\n")
-        txt_file.write(sep + "\n")
-
-        print(f"\n{'=' * len(cabecalho)}")
-        print(f"EXECUÇÃO VNS - GRUPO {grupo}")
-        print("=" * len(cabecalho))
-        print(cabecalho)
-        print(sep)
-
+    with CSVReportWriter(pasta_projeto, f"resultados_vns_{grupo}.csv", csv_header) as writer:
         # ── Loop por instância ───────────────────────────────────────────────
         for filepath in arquivos:
             nome_arquivo = os.path.basename(filepath)
@@ -105,23 +84,25 @@ def run_all_instances(folder_path: str) -> None:
                 problem = read_vrp_instance(filepath)
                 N = problem.dimension
                 limite_vns = float(N)  # DIMACS: 1 s/nó
+                # Reserva os últimos segundos para refino com or-opt estendido
+                refine_secs = max(3.0, N * 0.08)
                 print(f" -> {nome_arquivo}: N={N}, limite={limite_vns:.0f}s ...", end="\r")
 
                 # Solução inicial rápida (C&W clássico)
                 sol_inicial   = clarke_wright(problem)
                 custo_inicial = sol_inicial.total_cost
 
-                # VNS principal
+                # VNS principal (recebe N - refine_secs)
                 t_start  = time.time()
-                sol_vns  = run_vns(sol_inicial, time_limit=limite_vns)
+                sol_vns  = run_vns(sol_inicial, time_limit=limite_vns - refine_secs)
                 tempo_vns = time.time() - t_start
 
                 custo_vns = sol_vns.total_cost
                 viavel    = sol_vns.is_feasible()
 
-                # Polimento final apenas se não atingiu o ótimo
+                # Refino final com or-opt(max_seg=5) dentro do orçamento restante
                 if problem.optimal_value is None or sol_vns.total_cost > problem.optimal_value:
-                    sol_vns   = polimento_final(sol_vns)
+                    sol_vns   = polimento_final_timed(sol_vns, t_start + limite_vns)
                     custo_vns = sol_vns.total_cost
                     viavel    = sol_vns.is_feasible()
 
@@ -145,26 +126,18 @@ def run_all_instances(folder_path: str) -> None:
                     f"{tempo_vns:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
                 )
                 print(linha)
-                txt_file.write(linha + "\n")
-                csv_file.write(
+                writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{custo_vns};{tempo_vns:.3f};"
-                    f"{v_status};{otimo_str};{gap_str}\n"
+                    f"{v_status};{otimo_str};{gap_str}"
                 )
 
             except Exception as exc:
                 msg = f"{nome_arquivo:<15} | ERRO: {exc}"
                 print(msg)
-                txt_file.write(msg + "\n")
-
-        # ── Rodapé ───────────────────────────────────────────────────────────
-        txt_file.write(sep + "\n")
-        txt_file.write(
-            f"Fim do processamento: {time.strftime('%d/%m/%Y %H:%M:%S')}\n"
-        )
 
     print(sep)
-    print(f"Relatório salvo em: {arquivo_relatorio}")
+    print(f"Relatório salvo em: {writer.get_filepath()}")
 
 
 if __name__ == "__main__":

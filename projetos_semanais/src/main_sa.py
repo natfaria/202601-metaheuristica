@@ -16,17 +16,9 @@ import time
 
 from construction import clarke_wright
 from parser import read_vrp_instance
+from local_search import polimento_final_timed
 from sa import run_simulated_annealing
-from utils import salvar_solucao
-from local_search import run_2opt, run_shift, run_swap, run_2opt_star
-
-def polimento_final(sol):
-    sol = run_2opt(sol)
-    sol = run_shift(sol)
-    sol = run_swap(sol)
-    sol = run_2opt_star(sol)
-    sol = run_2opt(sol)
-    return sol
+from utils import salvar_solucao, CSVReportWriter
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -66,35 +58,22 @@ def run_all_instances(folder_path: str) -> None:
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_sa.csv")
-    arquivo_relatorio   = os.path.join(pasta_projeto, f"solution_{grupo}_sa.txt")
 
-    with open(arquivo_csv, "w") as csv_file, open(arquivo_relatorio, "w") as txt_file:
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Otimo;Gap"
+    cabecalho = (
+        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+        f"{'Inicial':<7} | {'SA':<7} | {'Tempo(s)':<8} | "
+        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+    )
+    sep = "-" * len(cabecalho)
 
-        # ── Cabeçalhos ───────────────────────────────────────────────────────
-        csv_file.write(
-            "Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Otimo;Gap\n"
-        )
+    print(f"\n{'=' * len(cabecalho)}")
+    print(f"EXECUÇÃO SA - GRUPO {grupo}")
+    print("=" * len(cabecalho))
+    print(cabecalho)
+    print(sep)
 
-        cabecalho = (
-            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-            f"{'Inicial':<7} | {'SA':<7} | {'Tempo(s)':<8} | "
-            f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-        )
-        sep = "-" * len(cabecalho)
-
-        txt_file.write(f"EXECUÇÃO SA - GRUPO {grupo}\n")
-        txt_file.write("=" * len(cabecalho) + "\n")
-        txt_file.write(cabecalho + "\n")
-        txt_file.write(sep + "\n")
-
-        print(f"\n{'=' * len(cabecalho)}")
-        print(f"EXECUÇÃO SA - GRUPO {grupo}")
-        print("=" * len(cabecalho))
-        print(cabecalho)
-        print(sep)
-
-        # ── Loop por instância ───────────────────────────────────────────────
-        for filepath in arquivos:
+    with CSVReportWriter(pasta_solucoes_grupo, "resultados_sa.csv", csv_header) as writer:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
@@ -102,26 +81,27 @@ def run_all_instances(folder_path: str) -> None:
                 problem = read_vrp_instance(filepath)
                 N = problem.dimension
                 limite_sa = float(N)   # DIMACS: 1 s por nó
+                # Reserva os últimos segundos para refino com or-opt estendido
+                refine_secs = max(3.0, N * 0.08)
                 print(f" -> {nome_arquivo}: N={N}, limite={limite_sa:.0f}s ...", end="\r")
 
                 # Solução inicial rápida (C&W clássico, λ = 1.0)
                 sol_inicial   = clarke_wright(problem)
                 custo_inicial = sol_inicial.total_cost
 
-                # Simulated Annealing
+                # Simulated Annealing (recebe N - refine_secs)
                 t_start  = time.time()
-                sol_sa   = run_simulated_annealing(sol_inicial)
+                sol_sa   = run_simulated_annealing(sol_inicial, time_limit=limite_sa - refine_secs)
                 tempo_sa = time.time() - t_start
 
                 custo_sa = sol_sa.total_cost
                 viavel   = sol_sa.is_feasible()
 
-                # Bypass do polimento final se o SA já atingiu o ótimo conhecido
+                # Refino final com or-opt(max_seg=5) dentro do orçamento restante
                 if problem.optimal_value is not None and sol_sa.total_cost <= problem.optimal_value:
                     sol_final = sol_sa
-                    # tempo_sa já captura o instante exato do early stop — não sobrescreve
                 else:
-                    sol_final = polimento_final(sol_sa)
+                    sol_final = polimento_final_timed(sol_sa, t_start + limite_sa)
                     tempo_sa = time.time() - t_start
 
                 custo_sa = sol_final.total_cost
@@ -142,13 +122,13 @@ def run_all_instances(folder_path: str) -> None:
 
                 # Persiste solução viável
                 if viavel:
-                    salvar_solucao(sol_sa, nome_base, pasta_solucoes_grupo)
+                    salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
 
                 # CSV
-                csv_file.write(
+                writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{custo_sa};"
-                    f"{tempo_sa:.3f};{viavel};{otimo_str};{gap_str}\n"
+                    f"{tempo_sa:.3f};{viavel};{otimo_str};{gap_str}"
                 )
 
                 # Linha da tabela
@@ -159,21 +139,13 @@ def run_all_instances(folder_path: str) -> None:
                     f"{tempo_sa:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
                 )
                 print(linha)
-                txt_file.write(linha + "\n")
 
             except Exception as exc:
                 msg = f"{nome_arquivo:<15} | ERRO: {exc}"
                 print(msg)
-                txt_file.write(msg + "\n")
-
-        # ── Rodapé ───────────────────────────────────────────────────────────
-        txt_file.write(sep + "\n")
-        txt_file.write(
-            f"Fim do processamento: {time.strftime('%d/%m/%Y %H:%M:%S')}\n"
-        )
 
     print(sep)
-    print(f"Relatório salvo em: {arquivo_relatorio}")
+    print(f"Relatório salvo em: {writer.get_filepath()}")
 
 
 if __name__ == "__main__":

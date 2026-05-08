@@ -59,7 +59,7 @@ def run_heuristic(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_proj3 import run_all_instances  # importação adiada para isolar contexto
+    from main_heuristics import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
@@ -317,7 +317,7 @@ _MENU = """\
 ╔══════════════════════════════════════════════════════════╗
 ║               Metaheurísticas (2026/1)                   ║
 ╠══════════════════════════════════════════════════════════╣
-║  0.  Rodar TODOS os projetos (sequência completa)        ║
+║  T.  Rodar TODOS os projetos (sequência completa)        ║
 ║                                                          ║
 ║  1.  Heurísticas Construtivas + Busca Local              ║
 ║  2.  SA - Simulated Annealing                            ║
@@ -332,7 +332,7 @@ _MENU = """\
 ╚══════════════════════════════════════════════════════════╝"""
 
 _HANDLERS = {
-    "0": lambda folder: run_all_projects(),  # não usa folder
+    "t": lambda folder: run_all_projects(),  # não usa folder
     "1": run_heuristic,
     "2": run_sa,
     "3": run_ga,
@@ -350,11 +350,11 @@ def main() -> None:
         print(_MENU)
         choice = input("Escolha um projeto: ").strip().lower()
 
-        if choice in ("q", "0-exit", "sair"):
+        if choice in ("q", "0-exit", "sair", "0"):
             print("Encerrando. Até logo!")
             break
 
-        if choice == "0":
+        elif choice == "t":
             # Executa todos os projetos sem pedir pasta
             try:
                 run_all_projects()

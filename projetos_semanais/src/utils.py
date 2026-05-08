@@ -1,7 +1,89 @@
 """
-Utilitários de suporte para persistência de soluções do CVRP.
+Utilitários de suporte para persistência de soluções e resultados do CVRP.
 """
 import os
+
+
+class CSVReportWriter:
+    """
+    Gerenciador de contexto para gravação de relatórios em CSV.
+
+    Encapsula a lógica repetida em todos os orquestradores main_*.py:
+    - Criar/abrir arquivo CSV
+    - Escrever cabeçalho
+    - Escrever linhas de resultado linha por linha
+    - Fechar arquivo automaticamente
+
+    Uso
+    ---
+    ::
+
+        with CSVReportWriter(output_dir, "resultados_vns.csv", header) as writer:
+            writer.write_row(f"{instancia};{dim};{cap};...")
+            writer.write_row(f"{instancia2};{dim2};{cap2};...")
+
+    O arquivo é criado no diretório especificado e o caminho completo
+    pode ser recuperado via ``writer.get_filepath()``.
+    """
+
+    def __init__(self, output_dir: str, filename: str, header_row: str) -> None:
+        """
+        Inicializa o gerenciador de CSV.
+
+        Parameters
+        ----------
+        output_dir : str
+            Diretório onde o CSV será salvo. Criado automaticamente.
+        filename : str
+            Nome do arquivo (ex: ``"resultados_vns.csv"``).
+        header_row : str
+            String com o cabeçalho do CSV (ex: ``"Instancia;Dim;Cap;...``").
+            Não incluir quebra de linha — é adicionada automaticamente.
+        """
+        self.output_dir = output_dir
+        self.filename = filename
+        self.header_row = header_row
+        self.filepath = None
+        self.file = None
+
+    def __enter__(self):
+        """Abre o arquivo CSV e escreve o cabeçalho."""
+        os.makedirs(self.output_dir, exist_ok=True)
+        self.filepath = os.path.join(self.output_dir, self.filename)
+        self.file = open(self.filepath, 'w', encoding='utf-8')
+        self.file.write(self.header_row + '\n')
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Fecha o arquivo."""
+        if self.file:
+            self.file.close()
+
+    def write_row(self, row_str: str) -> None:
+        """
+        Escreve uma linha no CSV.
+
+        Parameters
+        ----------
+        row_str : str
+            String com os dados da linha, separados por ponto-e-vírgula.
+            Não incluir quebra de linha — é adicionada automaticamente.
+        """
+        if not self.file or self.file.closed:
+            raise RuntimeError("CSVReportWriter não está em contexto ativo (use 'with')")
+        self.file.write(row_str + '\n')
+
+    def get_filepath(self) -> str:
+        """
+        Retorna o caminho completo do arquivo CSV.
+
+        Returns
+        -------
+        str
+            Caminho absoluto do arquivo.
+        """
+        return self.filepath
+
 
 def salvar_solucao(solucao, nome_base, pasta_destino):
     """

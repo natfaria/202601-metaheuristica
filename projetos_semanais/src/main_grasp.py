@@ -17,19 +17,9 @@ import time
 
 from construction import clarke_wright
 from grasp import run_grasp
+from local_search import polimento_final_timed
 from parser import read_vrp_instance
-from utils import salvar_solucao
-from local_search import run_2opt, run_shift, run_swap, run_2opt_star
-
-
-def polimento_final(sol):
-    """Polimento pós-GRASP: aplica todos os operadores até convergência total."""
-    sol = run_2opt(sol)
-    sol = run_shift(sol)
-    sol = run_swap(sol)
-    sol = run_2opt_star(sol)
-    sol = run_2opt(sol)
-    return sol
+from utils import salvar_solucao, CSVReportWriter
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -71,35 +61,22 @@ def run_all_instances(folder_path: str) -> None:
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
     arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_grasp.csv")
-    arquivo_relatorio = os.path.join(pasta_projeto, f"solution_{grupo}_grasp.txt")
 
-    with open(arquivo_csv, "w") as csv_file, open(arquivo_relatorio, "w") as txt_file:
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_GRASP;Tempo;Viavel;Otimo;Gap"
+    cabecalho = (
+        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+        f"{'Inicial':<7} | {'GRASP':<7} | {'Tempo(s)':<8} | "
+        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+    )
+    sep = "-" * len(cabecalho)
 
-        # ── Cabeçalhos ───────────────────────────────────────────────────────
-        csv_file.write(
-            "Instancia;Dim;Cap;Custo_Inicial;Custo_GRASP;Tempo;Viavel;Otimo;Gap\n"
-        )
+    print(f"\n{'=' * len(cabecalho)}")
+    print(f"EXECUÇÃO GRASP - GRUPO {grupo}")
+    print("=" * len(cabecalho))
+    print(cabecalho)
+    print(sep)
 
-        cabecalho = (
-            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-            f"{'Inicial':<7} | {'GRASP':<7} | {'Tempo(s)':<8} | "
-            f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-        )
-        sep = "-" * len(cabecalho)
-
-        txt_file.write(f"EXECUÇÃO GRASP - GRUPO {grupo}\n")
-        txt_file.write("=" * len(cabecalho) + "\n")
-        txt_file.write(cabecalho + "\n")
-        txt_file.write(sep + "\n")
-
-        print(f"\n{'=' * len(cabecalho)}")
-        print(f"EXECUÇÃO GRASP - GRUPO {grupo}")
-        print("=" * len(cabecalho))
-        print(cabecalho)
-        print(sep)
-
-        # ── Loop por instância ───────────────────────────────────────────────
-        for filepath in arquivos:
+    with CSVReportWriter(pasta_solucoes_grupo, "resultados_grasp.csv", csv_header) as writer:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
@@ -107,25 +84,27 @@ def run_all_instances(folder_path: str) -> None:
                 problem = read_vrp_instance(filepath)
                 N = problem.dimension
                 limite_grasp = float(N)   # DIMACS: 1 s por nó
+                # Reserva os últimos segundos para refino com or-opt estendido
+                refine_secs = max(3.0, N * 0.08)
                 print(f" -> {nome_arquivo}: N={N}, limite={limite_grasp:.0f}s ...", end="\r")
 
                 # Solução de referência: C&W clássico (apenas para coluna "Inicial")
                 sol_ref    = clarke_wright(problem)
                 custo_inicial = sol_ref.total_cost
 
-                # GRASP — constrói e refina internamente
+                # GRASP — constrói e refina internamente (recebe N - refine_secs)
                 t_start    = time.time()
-                sol_grasp  = run_grasp(problem, time_limit=limite_grasp)
+                sol_grasp  = run_grasp(problem, time_limit=limite_grasp - refine_secs)
                 tempo_grasp = time.time() - t_start
 
                 custo_grasp = sol_grasp.total_cost
                 viavel      = sol_grasp.is_feasible()
 
-                # Polimento final (bypass se já atingiu o ótimo)
+                # Refino final com or-opt(max_seg=5) dentro do orçamento restante
                 if problem.optimal_value is not None and sol_grasp.total_cost <= problem.optimal_value:
                     sol_final = sol_grasp
                 else:
-                    sol_final   = polimento_final(sol_grasp)
+                    sol_final   = polimento_final_timed(sol_grasp, t_start + limite_grasp)
                     tempo_grasp = time.time() - t_start
 
                 custo_grasp = sol_final.total_cost
@@ -149,10 +128,10 @@ def run_all_instances(folder_path: str) -> None:
                     salvar_solucao(sol_grasp, nome_base, pasta_solucoes_grupo)
 
                 # CSV
-                csv_file.write(
+                writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{custo_grasp};"
-                    f"{tempo_grasp:.3f};{viavel};{otimo_str};{gap_str}\n"
+                    f"{tempo_grasp:.3f};{viavel};{otimo_str};{gap_str}"
                 )
 
                 # Linha da tabela
@@ -163,21 +142,13 @@ def run_all_instances(folder_path: str) -> None:
                     f"{tempo_grasp:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
                 )
                 print(linha)
-                txt_file.write(linha + "\n")
 
             except Exception as exc:
                 msg = f"{nome_arquivo:<15} | ERRO: {exc}"
                 print(msg)
-                txt_file.write(msg + "\n")
-
-        # ── Rodapé ───────────────────────────────────────────────────────────
-        txt_file.write(sep + "\n")
-        txt_file.write(
-            f"Fim do processamento: {time.strftime('%d/%m/%Y %H:%M:%S')}\n"
-        )
 
     print(sep)
-    print(f"Relatório salvo em: {arquivo_relatorio}")
+    print(f"Relatório salvo em: {writer.get_filepath()}")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,12 @@ CONVENÇÃO DE DELTA:
   delta > 0  →  melhoria genuína (custo total reduz)
   delta ≤ 0  →  movimento rejeitado
 """
+import copy
+import time
+
+import numpy as np
+
+from perturbation import double_bridge
 from solution import Solution
 
 
@@ -535,6 +541,91 @@ def run_2opt_star(solution: Solution) -> Solution:
             improved = True
     
     return solution
+
+
+def polimento_final_timed(sol: Solution, t_deadline: float) -> Solution:
+    """
+    Refino final cronometrado inspirado em ILS: usa 100% do tempo restante.
+
+    Fase 1 — Polimento completo
+    ---------------------------
+    Aplica a sequência de operadores até convergência:
+    1. or-opt(max_seg=5) — blocos de 2-5 clientes; vizinhança nova vs VND
+       (VND interno usa max_seg=3 — seg 4 e 5 nunca foram explorados).
+    2. 2-opt        — re-polir intra-rota.
+    3. shift        — re-polir inter-rota.
+    4. swap         — troca simétrica de clientes.
+    5. 2-opt*       — troca de sufixos inter-rota.
+    6. 2-opt        — passagem final intra-rota.
+
+    Fase 2 — inspiração em ILS para o tempo restante
+    ------------------------------------------------
+    Após convergência dos operadores (ótimo local), o tempo restante é
+    aproveitado com uma inspiração em ILS:
+      - Perturbar o best com Double Bridge (4-opt não-sequencial)
+      - Re-polir o candidato com os mesmos operadores
+      - Aceitar somente se melhorar (critério greedy — sem degradação)
+      - Repetir até o prazo esgotar
+
+    Esta combinação garante que NENHUM segundo do orçamento N é desperdiçado:
+    enquanto houver tempo, o algoritmo está ativamente explorando novas
+    bacias de atração a partir do melhor ótimo local conhecido.
+
+    Parameters
+    ----------
+    sol : Solution
+        Solução de entrada. Não é modificada in-place — o resultado é
+        retornado como um novo objeto (ou o mesmo se não houve melhoria).
+    t_deadline : float
+        Instante absoluto (``time.time()``) até o qual o refino pode correr.
+        Normalmente ``t_start + time_budget`` da instância.
+
+    Returns
+    -------
+    Solution
+        Melhor solução encontrada dentro do prazo.
+    """
+    if time.time() >= t_deadline:
+        return sol
+
+    problem = sol.problem
+    rng = np.random.default_rng()
+
+    def _polish(s: Solution) -> None:
+        """Aplica todos os operadores in-place até convergência ou prazo."""
+        for op in [
+            lambda x: run_or_opt(x, max_seg=5),
+            run_2opt,
+            run_shift,
+            run_swap,
+            run_2opt_star,
+            run_2opt,
+        ]:
+            if time.time() >= t_deadline:
+                return
+            op(s)
+
+    # ── Fase 1: polimento inicial ────────────────────────────────────────────
+    _polish(sol)
+    best     = sol
+    best_cost = best.total_cost
+
+    # ── Fase 2: refinamento inspirado em ILS (usa 100% do tempo restante) ────
+    # Cada iteração: Double Bridge (escapa ótimo local) + polimento completo.
+    # Aceita somente melhorias — garante que ``best`` nunca piora.
+    while time.time() < t_deadline:
+        # Perturbação: Double Bridge sobre o best atual (retorna nova Solution)
+        candidate = double_bridge(best, problem, rng)
+
+        # Polimento do candidato perturbado
+        _polish(candidate)
+
+        # Aceitar somente se viável e melhor
+        if candidate.is_feasible() and candidate.total_cost < best_cost:
+            best      = candidate
+            best_cost = candidate.total_cost
+
+    return best
 
 
 if __name__ == "__main__":

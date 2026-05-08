@@ -16,17 +16,8 @@ import time
 from construction import clarke_wright
 from parser import read_vrp_instance
 from ga import run_genetic_algorithm
-from utils import salvar_solucao
-from local_search import run_2opt, run_shift, run_swap, run_2opt_star, run_or_opt
-
-def polimento_final(sol):
-    sol = run_2opt(sol)
-    sol = run_shift(sol)
-    sol = run_or_opt(sol)
-    sol = run_swap(sol)
-    sol = run_2opt_star(sol)
-    sol = run_2opt(sol)
-    return sol
+from local_search import polimento_final_timed
+from utils import salvar_solucao, CSVReportWriter
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -66,35 +57,22 @@ def run_all_instances(folder_path: str) -> None:
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_ga.csv")
-    arquivo_relatorio   = os.path.join(pasta_projeto, f"solution_{grupo}_ga.txt")
 
-    with open(arquivo_csv, "w") as csv_file, open(arquivo_relatorio, "w") as txt_file:
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap"
+    cabecalho = (
+        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+        f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
+        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+    )
+    sep = "-" * len(cabecalho)
 
-        # ── Cabeçalhos ───────────────────────────────────────────────────────
-        csv_file.write(
-            "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap\n"
-        )
+    print(f"\n{'=' * len(cabecalho)}")
+    print(f"EXECUÇÃO GA - GRUPO {grupo}")
+    print("=" * len(cabecalho))
+    print(cabecalho)
+    print(sep)
 
-        cabecalho = (
-            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-            f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
-            f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-        )
-        sep = "-" * len(cabecalho)
-
-        txt_file.write(f"EXECUÇÃO GA - GRUPO {grupo}\n")
-        txt_file.write("=" * len(cabecalho) + "\n")
-        txt_file.write(cabecalho + "\n")
-        txt_file.write(sep + "\n")
-
-        print(f"\n{'=' * len(cabecalho)}")
-        print(f"EXECUÇÃO GA - GRUPO {grupo}")
-        print("=" * len(cabecalho))
-        print(cabecalho)
-        print(sep)
-         
-        # ── Loop por instância ───────────────────────────────────────────────
-        for filepath in arquivos:
+    with CSVReportWriter(pasta_solucoes_grupo, "resultados_ga.csv", csv_header) as writer:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
@@ -114,6 +92,8 @@ def run_all_instances(folder_path: str) -> None:
                 # praticamente equivalente para N≥80.
                 # N=31 → 31s | N=45 → 45s | N=57 → 57s | N=78 → 78s
                 dyn_time_limit   = float(N)
+                # Reserva os últimos segundos para refino com or-opt estendido
+                refine_secs      = max(3.0, N * 0.08)
                 dyn_pop_size     = min(250, int(3.0 * N))
                 # Gerações ilimitadas: o tempo (max_time) é o único critério de parada.
                 # Evita que o GA termine cedo por contador de gerações antes de esgotar o budget.
@@ -129,19 +109,18 @@ def run_all_instances(folder_path: str) -> None:
                     mutation_rate=0.12,  
                     stagnation_limit=dyn_stagnation,
                     tournament_size=2,
-                    max_time=dyn_time_limit,
+                    max_time=dyn_time_limit - refine_secs,
                 )
                 tempo_ga = time.time() - t_start
 
                 custo_ga = sol_ga.total_cost
                 viavel   = sol_ga.is_feasible()
 
-                # Bypass do polimento final se o GA já atingiu o ótimo conhecido
+                # Refino final com or-opt(max_seg=5) dentro do orçamento restante
                 if problem.optimal_value is not None and sol_ga.total_cost <= problem.optimal_value:
                     sol_final = sol_ga
-                    # tempo_ga já captura o instante exato do early stop — não sobrescreve
                 else:
-                    sol_final = polimento_final(sol_ga)
+                    sol_final = polimento_final_timed(sol_ga, t_start + dyn_time_limit)
                     tempo_ga = time.time() - t_start
 
                 custo_ga = sol_final.total_cost
@@ -177,10 +156,10 @@ def run_all_instances(folder_path: str) -> None:
                     salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
 
                 # CSV
-                csv_file.write(
+                writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{restarts};{custo_ga};"
-                    f"{tempo_ga:.3f};{viavel};{otimo_str};{gap_str}\n"
+                    f"{tempo_ga:.3f};{viavel};{otimo_str};{gap_str}"
                 )
 
                 # Linha da tabela
@@ -191,21 +170,13 @@ def run_all_instances(folder_path: str) -> None:
                     f"{tempo_ga:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
                 )
                 print(linha)
-                txt_file.write(linha + "\n")
 
             except Exception as exc:
                 msg = f"{nome_arquivo:<15} | ERRO: {exc}"
                 print(msg)
-                txt_file.write(msg + "\n")
-
-        # ── Rodapé ───────────────────────────────────────────────────────────
-        txt_file.write(sep + "\n")
-        txt_file.write(
-            f"Fim do processamento: {time.strftime('%d/%m/%Y %H:%M:%S')}\n"
-        )
 
     print(sep)
-    print(f"Relatório salvo em: {arquivo_relatorio}")
+    print(f"Relatório salvo em: {writer.get_filepath()}")
 
 
 if __name__ == "__main__":

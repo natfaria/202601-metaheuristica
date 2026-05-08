@@ -11,7 +11,7 @@ import time
 from parser import read_vrp_instance
 from construction import clarke_wright, multi_start_clarke_wright
 from local_search import run_2opt, run_shift, run_swap, run_2opt_star
-from utils import salvar_solucao  # <--- Importando da sua nova caixa de ferramentas
+from utils import salvar_solucao, CSVReportWriter
 
 
 def _run_pipeline(sol):
@@ -102,33 +102,23 @@ def run_all_instances(folder_path: str):
     pasta_projeto = os.path.join("solutions", "heuristics")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     
-    os.makedirs(pasta_solucoes_grupo, exist_ok=True)
+    os.makedirs(pasta_projeto, exist_ok=True)
     
-    # Caminhos para os arquivos aglomerados
-    arquivo_csv = os.path.join(pasta_solucoes_grupo, "resultados_heuristics.csv")
-    arquivo_relatorio_txt = os.path.join(pasta_projeto, f"solution_{grupo}_heuristics.txt")
+    csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Otimo;Gap"
+    cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'Best_λ':<6} | "
+                 f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
+    sep = "-" * len(cabecalho)
 
-    with open(arquivo_csv, 'w') as csv_file, open(arquivo_relatorio_txt, 'w') as txt_file:
-        # Cabeçalho do CSV
-        csv_file.write("Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Otimo;Gap\n")
+    print("\n" + "="*len(cabecalho))
+    print(f"EXECUÇÃO PROJETO HEURÍSTICAS - GRUPO {grupo}")
+    print("="*len(cabecalho))
+    print(cabecalho)
+    print(sep)
+
+    with CSVReportWriter(pasta_projeto, f"resultados_heuristics_{grupo}.csv", csv_header) as writer:
+        # Cria pasta de soluções para salvar .sol por grupo
+        os.makedirs(pasta_solucoes_grupo, exist_ok=True)
         
-        # Cabeçalho da Tabela
-        cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'Best_λ':<6} | "
-                     f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
-        
-        # Escreve o cabeçalho no arquivo de relatório .txt
-        txt_file.write(f"EXECUÇÃO PROJETO HEURÍSTICAS - GRUPO {grupo}\n")
-        txt_file.write("=" * len(cabecalho) + "\n")
-        txt_file.write(cabecalho + "\n")
-        txt_file.write("-" * len(cabecalho) + "\n")
-
-        # Imprime o cabeçalho no terminal
-        print("\n" + "="*len(cabecalho))
-        print(f"EXECUÇÃO PROJETO HEURÍSTICAS - GRUPO {grupo}")
-        print("="*len(cabecalho))
-        print(cabecalho)
-        print("-" * len(cabecalho))
-
         for filepath in arquivos:
             nome_arquivo = os.path.basename(filepath)
             nome_base = os.path.splitext(nome_arquivo)[0]
@@ -160,27 +150,24 @@ def run_all_instances(folder_path: str):
                     salvar_solucao(sol, nome_base, pasta_solucoes_grupo)
                 
                 # 2. Escrever no CSV
-                csv_file.write(f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                               f"{best_lam:.1f};{custo_final};"
-                               f"{tempo_total:.3f};{viavel};{otimo_str};{gap_str}\n")
+                v_status = "Y" if viavel else "N"
+                writer.write_row(
+                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
+                    f"{best_lam:.1f};{custo_final};"
+                    f"{tempo_total:.3f};{v_status};{otimo_str};{gap_str}"
+                )
                 
                 # 3. Montar a linha da tabela e imprimir
-                v_status = "Y" if viavel else "N"
                 linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {best_lam:<6.1f} | "
                          f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
                 
                 print(linha)
-                txt_file.write(linha + "\n") # Salva também no relatório TXT
                 
             except Exception as e:
                 print(f"{nome_arquivo:<15} | ERRO: {e}")
 
-        # Fechamento do arquivo TXT
-        txt_file.write("-" * len(cabecalho) + "\n")
-        txt_file.write(f"Fim do processamento: {time.strftime('%d/%m/%Y %H:%M:%S')}\n")
-
-    print("-" * len(cabecalho))
-    print(f"✅ Relatório salvo em: {arquivo_relatorio_txt}")
+        print(sep)
+        print(f"Relatório salvo em: {writer.get_filepath()}")
 
 if __name__ == "__main__":
     run_all_instances("instances/A")
