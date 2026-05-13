@@ -74,6 +74,7 @@ def run_all_instances(folder_path: str) -> None:
     print(sep)
 
     with CSVReportWriter(pasta_solucoes_grupo, "resultados_sa.csv", csv_header) as writer:
+        for filepath in arquivos:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
