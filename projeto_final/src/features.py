@@ -16,12 +16,49 @@ gerar_eventos_processed
 import pandas as pd
 import os
 from cleaning import (
-    extrair_id_e_andar, 
-    limpar_nome_sala, 
-    mapear_recursos, 
+    extrair_id_e_andar,
+    limpar_nome_sala,
+    mapear_recursos,
     inferir_recurso,
-    decompor_disciplina
+    decompor_disciplina,
+    classificar_periodo,
 )
+
+def _classificar_tipo_sala(id_sala: str, andar: int, nome_bruto: str) -> str:
+    """Classifica o tipo de uma sala pelas regras numericas do campus PQ.
+
+    Regras institucionais aplicadas:
+    - Andar 4: sempre ``Laboratorio de Informatica`` (todos os 4XX sao labs de TI).
+    - Andares 2 e 3: numero de sala com sufixo <= 10 e ``Teorica``;
+      sufixo > 10 e ``Laboratorio`` (ex: 212, 313, 317).
+    - Demais casos (id_sala == 'ALT', andar desconhecido): fallback pelo nome bruto.
+
+    Parameters
+    ----------
+    id_sala : str
+        Identificador numerico extraido do nome da sala.
+    andar : int
+        Andar inferido do identificador (primeiro digito do codigo de tres digitos).
+    nome_bruto : str
+        Nome original da linha de inventario, usado como fallback.
+
+    Returns
+    -------
+    str
+        Um de: ``'Teorica'``, ``'Laboratorio'`` ou ``'Laboratorio de Informatica'``.
+    """
+    if id_sala != 'ALT':
+        try:
+            sufixo = int(id_sala) % 100  # Ultimos dois digitos do codigo de sala
+            if andar == 4:
+                return 'Laboratorio de Informatica'
+            if andar in (2, 3):
+                return 'Teorica' if sufixo <= 10 else 'Laboratorio'
+        except (ValueError, TypeError):
+            pass
+    # Fallback para salas sem numeracao padrao (ALT, auditorios, etc.)
+    return 'Laboratorio' if 'lab' in nome_bruto.lower() else 'Teorica'
+
 
 def gerar_salas_processed(path_interim, path_processed):
     """Produz o cadastro final de salas para o motor de alocacao.
@@ -50,7 +87,7 @@ def gerar_salas_processed(path_interim, path_processed):
             'capacidade': row['Quantidade de carteiras de alunos 2026'],
             'andar': andar,
             'unidade': 'PQ' if 'Parque' in str(row['Unidade (Talim ou Parque Tecnológico)']) else 'TALIM',
-            'tipo': 'Laboratório' if 'lab' in nome_bruto.lower() else 'Teórica',
+            'tipo': _classificar_tipo_sala(id_sala, andar, nome_bruto),
             'recursos': mapear_recursos(row)
         })
         
@@ -107,7 +144,17 @@ def gerar_eventos_processed(path_interim, path_processed_dir):
     pd.DataFrame(dados_prof).to_csv(os.path.join(path_processed_dir, 'lista_professores.csv'), index=False, sep=';', encoding='utf-8')
 
     turmas_limpas = df_ev[~df_ev['turma'].isin(['', 'nan', '---', 'NaN'])]['turma'].unique()
-    dados_turma = [{'id_turma': i, 'nome_turma': turma, 'turno': 'Noturno' if str(turma).upper().startswith('N') else 'Diurno'} for i, turma in enumerate(sorted(turmas_limpas), 1)]
+    dados_turma = []
+    for i, turma in enumerate(sorted(turmas_limpas), 1):
+        t = str(turma).upper()
+        # Regime: Noturno se prefixo N, Integral se prefixo I, desconhecido otherwise
+        if t.startswith('N'):
+            regime = 'Noturno'
+        elif t.startswith('I'):
+            regime = 'Integral'
+        else:
+            regime = 'Desconhecido'
+        dados_turma.append({'id_turma': i, 'nome_turma': turma, 'regime': regime})
     pd.DataFrame(dados_turma).to_csv(os.path.join(path_processed_dir, 'lista_turmas.csv'), index=False, sep=';', encoding='utf-8')
 
     horarios_unicos = df_ev[['dia', 'horario']].drop_duplicates()
@@ -115,11 +162,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir):
     dados_horarios = []
     for _, row in horarios_unicos.iterrows():
         h = str(row['horario'])
-        try:
-            turno_horario = 'Noturno' if int(h.split(':')[0]) >= 18 else 'Diurno'
-        except:
-            turno_horario = 'Desconhecido'
-        dados_horarios.append({'dia': row['dia'], 'horario': h, 'turno': turno_horario})
+        periodo = classificar_periodo(h)
+        dados_horarios.append({'dia': row['dia'], 'horario': h, 'periodo': periodo})
         
     pd.DataFrame(dados_horarios).sort_values(by=['dia', 'horario']).to_csv(os.path.join(path_processed_dir, 'horarios_disponiveis.csv'), index=False, sep=';', encoding='utf-8')
 

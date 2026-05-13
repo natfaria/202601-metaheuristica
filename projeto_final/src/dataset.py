@@ -17,7 +17,7 @@ processar_agendamentos_para_interim
 import pandas as pd
 import os
 import re
-from cleaning import normalizar_codigo_uc
+from cleaning import normalizar_codigo_uc, normalizar_timeslot, corrigir_turma
 
 def processar_salas_para_interim(path_raw, path_interim):
     """Gera o dataset intermediario de salas a partir do CSV bruto.
@@ -99,43 +99,70 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
         partes_alocacao = [p.strip() for p in alocacao_raw.split('/') if p.strip()]
 
         for i in range(1, 4):
-            dia = str(row.get(f'Dia {i}', '')).strip().lower()
-            hor = str(row.get(f'Hor.{i}', '')).strip()
-            
-            if dia and hor and dia != 'nan':
-                salas_para_o_dia = []
-                
-                # Replica a alocacao historica quando nao ha um dia explicito.
-                if not partes_alocacao:
-                    salas_para_o_dia.append('---')
-                else:
-                    for p in partes_alocacao:
-                        # Respeita anotacoes no formato "sala (dia)" sem perder casos genericos.
-                        match_dia = re.search(r'\((seg|ter|qua|qui|sex|sab)\)', p, re.IGNORECASE)
-                        if match_dia:
-                            if match_dia.group(1).lower() == dia:
-                                salas_para_o_dia.append(p)
-                        else:
-                            # Sem dia especificado, a mesma sala alimenta todos os slots da linha.
+            dia_raw = str(row.get(f'Dia {i}', '')).strip().lower()
+            hor_raw = str(row.get(f'Hor.{i}', '')).strip()
+
+            slot = normalizar_timeslot(dia_raw, hor_raw)
+            if slot is None:
+                # Slot inválido ou fora da grade institucional: descarta com aviso
+                if dia_raw and dia_raw not in ('nan', '') and hor_raw and hor_raw not in ('nan', ''):
+                    print(f"[AVISO] Slot fora da grade ignorado: {disciplina} | {docente} | {dia_raw} {hor_raw}")
+                continue
+
+            dia, hor = slot
+            turma_corrigida = corrigir_turma(turma, hor)
+
+            if turma_corrigida != turma and turma not in ('nan', '', '---'):
+                print(f"[CORREÇÃO] Turma ajustada: '{turma}' -> '{turma_corrigida}' | {disciplina} | {dia} {hor}")
+
+            salas_para_o_dia = []
+
+            # Replica a alocacao historica quando nao ha um dia explicito.
+            if not partes_alocacao:
+                salas_para_o_dia.append('---')
+            else:
+                for p in partes_alocacao:
+                    # Padrão composto "(dia HH:MM h)" ou "(dia HH h)" — dia E hora especificados.
+                    # Cobre "SL305 (SEG 15:30 h)" e "SL304 (SEG 19 h)": hora pode ser
+                    # "HH:MM" ou apenas "HH", seguida opcionalmente de " h".
+                    match_dia_hora = re.search(
+                        r'\((seg|ter|qua|qui|sex|sab)\s+(\d{1,2})(?::(\d{2}))?\s*h?\)',
+                        p, re.IGNORECASE
+                    )
+                    match_dia_only = re.search(r'\((seg|ter|qua|qui|sex|sab)\)', p, re.IGNORECASE)
+
+                    if match_dia_hora:
+                        part_dia = match_dia_hora.group(1).lower()
+                        hh = match_dia_hora.group(2).zfill(2)
+                        mm = (match_dia_hora.group(3) or '00').zfill(2)
+                        part_hor = f"{hh}:{mm}"
+                        if part_dia == dia and part_hor == hor:
                             salas_para_o_dia.append(p)
+                    elif match_dia_only:
+                        # Padrão simples "(dia)" — apenas o dia especificado.
+                        if match_dia_only.group(1).lower() == dia:
+                            salas_para_o_dia.append(p)
+                    else:
+                        # Sem restrição de dia/hora — a sala vale para todos os slots da linha.
+                        salas_para_o_dia.append(p)
 
-                # Mantem o evento na instancia mesmo sem correspondencia explicita de sala.
-                if not salas_para_o_dia:
-                    salas_para_o_dia.append('---')
+            # Mantem o evento na instancia mesmo sem correspondencia explicita de sala.
+            if not salas_para_o_dia:
+                salas_para_o_dia.append('---')
 
-                # O flattening final gera um registro por combinacao dia-horario-sala.
-                for sala_hist in salas_para_o_dia:
-                    registros_achatados.append({
-                        'ID_AGRUPADOR': idx_row, # Link para reconstrução de eventos múltiplos
-                        'CÓD. UC': cod_uc,
-                        'UNIDADE CURRICULAR': disciplina,
-                        'TURMA': turma,
-                        'VAGAS': vagas,
-                        'DOCENTE': docente,
-                        'DIA': dia,
-                        'HORARIO': hor,
-                        'ALOCACAO_HISTORICA': sala_hist
-                    })
+            # O flattening final gera um registro por combinacao dia-horario-sala.
+            for sala_hist in salas_para_o_dia:
+                registros_achatados.append({
+                    'ID_AGRUPADOR': idx_row,
+                    'CÓD. UC': cod_uc,
+                    'UNIDADE CURRICULAR': disciplina,
+                    'TURMA': turma_corrigida,
+                    'VAGAS': vagas,
+                    'DOCENTE': docente,
+                    'DIA': dia,
+                    'HORARIO': hor,
+                    'ALOCACAO_HISTORICA': sala_hist
+                })
 
     df_interim = pd.DataFrame(registros_achatados)
     df_interim.to_csv(path_interim, sep=';', index=False, encoding='utf-8')

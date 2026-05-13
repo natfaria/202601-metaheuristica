@@ -33,12 +33,20 @@ class Sala:
         Campus ou unidade administrativa associada a sala.
     recursos : list of str
         Lista de recursos disponiveis para atender restricoes de alocacao.
+    tipo : str
+        Classificacao do ambiente: 'Teorica', 'Laboratorio' ou
+        'Laboratorio de Informatica'. Usado em HC5 (tipo de ambiente).
+    andar : int
+        Andar fisico do edificio. -1 indica valor nao disponivel.
+        Usado em SC3 (fidelidade de localizacao) e SC4.
     """
     id_sala: str
     nome: str
     capacidade: int
     unidade: str
     recursos: List[str]
+    tipo: str
+    andar: int
 
 @dataclass
 class Evento:
@@ -62,6 +70,18 @@ class Evento:
         Quantidade de estudantes previstos para o evento.
     recurso_exigido : str
         Recurso minimo exigido para uma alocacao valida.
+    dia : str
+        Dia historico de alocacao originado do agendamento secretarial.
+        Usado em SC5 (integridade de grupo de disciplina).
+    horario : str
+        Horario historico no formato 'HH:MM'.
+        Usado em SC5.
+    periodo : str
+        Periodo academico derivado do horario: 'Manha', 'Tarde' ou 'Noite'.
+        Usado em SC1 (regime de turma) e SC6 (consistencia de periodo).
+    alocacao_historica : str
+        Referencia a sala original registrada pela secretaria.
+        Usado em SC2 (fidelidade de sala) e SC3 (fidelidade de localizacao).
     """
     id_evento: int
     id_agrupador: str
@@ -71,6 +91,10 @@ class Evento:
     turma: str
     vagas: int
     recurso_exigido: str
+    dia: str
+    horario: str
+    periodo: str
+    alocacao_historica: str
 
 @dataclass
 class Horario:
@@ -79,18 +103,20 @@ class Horario:
     Attributes
     ----------
     dia : str
-        Dia da semana associado ao slot.
+        Dia da semana associado ao slot (ex: 'seg', 'ter').
     horario : str
-        Faixa de horario dentro do dia.
-    turno : str
-        Turno academico ao qual o slot pertence.
+        Faixa de horario dentro do dia no formato 'HH:MM' (ex: '08:00').
+    periodo : str
+        Periodo academico institucional: 'Manha', 'Tarde' ou 'Noite'.
+        Derivado do horario conforme grade UNIFESP:
+        Manha = 08:00 e 10:00; Tarde = 13:30 e 15:30; Noite = 19:00 e 21:00.
     id_temporal : str
         Identificador derivado usado como chave na matriz de alocacao.
     """
     dia: str
     horario: str
-    turno: str
-    id_temporal: str = field(init=False) # Ex: "seg_08:00"
+    periodo: str
+    id_temporal: str = field(init=False)  # Ex: "seg_08:00"
 
     def __post_init__(self):
         """Constroi a chave temporal canonica apos a inicializacao.

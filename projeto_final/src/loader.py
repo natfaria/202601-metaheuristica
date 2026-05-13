@@ -13,6 +13,7 @@ DataLoader
 import pandas as pd
 import os
 from models import Sala, Evento, Horario
+from cleaning import classificar_periodo
 
 class DataLoader:
     """Carrega a instancia processada a partir de um diretorio de dados.
@@ -46,12 +47,19 @@ class DataLoader:
             except ValueError:
                 cap = 0  # Se for '---', 'nan' ou vazio, assume capacidade zero
                 
+            try:
+                andar_val = int(float(row['andar']))
+            except (ValueError, KeyError):
+                andar_val = -1
+
             salas[str(row['id_sala'])] = Sala(
                 id_sala=str(row['id_sala']),
                 nome=row['nome'],
                 capacidade=cap,
                 unidade=row['unidade'],
-                recursos=str(row['recursos']).split(',') if row['recursos'] != 'nenhum' else []
+                recursos=str(row['recursos']).split(',') if row['recursos'] != 'nenhum' else [],
+                tipo=str(row.get('tipo', '')),
+                andar=andar_val
             )
         return salas
 
@@ -71,6 +79,7 @@ class DataLoader:
             except (ValueError, KeyError):
                 vagas_evento = 0  # Se for '---', 'nan', vazio ou coluna ausente, assume 0
 
+            horario_val = str(row.get('horario', ''))
             eventos.append(Evento(
                 id_evento=int(row['id_evento']),
                 id_agrupador=str(row['id_agrupador']),
@@ -79,7 +88,11 @@ class DataLoader:
                 professor=row['professor'],
                 turma=row['turma'],
                 vagas=vagas_evento,
-                recurso_exigido=row['recurso_exigido']
+                recurso_exigido=row['recurso_exigido'],
+                dia=str(row.get('dia', '')),
+                horario=horario_val,
+                periodo=classificar_periodo(horario_val),
+                alocacao_historica=str(row.get('alocacao_historica', ''))
             ))
         return eventos
 
@@ -93,4 +106,4 @@ class DataLoader:
             matriz de alocacao.
         """
         df = pd.read_csv(os.path.join(self.dir, 'horarios_disponiveis.csv'), sep=';')
-        return [Horario(row['dia'], row['horario'], row['turno']) for _, row in df.iterrows()]
+        return [Horario(row['dia'], row['horario'], row['periodo']) for _, row in df.iterrows()]

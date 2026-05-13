@@ -321,16 +321,14 @@ ID_AGRUPADOR;CÓD. UC;UNIDADE CURRICULAR;TURMA;VAGAS;DOCENTE;DIA;HORARIO;ALOCACA
 162;9794;Fundamentos de Administração (2);I;75;Iraci;qua;13:30;SL208
 163;9794;Fundamentos de Administração (2);N;75;Iraci;ter;19:00;SL208
 164;5877;Processamento de Materiais Metálicos (4);I;75;Dilermando;qui;15:30;SL208
-164;5877;Processamento de Materiais Metálicos (4);I;75;Dilermando;qui;19:00;SL208
+164;5877;Processamento de Materiais Metálicos (4);N;75;Dilermando;qui;19:00;SL208
 165;5878;Metalurgia Extrativa (2);I;75;Gisele;sex;15:30;SL305
 166;5879;Processamento de Termoplásticos (4);I;75;Passador;seg;15:30;SL305 (SEG 15:30 h)
-166;5879;Processamento de Termoplásticos (4);I;75;Passador;seg;15:30;SL304 (SEG 19 h)
-166;5879;Processamento de Termoplásticos (4);I;75;Passador;seg;19:00;SL305 (SEG 15:30 h)
-166;5879;Processamento de Termoplásticos (4);I;75;Passador;seg;19:00;SL304 (SEG 19 h)
+166;5879;Processamento de Termoplásticos (4);N;75;Passador;seg;19:00;SL304 (SEG 19 h)
 167;6682;Engenharia de Produtos Cerâmicos (4);I;75;Albers;ter;15:30;SL301
-167;6682;Engenharia de Produtos Cerâmicos (4);I;75;Albers;ter;19:00;SL301
+167;6682;Engenharia de Produtos Cerâmicos (4);N;75;Albers;ter;19:00;SL301
 168;5881;Corrosão (4);I;75;Maraísa;qua;15:30;SL 302
-168;5881;Corrosão (4);I;75;Maraísa;qua;19:00;SL 302
+168;5881;Corrosão (4);N;75;Maraísa;qua;19:00;SL 302
 169;6098;Lab. de Sist. Comp.: Compiladores (4);I;25;Galvão;seg;13:30;LAB 401 (SEG)
 169;6098;Lab. de Sist. Comp.: Compiladores (4);I;25;Galvão;qui;15:30;LAB 401 (QUI)
 170;6098;Lab. de Sist. Comp.: Compiladores (4);N;25;Galvão;seg;19:00;LAB 401 (SEG)
@@ -387,10 +385,6 @@ ID_AGRUPADOR;CÓD. UC;UNIDADE CURRICULAR;TURMA;VAGAS;DOCENTE;DIA;HORARIO;ALOCACA
 199;7684;Laboratório de Matemática (2);IB;55;Erwin;ter;10:00;SL 204
 200;7684;Laboratório de Matemática (2);IC;55;ClaudiaAline;ter;10:00;SL 208
 201;7684;Laboratório de Matemática (2);ID;55;Thadeu;ter;10:00;SL 210
-202;7684;Laboratório de Matemática (2);NA;55;Alfredo;ter;18:00;SL 206
-202;7684;Laboratório de Matemática (2);NA;55;Alfredo;qui;18:00;SL 206
-203;7684;Laboratório de Matemática (2);NB;55;Karen;ter;18:00;SL 204
-203;7684;Laboratório de Matemática (2);NB;55;Karen;qui;18:00;SL 204
 204;5169;Introdução à Nanotecnologia (2);I;25;Elias;sex;08:00;SL 309
 204;5169;Introdução à Nanotecnologia (2);I;25;Elias;sex;08:00;LAB 314
 205;5169;Introdução à Nanotecnologia (2);N;25;Elias;qua;21:00;SL 309
@@ -472,17 +466,17 @@ ID_AGRUPADOR;CÓD. UC;UNIDADE CURRICULAR;TURMA;VAGAS;DOCENTE;DIA;HORARIO;ALOCACA
 255;9875;TCC I - BBT;I;25;Elisa;sab;08:00;-
 256;9876;TCC II - BBT;I;25;Elisa;sab;08:00;-
 256;9876;TCC II - BBT;I;25;Elisa;sab;10:00;-
-257;7752;Estagio BBT;;25;Elisabeth;sab;13:30;-
-257;7752;Estagio BBT;;25;Elisabeth;sáb;15:30;-
+257;7752;Estagio BBT;I;25;Elisabeth;sab;13:30;-
+257;7752;Estagio BBT;I;25;Elisabeth;sab;15:30;-
 258;3491;TCC I - BCC;I;50;Silva;sab;08:00;-
 258;3491;TCC I - BCC;I;50;Silva;sab;10:00;-
 259;3582;TCC II - BCC;I;50;Silva;sab;08:00;-
 259;3582;TCC II - BCC;I;50;Silva;sab;10:00;-
-260;4544;TCC I - BMC;I;50;Karen;sáb;08:00;-
-260;4544;TCC I - BMC;I;50;Karen;sáb;10:00;-
-261;4780;TCC II - BMC;I;50;Karen;sáb;13h30;-
-261;4780;TCC II - BMC;I;50;Karen;sáb;15:30;-
-262;7754;ECOS - EC;I;50;Marcorin;seg;"08;00";-
+260;4544;TCC I - BMC;I;50;Karen;sab;08:00;-
+260;4544;TCC I - BMC;I;50;Karen;sab;10:00;-
+261;4780;TCC II - BMC;I;50;Karen;sab;13:30;-
+261;4780;TCC II - BMC;I;50;Karen;sab;15:30;-
+262;7754;ECOS - EC;I;50;Marcorin;seg;08:00;-
 262;7754;ECOS - EC;I;50;Marcorin;ter;08:00;-
 262;7754;ECOS - EC;I;50;Marcorin;qua;08:00;-
 263;7753;ECOS - EB;I;0;Urban;sab;10:00;-

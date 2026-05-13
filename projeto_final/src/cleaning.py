@@ -16,6 +16,12 @@ mapear_recursos
     Converte colunas de inventario em tags de recursos.
 normalizar_codigo_uc
     Padroniza o codigo textual da unidade curricular.
+normalizar_timeslot
+    Corrige tipografias em dia e horario e valida contra a grade institucional.
+corrigir_turma
+    Ajusta o prefixo da turma (I/N) para ser consistente com o horario alocado.
+classificar_periodo
+    Converte um horario canonico no periodo academico institucional.
 inferir_recurso
     Estima o recurso exigido por um evento academico.
 decompor_disciplina
@@ -23,6 +29,136 @@ decompor_disciplina
 """
 
 import re
+
+# Horários válidos da grade institucional UNIFESP.
+# Qualquer slot fora desta lista é descartado no pipeline com aviso.
+HORARIOS_VALIDOS = {'08:00', '10:00', '13:30', '15:30', '19:00', '21:00'}
+
+# Mapeamento canônico de dias da semana (inclui variações com acento).
+DIAS_VALIDOS = {'seg', 'ter', 'qua', 'qui', 'sex', 'sab'}
+_NORMALIZACAO_DIA = {
+    'sáb': 'sab', 'sab.': 'sab',
+    'seg.': 'seg', 'ter.': 'ter', 'qua.': 'qua',
+    'qui.': 'qui', 'sex.': 'sex',
+}
+
+
+def normalizar_timeslot(dia_raw, horario_raw):
+    """Canonicaliza dia e horario e valida contra a grade institucional.
+
+    Corrige variações tipográficas frequentes nos dados da secretaria:
+    - Acento em dia: 'sáb' -> 'sab'
+    - Separador incorreto no horário: '08;00' -> '08:00'
+    - Letra 'h' como separador: '13h30' -> '13:30'
+
+    Parameters
+    ----------
+    dia_raw : str
+        Dia da semana como vem do CSV bruto.
+    horario_raw : str
+        Horário como vem do CSV bruto.
+
+    Returns
+    -------
+    tuple[str, str] or None
+        Par ``(dia_canonico, horario_canonico)`` se o slot for válido após
+        normalização, ou ``None`` se o slot não pertencer à grade institucional.
+        Retorna ``None`` também para entradas vazias ou nulas.
+    """
+    dia = str(dia_raw).strip().lower()
+    hor = str(horario_raw).strip()
+
+    if not dia or dia in ('nan', ''):
+        return None
+
+    # Normaliza o dia: remove acentos e abreviações com ponto
+    dia = _NORMALIZACAO_DIA.get(dia, dia)
+
+    if dia not in DIAS_VALIDOS:
+        return None
+
+    # Normaliza o horário: troca ';' ou 'h' por ':' e remove espaços
+    hor = re.sub(r'[;h]', ':', hor)
+    hor = re.sub(r'\s+', '', hor)
+
+    if hor not in HORARIOS_VALIDOS:
+        return None
+
+    return dia, hor
+
+
+def corrigir_turma(turma_raw, horario_canonico):
+    """Ajusta o prefixo de turma (I/N) para ser consistente com o horario.
+
+    A secretaria usa a convenção:
+    - Prefixo 'I' (Integral): turmas diurnas, alocadas em horários de Manhã
+      (08:00, 10:00) ou Tarde (13:30, 15:30).
+    - Prefixo 'N' (Noturno): turmas noturnas, alocadas em horários de Noite
+      (19:00, 21:00).
+    - Sufixo alfabético (A, B, C...): identifica a subturma quando a demanda
+      exige múltiplos professores/salas para a mesma disciplina.
+      Ex: IA, IB, IC = três subturmas do Integral; NA, NB = duas do Noturno.
+
+    Quando o prefixo original é inconsistente com o horário (ex: turma 'I' às
+    19:00 ou turma 'N' às 13:30), esta função corrige o prefixo mantendo o
+    sufixo intacto.
+
+    Parameters
+    ----------
+    turma_raw : str
+        Identificador de turma como vem do CSV bruto (pode ser None/nan).
+    horario_canonico : str
+        Horário já normalizado no formato 'HH:MM'.
+
+    Returns
+    -------
+    str
+        Turma com prefixo corrigido, ou a turma original se não se enquadrar
+        na convenção I/N ou se o horário for desconhecido.
+    """
+    turma = str(turma_raw).strip()
+    if turma in ('nan', '', '---'):
+        # Turma não informada: atribui prefixo pelo horário
+        prefixo = 'N' if horario_canonico in ('19:00', '21:00') else 'I'
+        return prefixo
+
+    periodo = classificar_periodo(horario_canonico)
+    prefixo_original = turma[0].upper()
+    sufixo = turma[1:] if len(turma) > 1 else ''
+
+    if prefixo_original == 'I' and periodo == 'Noite':
+        return 'N' + sufixo
+    if prefixo_original == 'N' and periodo in ('Manha', 'Tarde'):
+        return 'I' + sufixo
+
+    return turma
+
+
+def classificar_periodo(horario_canonico):
+    """Converte um horario canonico no periodo academico institucional.
+
+    Períodos UNIFESP:
+    - Manhã  : 08:00 e 10:00
+    - Tarde  : 13:30 e 15:30
+    - Noite  : 19:00 e 21:00
+
+    Parameters
+    ----------
+    horario_canonico : str
+        Horário no formato 'HH:MM', já normalizado por ``normalizar_timeslot``.
+
+    Returns
+    -------
+    str
+        Um de: ``'Manha'``, ``'Tarde'`` ou ``'Noite'``.
+        Retorna ``'Indeterminado'`` para horários fora da grade conhecida.
+    """
+    mapa = {
+        '08:00': 'Manha', '10:00': 'Manha',
+        '13:30': 'Tarde', '15:30': 'Tarde',
+        '19:00': 'Noite', '21:00': 'Noite',
+    }
+    return mapa.get(horario_canonico, 'Indeterminado')
 
 def extrair_id_e_andar(nome_bruto):
     """Extrai o codigo numerico da sala e o respectivo andar.

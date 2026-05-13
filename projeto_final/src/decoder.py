@@ -1,9 +1,10 @@
 """Estruturas de decodificacao para o problema de timetabling.
 
 O decoder encapsula a representacao de uma solucao candidata por meio de uma
-matriz principal de alocacao sala-tempo e uma estrutura auxiliar de ocupacao por
-professor. Essas estruturas servem de base para verificacao de factibilidade,
-funcao objetivo e operadores de busca local da meta-heuristica.
+matriz principal de alocacao sala-tempo e estruturas auxiliares de ocupacao por
+professor e por grupo de eventos. Essas estruturas servem de base para
+verificacao de factibilidade, funcao objetivo e operadores de busca local da
+meta-heuristica.
 
 Classes
 -------
@@ -21,8 +22,7 @@ class TimetableDecoder:
     horarios : list
         Lista de objetos ``Horario`` que definem os timeslots disponiveis.
     eventos : list
-        Lista de eventos academicos que alimenta estruturas auxiliares, como a
-        relacao de professores.
+        Lista de eventos academicos que alimenta estruturas auxiliares.
 
     Attributes
     ----------
@@ -32,34 +32,58 @@ class TimetableDecoder:
         Eixo temporal discretizado da matriz de alocacao.
     professores : list of str
         Professores distintos extraidos dos eventos validos.
+    grupos : dict
+        Indice de grupos: ``{id_agrupador: [id_evento, ...]}``.
+        Garante que o operador de vizinhanca mova todos os eventos de um
+        grupo de forma atomica em O(1).
+    alocacao_atual : dict
+        Localizacao corrente de cada evento: ``{id_evento: (id_sala, id_temporal) | None}``.
+        Permite desalocar sem varrer a matriz_alocacao inteira.
     matriz_alocacao : dict
-        Matriz principal ``Sala x Tempo`` com os eventos alocados.
+        Matriz principal ``Sala x Tempo``: ``{id_sala: {id_temporal: id_evento | None}}``.
     matriz_professores : dict
-        Matriz auxiliar ``Professor x Tempo`` com a ocupacao docente.
+        Matriz auxiliar ``Professor x Tempo``: ``{professor: {id_temporal: id_agrupador | None}}``.
+        Armazena o id_agrupador (nao a sala) para que HC2 seja O(1):
+        conflito real ocorre apenas quando dois agrupadores distintos ocupam
+        o mesmo slot do mesmo professor.
     """
     def __init__(self, salas: dict, horarios: list, eventos: list):
         self.lista_ids_salas = list(salas.keys())
         self.lista_ids_tempos = [h.id_temporal for h in horarios]
-        
-        # Cria lista de professores únicos a partir dos eventos
-        self.professores = list(set([e.professor for e in eventos if e.professor != '---']))
 
-        # MATRIZ PRINCIPAL (O Tabuleiro)
-        # S x T: Dicionário de dicionários {id_sala: {id_temporal: id_evento}}
+        # Professores únicos excluindo marcadores de ausência
+        self.professores = list(set(
+            e.professor for e in eventos if e.professor not in ('---', 'A Definir', '', 'nan')
+        ))
+
+        # Índice de grupos: id_agrupador → lista de id_evento do grupo
+        self.grupos = {}
+        for e in eventos:
+            self.grupos.setdefault(str(e.id_agrupador), []).append(e.id_evento)
+
+        # Localização corrente de cada evento (None = não alocado)
+        self.alocacao_atual = {e.id_evento: None for e in eventos}
+
+        # Matriz principal S x T
         self.matriz_alocacao = {
-            s: {t: None for t in self.lista_ids_tempos} 
+            s: {t: None for t in self.lista_ids_tempos}
             for s in self.lista_ids_salas
         }
 
-        # VETOR AUXILIAR (Para a Função Objetivo / Distância)
-        # P x T: Dicionário de dicionários {professor: {id_temporal: id_sala}}
+        # Matriz auxiliar P x T — armazena id_agrupador (str), não id_sala
         self.matriz_professores = {
-            p: {t: None for t in self.lista_ids_tempos} 
+            p: {t: None for t in self.lista_ids_tempos}
             for p in self.professores
         }
 
-    def alocar_evento(self, id_evento: int, id_sala: str, id_temporal: str, professor: str):
+    def alocar_evento(self, id_evento: int, id_sala: str, id_temporal: str,
+                      professor: str, id_agrupador: str):
         """Atualiza a matriz de alocacao e a ocupacao docente.
+
+        Multiplos eventos do mesmo ``id_agrupador`` podem ocupar o mesmo
+        ``id_temporal`` (ex: disciplina que usa sala teorica e laboratorio
+        simultaneamente). Nesses casos, ``matriz_professores`` recebe o mesmo
+        valor e nao ha sobrescrita semantica indevida.
 
         Parameters
         ----------
@@ -71,13 +95,58 @@ class TimetableDecoder:
             Slot temporal no formato canonico do decoder.
         professor : str
             Professor associado ao evento, usado na matriz auxiliar.
+        id_agrupador : str
+            Identificador do grupo ao qual o evento pertence.
 
         Returns
         -------
         None
-            O metodo apenas atualiza as estruturas internas da solucao.
         """
         self.matriz_alocacao[id_sala][id_temporal] = id_evento
-        
+        self.alocacao_atual[id_evento] = (id_sala, id_temporal)
+
         if professor in self.matriz_professores:
-            self.matriz_professores[professor][id_temporal] = id_sala
+            # Armazena o agrupador: múltiplos eventos do mesmo grupo escrevem
+            # o mesmo valor, sem sobrescrita semântica.
+            self.matriz_professores[professor][id_temporal] = str(id_agrupador)
+
+    def desalocar_evento(self, id_evento: int, professor: str, id_agrupador: str):
+        """Remove um evento das matrizes de forma segura para grupos multi-sala.
+
+        O slot docente so e liberado quando nenhum outro evento do mesmo grupo
+        ainda ocupa o mesmo timeslot, preservando a ocupacao do professor
+        para os irmaos do grupo que permanecem alocados.
+
+        Parameters
+        ----------
+        id_evento : int
+            Evento a ser removido.
+        professor : str
+            Professor do evento, usado para atualizar a matriz auxiliar.
+        id_agrupador : str
+            Grupo do evento, necessario para verificar irmaos no mesmo slot.
+
+        Returns
+        -------
+        None
+        """
+        pos = self.alocacao_atual.get(id_evento)
+        if pos is None:
+            return  # Evento já não estava alocado
+
+        id_sala, id_temporal = pos
+        self.matriz_alocacao[id_sala][id_temporal] = None
+        self.alocacao_atual[id_evento] = None
+
+        # Libera o slot docente apenas se nenhum irmão do grupo ainda está
+        # neste mesmo timeslot. O grupo tem no máximo 3 eventos → O(1) na prática.
+        irmaos = self.grupos.get(str(id_agrupador), [])
+        grupo_ainda_no_slot = any(
+            self.alocacao_atual.get(ev_id) is not None
+            and self.alocacao_atual[ev_id][1] == id_temporal
+            for ev_id in irmaos
+            if ev_id != id_evento
+        )
+        if not grupo_ainda_no_slot:
+            if professor in self.matriz_professores:
+                self.matriz_professores[professor][id_temporal] = None
