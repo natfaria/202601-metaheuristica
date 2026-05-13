@@ -154,7 +154,7 @@ class DataLoader:
                          'sala_ancora': str, 'dist_elev': int}}``
         """
         path = os.path.join(self.dir, 'criterio_elevador_processed.csv')
-        df = pd.read_csv(path, sep=';')
+        df = pd.read_csv(path, sep=';', dtype={'id_sala': str})
         criterio = {}
         for _, row in df.iterrows():
             sid = str(row['id_sala']).strip()
@@ -169,6 +169,9 @@ class DataLoader:
             except (ValueError, TypeError):
                 dist_elev = 0
             ancora_raw = str(row.get('sala_ancora', '')).strip()
+            # Remove '.0' residual de float (ex: '210.0' → '210')
+            if ancora_raw not in ('', 'nan') and ancora_raw.endswith('.0'):
+                ancora_raw = ancora_raw[:-2]
             ancora = ancora_raw if ancora_raw not in ('', 'nan') else None
             criterio[sid] = {
                 'pavimento': pav,

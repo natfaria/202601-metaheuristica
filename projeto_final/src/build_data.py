@@ -25,14 +25,14 @@ from features import gerar_salas_processed, gerar_eventos_processed
 def gerar_distancias(path_wide: str, path_criterio: str, path_out: str) -> None:
     """Converte a matriz de distancias de formato wide para long e grava em disco.
 
-    Le ``dist_matrix.csv`` (formato pivot sala x sala), remove a sala excedente
-    ``20`` e produz ``distancias.csv`` (formato long: sala_a;sala_b;distancia).
-    A conversao e idempotente: se o arquivo de saida ja existir, nao faz nada,
-    preservando o mapa manual curado.
+    Le ``dist_matrix.csv`` (formato pivot sala x sala) e filtra apenas as salas
+    presentes em ``salas_processadas.csv`` (o inventario principal). Salas do
+    mapa fisico que nao fazem parte da instancia de otimizacao (ex: 202, 211,
+    311, Anexo, Auditorio) sao excluidas do produto final.
 
-    Tambem le ``criterio_elevador.csv`` e grava ``criterio_elevador_processed.csv``
-    com as colunas ``id_sala;pavimento;is_talim;sala_ancora;dist_elev`` para
-    consumo pelo loader.
+    Produz ``distancias.csv`` (formato long: sala_a;sala_b;distancia) e
+    ``criterio_elevador_processed.csv``, ambos sempre regenerados a partir das
+    fontes, garantindo consistencia com o inventario.
 
     Parameters
     ----------
@@ -46,38 +46,57 @@ def gerar_distancias(path_wide: str, path_criterio: str, path_out: str) -> None:
     path_dist = os.path.join(path_out, 'distancias.csv')
     path_crit = os.path.join(path_out, 'criterio_elevador_processed.csv')
 
-    if not os.path.exists(path_dist):
-        df = pd.read_csv(path_wide, sep=';', encoding='utf-8-sig')
-        # Renomeia colunas BOM-limpas
-        cols = list(df.columns)
-        cols[0], cols[1] = 'sala_id', 'descricao'
-        df.columns = cols
+    # Carrega o inventario de salas para usar como filtro
+    path_salas = os.path.join(path_out, 'salas_processadas.csv')
+    ids_validos = set(
+        pd.read_csv(path_salas, sep=';', dtype={'id_sala': str})['id_sala'].str.strip()
+    ) if os.path.exists(path_salas) else None
 
-        # Remove sala excedente
+    # --- distancias.csv ---
+    df = pd.read_csv(path_wide, sep=';', encoding='utf-8-sig')
+    cols = list(df.columns)
+    cols[0], cols[1] = 'sala_id', 'descricao'
+    df.columns = cols
+
+    # Filtra linhas: apenas salas do inventario (exclui sala 20 e extras)
+    if ids_validos:
+        df = df[df['sala_id'].astype(str).isin(ids_validos)]
+    else:
         df = df[df['sala_id'].astype(str) != '20']
-        sala_cols = [c for c in df.columns if c not in ('sala_id', 'descricao') and c != '20']
 
-        rows = []
-        for _, row in df.iterrows():
-            a = str(row['sala_id'])
-            for b in sala_cols:
-                val = row[b]
-                if pd.notna(val) and str(val).strip() not in ('', 'nan'):
-                    rows.append({'sala_a': a, 'sala_b': b, 'distancia': int(float(val))})
+    # Filtra colunas: apenas salas do inventario
+    sala_cols = [
+        c for c in df.columns
+        if c not in ('sala_id', 'descricao')
+        and (ids_validos is None or c in ids_validos)
+    ]
 
-        pd.DataFrame(rows).to_csv(path_dist, sep=';', index=False)
+    rows = []
+    for _, row in df.iterrows():
+        a = str(row['sala_id'])
+        for b in sala_cols:
+            val = row[b]
+            if pd.notna(val) and str(val).strip() not in ('', 'nan'):
+                rows.append({'sala_a': a, 'sala_b': b, 'distancia': int(float(val))})
 
-    if not os.path.exists(path_crit):
-        df_c = pd.read_csv(path_criterio, sep=';', encoding='utf-8-sig',
-                           usecols=[0, 1, 2, 3, 4, 5])
-        df_c.columns = ['id_sala', 'descricao', 'pavimento', 'is_talim',
-                        'sala_ancora', 'dist_elev']
-        # Remove linhas sem id_sala valido
-        df_c = df_c[df_c['id_sala'].notna() & (df_c['id_sala'].astype(str).str.strip() != '')]
+    pd.DataFrame(rows).to_csv(path_dist, sep=';', index=False)
+    n_salas = len(df['sala_id'].unique())
+    print(f"    ✔ distancias.csv gerado: {len(rows)} pares, {n_salas} salas (inventário filtrado).")
+
+    # --- criterio_elevador_processed.csv ---
+    df_c = pd.read_csv(path_criterio, sep=';', encoding='utf-8-sig',
+                       usecols=[0, 1, 2, 3, 4, 5])
+    df_c.columns = ['id_sala', 'descricao', 'pavimento', 'is_talim',
+                    'sala_ancora', 'dist_elev']
+    df_c = df_c[df_c['id_sala'].notna() & (df_c['id_sala'].astype(str).str.strip() != '')]
+    if ids_validos:
+        df_c = df_c[df_c['id_sala'].astype(str).isin(ids_validos)]
+    else:
         df_c = df_c[df_c['id_sala'].astype(str) != '20']
-        df_c[['id_sala', 'pavimento', 'is_talim', 'sala_ancora', 'dist_elev']].to_csv(
-            path_crit, sep=';', index=False
-        )
+    df_c[['id_sala', 'pavimento', 'is_talim', 'sala_ancora', 'dist_elev']].to_csv(
+        path_crit, sep=';', index=False
+    )
+    print(f"    ✔ criterio_elevador_processed.csv gerado: {len(df_c)} salas (inventário filtrado).")
 
 def main():
     """Executa o pipeline completo de preparacao de dados.
@@ -130,8 +149,8 @@ def main():
         ENT_DIR = os.path.join(BASE_DIR, 'arquivos_entrada')
         file_wide  = os.path.join(ENT_DIR, 'dist_matrix.csv')
         file_crit  = os.path.join(ENT_DIR, 'criterio_elevador.csv')
+        print("\n[Distâncias]")
         gerar_distancias(file_wide, file_crit, PRO_DIR)
-        print("✔ Matriz de Distâncias e Critério de Elevador Processados.")
 
         # Inspeciona no terminal casos que costumam gerar eventos clonados.
         print("\n" + "-"*80)

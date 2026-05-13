@@ -240,21 +240,71 @@ def run_all_projects() -> None:
 # Projeto Final
 # =================================
 
-def run_final(folder_path: str) -> None:
+def run_final(_folder=None) -> None:
     """
-    Placeholder para o Projeto Final.
+    Projeto Final: CAP — Classroom Assignment Problem (UNIFESP).
 
-    Este projeto ainda não foi implementado.
-
-    Parameters
-    ----------
-    folder_path : str
-        Caminho absoluto para a pasta de instâncias ``.vrp`` (ignorado).
+    Exibe sub-menu com duas opções:
+      1. Rodar o pipeline de dados (raw → interim → processed)
+      2. Rodar o motor de otimização (carrega processed, inicializa decoder)
     """
-    from projeto_final.src.main import main as run_projeto_final  # importação adiada para isolar contexto
-    run_projeto_final()
-    print("\n[Projeto Final] — Em desenvolvimento.")
-    print("UNIFESP - Classroom Assignment Problem (CAP).")
+    import importlib.util
+
+    _FINAL_ROOT = os.path.join(_ROOT, "projeto_final")
+    _FINAL_SRC  = os.path.join(_FINAL_ROOT, "src")
+
+    def _import(name: str):
+        """Carrega um módulo de projeto_final/src/ sem conflito de nomes."""
+        filepath = os.path.join(_FINAL_SRC, f"{name}.py")
+        spec = importlib.util.spec_from_file_location(f"_pf_{name}", filepath)
+        mod  = importlib.util.module_from_spec(spec)
+        # Garante que imports internos do módulo resolvam corretamente
+        if _FINAL_SRC not in sys.path:
+            sys.path.insert(0, _FINAL_SRC)
+        spec.loader.exec_module(mod)
+        return mod
+
+    _SUBMENU = """\
+
+╔══════════════════════════════════════════════════════════╗
+║      Projeto Final — CAP / UNIFESP (2026/1)             ║
+╠══════════════════════════════════════════════════════════╣
+║  1.  Rodar Pipeline de Dados                            ║
+║      (raw → interim → processed + distâncias)           ║
+║  2.  Rodar Motor de Otimização                          ║
+║      (carrega processed, inicializa decoder)            ║
+║  V.  Voltar ao menu principal                           ║
+╚══════════════════════════════════════════════════════════╝"""
+
+    while True:
+        print(_SUBMENU)
+        sub = input("Escolha uma opção: ").strip().lower()
+
+        if sub in ("v", "0", "voltar"):
+            break
+
+        elif sub == "1":
+            print("\n" + "="*60)
+            print("  PIPELINE DE DADOS — CAP")
+            print("="*60)
+            try:
+                build_data = _import("build_data")
+                build_data.main()
+            except Exception as exc:
+                print(f"\n  ❌ Erro no pipeline: {exc}")
+
+        elif sub == "2":
+            print("\n" + "="*60)
+            print("  MOTOR DE OTIMIZAÇÃO — CAP")
+            print("="*60)
+            try:
+                motor = _import("main")
+                motor.main()
+            except Exception as exc:
+                print(f"\n  ❌ Erro no motor: {exc}")
+
+        else:
+            print("  Opção inválida. Digite 1, 2 ou V.")
 
 
 # ── Seleção de pasta de instâncias ──────────────────────────────────────────
@@ -368,8 +418,14 @@ def main() -> None:
             print(f"  Opção inválida. Digite 0-7, 11 ou Q para sair.")
             continue
         elif choice == "11":
-            print("\nCAP - Classroom Assignment Problem.\n\n")
-            folder = None  # O Projeto Final não requer pasta de instâncias
+            # Projeto Final tem sub-menu próprio — não usa pasta de instâncias
+            try:
+                run_final()
+            except KeyboardInterrupt:
+                print("\n  Execução interrompida pelo usuário.")
+            except Exception as exc:
+                print(f"\n  Erro: {exc}")
+            continue
         else:
             folder = _ask_folder()
 

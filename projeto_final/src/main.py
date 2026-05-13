@@ -18,6 +18,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from loader import DataLoader
 from decoder import TimetableDecoder
+from objective import preparar_slots
 
 def main():
     """Inicializa a instancia e prepara a estrutura de solucao.
@@ -41,10 +42,14 @@ def main():
     salas = loader.carregar_salas()
     eventos = loader.carregar_eventos()
     horarios = loader.carregar_horarios()
+    dist = loader.carregar_distancias()
+    criterio = loader.carregar_criterio_elevador()
 
     print(f"    ✔ {len(salas)} Salas instanciadas.")
     print(f"    ✔ {len(eventos)} Eventos instanciados.")
     print(f"    ✔ {len(horarios)} Timeslots mapeados.")
+    print(f"    ✔ {len(dist)} pares de distância carregados.")
+    print(f"    ✔ {len(criterio)} salas com critério de elevador.")
 
     # 2. Inicializar o Decoder (A Estrutura de Solução)
     print("\n[2] Construindo estruturas de dados (Decoder)...")
@@ -74,6 +79,51 @@ def main():
     for p in amostra_prof:
         nome_curto = (p[:20] + '..') if len(p) > 20 else p
         print(f"      Prof. {nome_curto:22} | Slots: {len(solucao.matriz_professores[p])} inicializados.")
+
+    # 4. Verificação da Matriz de Distâncias
+    print("\n[4] VERIFICAÇÃO DA MATRIZ DE DISTÂNCIAS:")
+    ids_salas = set(salas.keys())
+    ids_dist  = {a for a, _ in dist.keys()}
+
+    ausentes = ids_salas - ids_dist
+    extras   = ids_dist - ids_salas  # na dist mas não no inventário (ex: Talim)
+
+    n_salas_dist = len(ids_dist)
+    print(f"    ▶ Salas no inventário:       {len(ids_salas)}")
+    print(f"    ▶ Salas cobertas pela dist:  {n_salas_dist}")
+
+    if ausentes:
+        print(f"    ⚠ Salas SEM distância ({len(ausentes)}): {sorted(ausentes)}")
+    else:
+        print(f"    ✔ Todas as salas do inventário têm distância mapeada.")
+
+    if extras:
+        print(f"    ℹ Salas na dist mas fora do inventário: {sorted(extras)}")
+
+    # Amostra de valores representativos
+    print(f"\n    AMOSTRA DE DISTÂNCIAS (sala_a → sala_b):")
+    amostras = [
+        ('210', '210'), ('201', '210'), ('201', '301'),
+        ('310', '407'), ('201', '103'), ('103', '407'),
+    ]
+    for a, b in amostras:
+        val = dist.get((a, b), 'N/A')
+        print(f"      dist({a:6} → {b:8}) = {val}")
+
+    # Amostra do critério de elevador
+    print(f"\n    AMOSTRA DO CRITÉRIO DE ELEVADOR (dist até elevador do andar):")
+    for sid in ['201', '310', '407', '103']:
+        info = criterio.get(sid, {})
+        ancora = info.get('sala_ancora') or '—'
+        print(f"      Sala {sid:6} | pav={str(info.get('pavimento','?')):>2}  "
+              f"ancora={str(ancora):>4}  "
+              f"dist_elev={str(info.get('dist_elev','?')):>3}  "
+              f"talim={info.get('is_talim','?')}")
+
+    # 5. Pré-computa estruturas temporais
+    slots_por_dia, periodo_por_slot = preparar_slots(horarios)
+    print(f"\n[5] Estruturas temporais pré-computadas: {len(slots_por_dia)} dias, "
+          f"{len(periodo_por_slot)} slots.")
 
     print("\n[✔] Estruturas validadas com sucesso. Pronto para a meta-heurística.")
     print("="*60)
