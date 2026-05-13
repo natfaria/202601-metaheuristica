@@ -297,9 +297,9 @@ $$t_e = \texttt{f"\{evento.dia\}\_\{evento.horario\}"} \quad \forall\, e \in E$$
 
 As três estruturas abaixo são representações auxiliares de $\sigma$ mantidas pelo decoder para verificação de HC em $O(1)$:
 
-#### Estruturas Auxiliares (representação interna da solução $s$)
+#### Estruturas Auxiliares (representação interna de $\sigma$)
 
-Uma solução é completamente descrita por **três estruturas interdependentes**:
+Internamente, o decoder mantém **três estruturas interdependentes**, todas deriváveis de $\sigma$, projetadas para acesso e verificação de HC em $O(1)$:
 
 **1. Matriz de alocação principal** $X: S \times T \to E \cup \{\emptyset\}$
 
@@ -407,8 +407,9 @@ Funções utilitárias aplicadas sobre strings brutas do inventário:
 | Função | Descrição |
 |---|---|
 | `_classificar_tipo_sala(id_sala, andar, nome_bruto)` | **Classificação por regra numérica** (ver tabela na seção 2.3). Andar 4 → `Laboratorio de Informatica`; andares 2/3 com sufixo ≤ 10 → `Teorica`; sufixo > 10 → `Laboratorio`; fallback pelo nome bruto. |
+| `_detectar_salas_pinadas(df, salas_tipo)` | **Detecção automática de salas fixas (HC6)**: agrupa eventos por `(disciplina, professor)` e retorna `{(disciplina, professor): id_sala}` para os pares em que todos os registros com anotação histórica apontam consistentemente para a mesma sala de laboratório. |
 | `gerar_salas_processed(path_interim, path_processed)` | Aplica `extrair_id_e_andar`, `limpar_nome_sala`, `mapear_recursos` e `_classificar_tipo_sala`; grava `salas_processadas.csv`. |
-| `gerar_eventos_processed(path_interim, path_processed_dir)` | Aplica `inferir_recurso` e `classificar_periodo`; grava `eventos_processados.csv`, `lista_disciplinas.csv`, `lista_professores.csv`, `lista_turmas.csv` (com coluna `regime`), `horarios_disponiveis.csv` (com coluna `periodo`); retorna contagens `(n_eventos, n_disciplinas, n_professores)`. |
+| `gerar_eventos_processed(path_interim, path_processed_dir, path_salas_processed=None)` | Aplica `inferir_recurso` e `classificar_periodo`; chama `_detectar_salas_pinadas` se `path_salas_processed` for fornecido; grava `eventos_processados.csv` (com coluna `sala_pinada`), `lista_disciplinas.csv`, `lista_professores.csv`, `lista_turmas.csv` (com coluna `regime`), `horarios_disponiveis.csv` (com coluna `periodo`); retorna contagens `(n_eventos, n_disciplinas, n_professores)`. |
 
 ---
 
@@ -451,6 +452,7 @@ class Evento:
     horario: str               # Ex: "13:30" — horário histórico
     periodo: str               # Ex: "Tarde" — derivado por classificar_periodo()
     alocacao_historica: str    # Ex: "SL 210" — sala original da secretaria
+    sala_pinada: str | None    # Ex: "406" — sala obrigatória (HC6), ou None
 
 @dataclass
 class Horario:
@@ -469,7 +471,7 @@ Classe `DataLoader(processed_dir)` com três métodos:
 | Método | Retorno | Observação |
 |---|---|---|
 | `carregar_salas()` | `dict[str, Sala]` | Indexado por `id_sala`; converte capacidade `'---'`/`nan` para `0`; carrega `tipo` e `andar` do CSV |
-| `carregar_eventos()` | `list[Evento]` | Converte vagas inválidas para `0`; carrega `dia`, `horario`, `alocacao_historica`; computa `periodo` via `cleaning.classificar_periodo()` |
+| `carregar_eventos()` | `list[Evento]` | Converte vagas inválidas para `0`; carrega `dia`, `horario`, `alocacao_historica`, `sala_pinada`; computa `periodo` via `cleaning.classificar_periodo()`; limpa `sala_pinada` vazia/`nan`/`'405.0'` → `None` ou ID limpo (`'405'`) |
 | `carregar_horarios()` | `list[Horario]` | Dispara `__post_init__` que constrói `id_temporal` |
 
 ---
@@ -485,6 +487,7 @@ Classe `TimetableDecoder(salas, horarios, eventos)`:
 | `professores` | `list[str]` | Professores únicos (excluindo `'---'`, `'A Definir'`, etc.) |
 | `grupos` | `dict{str: list[int]}` | `{id_agrupador: [id_evento, ...]}` — movimentação atômica de grupos multi-sala |
 | `alocacao_atual` | `dict{int: tuple\|None}` | `{id_evento: (id_sala, id_temporal) \| None}` — localização atual para desalocação O(1) |
+| `pinados` | `dict{int: str}` | `{id_evento: id_sala}` — salas fixas detectadas pelo pipeline; verificado em HC6; subconjunto de eventos com `sala_pinada` não nula (48 na instância atual) |
 | `matriz_alocacao` | `dict{str: dict{str: int\|None}}` | Grade `S×T`: `None` = vazio, `int` = `id_evento` |
 | `matriz_professores` | `dict{str: dict{str: str\|None}}` | Grade `P×T`: `None` = livre, `str` = `id_agrupador` (não `id_sala`) |
 
@@ -552,10 +555,10 @@ Essas restrições são aplicadas durante a construção da instância (antes da
 
 | ID | Regra | Palavras-chave detectadas |
 |---|---|---|
-| DP17 | Disciplina ou sala histórica indica laboratório de informática | Disciplina: `computação, algoritmos, sistemas, programação, software, embarcados`; ou `'lab'` na anotação histórica |
-| DP18 | Disciplina indica laboratório com bancada | Disciplina: `química, quimica, biologia, bio` |
-| DP19 | Disciplina indica laboratório de física/materiais | Disciplina: `física, fisica, materiais` |
-| DP20 | Nenhuma palavra-chave detectada | Padrão: `recurso_exigido = 'nenhum'` |
+| DP17 | Disciplina ou anotação histórica indica laboratório de informática | Disciplina: `computação, algoritmos, sistemas, programação, software, embarcados`; OU `'lab'` na anotação histórica (`is_lab_aloc`) |
+| DP18 | Disciplina de laboratório com bancada | Somente quando `'lab'` está no **nome da disciplina** (`is_lab_disc`) OU na anotação histórica (`is_lab_aloc`), combinado com palavras-chave: `química, quimica, biologia, bio, microb, bioqu` |
+| DP19 | Disciplina de laboratório de física/materiais | Mesma guarda `is_lab_disc OR is_lab_aloc` combinada com: `física, fisica, materiais` |
+| DP20 | Nenhuma palavra-chave detectada, ou curso teórico sem marcador 'lab' | Padrão: `recurso_exigido = 'nenhum'`. Cursos teóricos de química, biologia, física (sem 'laboratório' no nome) caem aqui — não bloqueiam salas teóricas. |
 
 ---
 
@@ -567,12 +570,13 @@ Violações de hard constraints tornam a solução **infactível**. O objetivo d
 |---|---|---|---|
 | HC1 | Unicidade de alocação | Cada célula `(sala, timeslot)` pode conter no máximo um evento | `matriz_alocacao[s][t]` deve ser `None` antes de alocar |
 | HC2 | Conflito de professor | Nenhum professor pode estar em dois **grupos distintos** no mesmo timeslot | `matriz_professores[prof][t]` deve ser `None` antes de alocar, ou deve conter o mesmo `id_agrupador` (grupo multi-sala do mesmo evento) |
-| HC3 | Capacidade de sala | O número de vagas do evento não pode exceder a capacidade da sala | `evento.vagas <= sala.capacidade` (0 na sala = desconhecida, tratada como sem restrição) |
-| HC4 | Compatibilidade de recurso | A sala deve possuir o recurso exigido pelo evento | `evento.recurso_exigido == 'nenhum'` OR `evento.recurso_exigido in sala.recursos` |
-| HC5 | Tipo de ambiente | Evento de laboratório não pode ser alocado em sala teórica | `sala.tipo != 'Teorica'` se `evento.recurso_exigido != 'nenhum'` |
+| HC3 | Capacidade de sala | O número de vagas do evento não pode exceder a capacidade da sala | `evento.vagas <= sala.capacidade`; salas com capacidade `---`/`nan` recebem `capacidade = 0` → qualquer evento com `vagas ≥ 1` viola a restrição e a sala é inelegível |
+| HC4 | Compatibilidade de recurso | A sala deve possuir o recurso exigido pelo evento | `evento.recurso_exigido == 'nenhum'` OR `evento.recurso_exigido in sala.recursos`; aplicável somente para `computadores` (salas teóricas e labs de informática têm essa tag); `bancada`/`equipamentos_fisica` **não** constam em `sala.recursos` — verificados via HC5 |
+| HC5 | Tipo de ambiente | A sala deve ser do tipo adequado ao recurso exigido | `recurso_exigido = 'computadores'` → `sala.tipo == 'Laboratorio de Informatica'`; `recurso_exigido ∈ {'bancada', 'equipamentos_fisica'}` → `sala.tipo == 'Laboratorio'`; `recurso_exigido = 'nenhum'` → sem restrição de tipo |
+| HC6 | Sala fixa (pinning) | Eventos cujo histórico aponta exclusiva e consistentemente para um laboratório específico devem ser alocados nessa sala | `evento.sala_pinada is not None` → `σ(e) == evento.sala_pinada`; verificado via `decoder.pinados`; detectado automaticamente em `features._detectar_salas_pinadas` durante o pipeline |
 
-**Observação sobre HC5 e `Laboratorio de Informatica`:**  
-Eventos com `recurso_exigido = 'computadores'` são compatíveis com `Laboratorio de Informatica` e `Laboratorio` (quando a sala tiver a tag `computadores` em `recursos`). Eventos com `recurso_exigido = 'bancada'` ou `equipamentos_fisica` **não são compatíveis** com salas de informática.
+**Observação sobre HC5:**  
+A verificação por tipo de sala substitui a lógica genérica `sala.tipo != 'Teorica'`. A razão é que salas teóricas possuem `computadores` em `sala.recursos` (projetor + computador do professor), mas **não** disponibilizam estações para alunos — portanto não são elegíveis para eventos com `recurso_exigido = 'computadores'`. Eventos com `bancada` ou `equipamentos_fisica` só cabem em `Laboratorio` (andares 2–3, sufixo > 10), não em `Laboratorio de Informatica` (andar 4).
 
 ---
 
@@ -587,7 +591,7 @@ Violações de soft constraints degradam a qualidade da solução mas não a tor
 | SC1 | Fidelidade histórica de sala | Evento alocado em sala diferente da registrada no histórico da secretaria | Comparar `sala.id_sala` com número extraído de `evento.alocacao_historica` | 30 por divergência |
 | SC2 | Fidelidade de andar | Evento alocado em andar diferente do histórico | Comparar `sala.andar` com andar inferido de `evento.alocacao_historica` | 10 por andar diferente |
 | SC3 | Desperdício de capacidade | Sala muito maior que o necessário (`capacidade >> vagas`) | `sala.capacidade - evento.vagas > threshold` (ex: > 50 cadeiras sobrando) | 5 por unidade acima do threshold |
-| SC4 | Deslocamento docente PQ↔TALIM | Professor com eventos em `unidade='PQ'` e `unidade='TALIM'` no mesmo dia — exige deslocamento entre campi | Contar dias com ocorrência em ambas as unidades por professor | A calibrar |
+| SC4 | Deslocamento docente PQ↔TALIM | Professor com eventos em `unidade='PQ'` e `unidade='TALIM'` no mesmo dia — exige deslocamento entre campi | Para cada professor e dia, verificar se `{sigma(e).unidade}` intersecta `{'PQ', 'TALIM'}` simultaneamente; `sala.unidade` é lido diretamente do objeto `Sala` (origem: `salas_processadas.csv`, coluna `unidade`) | A calibrar |
 
 > **Restrições removidas da função objetivo (timeslot fixo — não controlável pelo otimizador):**
 > - ~~SC — Janela na agenda do professor~~: gaps entre aulas são determinados pelos timeslots fixos dos eventos, não pela escolha de sala.
@@ -602,8 +606,8 @@ Restrições identificadas no domínio que ainda não estão codificadas e devem
 
 | ID | Descrição | Origem |
 |---|---|---|
-| RI1 | Laboratórios especializados (Física I/II, Química, Biologia) têm capacidade marcada como `---` — tratada como 0, o que bloqueia qualquer evento. Deve ser revisada com a secretaria ou assumida como capacidade ilimitada para eventos do tipo correspondente. | Dados de inventário |
-| RI2 | Eventos com professor `'A Definir'` ou `'---'` não têm conflito docente a verificar — são ignorados na matriz de professores. | `loader.carregar_eventos` + `decoder` |
+| RI1 | Salas com capacidade marcada como `---` no inventário recebem `capacidade = 0` no pipeline. HC3 bloqueia todo evento com `vagas ≥ 1` — a sala torna-se inelegível para o otimizador. Deve ser revisada com a secretaria se for necessário alocar eventos nessas salas. | Dados de inventário |
+| RI2 | Eventos com professor `'A Definir'`, `'---'`, `''` ou `'nan'` não têm conflito docente a verificar — são ignorados na construção da `matriz_professores`. | `loader.carregar_eventos` + `decoder` |
 | RI3 | A sala `ALT` (código não reconhecido) é usada por múltiplas instalações diferentes (Auditório PQ, Auditório Talim, Térreo). Em uma solução real, cada uma deve ser tratada como entidade separada. | Pipeline de dados |
 | RI4 | O campus TALIM possui um único laboratório de informática (`Lab. Inf. Anexo`, 6 lugares). Disciplinas de computação do TALIM não têm alternativa adequada de sala — restrição estrutural. | Inventário de salas |
 
