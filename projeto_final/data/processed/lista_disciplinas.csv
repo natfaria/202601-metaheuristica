@@ -13,10 +13,8 @@ id_disciplina;nome;creditos
 2975;Teoria de Grafos;4
 3050;Validação e Verificação de Software;4
 3490;Inteligência Artificial;4
-3491;TCC I - BCC;---
 3518;Circuitos Digitais;4
 3579;Projeto e Análise de Algoritmos;4
-3582;TCC II - BCC;---
 4146;Álgebra Linear Computacional;4
 4148;Otimização Linear;4
 4164;Metaheurística;---
@@ -27,12 +25,10 @@ id_disciplina;nome;creditos
 4405;Espaços Métricos;---
 4537;Tecnologia e Meio Ambiente;2
 4538;Fenômenos Mecânicos Experimental;2
-4544;TCC I - BMC;---
 4545;Eq. Diferenciais Parciais;---
 4714;Introdução à Ecologia;4
 4772;Química Inorgânica;4
 4775;Macroeconomia;2
-4780;TCC II - BMC;---
 4782;Aspectos de Implementação de Banco de Dados;4
 5121;Microbiologia Aplicada e Industrial;4
 5132;Análise de Sinais;4
@@ -89,10 +85,6 @@ id_disciplina;nome;creditos
 6098;Lab. de Sist. Comp.: Compiladores;4
 6111;Bioengenharia;---
 6168;Tópicos em Tecnologia da Computação I;4
-6180;TTC I - EM;---
-6181;TCC I - EB;---
-6182;TCC II - EB;---
-6183;TCC II - EM;---
 6671;Metalurgia Física;4
 6674;Reciclagem de Materiais (2)  (reof 5T);---
 6682;Engenharia de Produtos Cerâmicos;4
@@ -101,10 +93,6 @@ id_disciplina;nome;creditos
 7218;Tópicos em Tecnologia da Computação IV (Comunica;---
 7671;Empreendedorismo;2
 7684;Laboratório de Matemática;2
-7751;ECOS - EM;---
-7752;Estagio BBT;---
-7753;ECOS - EB;---
-7754;ECOS - EC;---
 8215;Fisiologia Humana I;4
 8217;Instrumentos Eletromédicos;---
 8240;PRÁTICA EM PROJETOS EXTENSIONISTAS I;---
@@ -113,14 +101,10 @@ id_disciplina;nome;creditos
 9792;Métodos Matemáticos para Engenharia;4
 9793;Introdução à Economia;---
 9794;Fundamentos de Administração;2
-9798;Projetos Extensionistas da EM;---
 9802;Introdução aos Materiais Elétricos;2
 9804;TCC I - EC;---
-9805;TCC II - EC;---
 9806;Lab. de Controle Aplicado;2
 9819;INICIAÇÃO AOS PEPICT I;---
 9826;Resolução de Problemas Via Modelagem Matemática;---
-9875;TCC I - BBT;---
-9876;TCC II - BBT;---
 9880;Interação Humano-Computador e Experiência do Usu;---
 9882;Projetos em Engenharia de Computação;4

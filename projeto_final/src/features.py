@@ -248,6 +248,13 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
     """
     df = pd.read_csv(path_interim, sep=';', dtype=str, na_filter=False)
 
+    # Exclui atividades sem sala obrigatoria: TCC de apresentacao (exceto TCC I-EC),
+    # ECOS, Estagios e Projetos Extensionistas que nao recebem sala fisica.
+    # Criterio: alocacao_historica == '-' significa que a secretaria nao atribuiu
+    # sala alguma na solucao de referencia — esses eventos estao fora do escopo
+    # da otimizacao de alocacao de salas.
+    df = df[df['ALOCACAO_HISTORICA'] != '-'].reset_index(drop=True)
+
     # Detecta salas fixas (HC6) a partir do historico, se o inventario ja foi gerado
     salas_tipo = {}
     if path_salas_processed and os.path.exists(path_salas_processed):

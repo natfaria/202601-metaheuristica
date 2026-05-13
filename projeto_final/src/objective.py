@@ -166,9 +166,9 @@ def calcular_custo(decoder, eventos: list, salas: dict,
                 violacoes_hard += 1
 
         # HC5 — Tipo de sala compativel com o recurso
-        if recurso == 'computadores' and sala.tipo != 'Lab. Informatica':
+        if recurso == 'computadores' and sala.tipo != 'Laboratorio de Informatica':
             violacoes_hard += 1
-        elif recurso == 'bancada' and sala.tipo != 'Lab':
+        elif recurso == 'bancada' and sala.tipo != 'Laboratorio':
             violacoes_hard += 1
 
         # HC6 — Sala pinada (obrigatoria)
@@ -286,3 +286,182 @@ def fitness(decoder, eventos: list, salas: dict,
     vh, cs = calcular_custo(decoder, eventos, salas, dist, criterio,
                             slots_por_dia, periodo_por_slot)
     return vh * PESO_HC + cs
+
+
+# ---------------------------------------------------------------------------
+# Avaliacao incremental (delta) — operador mover_evento
+# ---------------------------------------------------------------------------
+
+def _delta_deslocamento_prof(decoder, ev, sala_antiga: str | None, sala_nova: str,
+                              dist: dict, criterio: dict,
+                              slots_por_dia: dict, periodo_por_slot: dict) -> int:
+    """Delta SC5 para o professor de *ev* quando a sala muda.
+
+    Recalcula somente as arestas (par anterior, par posterior) do professor no
+    dia de *ev*, sem percorrer toda a agenda. Custo O(1).
+
+    Parameters
+    ----------
+    decoder : TimetableDecoder
+    ev : Evento
+    sala_antiga : str | None
+        Sala atual do evento (None se o evento estava desalocado).
+    sala_nova : str
+        Sala proposta para o evento.
+    dist, criterio, slots_por_dia, periodo_por_slot
+        Estruturas pre-computadas (mesmas de ``calcular_custo``).
+
+    Returns
+    -------
+    int
+        Diferenca (nova_contribuicao - antiga_contribuicao). Negativo = melhora.
+    """
+    prof = ev.professor
+    if prof not in decoder.matriz_prof_sala:
+        return 0
+    if sala_antiga == sala_nova:
+        return 0
+
+    id_temporal = f"{ev.dia}_{ev.horario}"
+    agenda      = decoder.matriz_prof_sala[prof]
+    slots_dia   = slots_por_dia.get(ev.dia, [])
+
+    # Lista de (timeslot, sala) com aula neste dia, ordem cronologica.
+    # Para o calculo *antigo* usa sala_antiga; para o *novo* usa sala_nova.
+    aulas = [(t, agenda[t]) for t in slots_dia if agenda.get(t) is not None]
+
+    idx = next((i for i, (t, _) in enumerate(aulas) if t == id_temporal), None)
+    if idx is None:
+        # Evento ainda nao esta na agenda (desalocado): sem neighbors, delta = 0
+        return 0
+
+    # Sala efetivamente registrada no matriz_prof_sala para este slot.
+    # Para eventos com irmaos no mesmo slot (grupos multi-sala), o decoder
+    # sobrescreve o slot com a sala do irmao, entao sala_curr != sala_antiga.
+    # Usando sala_curr garantimos que o delta reflita o que calcular_custo ve.
+    sala_curr = aulas[idx][1]
+
+    def _par(s_a: str, s_b: str, t_a: str, t_b: str) -> int:
+        """Custo do par (s_a→s_b) conforme periodo."""
+        p_a = periodo_por_slot.get(t_a, '')
+        p_b = periodo_por_slot.get(t_b, '')
+        if p_a == p_b:
+            return dist.get((s_a, s_b), FALLBACK_DIST)
+        return (2 * criterio.get(s_a, {}).get('dist_elev', FALLBACK_DIST) +
+                2 * criterio.get(s_b, {}).get('dist_elev', FALLBACK_DIST))
+
+    custo_old = custo_new = 0
+
+    # Aresta com a aula anterior
+    if idx > 0:
+        t_prev, s_prev = aulas[idx - 1]
+        custo_old += _par(s_prev, sala_curr, t_prev, id_temporal)
+        custo_new += _par(s_prev, sala_nova, t_prev, id_temporal)
+
+    # Aresta com a aula posterior
+    if idx < len(aulas) - 1:
+        t_next, s_next = aulas[idx + 1]
+        custo_old += _par(sala_curr, s_next, id_temporal, t_next)
+        custo_new += _par(sala_nova,  s_next, id_temporal, t_next)
+
+    return custo_new - custo_old
+
+
+def delta_fitness_mover(decoder, ev, nova_sala: str, salas: dict,
+                        dist: dict, criterio: dict,
+                        slots_por_dia: dict, periodo_por_slot: dict) -> int:
+    """Computa Δfitness para mover *ev* da sala atual para *nova_sala*.
+
+    Avaliacao incremental O(1): apenas as parcelas afetadas pela mudanca de
+    sala sao recalculadas. Usado pelo SA para avaliar vizinhos sem chamar
+    ``calcular_custo`` completo a cada iteracao.
+
+    Parameters
+    ----------
+    decoder : TimetableDecoder
+        Estado atual da solucao (antes do movimento).
+    ev : Evento
+        Evento a ser movido.
+    nova_sala : str
+        Identificador da sala destino.
+    salas : dict[str, Sala]
+    dist, criterio, slots_por_dia, periodo_por_slot
+        Estruturas pre-computadas.
+
+    Returns
+    -------
+    int
+        Diferenca de fitness (nova - atual). Valor negativo = movimento melhora
+        a solucao.
+    """
+    aloc = decoder.alocacao_atual.get(ev.id_evento)
+    sala_antiga = aloc[0] if aloc is not None else None
+
+    if sala_antiga == nova_sala:
+        return 0
+
+    s_ant = salas.get(sala_antiga)
+    s_nov = salas[nova_sala]
+    recurso = ev.recurso_exigido
+    delta = 0
+
+    # --- ΔHC3 (capacidade) ---
+    old_hc3 = 1 if (s_ant and (s_ant.capacidade == 0 or s_ant.capacidade < ev.vagas)) else 0
+    new_hc3 = 1 if (s_nov.capacidade == 0 or s_nov.capacidade < ev.vagas) else 0
+    delta += PESO_HC * (new_hc3 - old_hc3)
+
+    # --- ΔHC4 (recurso presente) ---
+    old_hc4 = 1 if (s_ant and recurso == 'computadores' and 'computadores' not in s_ant.recursos) else 0
+    new_hc4 = 1 if (recurso == 'computadores' and 'computadores' not in s_nov.recursos) else 0
+    delta += PESO_HC * (new_hc4 - old_hc4)
+
+    # --- ΔHC5 (tipo de sala) ---
+    def _hc5(s) -> int:
+        if s is None:
+            return 0
+        if recurso == 'computadores' and s.tipo != 'Laboratorio de Informatica':
+            return 1
+        if recurso == 'bancada' and s.tipo != 'Laboratorio':
+            return 1
+        return 0
+    delta += PESO_HC * (_hc5(s_nov) - _hc5(s_ant))
+
+    # --- ΔHC6 (sala pinada) ---
+    pin = decoder.pinados.get(ev.id_evento)
+    if pin is not None:
+        old_hc6 = 0 if sala_antiga == pin else 1
+        new_hc6 = 0 if nova_sala   == pin else 1
+        delta += PESO_HC * (new_hc6 - old_hc6)
+
+    # --- ΔSC1 (preferencia historica) ---
+    hist = str(ev.alocacao_historica).strip()
+    if hist not in ('', 'nan', '---', 'None', '-'):
+        old_sc1 = PESO_SC1 if (sala_antiga is not None and sala_antiga != hist) else 0
+        new_sc1 = PESO_SC1 if nova_sala != hist else 0
+        delta += new_sc1 - old_sc1
+
+    # --- ΔSC2 (superlotacao) ---
+    old_sc2 = PESO_SC2 * max(ev.vagas - s_ant.capacidade, 0) if (s_ant and s_ant.capacidade > 0) else 0
+    new_sc2 = PESO_SC2 * max(ev.vagas - s_nov.capacidade, 0) if s_nov.capacidade > 0 else 0
+    delta += new_sc2 - old_sc2
+
+    # --- ΔSC3 (sala grande demais) ---
+    vagas_min = max(ev.vagas, 1)
+    old_sc3 = PESO_SC3 if (s_ant and s_ant.capacidade > 0 and s_ant.capacidade > 2 * vagas_min) else 0
+    new_sc3 = PESO_SC3 if (s_nov.capacidade > 0 and s_nov.capacidade > 2 * vagas_min) else 0
+    delta += new_sc3 - old_sc3
+
+    # --- ΔSC4 (unidade diferente da historica) ---
+    hist_sala = salas.get(hist) if hist not in ('', 'nan', '---', 'None', '-') else None
+    if hist_sala is not None:
+        old_sc4 = PESO_SC4 if (s_ant and s_ant.unidade != hist_sala.unidade) else 0
+        new_sc4 = PESO_SC4 if s_nov.unidade != hist_sala.unidade else 0
+        delta += new_sc4 - old_sc4
+
+    # --- ΔSC5 (deslocamento docente) —  O(1), so arestas do professor afetado ---
+    delta += PESO_SC5 * _delta_deslocamento_prof(
+        decoder, ev, sala_antiga, nova_sala,
+        dist, criterio, slots_por_dia, periodo_por_slot
+    )
+
+    return delta

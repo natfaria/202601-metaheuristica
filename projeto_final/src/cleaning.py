@@ -269,20 +269,32 @@ def inferir_recurso(disciplina, alocacao_historica=""):
     disc_lower = str(disciplina).lower()
     aloc_lower = str(alocacao_historica).lower()
 
-    # 'lab' na anotação histórica → secretaria indicou laboratório de informática
-    is_lab_aloc = 'lab' in aloc_lower
-    # 'lab' no nome da disciplina → disciplina de laboratório especializado (ex: "Lab. de Bioquímica")
+    # Sinal primário: histórico aponta especificamente para Lab. de Informática (salas 4xx, andar 4).
+    # Outros "lab" (312, 313, 314 etc.) são labs de engenharia/ciências, não de TI.
+    import re as _re
+    is_lab_informatica = bool(_re.search(r'\b4\d{2}\b', aloc_lower))
+
+    # 'lab' no nome da disciplina → disciplina de laboratório presencial (bio, quím, fís)
     is_lab_disc = 'lab' in disc_lower
 
-    # Laboratório de informática: anotação histórica aponta lab ou nome da disciplina é de TI
-    if is_lab_aloc or any(x in disc_lower for x in ['computação', 'algoritmos', 'sistemas', 'programação', 'software', 'embarcados']):
+    # Sem histórico: pode inferir por keywords de disciplina
+    sem_historico = aloc_lower.strip() in ('', 'nan', '-', 'none')
+
+    # HC5 computadores: histórico em Lab.Informatica  OU  sem histórico e nome é claramente TI
+    if is_lab_informatica:
         return 'computadores'
-    # Laboratório com bancada: só quando o nome da disciplina ou a anotação indicam explicitamente um lab
-    if (is_lab_disc or is_lab_aloc) and any(x in disc_lower for x in ['química', 'quimica', 'biologia', 'bio', 'microb', 'bioqu']):
+    if sem_historico and any(x in disc_lower for x in [
+        'computação', 'algoritmos', 'programação', 'software', 'embarcados',
+    ]):
+        return 'computadores'
+
+    # HC5 bancada: nome da disciplina contém 'lab' E indica ciências úmidas (bio/quím/fís)
+    if is_lab_disc and any(x in disc_lower for x in [
+        'química', 'quimica', 'biologia', 'bio', 'microb', 'bioqu',
+        'física', 'fisica', 'materiais',
+    ]):
         return 'bancada'
-    # Laboratório de física/materiais: mesma lógica
-    if (is_lab_disc or is_lab_aloc) and any(x in disc_lower for x in ['física', 'fisica', 'materiais']):
-        return 'equipamentos_fisica'
+
     return 'nenhum'
 
 def decompor_disciplina(texto_uc):

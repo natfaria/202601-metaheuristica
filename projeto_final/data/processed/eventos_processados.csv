@@ -89,9 +89,9 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 87;49;5359;Cálculo em várias variáveis (4);DanielaOliveira;NA;65;qua;21:00;nenhum;SL201;
 88;50;5359;Cálculo em várias variáveis (4);DanielaOliveira;NB;65;seg;21:00;nenhum;SL201;
 89;50;5359;Cálculo em várias variáveis (4);DanielaOliveira;NB;65;qui;19:00;nenhum;SL201;
-90;51;2609;Probabilidade e Estatística (4);Luzia;IA;65;seg;15:30;computadores;SL304 e LAB407 (SEG);
+90;51;2609;Probabilidade e Estatística (4);Luzia;IA;65;seg;15:30;nenhum;SL304 e LAB407 (SEG);
 91;51;2609;Probabilidade e Estatística (4);Luzia;IA;65;qui;13:30;nenhum;SL 301(QUI);
-92;52;2609;Probabilidade e Estatística (4);Luzia;IB;65;seg;13:30;computadores;SL304 e LAB407 (SEG);
+92;52;2609;Probabilidade e Estatística (4);Luzia;IB;65;seg;13:30;nenhum;SL304 e LAB407 (SEG);
 93;52;2609;Probabilidade e Estatística (4);Luzia;IB;65;qua;15:30;nenhum;SL 204(QUA);
 94;53;2609;Probabilidade e Estatística (4);Samia;NA;65;seg;21:00;nenhum;SL 302 (SEG-QUI);
 95;53;2609;Probabilidade e Estatística (4);Samia;NA;65;qui;19:00;nenhum;SL 302 (SEG-QUI);
@@ -108,25 +108,25 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 106;58;4348;Fenômenos do Contínuo (4);Thaciana;NB;65;qua;19:00;nenhum;SL 303;
 107;58;4348;Fenômenos do Contínuo (4);Thaciana;NB;65;sex;21:00;nenhum;SL 303;
 108;59;4538;Fenômenos Mecânicos Experimental (2);Espirito;IA;15;ter;13:30;nenhum;SL 205;
-109;59;4538;Fenômenos Mecânicos Experimental (2);Espirito;IA;15;ter;13:30;computadores;LAB 214;
+109;59;4538;Fenômenos Mecânicos Experimental (2);Espirito;IA;15;ter;13:30;nenhum;LAB 214;
 110;60;4538;Fenômenos Mecânicos Experimental (2);Espirito;IB;15;ter;15:30;nenhum;SL 205;
-111;60;4538;Fenômenos Mecânicos Experimental (2);Espirito;IB;15;ter;15:30;computadores;LAB 214;
+111;60;4538;Fenômenos Mecânicos Experimental (2);Espirito;IB;15;ter;15:30;nenhum;LAB 214;
 112;61;4538;Fenômenos Mecânicos Experimental (2);Nirton;IC;15;qui;08:00;nenhum;SL 207;
-113;61;4538;Fenômenos Mecânicos Experimental (2);Nirton;IC;15;qui;08:00;computadores;LAB 214;
+113;61;4538;Fenômenos Mecânicos Experimental (2);Nirton;IC;15;qui;08:00;nenhum;LAB 214;
 114;62;4538;Fenômenos Mecânicos Experimental (2);Nirton;ID;15;qui;10:00;nenhum;SL 207;
-115;62;4538;Fenômenos Mecânicos Experimental (2);Nirton;ID;15;qui;10:00;computadores;LAB 214;
+115;62;4538;Fenômenos Mecânicos Experimental (2);Nirton;ID;15;qui;10:00;nenhum;LAB 214;
 116;63;4538;Fenômenos Mecânicos Experimental (2);Antonelli;NA;15;ter;19:00;nenhum;SL 209;
-117;63;4538;Fenômenos Mecânicos Experimental (2);Antonelli;NA;15;ter;19:00;computadores;LAB 214;
+117;63;4538;Fenômenos Mecânicos Experimental (2);Antonelli;NA;15;ter;19:00;nenhum;LAB 214;
 118;64;4538;Fenômenos Mecânicos Experimental (2);Antonelli;NB;15;ter;21:00;nenhum;SL 209;
-119;64;4538;Fenômenos Mecânicos Experimental (2);Antonelli;NB;15;ter;21:00;computadores;LAB 214;
+119;64;4538;Fenômenos Mecânicos Experimental (2);Antonelli;NB;15;ter;21:00;nenhum;LAB 214;
 120;65;4772;Química Inorgânica (4);Raquel;I;25;qua;13:30;nenhum;SL 305;
-121;65;4772;Química Inorgânica (4);Raquel;I;25;qua;13:30;computadores;LAB 314 (QUA) e SL 302;
+121;65;4772;Química Inorgânica (4);Raquel;I;25;qua;13:30;nenhum;LAB 314 (QUA) e SL 302;
 122;65;4772;Química Inorgânica (4);Raquel;I;25;sex;15:30;nenhum;SL 305;
-123;65;4772;Química Inorgânica (4);Raquel;I;25;sex;15:30;computadores;LAB 314 (SEX);
+123;65;4772;Química Inorgânica (4);Raquel;I;25;sex;15:30;nenhum;LAB 314 (SEX);
 124;66;4772;Química Inorgânica (4);Raquel;N;25;qua;19:00;nenhum;SL 305;
-125;66;4772;Química Inorgânica (4);Raquel;N;25;qua;19:00;computadores;LAB 314;
+125;66;4772;Química Inorgânica (4);Raquel;N;25;qua;19:00;nenhum;LAB 314;
 126;66;4772;Química Inorgânica (4);Raquel;N;25;sex;21:00;nenhum;SL 305;
-127;66;4772;Química Inorgânica (4);Raquel;N;25;sex;21:00;computadores;LAB 314;
+127;66;4772;Química Inorgânica (4);Raquel;N;25;sex;21:00;nenhum;LAB 314;
 128;67;4350;Química Orgânica (4);Joao;I;65;ter;13:30;nenhum;SL 306;
 129;67;4350;Química Orgânica (4);Joao;I;65;qui;15:30;nenhum;SL 306;
 130;68;4350;Química Orgânica (4);Joao;N;65;ter;19:00;nenhum;SL 304;
@@ -134,9 +134,9 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 132;69;2833;Algoritmos e Estruturas de Dados II (4);Alvaro;I;50;ter;13:30;computadores;LAB 404 (TER);
 133;69;2833;Algoritmos e Estruturas de Dados II (4);Alvaro;I;50;qui;15:30;computadores;LAB 404 (QUI);
 134;70;2833;Algoritmos e Estruturas de Dados II (4);Reginaldo;IB;50;ter;13:30;computadores;LAB 407 (TER);
-135;70;2833;Algoritmos e Estruturas de Dados II (4);Reginaldo;IB;50;qui;15:30;computadores;SL 308 (QUI);
+135;70;2833;Algoritmos e Estruturas de Dados II (4);Reginaldo;IB;50;qui;15:30;nenhum;SL 308 (QUI);
 136;71;2833;Algoritmos e Estruturas de Dados II (4);Alvaro;N;50;ter;19:00;computadores;LAB 407 (TER);
-137;71;2833;Algoritmos e Estruturas de Dados II (4);Alvaro;N;50;qui;21:00;computadores;SL 210(QUI);
+137;71;2833;Algoritmos e Estruturas de Dados II (4);Alvaro;N;50;qui;21:00;nenhum;SL 210(QUI);
 138;72;5746;Física Geral (4);Espirito;I;65;seg;15:30;nenhum;SL302;
 139;72;5746;Física Geral (4);Espirito;I;65;qui;13:30;nenhum;SL302;
 140;73;5746;Física Geral (4);Fabiano;N;65;seg;21:00;nenhum;SL303;
@@ -148,33 +148,33 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 146;77;5741;Biologia Molecular da Célula (4);Claudia;N;65;ter;21:00;nenhum;SL302;
 147;77;5741;Biologia Molecular da Célula (4);Claudia;N;65;sex;19:00;nenhum;SL302;
 148;78;5845;Laboratório de Bioquímica (4);Martin;I;25;ter;08:00;bancada;SL305(TER);
-149;78;5845;Laboratório de Bioquímica (4);Martin;I;25;ter;08:00;computadores;LAB 317(TER);
+149;78;5845;Laboratório de Bioquímica (4);Martin;I;25;ter;08:00;bancada;LAB 317(TER);
 150;78;5845;Laboratório de Bioquímica (4);Martin;I;25;ter;10:00;bancada;SL305(TER);
-151;78;5845;Laboratório de Bioquímica (4);Martin;I;25;ter;10:00;computadores;LAB 317(TER);
+151;78;5845;Laboratório de Bioquímica (4);Martin;I;25;ter;10:00;bancada;LAB 317(TER);
 152;79;5845;Laboratório de Bioquímica (4);Martin;N;25;qui;19:00;bancada;SL305(QUI);
-153;79;5845;Laboratório de Bioquímica (4);Martin;N;25;qui;19:00;computadores;LAB 317(QUI);
+153;79;5845;Laboratório de Bioquímica (4);Martin;N;25;qui;19:00;bancada;LAB 317(QUI);
 154;79;5845;Laboratório de Bioquímica (4);Martin;N;25;qui;21:00;bancada;SL305(QUI);
-155;79;5845;Laboratório de Bioquímica (4);Martin;N;25;qui;21:00;computadores;LAB 317(QUI);
+155;79;5845;Laboratório de Bioquímica (4);Martin;N;25;qui;21:00;bancada;LAB 317(QUI);
 156;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;qua;13:30;nenhum;SL309(QUA-SEX);
-157;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;qua;13:30;computadores;LAB 317(QUA-SEX);
+157;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;qua;13:30;nenhum;LAB 317(QUA-SEX);
 158;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;sex;15:30;nenhum;SL309(QUA-SEX);
-159;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;sex;15:30;computadores;LAB 317(QUA-SEX);
+159;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;sex;15:30;nenhum;LAB 317(QUA-SEX);
 160;81;5121;Microbiologia Aplicada e Industrial (4);Elisa;N;50;qua;19:00;nenhum;SL309(QUA-SEX);
-161;81;5121;Microbiologia Aplicada e Industrial (4);Elisa;N;50;qua;19:00;computadores;LAB 317(QUA-SEX);
+161;81;5121;Microbiologia Aplicada e Industrial (4);Elisa;N;50;qua;19:00;nenhum;LAB 317(QUA-SEX);
 162;81;5121;Microbiologia Aplicada e Industrial (4);Elisa;N;50;sex;21:00;nenhum;SL309(QUA-SEX);
-163;81;5121;Microbiologia Aplicada e Industrial (4);Elisa;N;50;sex;21:00;computadores;LAB 317(QUA-SEX);
+163;81;5121;Microbiologia Aplicada e Industrial (4);Elisa;N;50;sex;21:00;nenhum;LAB 317(QUA-SEX);
 164;82;8215;Fisiologia Humana I (4);Tatiana;IA;40;seg;13:30;nenhum;SL305(SEG-QUA);
-165;82;8215;Fisiologia Humana I (4);Tatiana;IA;40;seg;13:30;computadores;LAB 318 (SEG-QUA);
+165;82;8215;Fisiologia Humana I (4);Tatiana;IA;40;seg;13:30;nenhum;LAB 318 (SEG-QUA);
 166;82;8215;Fisiologia Humana I (4);Tatiana;IA;40;qua;15:30;nenhum;SL305(SEG-QUA);
-167;82;8215;Fisiologia Humana I (4);Tatiana;IA;40;qua;15:30;computadores;LAB 318 (SEG-QUA);
+167;82;8215;Fisiologia Humana I (4);Tatiana;IA;40;qua;15:30;nenhum;LAB 318 (SEG-QUA);
 168;83;8215;Fisiologia Humana I (4);Flavio;IB;40;seg;13:30;nenhum;SL309(SEG-QUA);
-169;83;8215;Fisiologia Humana I (4);Flavio;IB;40;seg;13:30;computadores;LAB 318 (SEG-QUA);
+169;83;8215;Fisiologia Humana I (4);Flavio;IB;40;seg;13:30;nenhum;LAB 318 (SEG-QUA);
 170;83;8215;Fisiologia Humana I (4);Flavio;IB;40;qua;15:30;nenhum;SL309(SEG-QUA);
-171;83;8215;Fisiologia Humana I (4);Flavio;IB;40;qua;15:30;computadores;LAB 318 (SEG-QUA);
+171;83;8215;Fisiologia Humana I (4);Flavio;IB;40;qua;15:30;nenhum;LAB 318 (SEG-QUA);
 172;84;8215;Fisiologia Humana I (4);Flavio;N;40;seg;19:00;nenhum;SL305(SEG-QUA);
-173;84;8215;Fisiologia Humana I (4);Flavio;N;40;seg;19:00;computadores;LAB 318 (SEG-QUA);
+173;84;8215;Fisiologia Humana I (4);Flavio;N;40;seg;19:00;nenhum;LAB 318 (SEG-QUA);
 174;84;8215;Fisiologia Humana I (4);Flavio;N;40;qua;21:00;nenhum;SL305(SEG-QUA);
-175;84;8215;Fisiologia Humana I (4);Flavio;N;40;qua;21:00;computadores;LAB 318 (SEG-QUA);
+175;84;8215;Fisiologia Humana I (4);Flavio;N;40;qua;21:00;nenhum;LAB 318 (SEG-QUA);
 176;85;5414;Algoritmos em Bioinformática (4);Shida;IA;50;qua;08:00;computadores;LAB 403 (QUA-SEX);403
 177;85;5414;Algoritmos em Bioinformática (4);Shida;IA;50;sex;10:00;computadores;LAB 403 (QUA-SEX);403
 178;86;5414;Algoritmos em Bioinformática (4);Shida;IB;50;seg;08:00;computadores;LAB 403 (SEG-QUA);403
@@ -218,24 +218,24 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 216;108;5145;Resistência dos Materiais (4);Katia;N;65;ter;21:00;nenhum;SL208;
 217;108;5145;Resistência dos Materiais (4);Katia;N;65;sex;19:00;nenhum;SL208;
 218;109;5137;Fenômenos Eletromagnéticos Experimental (2);Kelly;IC;18;seg;08:00;nenhum;SL 209;
-219;109;5137;Fenômenos Eletromagnéticos Experimental (2);Kelly;IC;18;seg;08:00;computadores;LAB 216;
+219;109;5137;Fenômenos Eletromagnéticos Experimental (2);Kelly;IC;18;seg;08:00;nenhum;LAB 216;
 220;110;5137;Fenômenos Eletromagnéticos Experimental (2);Kelly;ID;18;qui;10:00;nenhum;SL 209;
-221;110;5137;Fenômenos Eletromagnéticos Experimental (2);Kelly;ID;18;qui;10:00;computadores;LAB 216;
+221;110;5137;Fenômenos Eletromagnéticos Experimental (2);Kelly;ID;18;qui;10:00;nenhum;LAB 216;
 222;111;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;IA;18;seg;15:30;nenhum;SL 205;
-223;111;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;IA;18;seg;15:30;computadores;LAB 216;
+223;111;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;IA;18;seg;15:30;nenhum;LAB 216;
 224;112;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;IB;18;qui;13:30;nenhum;SL 209;
-225;112;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;IB;18;qui;13:30;computadores;LAB 216;
+225;112;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;IB;18;qui;13:30;nenhum;LAB 216;
 226;113;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;NA;18;seg;21:00;nenhum;SL 209;
-227;113;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;NA;18;seg;21:00;computadores;LAB 216;
+227;113;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;NA;18;seg;21:00;nenhum;LAB 216;
 228;114;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;nenhum;SL 209;
-229;114;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;computadores;LAB 216;
+229;114;5137;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;nenhum;LAB 216;
 230;115;3490;Inteligência Artificial (4);Berton;I;50;ter;13:30;nenhum;SL 308 (TER);
 231;115;3490;Inteligência Artificial (4);Berton;I;50;qui;15:30;computadores;LAB 407 (QUI);
 232;116;3490;Inteligência Artificial (4);Didier;N;50;ter;19:00;nenhum;SL 308 (TER);
 233;116;3490;Inteligência Artificial (4);Didier;N;50;qui;21:00;computadores;LAB 407 (QUI);
-234;117;2612;Sistemas Operacionais (4);Joahannes;I;50;qua;13:30;computadores;SL 308 (QUA);
+234;117;2612;Sistemas Operacionais (4);Joahannes;I;50;qua;13:30;nenhum;SL 308 (QUA);
 235;117;2612;Sistemas Operacionais (4);Joahannes;I;50;sex;15:30;computadores;LAB 407 (SEX);
-236;118;2612;Sistemas Operacionais (4);Joahannes;N;50;qua;19:00;computadores;SL 308 (QUA);
+236;118;2612;Sistemas Operacionais (4);Joahannes;N;50;qua;19:00;nenhum;SL 308 (QUA);
 237;118;2612;Sistemas Operacionais (4);Joahannes;N;50;sex;21:00;computadores;LAB 407 (SEX);
 238;119;2975;Teoria de Grafos (4);Luis;I;65;seg;15:30;nenhum;SL 308 (SEG);
 239;119;2975;Teoria de Grafos (4);Luis;I;65;qui;13:30;computadores;LAB 407 (QUI);
@@ -336,7 +336,7 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 334;171;9806;Lab. de Controle Aplicado (2);Sergio;I;25;qua;15:30;computadores;LAB 406;406
 335;172;9806;Lab. de Controle Aplicado (2);Sergio;N;25;qua;19:00;computadores;LAB 406;406
 336;173;9882;Projetos em Engenharia de Computação (4);Tiago;I;25;qua;13:30;computadores;LAB 402 (QUA);
-337;173;9882;Projetos em Engenharia de Computação (4);Tiago;I;25;sex;15:30;computadores;SALA 206 (SEX);
+337;173;9882;Projetos em Engenharia de Computação (4);Tiago;I;25;sex;15:30;nenhum;SALA 206 (SEX);
 338;174;9882;Projetos em Engenharia de Computação (4);Denise;N;25;qua;21:00;computadores;LAB 402 (QUA);402
 339;174;9882;Projetos em Engenharia de Computação (4);Denise;N;25;sex;19:00;computadores;LAB 402 (SEX);402
 340;175;6033;Sistemas Embarcados (4);Fernanda;I;25;ter;15:30;computadores;LAB 402 (TER);402
@@ -364,19 +364,19 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 362;189;4165;Imagens Biomédicas;Matheus;I;75;sex;13:30;computadores;LAB 403;403
 363;189;4165;Imagens Biomédicas;Matheus;I;75;sex;15:30;computadores;LAB 403;403
 364;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;seg;13:30;nenhum;SL303(SEG-QUA);
-365;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;seg;13:30;computadores;LAB 312(SEG-QUA);
+365;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;seg;13:30;nenhum;LAB 312(SEG-QUA);
 366;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;qua;13:30;nenhum;SL303(SEG-QUA);
-367;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;qua;13:30;computadores;LAB 312(SEG-QUA);
+367;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;qua;13:30;nenhum;LAB 312(SEG-QUA);
 368;191;5763;Transdução de Grandezas Biomédicas;Fabiano;N;75;seg;19:00;nenhum;SL303(SEG-QUI);
-369;191;5763;Transdução de Grandezas Biomédicas;Fabiano;N;75;seg;19:00;computadores;LAB 312 (SEG-QUI);
+369;191;5763;Transdução de Grandezas Biomédicas;Fabiano;N;75;seg;19:00;nenhum;LAB 312 (SEG-QUI);
 370;191;5763;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;nenhum;SL303(SEG-QUI);
-371;191;5763;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;computadores;LAB 312 (SEG-QUI);
+371;191;5763;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;nenhum;LAB 312 (SEG-QUI);
 372;192;8217;Instrumentos Eletromédicos;Karina;I;75;seg;15:30;nenhum;SL303(SEG-QUA);
-373;192;8217;Instrumentos Eletromédicos;Karina;I;75;seg;15:30;computadores;LAB 313(SEG-QUA);
+373;192;8217;Instrumentos Eletromédicos;Karina;I;75;seg;15:30;nenhum;LAB 313(SEG-QUA);
 374;192;8217;Instrumentos Eletromédicos;Karina;I;75;qua;15:30;nenhum;SL303(SEG-QUA);
-375;192;8217;Instrumentos Eletromédicos;Karina;I;75;qua;15:30;computadores;LAB 313(SEG-QUA);
-376;193;6089;Laboratório de Circuitos Elétricos;Aoki;I;25;ter;13:30;computadores;LAB 312;312
-377;194;6089;Laboratório de Circuitos Elétricos;Aoki;N;25;ter;19:00;computadores;LAB 312;312
+375;192;8217;Instrumentos Eletromédicos;Karina;I;75;qua;15:30;nenhum;LAB 313(SEG-QUA);
+376;193;6089;Laboratório de Circuitos Elétricos;Aoki;I;25;ter;13:30;nenhum;LAB 312;312
+377;194;6089;Laboratório de Circuitos Elétricos;Aoki;N;25;ter;19:00;nenhum;LAB 312;312
 378;195;4164;Metaheurística;Chaves;I;30;seg;15:30;nenhum;SL 309 (SEG);
 379;195;4164;Metaheurística;Chaves;I;30;qua;13:30;nenhum;SL 304 (QUA);
 380;196;9880;Interação Humano-Computador e Experiência do Usu;Silva;I;50;qua;13:30;computadores;LAB 407 (QUA);
@@ -386,9 +386,9 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 384;200;7684;Laboratório de Matemática (2);ClaudiaAline;IC;55;ter;10:00;nenhum;SL 208;
 385;201;7684;Laboratório de Matemática (2);Thadeu;ID;55;ter;10:00;nenhum;SL 210;
 386;204;5169;Introdução à Nanotecnologia (2);Elias;I;25;sex;08:00;nenhum;SL 309;
-387;204;5169;Introdução à Nanotecnologia (2);Elias;I;25;sex;08:00;computadores;LAB 314;
+387;204;5169;Introdução à Nanotecnologia (2);Elias;I;25;sex;08:00;nenhum;LAB 314;
 388;205;5169;Introdução à Nanotecnologia (2);Elias;N;25;qua;21:00;nenhum;SL 309;
-389;205;5169;Introdução à Nanotecnologia (2);Elias;N;25;qua;21:00;computadores;LAB 314;
+389;205;5169;Introdução à Nanotecnologia (2);Elias;N;25;qua;21:00;nenhum;LAB 314;
 390;206;6076;Cultura dos Jogos Digitais (2);Pereira;N;75;seg;19:00;nenhum;SL 306;
 391;206;6076;Cultura dos Jogos Digitais (2);Pereira;N;75;seg;19:00;computadores;LAB 407;
 392;207;6076;Cultura dos Jogos Digitais (2);Pereira;I;75;qua;10:00;nenhum;SL 304;
@@ -420,29 +420,29 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 418;224;4782;Aspectos de Implementação de Banco de Dados (4);Musa;N;50;seg;19:00;computadores;LAB 405 (SEG);405
 419;224;4782;Aspectos de Implementação de Banco de Dados (4);Musa;N;50;qua;21:00;computadores;LAB 405 (QUA);405
 420;225;7218;Tópicos em Tecnologia da Computação IV (Comunica;Kimura;I;50;ter;13:30;computadores;LAB 401 (TER);
-421;225;7218;Tópicos em Tecnologia da Computação IV (Comunica;Kimura;I;50;qui;15:30;computadores;SL 309 (QUI);
+421;225;7218;Tópicos em Tecnologia da Computação IV (Comunica;Kimura;I;50;qui;15:30;nenhum;SL 309 (QUI);
 422;226;3050;Validação e Verificação de Software (4);Otavio;I;50;ter;15:30;computadores;LAB 404 (TER);
-423;226;3050;Validação e Verificação de Software (4);Otavio;I;50;sex;13:30;computadores;SL 307 (SEX);
-424;227;6168;Tópicos em Tecnologia da Computação I (4);Arlindo;N;50;ter;21:00;computadores;SL 205 (TER);
+423;226;3050;Validação e Verificação de Software (4);Otavio;I;50;sex;13:30;nenhum;SL 307 (SEX);
+424;227;6168;Tópicos em Tecnologia da Computação I (4);Arlindo;N;50;ter;21:00;nenhum;SL 205 (TER);
 425;227;6168;Tópicos em Tecnologia da Computação I (4);Arlindo;N;50;sex;19:00;computadores;LAB 404 (SEX);
-426;231;7217;Tópicos em Tecnologia da Computação III (Bioinformá;Reginaldo;N;50;ter;19:00;computadores;SL 307 (TER);
+426;231;7217;Tópicos em Tecnologia da Computação III (Bioinformá;Reginaldo;N;50;ter;19:00;nenhum;SL 307 (TER);
 427;231;7217;Tópicos em Tecnologia da Computação III (Bioinformá;Reginaldo;N;50;qui;21:00;computadores;LAB 402 (QUI);
-428;233;2832;Algoritmos e Estruturas de Dados I (4);Regina;I;50;ter;13:30;computadores;SL 303 (TER);
-429;233;2832;Algoritmos e Estruturas de Dados I (4);Regina;I;50;qui;15:30;computadores;SL 303 (QUI);
-430;234;2832;Algoritmos e Estruturas de Dados I (4);Regina;N;50;ter;19:00;computadores;SL 306 (TER);
-431;234;2832;Algoritmos e Estruturas de Dados I (4);Regina;N;50;qui;21:00;computadores;SL 306 (QUI);
+428;233;2832;Algoritmos e Estruturas de Dados I (4);Regina;I;50;ter;13:30;nenhum;SL 303 (TER);
+429;233;2832;Algoritmos e Estruturas de Dados I (4);Regina;I;50;qui;15:30;nenhum;SL 303 (QUI);
+430;234;2832;Algoritmos e Estruturas de Dados I (4);Regina;N;50;ter;19:00;nenhum;SL 306 (TER);
+431;234;2832;Algoritmos e Estruturas de Dados I (4);Regina;N;50;qui;21:00;nenhum;SL 306 (QUI);
 432;235;2831;Banco de Dados (4);Musa;I;50;seg;15:30;computadores;LAB 404 (SEG);
 433;235;2831;Banco de Dados (4);Musa;I;50;qui;13:30;computadores;LAB 401 (QUI);
 434;236;2471;Programação Orientada a Objetos (4);Otavio;N;50;ter;21:00;computadores;LAB 404 (TER);
-435;236;2471;Programação Orientada a Objetos (4);Otavio;N;50;sex;19:00;computadores;SL 307 (SEX);
+435;236;2471;Programação Orientada a Objetos (4);Otavio;N;50;sex;19:00;nenhum;SL 307 (SEX);
 436;237;2471;Programação Orientada a Objetos (4);Rodrigo;I;50;qua;08:00;computadores;LAB 407 (QUA);
-437;237;2471;Programação Orientada a Objetos (4);Rodrigo;I;50;sex;10:00;computadores;SL 307 (SEX);
-438;238;3579;Projeto e Análise de Algoritmos (4);Sanderson;I;50;seg;15:30;computadores;SL 307 (SEG e QUI);
-439;238;3579;Projeto e Análise de Algoritmos (4);Sanderson;I;50;qui;13:30;computadores;SL 307 (SEG e QUI);
+437;237;2471;Programação Orientada a Objetos (4);Rodrigo;I;50;sex;10:00;nenhum;SL 307 (SEX);
+438;238;3579;Projeto e Análise de Algoritmos (4);Sanderson;I;50;seg;15:30;nenhum;SL 307 (SEG e QUI);
+439;238;3579;Projeto e Análise de Algoritmos (4);Sanderson;I;50;qui;13:30;nenhum;SL 307 (SEG e QUI);
 440;239;2650;Geometria Análitica;Mattos;N;55;ter;19:00;nenhum;SL 201;
 441;239;2650;Geometria Análitica;Mattos;N;55;qui;21:00;nenhum;SL 201;
-442;241;5398;Sistemas Mecânicos (4);Kunkel;N;75;sex;19:00;computadores;SL 308;
-443;241;5398;Sistemas Mecânicos (4);Kunkel;N;75;sex;21:00;computadores;SL 308;
+442;241;5398;Sistemas Mecânicos (4);Kunkel;N;75;sex;19:00;nenhum;SL 308;
+443;241;5398;Sistemas Mecânicos (4);Kunkel;N;75;sex;21:00;nenhum;SL 308;
 444;242;9792;Métodos Matemáticos para Engenharia (4);Paiva;N;75;ter;19:00;nenhum;SL 210 (TER);
 445;242;9792;Métodos Matemáticos para Engenharia (4);Paiva;N;75;sex;21:00;nenhum;SL 210 (SEX);
 446;243;6674;Reciclagem de Materiais (2)  (reof 5T);Lilia;I;75;ter;10:00;nenhum;SL 206;
@@ -454,33 +454,3 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;dia;horario;recur
 452;248;8240;PRÁTICA EM PROJETOS EXTENSIONISTAS I;Marli;N;25;sex;19:00;nenhum;SL 309;
 453;249;9804;TCC I - EC;Silva;I;50;qui;15:30;nenhum;SL 307;
 454;249;9804;TCC I - EC;Silva;I;50;qui;15:30;computadores;LAB 402;
-455;250;9805;TCC II - EC;Cappabianco;I;40;sab;08:00;nenhum;-;
-456;250;9805;TCC II - EC;Cappabianco;I;40;sab;10:00;nenhum;-;
-457;250;9805;TCC II - EC;Cappabianco;I;40;sab;13:30;nenhum;-;
-458;251;6181;TCC I - EB;Matheus;I;75;sab;08:00;nenhum;-;
-459;252;6182;TCC II - EB;Matheus;I;75;sab;08:00;nenhum;-;
-460;253;6180;TTC I - EM;Gisele;I;75;sab;08:00;nenhum;-;
-461;253;6180;TTC I - EM;Gisele;I;75;sab;10:00;nenhum;-;
-462;254;6183;TCC II - EM;Gisele;I;75;sab;08:00;nenhum;-;
-463;254;6183;TCC II - EM;Gisele;I;75;sab;10:00;nenhum;-;
-464;255;9875;TCC I - BBT;Elisa;I;25;sab;08:00;nenhum;-;
-465;256;9876;TCC II - BBT;Elisa;I;25;sab;08:00;nenhum;-;
-466;256;9876;TCC II - BBT;Elisa;I;25;sab;10:00;nenhum;-;
-467;257;7752;Estagio BBT;Elisabeth;I;25;sab;13:30;nenhum;-;
-468;257;7752;Estagio BBT;Elisabeth;I;25;sab;15:30;nenhum;-;
-469;258;3491;TCC I - BCC;Silva;I;50;sab;08:00;nenhum;-;
-470;258;3491;TCC I - BCC;Silva;I;50;sab;10:00;nenhum;-;
-471;259;3582;TCC II - BCC;Silva;I;50;sab;08:00;nenhum;-;
-472;259;3582;TCC II - BCC;Silva;I;50;sab;10:00;nenhum;-;
-473;260;4544;TCC I - BMC;Karen;I;50;sab;08:00;nenhum;-;
-474;260;4544;TCC I - BMC;Karen;I;50;sab;10:00;nenhum;-;
-475;261;4780;TCC II - BMC;Karen;I;50;sab;13:30;nenhum;-;
-476;261;4780;TCC II - BMC;Karen;I;50;sab;15:30;nenhum;-;
-477;262;7754;ECOS - EC;Marcorin;I;50;seg;08:00;nenhum;-;
-478;262;7754;ECOS - EC;Marcorin;I;50;ter;08:00;nenhum;-;
-479;262;7754;ECOS - EC;Marcorin;I;50;qua;08:00;nenhum;-;
-480;263;7753;ECOS - EB;Urban;I;0;sab;10:00;nenhum;-;
-481;264;7751;ECOS - EM;Dilermando;I;0;sab;13:30;nenhum;-;
-482;264;7751;ECOS - EM;Dilermando;I;0;sab;15:30;nenhum;-;
-483;265;9798;Projetos Extensionistas da EM;Eliandra;N;0;sab;19:00;nenhum;-;
-484;265;9798;Projetos Extensionistas da EM;Eliandra;N;0;sab;21:00;nenhum;-;
