@@ -11,6 +11,8 @@ gerar_salas_processed
     Construi o cadastro final de salas com atributos operacionais.
 gerar_eventos_processed
     Materializa eventos, disciplinas e professores da instancia.
+gerar_matriz_distancias
+    Calcula a matriz de distancias Manhattan entre todos os pares de salas.
 """
 
 import pandas as pd
@@ -23,6 +25,16 @@ from cleaning import (
     decompor_disciplina,
     classificar_periodo,
 )
+
+# ---------------------------------------------------------------------------
+# Constantes de topologia do campus para a matriz de distâncias Manhattan
+# ---------------------------------------------------------------------------
+# Custo em unidades de corredor equivalentes por mudança de andar (escada/rampa)
+CUSTO_ANDAR: int = 10
+# Distância entre os campi PQ e TALIM (travessia externa)
+DIST_CAMPUS: int = 100
+# Distância padrão para salas sem posição definida (ALT, auditórios)
+DIST_ALT: int = 30
 
 def _classificar_tipo_sala(id_sala: str, andar: int, nome_bruto: str) -> str:
     """Classifica o tipo de uma sala pelas regras numericas do campus PQ.
@@ -99,6 +111,84 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
             if tipo in ('Laboratorio', 'Laboratorio de Informatica'):
                 pinning_map[(disc, prof)] = sala
     return pinning_map
+
+
+def gerar_matriz_distancias(path_salas_processed: str, path_processed_dir: str) -> int:
+    """Calcula e persiste a matriz de distancias Manhattan entre todos os pares de salas.
+
+    A distancia e estimada pela posicao fisica das salas no edificio do Campus PQ
+    e do campus TALIM, usando a formula Manhattan:
+
+        D(a, b) = |sufixo_a - sufixo_b| + |andar_a - andar_b| * CUSTO_ANDAR
+
+    onde ``sufixo = int(id_sala) % 100`` representa a posicao ao longo do corredor
+    e ``andar`` e o primeiro digito do codigo de tres digitos.
+
+    Casos especiais:
+    - Mesma sala: 0.
+    - Campi distintos (PQ x TALIM): ``DIST_CAMPUS``.
+    - Sala sem codigo padrao (ALT): ``DIST_ALT``.
+
+    A matriz e simetrica; o CSV armazena apenas os pares ``i <= j`` (903 pares
+    para 42 salas). O loader expande para os dois sentidos ao carregar.
+
+    Parameters
+    ----------
+    path_salas_processed : str
+        Caminho de ``salas_processadas.csv``.
+    path_processed_dir : str
+        Diretorio de saida onde ``distancias.csv`` sera gravado.
+
+    Returns
+    -------
+    int
+        Numero de pares unicos calculados (triangulo superior inclusive diagonal).
+    """
+    df = pd.read_csv(path_salas_processed, sep=';', dtype=str)
+    ids = df['id_sala'].tolist()
+
+    andar_map = {}
+    for _, row in df.iterrows():
+        try:
+            andar_map[row['id_sala']] = int(float(row['andar']))
+        except (ValueError, TypeError):
+            andar_map[row['id_sala']] = -1
+
+    unidade_map = dict(zip(df['id_sala'], df['unidade']))
+
+    pares = []
+    n = len(ids)
+    for i in range(n):
+        for j in range(i, n):  # triangulo superior + diagonal
+            s1, s2 = ids[i], ids[j]
+
+            if s1 == s2:
+                d = 0
+            elif unidade_map.get(s1, '') != unidade_map.get(s2, ''):
+                d = DIST_CAMPUS
+            elif s1 == 'ALT' or s2 == 'ALT':
+                d = DIST_ALT
+            else:
+                try:
+                    suf1 = int(s1) % 100
+                    suf2 = int(s2) % 100
+                    an1 = andar_map.get(s1, -1)
+                    an2 = andar_map.get(s2, -1)
+                    if an1 < 0 or an2 < 0:
+                        d = DIST_ALT
+                    else:
+                        d = abs(suf1 - suf2) + abs(an1 - an2) * CUSTO_ANDAR
+                except (ValueError, TypeError):
+                    d = DIST_ALT
+
+            pares.append({'sala_a': s1, 'sala_b': s2, 'distancia': d})
+
+    df_dist = pd.DataFrame(pares)
+    df_dist.to_csv(
+        os.path.join(path_processed_dir, 'distancias.csv'),
+        sep=';', index=False, encoding='utf-8'
+    )
+    return len(pares)
 
 
 def gerar_salas_processed(path_interim, path_processed):

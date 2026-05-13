@@ -46,6 +46,11 @@ class TimetableDecoder:
         Armazena o id_agrupador (nao a sala) para que HC2 seja O(1):
         conflito real ocorre apenas quando dois agrupadores distintos ocupam
         o mesmo slot do mesmo professor.
+    matriz_prof_sala : dict
+        Matriz auxiliar ``Professor x Tempo``: ``{professor: {id_temporal: id_sala | None}}``.
+        Registra qual sala o professor esta em cada timeslot. Permite que a
+        funcao objetivo calcule o custo de deslocamento docente em O(1) sem
+        precisar varrer ``alocacao_atual`` a cada avaliacao.
     """
     def __init__(self, salas: dict, horarios: list, eventos: list):
         self.lista_ids_salas = list(salas.keys())
@@ -75,6 +80,12 @@ class TimetableDecoder:
 
         # Matriz auxiliar P x T — armazena id_agrupador (str), não id_sala
         self.matriz_professores = {
+            p: {t: None for t in self.lista_ids_tempos}
+            for p in self.professores
+        }
+
+        # Matriz auxiliar P x T — armazena id_sala para custo de deslocamento
+        self.matriz_prof_sala = {
             p: {t: None for t in self.lista_ids_tempos}
             for p in self.professores
         }
@@ -112,6 +123,9 @@ class TimetableDecoder:
             # Armazena o agrupador: múltiplos eventos do mesmo grupo escrevem
             # o mesmo valor, sem sobrescrita semântica.
             self.matriz_professores[professor][id_temporal] = str(id_agrupador)
+            # Registra a sala para custo de deslocamento (última sala vence em
+            # grupos multi-sala, mas o custo de deslocamento usa apenas uma).
+            self.matriz_prof_sala[professor][id_temporal] = id_sala
 
     def desalocar_evento(self, id_evento: int, professor: str, id_agrupador: str):
         """Remove um evento das matrizes de forma segura para grupos multi-sala.
@@ -153,3 +167,4 @@ class TimetableDecoder:
         if not grupo_ainda_no_slot:
             if professor in self.matriz_professores:
                 self.matriz_professores[professor][id_temporal] = None
+                self.matriz_prof_sala[professor][id_temporal] = None

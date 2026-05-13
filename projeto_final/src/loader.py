@@ -115,3 +115,65 @@ class DataLoader:
         """
         df = pd.read_csv(os.path.join(self.dir, 'horarios_disponiveis.csv'), sep=';')
         return [Horario(row['dia'], row['horario'], row['periodo']) for _, row in df.iterrows()]
+
+    def carregar_distancias(self) -> dict:
+        """Carrega a matriz de distancias Manhattan entre pares de salas.
+
+        Le ``distancias.csv`` (formato long: sala_a;sala_b;distancia), gerado
+        a partir do mapa manual ``dist_matrix.csv`` pelo pipeline. O arquivo
+        contem o triangulo superior (i <= j) mais os pares reflexivos (s,s)=0.
+        Este metodo expande a simetria, garantindo que
+        ``dist[(a, b)] == dist[(b, a)]``.
+
+        Returns
+        -------
+        dict[tuple[str, str], int]
+            Mapeamento ``{(id_sala_a, id_sala_b): distancia}`` para todos os
+            pares ordenados, incluindo pares reflexivos ``(s, s) = 0``.
+        """
+        df = pd.read_csv(os.path.join(self.dir, 'distancias.csv'), sep=';')
+        dist = {}
+        for _, row in df.iterrows():
+            a, b, d = str(row['sala_a']), str(row['sala_b']), int(row['distancia'])
+            dist[(a, b)] = d
+            dist[(b, a)] = d
+        return dist
+
+    def carregar_criterio_elevador(self) -> dict:
+        """Carrega metadados de topologia de cada sala para o custo de inatividade.
+
+        Le ``criterio_elevador_processed.csv`` e retorna um dicionario com as
+        informacoes de pavimento, sala ancora (elevador) e distancia ao elevador
+        para cada sala. Usado pela funcao objetivo para calcular o custo de
+        deslocamento em periodos de inatividade docente.
+
+        Returns
+        -------
+        dict[str, dict]
+            ``{id_sala: {'pavimento': int, 'is_talim': bool,
+                         'sala_ancora': str, 'dist_elev': int}}``
+        """
+        path = os.path.join(self.dir, 'criterio_elevador_processed.csv')
+        df = pd.read_csv(path, sep=';')
+        criterio = {}
+        for _, row in df.iterrows():
+            sid = str(row['id_sala']).strip()
+            if not sid or sid == 'nan':
+                continue
+            try:
+                pav = int(float(row['pavimento']))
+            except (ValueError, TypeError):
+                pav = -1
+            try:
+                dist_elev = int(float(row['dist_elev']))
+            except (ValueError, TypeError):
+                dist_elev = 0
+            ancora_raw = str(row.get('sala_ancora', '')).strip()
+            ancora = ancora_raw if ancora_raw not in ('', 'nan') else None
+            criterio[sid] = {
+                'pavimento': pav,
+                'is_talim': bool(int(float(row.get('is_talim', 0)))),
+                'sala_ancora': ancora,
+                'dist_elev': dist_elev,
+            }
+        return criterio

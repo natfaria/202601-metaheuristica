@@ -21,6 +21,64 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from dataset import processar_salas_para_interim, processar_agendamentos_para_interim
 from features import gerar_salas_processed, gerar_eventos_processed
 
+
+def gerar_distancias(path_wide: str, path_criterio: str, path_out: str) -> None:
+    """Converte a matriz de distancias de formato wide para long e grava em disco.
+
+    Le ``dist_matrix.csv`` (formato pivot sala x sala), remove a sala excedente
+    ``20`` e produz ``distancias.csv`` (formato long: sala_a;sala_b;distancia).
+    A conversao e idempotente: se o arquivo de saida ja existir, nao faz nada,
+    preservando o mapa manual curado.
+
+    Tambem le ``criterio_elevador.csv`` e grava ``criterio_elevador_processed.csv``
+    com as colunas ``id_sala;pavimento;is_talim;sala_ancora;dist_elev`` para
+    consumo pelo loader.
+
+    Parameters
+    ----------
+    path_wide : str
+        Caminho para ``arquivos_entrada/dist_matrix.csv``.
+    path_criterio : str
+        Caminho para ``arquivos_entrada/criterio_elevador.csv``.
+    path_out : str
+        Diretorio ``data/processed/`` onde os artefatos serao gravados.
+    """
+    path_dist = os.path.join(path_out, 'distancias.csv')
+    path_crit = os.path.join(path_out, 'criterio_elevador_processed.csv')
+
+    if not os.path.exists(path_dist):
+        df = pd.read_csv(path_wide, sep=';', encoding='utf-8-sig')
+        # Renomeia colunas BOM-limpas
+        cols = list(df.columns)
+        cols[0], cols[1] = 'sala_id', 'descricao'
+        df.columns = cols
+
+        # Remove sala excedente
+        df = df[df['sala_id'].astype(str) != '20']
+        sala_cols = [c for c in df.columns if c not in ('sala_id', 'descricao') and c != '20']
+
+        rows = []
+        for _, row in df.iterrows():
+            a = str(row['sala_id'])
+            for b in sala_cols:
+                val = row[b]
+                if pd.notna(val) and str(val).strip() not in ('', 'nan'):
+                    rows.append({'sala_a': a, 'sala_b': b, 'distancia': int(float(val))})
+
+        pd.DataFrame(rows).to_csv(path_dist, sep=';', index=False)
+
+    if not os.path.exists(path_crit):
+        df_c = pd.read_csv(path_criterio, sep=';', encoding='utf-8-sig',
+                           usecols=[0, 1, 2, 3, 4, 5])
+        df_c.columns = ['id_sala', 'descricao', 'pavimento', 'is_talim',
+                        'sala_ancora', 'dist_elev']
+        # Remove linhas sem id_sala valido
+        df_c = df_c[df_c['id_sala'].notna() & (df_c['id_sala'].astype(str).str.strip() != '')]
+        df_c = df_c[df_c['id_sala'].astype(str) != '20']
+        df_c[['id_sala', 'pavimento', 'is_talim', 'sala_ancora', 'dist_elev']].to_csv(
+            path_crit, sep=';', index=False
+        )
+
 def main():
     """Executa o pipeline completo de preparacao de dados.
 
@@ -67,6 +125,13 @@ def main():
         print(f"✔ Instância de Eventos: {ev} registros.")
         print(f"✔ Lista de Disciplinas: {disc} registros.")
         print(f"✔ Lista de Professores: {prof} registros.")
+
+        # Etapa de Distâncias (idempotente — preserva arquivo manual se já existir)
+        ENT_DIR = os.path.join(BASE_DIR, 'arquivos_entrada')
+        file_wide  = os.path.join(ENT_DIR, 'dist_matrix.csv')
+        file_crit  = os.path.join(ENT_DIR, 'criterio_elevador.csv')
+        gerar_distancias(file_wide, file_crit, PRO_DIR)
+        print("✔ Matriz de Distâncias e Critério de Elevador Processados.")
 
         # Inspeciona no terminal casos que costumam gerar eventos clonados.
         print("\n" + "-"*80)
