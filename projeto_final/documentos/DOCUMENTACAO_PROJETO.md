@@ -340,7 +340,7 @@ O invariante (I4) garante que grupos multi-sala (35 agrupadores, 103 eventos na 
 A função $f(s) = g(s) + h(s)$ opera diretamente sobre essas três estruturas:
 
 - **$g(s)$** varre $X$ para HC1 (colisão de sala), $Y$ para HC2 (conflito docente) e $\sigma$ + dados da instância para HC3–HC5.
-- **$h(s)$** varre $\sigma$ + $P$ para SC1 (janelas na agenda), compara $\sigma(e)$ com `alocacao_historica` para SC2/SC3, usa `unidade(s)` para SC6 (deslocamento PQ↔TALIM). SC5 (integridade de grupo) **não consta** na função objetivo pois o timeslot é fixo — a integridade dos grupos é garantida pela invariância dos dados de entrada.
+- **$h(s)$** compara $\sigma(e)$ com `alocacao_historica` para SC1/SC2 (fidelidade histórica), calcula `sala.capacidade - evento.vagas` para SC3 (desperdício), e usa `unidade(sala)` para SC4 (deslocamento PQ↔TALIM). Restrições dependentes apenas do timeslot fixo (janelas na agenda, períodos de turma, integridade de grupo) **não entram** na função objetivo.
 
 ---
 
@@ -578,18 +578,21 @@ Eventos com `recurso_exigido = 'computadores'` são compatíveis com `Laboratori
 
 ### 5.3 Soft Constraints (SC) — Restrições Flexíveis
 
-Violações de soft constraints degradam a qualidade da solução mas não a tornam infactível. São minimizadas pelo SA após garantir factibilidade. Pesos sugeridos entre **10 e 100 por violação**.
+Violações de soft constraints degradam a qualidade da solução mas não a tornam infactível. São minimizadas pelo SA após garantir factibilidade.
+
+> **Princípio de filtragem:** como o timeslot de cada evento é fixo, apenas restrições que dependem da **escolha de sala** entram na função objetivo. Restrições que dependem apenas do timeslot (gaps na agenda, compatibilidade de período da turma) são invariantes à otimização e pertencem ao pipeline de dados.
 
 | ID | Nome | Descrição | Verificação | Peso sugerido |
 |---|---|---|---|---|
-| SC1 | Janela na agenda do professor | Timeslot ocioso entre dois eventos do mesmo professor no mesmo dia (janela "buraco") | Para cada professor, verificar gaps no vetor P×T por dia | 20 por janela |
-| SC2 | Fidelidade histórica de sala | Evento alocado em sala diferente da registrada no histórico da secretaria | Comparar `id_sala` com número extraído de `evento.alocacao_historica` | 30 por divergência |
-| SC3 | Fidelidade de andar | Evento alocado em andar diferente do histórico, mas em sala correta de outro andar | Comparar `sala.andar` com andar inferido do histórico | 10 por andar diferente |
-| SC4 | Desperdício de capacidade | Sala muito maior que o necessário (capacidade >> vagas) | `sala.capacidade - evento.vagas > threshold` (ex: > 50 cadeiras sobrando) | 5 por unidade acima do threshold |
-| SC5 | Concentração de períodos por turma | Turma com eventos em períodos incompatíveis com seu regime (ex: turma Integral `I*` alocada em slot noturno) | Verificar `evento.periodo` vs prefixo da turma | 15 por inconsistência |
-| SC6 | Deslocamento docente PQ↔TALIM | Professor com eventos em `unidade='PQ'` e `unidade='TALIM'` no mesmo dia — exige deslocamento entre campi | Contar dias com ocorrência em ambas as unidades por professor | A calibrar |
+| SC1 | Fidelidade histórica de sala | Evento alocado em sala diferente da registrada no histórico da secretaria | Comparar `sala.id_sala` com número extraído de `evento.alocacao_historica` | 30 por divergência |
+| SC2 | Fidelidade de andar | Evento alocado em andar diferente do histórico | Comparar `sala.andar` com andar inferido de `evento.alocacao_historica` | 10 por andar diferente |
+| SC3 | Desperdício de capacidade | Sala muito maior que o necessário (`capacidade >> vagas`) | `sala.capacidade - evento.vagas > threshold` (ex: > 50 cadeiras sobrando) | 5 por unidade acima do threshold |
+| SC4 | Deslocamento docente PQ↔TALIM | Professor com eventos em `unidade='PQ'` e `unidade='TALIM'` no mesmo dia — exige deslocamento entre campi | Contar dias com ocorrência em ambas as unidades por professor | A calibrar |
 
-> **Nota — Integridade de grupo (SC5 anterior) removida da função objetivo:** o timeslot de cada evento é fixo (dado de entrada), portanto a distribuição dos eventos de um grupo pelos dias da semana não pode ser alterada pelo otimizador. A verificação de consistência entre grupos é responsabilidade do pipeline de dados, não da função objetivo.
+> **Restrições removidas da função objetivo (timeslot fixo — não controlável pelo otimizador):**
+> - ~~SC — Janela na agenda do professor~~: gaps entre aulas são determinados pelos timeslots fixos dos eventos, não pela escolha de sala.
+> - ~~SC — Concentração de períodos por turma~~: a compatibilidade período/regime é verificada e corrigida pelo pipeline (`cleaning.corrigir_turma`), antes de chegar ao otimizador.
+> - ~~SC — Integridade de grupo~~: distribuição dos eventos de um grupo pelos dias da semana é invariante (timeslots fixos).
 
 ---
 
