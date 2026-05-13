@@ -38,7 +38,8 @@ class Sala:
         'Laboratorio de Informatica'. Usado em HC5 (tipo de ambiente).
     andar : int
         Andar fisico do edificio. -1 indica valor nao disponivel.
-        Usado em SC3 (fidelidade de localizacao) e SC4.
+        Usado em SC2 (fidelidade de andar). Salas do campus TALIM usam
+        unidade='TALIM' e contribuem para SC4 (deslocamento docente).
     """
     id_sala: str
     nome: str
@@ -72,16 +73,16 @@ class Evento:
         Recurso minimo exigido para uma alocacao valida.
     dia : str
         Dia historico de alocacao originado do agendamento secretarial.
-        Usado em SC5 (integridade de grupo de disciplina).
+        Timeslot fixo — nao e variavel de decisao do otimizador.
     horario : str
         Horario historico no formato 'HH:MM'.
-        Usado em SC5.
+        Timeslot fixo — nao e variavel de decisao do otimizador.
     periodo : str
         Periodo academico derivado do horario: 'Manha', 'Tarde' ou 'Noite'.
-        Usado em SC1 (regime de turma) e SC6 (consistencia de periodo).
+        Metadado de entrada; compatibilidade com turma e verificada no pipeline.
     alocacao_historica : str
         Referencia a sala original registrada pela secretaria.
-        Usado em SC2 (fidelidade de sala) e SC3 (fidelidade de localizacao).
+        Usado em SC1 (fidelidade de sala) e SC2 (fidelidade de andar).
     """
     id_evento: int
     id_agrupador: str
