@@ -420,6 +420,9 @@ Executa a sequência completa:
 2. `gerar_salas_processed()` → `data/processed/salas_processadas.csv`
 3. `processar_agendamentos_para_interim()` → `data/interim/agendamentos_limpos.csv`
 4. `gerar_eventos_processed()` → `data/processed/eventos_processados.csv` + auxiliares
+5. `gerar_distancias()` → `data/processed/distancias.csv` + `criterio_elevador_processed.csv`
+
+A etapa 5 converte `arquivos_entrada/dist_matrix.csv` (formato wide/pivot, curado manualmente a partir das plantas dos pavimentos) em formato long (`sala_a;sala_b;distancia`) e extrai metadados de topologia de `criterio_elevador.csv`. A função é **idempotente**: se os arquivos de saída já existirem, não os sobrescreve.
 
 Inclui verificação visual de casos de clonagem (ex: TCC I - EC com salas simultâneas) e amostra dos primeiros 10 eventos achatados.
 
@@ -466,13 +469,15 @@ class Horario:
 
 #### `loader.py` — Fachada de Persistência
 
-Classe `DataLoader(processed_dir)` com três métodos:
+Classe `DataLoader(processed_dir)` com cinco métodos:
 
 | Método | Retorno | Observação |
 |---|---|---|
 | `carregar_salas()` | `dict[str, Sala]` | Indexado por `id_sala`; converte capacidade `'---'`/`nan` para `0`; carrega `tipo` e `andar` do CSV |
 | `carregar_eventos()` | `list[Evento]` | Converte vagas inválidas para `0`; carrega `dia`, `horario`, `alocacao_historica`, `sala_pinada`; computa `periodo` via `cleaning.classificar_periodo()`; limpa `sala_pinada` vazia/`nan`/`'405.0'` → `None` ou ID limpo (`'405'`) |
 | `carregar_horarios()` | `list[Horario]` | Dispara `__post_init__` que constrói `id_temporal` |
+| `carregar_distancias()` | `dict[tuple[str,str], int]` | Lê `distancias.csv` (long format) e expande simetria: `dist[(a,b)] == dist[(b,a)]`; fallback implícito via `FALLBACK_DIST` no `objective.py` |
+| `carregar_criterio_elevador()` | `dict[str, dict]` | Lê `criterio_elevador_processed.csv`; retorna `{id_sala: {pavimento, is_talim, sala_ancora, dist_elev}}`; usado pelo `objective.py` para custo de inatividade docente |
 
 ---
 
@@ -489,11 +494,37 @@ Classe `TimetableDecoder(salas, horarios, eventos)`:
 | `alocacao_atual` | `dict{int: tuple\|None}` | `{id_evento: (id_sala, id_temporal) \| None}` — localização atual para desalocação O(1) |
 | `pinados` | `dict{int: str}` | `{id_evento: id_sala}` — salas fixas detectadas pelo pipeline; verificado em HC6; subconjunto de eventos com `sala_pinada` não nula (48 na instância atual) |
 | `matriz_alocacao` | `dict{str: dict{str: int\|None}}` | Grade `S×T`: `None` = vazio, `int` = `id_evento` |
-| `matriz_professores` | `dict{str: dict{str: str\|None}}` | Grade `P×T`: `None` = livre, `str` = `id_agrupador` (não `id_sala`) |
+| `matriz_professores` | `dict{str: dict{str: str\|None}}` | Grade `P×T`: `None` = livre, `str` = `id_agrupador` (não `id_sala`) — verifica HC2 em O(1) |
+| `matriz_prof_sala` | `dict{str: dict{str: str\|None}}` | Grade `P×T`: `None` = livre, `str` = `id_sala` — permite que `objective.py` calcule custo de deslocamento docente em O(1) sem varrer `alocacao_atual` |
 
-**Método `alocar_evento(id_evento, id_sala, id_temporal, professor, id_agrupador)`:** atualiza `matriz_alocacao`, `alocacao_atual` e `matriz_professores` atomicamente.
+**Método `alocar_evento(id_evento, id_sala, id_temporal, professor, id_agrupador)`:** atualiza `matriz_alocacao`, `alocacao_atual`, `matriz_professores` e `matriz_prof_sala` atomicamente.
 
-**Método `desalocar_evento(id_evento, professor, id_agrupador)`:** remove o evento; libera o slot docente apenas quando nenhum irmão do grupo ainda ocupa aquele timeslot — resolve falsos positivos de HC2 em grupos multi-sala.
+**Método `desalocar_evento(id_evento, professor, id_agrupador)`:** remove o evento; libera os slots docentes em `matriz_professores` e `matriz_prof_sala` apenas quando nenhum irmão do grupo ainda ocupa aquele timeslot — resolve falsos positivos de HC2 em grupos multi-sala.
+
+---
+
+#### `objective.py` — Função Objetivo
+
+Módulo de avaliação de soluções candidatas. Implementa HC1–HC6 e SC1–SC5.
+
+| Função | Descrição |
+|---|---|
+| `preparar_slots(horarios)` | Pré-computa `slots_por_dia` (dict ordenado cronologicamente) e `periodo_por_slot` (dict `id_temporal → periodo`). Deve ser chamada **uma única vez** antes do laço SA. |
+| `calcular_custo(decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)` | Retorna `(violacoes_hard: int, custo_soft: int)`. Verifica HC2–HC6 por evento alocado + SC1–SC5. |
+| `_custo_deslocamento(decoder, dist, criterio, slots_por_dia, periodo_por_slot)` | Função auxiliar (SC5): percorre a agenda de cada professor por dia; usa `decoder.matriz_prof_sala` para O(1); aplica `dist[(a,b)]` para pares de aulas no mesmo período e `2*dist_elev(a) + 2*dist_elev(b)` para gap entre períodos. |
+| `fitness(decoder, ...)` | Função agregada para comparação: `violacoes_hard * PESO_HC + custo_soft`. Qualquer solução infactível tem valor maior que qualquer solução factível. |
+
+**Constantes de peso:**
+
+| Constante | Valor | Uso |
+|---|---|---|
+| `FALLBACK_DIST` | `1000` | Distância aplicada quando o par `(sala_a, sala_b)` não existe no dicionário |
+| `PESO_HC` | `10 000` | Multiplicador por violação hard na função `fitness()` |
+| `PESO_SC1` | `5` | Alocação histórica diferente da atual |
+| `PESO_SC2` | `3` | Superlotação (`vagas > capacidade`) |
+| `PESO_SC3` | `1` | Sala grande demais (`capacidade > 2 × vagas`) |
+| `PESO_SC4` | `2` | Unidade diferente do histórico (PQ↔TALIM) |
+| `PESO_SC5` | `1` | Multiplicador do custo total de deslocamento (metros) |
 
 ---
 
@@ -592,6 +623,7 @@ Violações de soft constraints degradam a qualidade da solução mas não a tor
 | SC2 | Fidelidade de andar | Evento alocado em andar diferente do histórico | Comparar `sala.andar` com andar inferido de `evento.alocacao_historica` | 10 por andar diferente |
 | SC3 | Desperdício de capacidade | Sala muito maior que o necessário (`capacidade >> vagas`) | `sala.capacidade - evento.vagas > threshold` (ex: > 50 cadeiras sobrando) | 5 por unidade acima do threshold |
 | SC4 | Deslocamento docente PQ↔TALIM | Professor com eventos em `unidade='PQ'` e `unidade='TALIM'` no mesmo dia — exige deslocamento entre campi | Para cada professor e dia, verificar se `{sigma(e).unidade}` intersecta `{'PQ', 'TALIM'}` simultaneamente; `sala.unidade` é lido diretamente do objeto `Sala` (origem: `salas_processadas.csv`, coluna `unidade`) | A calibrar |
+| SC5 | Deslocamento docente entre salas | Minimizar a distância total caminhada pelos professores entre aulas consecutivas no mesmo dia | Para cada par de aulas `(t1, t2)` do mesmo professor no mesmo dia: se `periodo(t1)==periodo(t2)` → `dist[(sala_a, sala_b)]`; se períodos diferentes (gap) → `2*dist_elev(sala_a) + 2*dist_elev(sala_b)`. Distâncias Manhattan pré-calculadas com critério de elevador: `dist(i,j) = dist(i,elev) + 150*Δandar + dist(elev,j)`. Pq Tec↔Talim = 1000; dentro do Talim = 50. Usa `decoder.matriz_prof_sala` para O(1) por slot | A calibrar |
 
 > **Restrições removidas da função objetivo (timeslot fixo — não controlável pelo otimizador):**
 > - ~~SC — Janela na agenda do professor~~: gaps entre aulas são determinados pelos timeslots fixos dos eventos, não pela escolha de sala.
