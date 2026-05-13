@@ -60,6 +60,47 @@ def _classificar_tipo_sala(id_sala: str, andar: int, nome_bruto: str) -> str:
     return 'Laboratorio' if 'lab' in nome_bruto.lower() else 'Teorica'
 
 
+def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
+    """Detecta pares (disciplina, professor) que devem ser fixados em uma sala.
+
+    Um par e considerado pinado quando todos os eventos com anotacao de sala
+    historica nao-nula apontam consistentemente para a mesma sala, e essa sala
+    e do tipo 'Laboratorio' ou 'Laboratorio de Informatica' (nao Teorica).
+
+    Parameters
+    ----------
+    df : pd.DataFrame
+        DataFrame intermediario com colunas 'UNIDADE CURRICULAR', 'DOCENTE'
+        e 'ALOCACAO_HISTORICA'.
+    salas_tipo : dict
+        Mapeamento {id_sala: tipo} carregado de salas_processadas.csv.
+
+    Returns
+    -------
+    dict
+        Mapeamento {(disciplina, professor): id_sala} para pares pinados.
+    """
+    def _sala_hist(hist):
+        id_sala, _ = extrair_id_e_andar(str(hist))
+        return id_sala if id_sala != 'ALT' else None
+
+    df_work = df[['UNIDADE CURRICULAR', 'DOCENTE', 'ALOCACAO_HISTORICA']].copy()
+    df_work['sala_hist'] = df_work['ALOCACAO_HISTORICA'].apply(_sala_hist)
+
+    pinning_map = {}
+    for (disc, prof), grupo in df_work.groupby(['UNIDADE CURRICULAR', 'DOCENTE']):
+        salas_nao_nulas = [s for s in grupo['sala_hist'] if s is not None]
+        if not salas_nao_nulas:
+            continue
+        salas_unicas = set(salas_nao_nulas)
+        if len(salas_unicas) == 1:
+            sala = list(salas_unicas)[0]
+            tipo = salas_tipo.get(str(sala), '')
+            if tipo in ('Laboratorio', 'Laboratorio de Informatica'):
+                pinning_map[(disc, prof)] = sala
+    return pinning_map
+
+
 def gerar_salas_processed(path_interim, path_processed):
     """Produz o cadastro final de salas para o motor de alocacao.
 
@@ -95,7 +136,7 @@ def gerar_salas_processed(path_interim, path_processed):
     df_final.to_csv(path_processed, sep=';', index=False, encoding='utf-8')
     return len(df_final)
 
-def gerar_eventos_processed(path_interim, path_processed_dir):
+def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_processed=None):
     """Gera os arquivos processados que representam a instancia academica.
 
     Parameters
@@ -104,6 +145,10 @@ def gerar_eventos_processed(path_interim, path_processed_dir):
         Caminho do CSV intermediario de agendamentos achatados.
     path_processed_dir : str
         Diretorio em que os artefatos processados serao gravados.
+    path_salas_processed : str, optional
+        Caminho de salas_processadas.csv. Quando fornecido, habilita a
+        deteccao automatica de salas fixas (HC6) via
+        ``_detectar_salas_pinadas``.
 
     Returns
     -------
@@ -112,7 +157,14 @@ def gerar_eventos_processed(path_interim, path_processed_dir):
         materializados pelo pipeline.
     """
     df = pd.read_csv(path_interim, sep=';', dtype=str, na_filter=False)
-    
+
+    # Detecta salas fixas (HC6) a partir do historico, se o inventario ja foi gerado
+    salas_tipo = {}
+    if path_salas_processed and os.path.exists(path_salas_processed):
+        df_salas = pd.read_csv(path_salas_processed, sep=';', dtype=str)
+        salas_tipo = dict(zip(df_salas['id_sala'].astype(str), df_salas['tipo']))
+    pinning_map = _detectar_salas_pinadas(df, salas_tipo)
+
     eventos_processados = []
     for idx, row in df.iterrows():
         disciplina_full = row['UNIDADE CURRICULAR']
@@ -130,6 +182,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir):
             'horario': row['HORARIO'],
             'recurso_exigido': inferir_recurso(disciplina_full, aloc_hist),
             'alocacao_historica': aloc_hist,
+            'sala_pinada': pinning_map.get((disciplina_full, row['DOCENTE']), ''),
         })
     
     df_ev = pd.DataFrame(eventos_processados)

@@ -96,6 +96,14 @@ class Evento:
     horario: str
     periodo: str
     alocacao_historica: str
+    sala_pinada: str | None = None
+    """Sala obrigatória para eventos com pinning histórico (HC6).
+
+    ``None`` indica que o evento pode ser alocado em qualquer sala elegível.
+    Derivado automaticamente pelo pipeline via ``features._detectar_salas_pinadas``:
+    par (disciplina, professor) com sala histórica única do tipo ``Laboratorio``
+    ou ``Laboratorio de Informatica``.
+    """
 
 @dataclass
 class Horario:

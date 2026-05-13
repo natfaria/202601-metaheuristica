@@ -64,6 +64,9 @@ class TimetableDecoder:
         # Localização corrente de cada evento (None = não alocado)
         self.alocacao_atual = {e.id_evento: None for e in eventos}
 
+        # Salas fixas: {id_evento: id_sala} para eventos com pinning (HC6)
+        self.pinados = {e.id_evento: e.sala_pinada for e in eventos if e.sala_pinada}
+
         # Matriz principal S x T
         self.matriz_alocacao = {
             s: {t: None for t in self.lista_ids_tempos}

@@ -62,7 +62,7 @@ def main():
         file_int_a = os.path.join(INT_DIR, 'agendamentos_limpos.csv')
         
         processar_agendamentos_para_interim(file_raw_a, file_int_a)
-        ev, disc, prof = gerar_eventos_processed(file_int_a, PRO_DIR)
+        ev, disc, prof = gerar_eventos_processed(file_int_a, PRO_DIR, file_pro_s)
         
         print(f"✔ Instância de Eventos: {ev} registros.")
         print(f"✔ Lista de Disciplinas: {disc} registros.")

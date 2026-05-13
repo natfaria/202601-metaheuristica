@@ -52,12 +52,13 @@ class DataLoader:
             except (ValueError, KeyError):
                 andar_val = -1
 
+            recursos_raw = str(row['recursos'])
             salas[str(row['id_sala'])] = Sala(
                 id_sala=str(row['id_sala']),
                 nome=row['nome'],
                 capacidade=cap,
                 unidade=row['unidade'],
-                recursos=str(row['recursos']).split(',') if row['recursos'] != 'nenhum' else [],
+                recursos=recursos_raw.split(',') if recursos_raw not in ('nenhum', 'nan', '', '---') else [],
                 tipo=str(row.get('tipo', '')),
                 andar=andar_val
             )
@@ -80,6 +81,12 @@ class DataLoader:
                 vagas_evento = 0  # Se for '---', 'nan', vazio ou coluna ausente, assume 0
 
             horario_val = str(row.get('horario', ''))
+            sala_pinada_raw = str(row.get('sala_pinada', ''))
+            if sala_pinada_raw not in ('', 'nan', 'None', '---'):
+                # Remove '.0' residual: pandas le coluna mista como float (ex: '405.0' -> '405')
+                sala_pinada = sala_pinada_raw.split('.')[0]
+            else:
+                sala_pinada = None
             eventos.append(Evento(
                 id_evento=int(row['id_evento']),
                 id_agrupador=str(row['id_agrupador']),
@@ -92,7 +99,8 @@ class DataLoader:
                 dia=str(row.get('dia', '')),
                 horario=horario_val,
                 periodo=classificar_periodo(horario_val),
-                alocacao_historica=str(row.get('alocacao_historica', ''))
+                alocacao_historica=str(row.get('alocacao_historica', '')),
+                sala_pinada=sala_pinada
             ))
         return eventos
 

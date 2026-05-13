@@ -268,15 +268,20 @@ def inferir_recurso(disciplina, alocacao_historica=""):
     """
     disc_lower = str(disciplina).lower()
     aloc_lower = str(alocacao_historica).lower()
-    
-    # Se a anotação da secretaria menciona especificamente um laboratório
-    is_lab = 'lab' in aloc_lower
 
-    if is_lab or any(x in disc_lower for x in ['computação', 'algoritmos', 'sistemas', 'programação', 'software', 'embarcados']):
+    # 'lab' na anotação histórica → secretaria indicou laboratório de informática
+    is_lab_aloc = 'lab' in aloc_lower
+    # 'lab' no nome da disciplina → disciplina de laboratório especializado (ex: "Lab. de Bioquímica")
+    is_lab_disc = 'lab' in disc_lower
+
+    # Laboratório de informática: anotação histórica aponta lab ou nome da disciplina é de TI
+    if is_lab_aloc or any(x in disc_lower for x in ['computação', 'algoritmos', 'sistemas', 'programação', 'software', 'embarcados']):
         return 'computadores'
-    if any(x in disc_lower for x in ['química', 'quimica', 'biologia', 'bio']):
+    # Laboratório com bancada: só quando o nome da disciplina ou a anotação indicam explicitamente um lab
+    if (is_lab_disc or is_lab_aloc) and any(x in disc_lower for x in ['química', 'quimica', 'biologia', 'bio', 'microb', 'bioqu']):
         return 'bancada'
-    if any(x in disc_lower for x in ['física', 'fisica', 'materiais']):
+    # Laboratório de física/materiais: mesma lógica
+    if (is_lab_disc or is_lab_aloc) and any(x in disc_lower for x in ['física', 'fisica', 'materiais']):
         return 'equipamentos_fisica'
     return 'nenhum'
 
