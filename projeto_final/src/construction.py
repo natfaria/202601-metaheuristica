@@ -103,7 +103,15 @@ def _sala_compativel_sem_hc5(evento, sala) -> bool:
 # ---------------------------------------------------------------------------
 
 def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
-    """Gera uma solucao inicial pelo metodo de Duas Fases (Pinning + LEF/Best-Fit).
+    """Gera uma solucao inicial pela heuristica de Pinning + Agrupamento por Slot + LEF.
+
+    **Heuristica em 5 passos:**
+    
+    1. Alocar disciplinas com sala pinada (HC6 — sala fixa)
+    2. Agrupar disciplinas/turmas restantes por (dia, horario)
+    3. Ordenar eventos de cada slot por quantidade de alunos (LEF — Largest Enrollment First)
+    4. Alocar salas disponíveis seguindo (HC1-HC5)
+    5. Registrar motivo detalhado de falha para eventos não alocados (código HC e explicação)
 
     Parameters
     ----------
@@ -118,59 +126,27 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
     -------
     dict
         Relatorio de construcao com as chaves:
-        ``alocados``         — numero de eventos alocados com sucesso.
-        ``nao_alocados``     — lista de dicts ``{id_evento, disciplina, motivo}``.
-        ``grupos_parciais``  — lista de agrupadores com alocacao incompleta.
+        - ``alocados``: numero de eventos alocados com sucesso
+        - ``nao_alocados``: lista de dicts ``{id_evento, disciplina, motivo, codigo_hc}``
+        - ``grupos_parciais``: lista de agrupadores com alocacao incompleta
 
     Notes
     -----
     Restricoes verificadas em tempo de construcao:
-    HC1 (unicidade de sala/slot), HC2 (conflito docente), HC3 (capacidade),
-    HC4 (recurso), HC5 (tipo), HC6 (sala pinada).
-
-    Eventos pinados cujas salas estejam bloqueadas no momento da Fase 1 sao
-    re-tentados na Fase 2 EXCLUSIVAMENTE na sala pinada. Se ainda assim falharem,
-    sao reportados como nao-alocados com motivo ``'pinada_conflito'``.
+    - HC1: Sala ocupada por no máximo um evento por timeslot
+    - HC2: Professor sem conflito de agrupador no mesmo timeslot
+    - HC3: Capacidade suficiente
+    - HC4: Recurso exigido disponível
+    - HC5: Tipo de ambiente compatível
+    - HC6: Sala fixa para eventos pinados
     """
     eventos_alocados: set  = set()
     nao_alocados:     list = []
     grupos_parciais:  list = []
 
     # -----------------------------------------------------------------------
-    # Helpers internos
-    # -----------------------------------------------------------------------
-
-    def _slot_livre(id_sala: str, id_temporal: str) -> bool:
-        """Retorna True se a sala esta vazia naquele timeslot (HC1)."""
-        return decoder.matriz_alocacao[id_sala][id_temporal] is None
-
-    def _professor_livre(professor: str, id_temporal: str, id_agrupador: str) -> bool:
-        """Retorna True se nao ha conflito de agrupador (HC2).
-
-        Permite que o mesmo agrupador ocupe o slot (eventos simultaneos do
-        mesmo grupo em salas distintas).
-        """
-        if professor not in decoder.matriz_professores:
-            return True  # professor sem rastreamento (ex: 'A Definir')
-        ocupado = decoder.matriz_professores[professor][id_temporal]
-        return ocupado is None or ocupado == str(id_agrupador)
-
-    def _alocar(evento, id_sala: str) -> None:
-        """Chama decoder.alocar_evento e registra em eventos_alocados."""
-        id_temporal = f"{evento.dia}_{evento.horario}"
-        decoder.alocar_evento(
-            evento.id_evento,
-            id_sala,
-            id_temporal,
-            evento.professor,
-            evento.id_agrupador,
-        )
-        eventos_alocados.add(evento.id_evento)
-
-    # -----------------------------------------------------------------------
     # FASE 1 — Pre-alocacao de eventos com sala_pinada (HC6)
     # -----------------------------------------------------------------------
-    pinados_pendentes: list = []  # pinados que falharam na Fase 1
 
     for ev in eventos:
         if ev.sala_pinada is None:
@@ -184,104 +160,181 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
             nao_alocados.append({
                 'id_evento':  ev.id_evento,
                 'disciplina': ev.disciplina,
-                'motivo':     f"pinada_ausente (sala '{sala_pin}' nao esta no inventario)",
+                'motivo':     f"Sala pinada não existe no inventário",
+                'codigo_hc':  "HC6",
+                'dia':        ev.dia,
+                'horario':    ev.horario,
+                'vagas':      ev.vagas,
             })
             continue
 
-        sala_ok   = _slot_livre(sala_pin, id_temporal)
-        prof_ok   = _professor_livre(ev.professor, id_temporal, ev.id_agrupador)
+        # HC1 — verificar se slot está livre
+        slot_livre = id_temporal in decoder.matriz_alocacao[sala_pin] and decoder.matriz_alocacao[sala_pin][id_temporal] is None
+        
+        # HC2 — verificar se professor está livre
+        prof_livre = True
+        if ev.professor in decoder.matriz_professores:
+            ocupado = decoder.matriz_professores[ev.professor][id_temporal]
+            prof_livre = ocupado is None or ocupado == str(ev.id_agrupador)
 
-        if sala_ok and prof_ok:
-            _alocar(ev, sala_pin)
+        if slot_livre and prof_livre:
+            # Alocação bem-sucedida
+            decoder.alocar_evento(
+                ev.id_evento,
+                sala_pin,
+                id_temporal,
+                ev.professor,
+                ev.id_agrupador,
+            )
+            eventos_alocados.add(ev.id_evento)
         else:
-            # Guardado para re-tentativa exclusiva na Fase 2
-            motivo = []
-            if not sala_ok:
-                motivo.append('sala_ocupada')
-            if not prof_ok:
-                motivo.append('conflito_professor')
-            pinados_pendentes.append((ev, '+'.join(motivo)))
+            # Falha em Fase 1 — registrar motivo
+            motivos = []
+            if not slot_livre:
+                motivos.append("HC1 — sala pinada ocupada neste timeslot")
+            if not prof_livre:
+                motivos.append("HC2 — conflito de professor no timeslot")
+            nao_alocados.append({
+                'id_evento':  ev.id_evento,
+                'disciplina': ev.disciplina,
+                'motivo':     " | ".join(motivos),
+                'codigo_hc':  "HC1/HC2",
+                'dia':        ev.dia,
+                'horario':    ev.horario,
+                'vagas':      ev.vagas,
+            })
 
     # -----------------------------------------------------------------------
-    # FASE 2 — LEF + Best Fit para eventos nao alocados
+    # FASE 2 — Agrupamento por Slot + LEF + Best Fit
     # -----------------------------------------------------------------------
 
-    # 2a. Separa eventos restantes (nao pinados + pinados com falha na Fase 1)
+    # 2a. Eventos restantes (não alocados na Fase 1)
     eventos_restantes = [ev for ev in eventos if ev.id_evento not in eventos_alocados]
 
-    # Inclui pinados pendentes na lista geral (serao tratados com restricao extra)
-    pinados_ids = {ev.id_evento for ev, _ in pinados_pendentes}
-
-    # 2b. Agrupa por id_agrupador e ordena decrescente por max(vagas) do grupo
-    grupos: dict = defaultdict(list)
+    # 2b. Agrupar eventos por (dia, horario) — "timeslot"
+    slots: dict = defaultdict(list)  # {(dia, horario): [evento1, evento2, ...]}
     for ev in eventos_restantes:
-        grupos[ev.id_agrupador].append(ev)
+        slot_key = (ev.dia, ev.horario)
+        slots[slot_key].append(ev)
 
-    grupos_ordenados = sorted(
-        grupos.items(),
-        key=lambda item: max(ev.vagas for ev in item[1]),
-        reverse=True,
-    )
+    # 2c. Ordenar slots por ordem de dias/horários, mas processar eventos dentro 
+    #     de cada slot em ordem LEF (maior quantidade de vagas primeiro)
+    slots_ordenados = sorted(slots.items(), key=lambda x: x[0])  # (seg, 08:00), (seg, 09:30), ...
 
-    # 2c. Aloca evento a evento dentro de cada grupo
-    for id_agrupador, evs_grupo in grupos_ordenados:
-        alocados_no_grupo = 0
+    # 2d. Para cada slot, processar eventos em ordem LEF
+    for slot_key, evs_slot in slots_ordenados:
+        dia, horario = slot_key
+        id_temporal = f"{dia}_{horario}"
 
-        for ev in evs_grupo:
-            id_temporal = f"{ev.dia}_{ev.horario}"
+        # Ordenar eventos do slot por LEF (maior vagas primeiro)
+        evs_ordenados_lef = sorted(evs_slot, key=lambda e: e.vagas, reverse=True)
 
+        alocados_no_slot = 0
+
+        for ev in evs_ordenados_lef:
             # --- Candidatas: todas as salas no inventario ---
-            if ev.id_evento in pinados_ids:
-                # Evento pinado com falha na Fase 1: tenta EXCLUSIVAMENTE a sala pinada
-                candidatas = [salas[ev.sala_pinada]] if ev.sala_pinada in salas else []
-                motivo_base = 'pinada_conflito'
-            else:
-                candidatas = list(salas.values())
-                motivo_base = 'sem_sala_compativel'
+            candidatas = list(salas.values())
+            motivo_base = None
 
-            # --- Filtragem (HC1, HC2, HC3, HC4, HC5) ---
+            # --- Filtragem (HC1, HC2, HC3, HC4, HC5) e diagnostico ---
             compativeis = []
+            razoes_falha = []  # Para diagnostico detalhado
+
             for sala in candidatas:
+                falhas = []
+
+                # HC3 — capacidade
+                if sala.capacidade == 0 or sala.capacidade < ev.vagas:
+                    falhas.append('HC3_capacidade')
+                    continue
+
+                # HC4/HC5 — recurso e tipo
                 if not _sala_compativel(ev, sala):
+                    if ev.recurso_exigido == 'computadores':
+                        if 'computadores' not in sala.recursos:
+                            falhas.append('HC4_recurso_computadores')
+                        elif sala.tipo != 'Laboratorio de Informatica':
+                            falhas.append('HC5_tipo_computadores')
+                    elif ev.recurso_exigido == 'bancada':
+                        if sala.tipo != 'Laboratorio':
+                            falhas.append('HC5_tipo_bancada')
                     continue
-                if not _slot_livre(sala.id_sala, id_temporal):
+
+                # HC1 — slot livre
+                if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and 
+                        decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
+                    falhas.append('HC1_sala_ocupada')
                     continue
-                if not _professor_livre(ev.professor, id_temporal, id_agrupador):
+
+                # HC2 — professor sem conflito
+                prof_livre = True
+                if ev.professor in decoder.matriz_professores:
+                    ocupado = decoder.matriz_professores[ev.professor][id_temporal]
+                    prof_livre = ocupado is None or ocupado == str(ev.id_agrupador)
+                if not prof_livre:
+                    falhas.append('HC2_conflito_professor')
                     continue
+
+                # Todas as restrições passaram
                 compativeis.append(sala)
 
-            if not compativeis and ev.id_evento not in pinados_ids:
+            if not compativeis:
                 # Fallback: sem sala que satisfaz HC5; tenta ignorar tipo de ambiente
-                # (violacao soft aceita pela construcao, penalizada no objetivo).
                 for sala in salas.values():
                     if not _sala_compativel_sem_hc5(ev, sala):
                         continue
-                    if not _slot_livre(sala.id_sala, id_temporal):
+                    if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and 
+                            decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
                         continue
-                    if not _professor_livre(ev.professor, id_temporal, id_agrupador):
-                        continue
+                    if ev.professor in decoder.matriz_professores:
+                        ocupado = decoder.matriz_professores[ev.professor][id_temporal]
+                        if ocupado is not None and ocupado != str(ev.id_agrupador):
+                            continue
                     compativeis.append(sala)
 
             if not compativeis:
+                # Determinar motivo mais específico
+                if not any(s.capacidade >= ev.vagas for s in salas.values()):
+                    motivo = "sem_sala_com_capacidade_suficiente"
+                    codigo = "HC3"
+                elif not any(_sala_compativel(ev, s) for s in salas.values()):
+                    motivo = "nenhuma_sala_atende_hc4_hc5"
+                    codigo = "HC4/HC5"
+                else:
+                    motivo = "todas_salas_ocupadas_ou_prof_conflito"
+                    codigo = "HC1/HC2"
+
                 nao_alocados.append({
                     'id_evento':  ev.id_evento,
                     'disciplina': ev.disciplina,
-                    'motivo':     motivo_base,
+                    'motivo':     motivo,
+                    'codigo_hc':  codigo,
+                    'dia':        dia,
+                    'horario':    horario,
+                    'vagas':      ev.vagas,
                 })
                 continue
 
             # --- Best Fit: menor folga de capacidade ---
             melhor = min(compativeis, key=lambda s: s.capacidade - ev.vagas)
-            _alocar(ev, melhor.id_sala)
-            alocados_no_grupo += 1
+            decoder.alocar_evento(
+                ev.id_evento,
+                melhor.id_sala,
+                id_temporal,
+                ev.professor,
+                ev.id_agrupador,
+            )
+            eventos_alocados.add(ev.id_evento)
+            alocados_no_slot += 1
 
-        # Detecta grupos parcialmente alocados (multi-sala no mesmo slot)
-        evs_mesmo_slot = [
-            ev for ev in evs_grupo
-            if len({(e.dia, e.horario) for e in evs_grupo}) == 1
-        ]
-        if len(evs_mesmo_slot) > 1 and alocados_no_grupo < len(evs_grupo):
-            grupos_parciais.append(id_agrupador)
+        # Detecta grupos parcialmente alocados (múltiplas disciplinas no mesmo slot)
+        if len(evs_ordenados_lef) > 1 and alocados_no_slot < len(evs_slot):
+            # Registrar agrupadores não totalmente alocados neste slot
+            for ev in evs_slot:
+                if ev.id_evento not in eventos_alocados:
+                    agr_id = ev.id_agrupador
+                    if agr_id not in grupos_parciais:
+                        grupos_parciais.append(agr_id)
 
     # -----------------------------------------------------------------------
     # Relatorio final
@@ -291,7 +344,13 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
     if nao_alocados:
         print(f"\n[construction] ⚠ {len(nao_alocados)} evento(s) sem alocacao:")
         for item in nao_alocados:
-            print(f"    ev={item['id_evento']:>4}  {item['disciplina'][:50]:<50}  [{item['motivo']}]")
+            codigo = item.get('codigo_hc', '?')
+            motivo = item.get('motivo', '?')
+            dia = item.get('dia', '?')
+            horario = item.get('horario', '?')
+            vagas = item.get('vagas', '?')
+            print(f"    ev={item['id_evento']:>4} [{codigo}] {dia} {horario:>5} | {vagas:>3} vagas | {motivo}")
+            print(f"                     {item['disciplina'][:60]}")
 
     if grupos_parciais:
         print(f"\n[construction] ⚠ {len(grupos_parciais)} grupo(s) com alocacao parcial "

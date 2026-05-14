@@ -145,6 +145,9 @@ def main():
     n_nao_aloc = len(relatorio['nao_alocados'])
     n_parciais = len(relatorio['grupos_parciais'])
 
+    # Armazenar detalhes dos eventos não alocados no decoder
+    solucao.nao_alocados_detalhes = relatorio['nao_alocados']
+
     print(f"\n    ▶ Eventos alocados   : {n_alocados} / {n_total} ({100*n_alocados/n_total:.1f}%)")
     print(f"    ▶ Não alocados       : {n_nao_aloc}")
     print(f"    ▶ Grupos parciais    : {n_parciais}")
@@ -210,23 +213,33 @@ def main():
         'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5',
     ]
 
+    CABECALHO_NAO_ALOCADOS = [
+        'id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma',
+        'vagas', 'dia', 'horario', 'codigo_hc', 'motivo',
+    ]
+
     linhas_pq    = []
     linhas_talim = []
     linhas_nao_alocados = []
+
+    # Mapa {id_evento -> {codigo_hc, motivo}} para eventos não alocados
+    mapa_nao_alocados = {}
+    if hasattr(solucao, 'nao_alocados_detalhes') and solucao.nao_alocados_detalhes:
+        for item in solucao.nao_alocados_detalhes:
+            mapa_nao_alocados[item['id_evento']] = item
 
     for e in eventos:
         aloc = solucao.alocacao_atual.get(e.id_evento)
 
         if aloc is None:
+            info = mapa_nao_alocados.get(e.id_evento, {})
             linhas_nao_alocados.append({
                 'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador,
                 'disciplina': e.disciplina, 'professor': e.professor,
                 'turma': e.turma, 'vagas': e.vagas,
-                'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
-                'id_sala': '', 'nome_sala': '', 'tipo_sala': '',
-                'capacidade_sala': '', 'andar': '',
-                'recurso_exigido': e.recurso_exigido,
-                'folga_cap': '', 'violacao_hc3': '', 'violacao_hc5': '',
+                'dia': e.dia, 'horario': e.horario,
+                'codigo_hc': info.get('codigo_hc', '?'),
+                'motivo': info.get('motivo', 'desconhecido'),
             })
             continue
 
@@ -265,9 +278,10 @@ def main():
     linhas_pq.sort(key=_chave_sort)
     linhas_talim.sort(key=_chave_sort)
 
-    def _salvar(path, linhas):
+    def _salvar(path, linhas, cabecalho):
+        """Salva CSV com cabeçalho especificado."""
         with open(path, 'w', newline='', encoding='utf-8-sig') as f:
-            writer = csv.DictWriter(f, fieldnames=CABECALHO, delimiter=';',
+            writer = csv.DictWriter(f, fieldnames=cabecalho, delimiter=';',
                                     lineterminator='\n', quoting=csv.QUOTE_MINIMAL)
             writer.writeheader()
             writer.writerows(linhas)
@@ -276,9 +290,9 @@ def main():
     path_talim = os.path.join(OUT_DIR, 'solucao_inicial_talim.csv')
     path_nao   = os.path.join(OUT_DIR, 'solucao_inicial_nao_alocados.csv')
 
-    _salvar(path_pq,    linhas_pq)
-    _salvar(path_talim, linhas_talim)
-    _salvar(path_nao,   linhas_nao_alocados)
+    _salvar(path_pq,    linhas_pq,              CABECALHO)
+    _salvar(path_talim, linhas_talim,          CABECALHO)
+    _salvar(path_nao,   linhas_nao_alocados,   CABECALHO_NAO_ALOCADOS)
 
     print(f"\n    ✔ Parque Tecnológico : {len(linhas_pq):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
     print(f"    ✔ TALIM              : {len(linhas_talim):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
