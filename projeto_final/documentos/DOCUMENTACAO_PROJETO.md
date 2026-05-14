@@ -626,6 +626,7 @@ Violações de soft constraints degradam a qualidade da solução mas não a tor
 | SC5 | Deslocamento docente entre salas | Minimizar a distância total caminhada pelos professores entre aulas consecutivas no mesmo dia | Para cada par de aulas `(t1, t2)` do mesmo professor no mesmo dia: se `periodo(t1)==periodo(t2)` → `dist[(sala_a, sala_b)]`; se períodos diferentes (gap) → `2*dist_elev(sala_a) + 2*dist_elev(sala_b)`. Distâncias Manhattan pré-calculadas com critério de elevador: `dist(i,j) = dist(i,elev) + 150*Δandar + dist(elev,j)`. Pq Tec↔Talim = 1000; dentro do Talim = 50. Usa `decoder.matriz_prof_sala` para O(1) por slot | A calibrar |
 
 > **Restrições removidas da função objetivo (timeslot fixo — não controlável pelo otimizador):**
+>
 > - ~~SC — Janela na agenda do professor~~: gaps entre aulas são determinados pelos timeslots fixos dos eventos, não pela escolha de sala.
 > - ~~SC — Concentração de períodos por turma~~: a compatibilidade período/regime é verificada e corrigida pelo pipeline (`cleaning.corrigir_turma`), antes de chegar ao otimizador.
 > - ~~SC — Integridade de grupo~~: distribuição dos eventos de um grupo pelos dias da semana é invariante (timeslots fixos).
@@ -654,9 +655,9 @@ Restrições identificadas no domínio que ainda não estão codificadas e devem
            ↓
 [CONCLUÍDO] Fase 1 — Estruturas de Solução (Decoder)
            ↓
-[PRÓXIMO]  Fase 2 — Função Objetivo (Fitness)
+[PRÓXIMO]  Fase 2 — Construção de Solução Inicial
            ↓
-           Fase 3 — Construção de Solução Inicial
+           Fase 3 — Função Objetivo (Fitness)
            ↓
            Fase 4 — Operadores de Vizinhança
            ↓

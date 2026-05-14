@@ -1,36 +1,39 @@
 """Ponto de entrada do motor de meta-heuristica para timetabling.
 
-Este script inicializa a instancia processada, carrega os objetos de dominio e
-monta as estruturas de decodificacao que servirao de base para uma estrategia de
-busca, como Simulated Annealing. Nesta etapa, o foco e validar que a matriz de
-alocacao e os vetores auxiliares foram construidos corretamente.
+Este script inicializa a instancia processada, carrega os objetos de dominio,
+monta as estruturas de decodificacao, gera a solucao inicial pela heuristica
+construtiva e avalia a funcao objetivo antes de salvar a grade em CSV.
 
 Functions
 ---------
 main
-    Carrega a instancia processada e inicializa o decoder da solucao.
+    Carrega a instancia, gera solucao inicial, avalia e salva a grade.
 """
 
 import os
 import sys
+import csv
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from loader import DataLoader
 from decoder import TimetableDecoder
-from objective import preparar_slots
+from construction import construir_solucao_inicial
+from objective import (preparar_slots, calcular_custo,
+                       PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5,
+                       _custo_deslocamento)
 
 def main():
-    """Inicializa a instancia e prepara a estrutura de solucao.
+    """Inicializa a instancia, gera solucao inicial, avalia e salva a grade.
 
     Returns
     -------
     None
-        A funcao apenas instancia objetos, imprime diagnosticos e prepara o
-        ambiente para futuras heuristicas de busca.
     """
-    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    PRO_DIR = os.path.join(BASE_DIR, 'data', 'processed')
+    BASE_DIR  = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    PRO_DIR   = os.path.join(BASE_DIR, 'data', 'processed')
+    OUT_DIR   = os.path.join(BASE_DIR, 'reports', 'schedules', 'init')
+    os.makedirs(OUT_DIR, exist_ok=True)
 
     print("="*60)
     print("INICIALIZANDO MOTOR DE OTIMIZAÇÃO (META-HEURÍSTICA)")
@@ -127,6 +130,165 @@ def main():
 
     print("\n[✔] Estruturas validadas com sucesso. Pronto para a meta-heurística.")
     print("="*60)
+
+    # ------------------------------------------------------------------
+    # [6] SOLUÇÃO INICIAL — heurística construtiva (Pinning + LEF/Best-Fit)
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[6] GERANDO SOLUÇÃO INICIAL (Heurística Construtiva)")
+    print("="*60)
+
+    relatorio = construir_solucao_inicial(solucao, eventos, salas)
+
+    n_total    = len(eventos)
+    n_alocados = relatorio['alocados']
+    n_nao_aloc = len(relatorio['nao_alocados'])
+    n_parciais = len(relatorio['grupos_parciais'])
+
+    print(f"\n    ▶ Eventos alocados   : {n_alocados} / {n_total} ({100*n_alocados/n_total:.1f}%)")
+    print(f"    ▶ Não alocados       : {n_nao_aloc}")
+    print(f"    ▶ Grupos parciais    : {n_parciais}")
+
+    # ------------------------------------------------------------------
+    # [7] FUNÇÃO OBJETIVO — avaliação da solução inicial
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[7] AVALIAÇÃO DA FUNÇÃO OBJETIVO")
+    print("="*60)
+
+    vh, cs = calcular_custo(solucao, eventos, salas, dist, criterio,
+                             slots_por_dia, periodo_por_slot)
+
+    ev_por_id = {e.id_evento: e for e in eventos}
+
+    # Breakdown por componente
+    sc1 = sc2 = sc3 = sc4 = 0
+    for id_ev, aloc in solucao.alocacao_atual.items():
+        if aloc is None:
+            continue
+        id_sala, _ = aloc
+        s = salas[id_sala]
+        e = ev_por_id[id_ev]
+        hist = str(e.alocacao_historica).strip()
+        if hist not in ('', 'nan', '---', 'None', '-') and hist != id_sala:
+            sc1 += PESO_SC1
+        if s.capacidade > 0 and e.vagas > s.capacidade:
+            sc2 += PESO_SC2 * (e.vagas - s.capacidade)
+        if s.capacidade > 0 and s.capacidade > 2 * max(e.vagas, 1):
+            sc3 += PESO_SC3
+        hist_sala = salas.get(hist)
+        if hist_sala and hist_sala.unidade != s.unidade:
+            sc4 += PESO_SC4
+
+    sc5_metros = _custo_deslocamento(solucao, dist, criterio,
+                                     slots_por_dia, periodo_por_slot)
+    sc5 = PESO_SC5 * sc5_metros
+
+    fitness_val = vh * 10_000 + cs
+
+    print(f"\n    Violações hard (HC)  : {vh:>6}  (penalidade = {vh * 10_000:>8})")
+    print(f"    SC1 – histórico      : {sc1:>6}")
+    print(f"    SC2 – superlotação   : {sc2:>6}")
+    print(f"    SC3 – sala grande    : {sc3:>6}")
+    print(f"    SC4 – unidade dif.   : {sc4:>6}")
+    print(f"    SC5 – deslocamento   : {sc5_metros:>6} m  × {PESO_SC5} = {sc5:>6}")
+    print(f"    ─────────────────────────────────────")
+    print(f"    Custo soft total     : {cs:>6}")
+    print(f"    Fitness (HC×10k+SC)  : {fitness_val:>6}")
+
+    # ------------------------------------------------------------------
+    # [8] SALVAR GRADE — separada por prédio
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[8] SALVANDO GRADE DA SOLUÇÃO INICIAL")
+    print("="*60)
+
+    CABECALHO = [
+        'id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma',
+        'vagas', 'dia', 'horario', 'periodo',
+        'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar',
+        'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5',
+    ]
+
+    linhas_pq    = []
+    linhas_talim = []
+    linhas_nao_alocados = []
+
+    for e in eventos:
+        aloc = solucao.alocacao_atual.get(e.id_evento)
+
+        if aloc is None:
+            linhas_nao_alocados.append({
+                'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador,
+                'disciplina': e.disciplina, 'professor': e.professor,
+                'turma': e.turma, 'vagas': e.vagas,
+                'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
+                'id_sala': '', 'nome_sala': '', 'tipo_sala': '',
+                'capacidade_sala': '', 'andar': '',
+                'recurso_exigido': e.recurso_exigido,
+                'folga_cap': '', 'violacao_hc3': '', 'violacao_hc5': '',
+            })
+            continue
+
+        id_sala, _ = aloc
+        s = salas[id_sala]
+        folga = s.capacidade - e.vagas if s.capacidade > 0 else ''
+        v_hc3 = 1 if (s.capacidade == 0 or s.capacidade < e.vagas) else 0
+        r = e.recurso_exigido
+        v_hc5 = 0
+        if r == 'computadores' and s.tipo != 'Laboratorio de Informatica':
+            v_hc5 = 1
+        elif r == 'bancada' and s.tipo != 'Laboratorio':
+            v_hc5 = 1
+
+        linha = {
+            'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador,
+            'disciplina': e.disciplina, 'professor': e.professor,
+            'turma': e.turma, 'vagas': e.vagas,
+            'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
+            'id_sala': id_sala, 'nome_sala': s.nome,
+            'tipo_sala': s.tipo, 'capacidade_sala': s.capacidade, 'andar': s.andar,
+            'recurso_exigido': r, 'folga_cap': folga,
+            'violacao_hc3': v_hc3, 'violacao_hc5': v_hc5,
+        }
+
+        if s.unidade == 'TALIM':
+            linhas_talim.append(linha)
+        else:
+            linhas_pq.append(linha)
+
+    # Ordena cada grade por dia → horario → sala
+    _ordem_dia = {'seg': 0, 'ter': 1, 'qua': 2, 'qui': 3, 'sex': 4, 'sab': 5}
+    def _chave_sort(l):
+        return (_ordem_dia.get(l['dia'], 9), l['horario'], str(l['id_sala']))
+
+    linhas_pq.sort(key=_chave_sort)
+    linhas_talim.sort(key=_chave_sort)
+
+    def _salvar(path, linhas):
+        with open(path, 'w', newline='', encoding='utf-8-sig') as f:
+            writer = csv.DictWriter(f, fieldnames=CABECALHO, delimiter=';',
+                                    lineterminator='\n', quoting=csv.QUOTE_MINIMAL)
+            writer.writeheader()
+            writer.writerows(linhas)
+
+    path_pq    = os.path.join(OUT_DIR, 'solucao_inicial_pq.csv')
+    path_talim = os.path.join(OUT_DIR, 'solucao_inicial_talim.csv')
+    path_nao   = os.path.join(OUT_DIR, 'solucao_inicial_nao_alocados.csv')
+
+    _salvar(path_pq,    linhas_pq)
+    _salvar(path_talim, linhas_talim)
+    _salvar(path_nao,   linhas_nao_alocados)
+
+    print(f"\n    ✔ Parque Tecnológico : {len(linhas_pq):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
+    print(f"    ✔ TALIM              : {len(linhas_talim):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
+    if linhas_nao_alocados:
+        print(f"    ⚠ Não alocados       : {len(linhas_nao_alocados):>3} eventos  →  {os.path.relpath(path_nao, BASE_DIR)}")
+
+    print("\n" + "="*60)
+    print("MOTOR CONCLUÍDO — solução inicial salva.")
+    print("="*60)
+
 
 if __name__ == "__main__":
     main()

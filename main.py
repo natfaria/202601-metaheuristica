@@ -274,6 +274,7 @@ def run_final(_folder=None) -> None:
 ║  2.  Rodar Motor de Otimização                          ║
 ║      (carrega processed, inicializa decoder)            ║
 ║  V.  Voltar ao menu principal                           ║
+║  Q.  Sair do programa                                   ║
 ╚══════════════════════════════════════════════════════════╝"""
 
     while True:
@@ -282,6 +283,10 @@ def run_final(_folder=None) -> None:
 
         if sub in ("v", "0", "voltar"):
             break
+
+        elif sub in ("q", "sair", "exit"):
+            print("\n  Até logo!")
+            sys.exit(0)
 
         elif sub == "1":
             print("\n" + "="*60)
@@ -304,7 +309,7 @@ def run_final(_folder=None) -> None:
                 print(f"\n  ❌ Erro no motor: {exc}")
 
         else:
-            print("  Opção inválida. Digite 1, 2 ou V.")
+            print("  Opção inválida. Digite 1, 2, V ou Q.")
 
 
 # ── Seleção de pasta de instâncias ──────────────────────────────────────────
