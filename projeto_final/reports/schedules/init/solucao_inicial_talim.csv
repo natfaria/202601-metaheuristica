@@ -1,0 +1,20 @@
+﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;periodo;id_sala;nome_sala;tipo_sala;capacidade_sala;andar;recurso_exigido;folga_cap;violacao_hc3;violacao_hc5
+164;82;Fisiologia Humana I (4);Tatiana;IA;40;seg;13:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;11;0;0
+378;195;Metaheurística;Chaves;I;30;seg;15:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;21;0;0
+173;84;Fisiologia Humana I (4);Flavio;N;40;seg;19:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;11;0;0
+134;70;Algoritmos e Estruturas de Dados II (4);Reginaldo;IB;50;ter;13:30;Tarde;103;Sala Teórica;Teorica;51;1;computadores;1;0;1
+53;30;Cálculo em uma variável (6);Alfredo;IC;50;ter;15:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+232;116;Inteligência Artificial (4);Didier;N;50;ter;19:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+424;227;Tópicos em Tecnologia da Computação I (4);Arlindo;N;50;ter;21:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+156;80;Microbiologia Aplicada e Industrial (4);Elisa;I;50;qua;13:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+264;132;Introdução à Bioinformática (4);André;I;50;qua;15:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+194;96;Circuitos Digitais (4);Denise;N;50;qua;19:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+174;84;Fisiologia Humana I (4);Flavio;N;40;qua;21:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;11;0;0
+54;30;Cálculo em uma variável (6);Alfredo;IC;50;qui;13:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+135;70;Algoritmos e Estruturas de Dados II (4);Reginaldo;IB;50;qui;15:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+229;114;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;33;0;0
+233;116;Inteligência Artificial (4);Didier;N;50;qui;21:00;Noite;103;Sala Teórica;Teorica;51;1;computadores;1;0;1
+49;28;Cálculo em uma variável (6);Renato;IA;50;sex;13:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+52;29;Cálculo em uma variável (6);Erwin;IB;50;sex;15:30;Tarde;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+435;236;Programação Orientada a Objetos (4);Otavio;N;50;sex;19:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0
+163;81;Microbiologia Aplicada e Industrial (4);Elisa;N;50;sex;21:00;Noite;103;Sala Teórica;Teorica;51;1;nenhum;1;0;0

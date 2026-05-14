@@ -1,0 +1,3 @@
+﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;periodo;id_sala;nome_sala;tipo_sala;capacidade_sala;andar;recurso_exigido;folga_cap;violacao_hc3;violacao_hc5
+272;135;Análise Real I (4);Grasiele;N;65;seg;19:00;Noite;;;;;;nenhum;;;
+274;138;Elementos de Álgebra (4);Patrícia;I;65;seg;15:30;Tarde;;;;;;nenhum;;;
