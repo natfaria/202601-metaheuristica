@@ -267,14 +267,14 @@ def run_final(_folder=None) -> None:
     _SUBMENU = """\
 
 ╔══════════════════════════════════════════════════════════╗
-║      Projeto Final — CAP / UNIFESP (2026/1)             ║
+║      Projeto Final — CAP / UNIFESP (2026/1)              ║
 ╠══════════════════════════════════════════════════════════╣
-║  1.  Rodar Pipeline de Dados                            ║
-║      (raw → interim → processed + distâncias)           ║
-║  2.  Rodar Motor de Otimização                          ║
-║      (carrega processed, inicializa decoder)            ║
-║  V.  Voltar ao menu principal                           ║
-║  Q.  Sair do programa                                   ║
+║  1.  Rodar Pipeline de Dados                             ║
+║      (raw → interim → processed + distâncias)            ║
+║  2.  Rodar Motor de Otimização                           ║
+║      (carrega processed, inicializa decoder)             ║
+║  V.  Voltar ao menu principal                            ║
+║  Q.  Sair do programa                                    ║
 ╚══════════════════════════════════════════════════════════╝"""
 
     while True:
