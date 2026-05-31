@@ -625,11 +625,6 @@ Violações de soft constraints degradam a qualidade da solução mas não a tor
 | SC4 | Deslocamento docente PQ↔TALIM | Professor com eventos em `unidade='PQ'` e `unidade='TALIM'` no mesmo dia — exige deslocamento entre campi | Para cada professor e dia, verificar se `{sigma(e).unidade}` intersecta `{'PQ', 'TALIM'}` simultaneamente; `sala.unidade` é lido diretamente do objeto `Sala` (origem: `salas_processadas.csv`, coluna `unidade`) | A calibrar |
 | SC5 | Deslocamento docente entre salas | Minimizar a distância total caminhada pelos professores entre aulas consecutivas no mesmo dia | Para cada par de aulas `(t1, t2)` do mesmo professor no mesmo dia: se `periodo(t1)==periodo(t2)` → `dist[(sala_a, sala_b)]`; se períodos diferentes (gap) → `2*dist_elev(sala_a) + 2*dist_elev(sala_b)`. Distâncias Manhattan pré-calculadas com critério de elevador: `dist(i,j) = dist(i,elev) + 150*Δandar + dist(elev,j)`. Pq Tec↔Talim = 1000; dentro do Talim = 50. Usa `decoder.matriz_prof_sala` para O(1) por slot | A calibrar |
 
-> **Restrições removidas da função objetivo (timeslot fixo — não controlável pelo otimizador):**
->
-> - ~~SC — Janela na agenda do professor~~: gaps entre aulas são determinados pelos timeslots fixos dos eventos, não pela escolha de sala.
-> - ~~SC — Concentração de períodos por turma~~: a compatibilidade período/regime é verificada e corrigida pelo pipeline (`cleaning.corrigir_turma`), antes de chegar ao otimizador.
-> - ~~SC — Integridade de grupo~~: distribuição dos eventos de um grupo pelos dias da semana é invariante (timeslots fixos).
 
 ---
 

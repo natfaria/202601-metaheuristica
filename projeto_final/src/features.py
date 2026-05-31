@@ -24,6 +24,7 @@ from cleaning import (
     inferir_recurso,
     decompor_disciplina,
     classificar_periodo,
+    normalizar_nivel_curso,
 )
 
 # ---------------------------------------------------------------------------
@@ -266,6 +267,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
     for idx, row in df.iterrows():
         disciplina_full = row['UNIDADE CURRICULAR']
         aloc_hist = row['ALOCACAO_HISTORICA']
+        nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
         
         eventos_processados.append({
             'id_evento': idx,
@@ -275,6 +277,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
             'professor': row['DOCENTE'],
             'turma': row['TURMA'],
             'vagas': row['VAGAS'],
+            'nivel_curso': nivel_curso,
             'dia': row['DIA'],
             'horario': row['HORARIO'],
             'recurso_exigido': inferir_recurso(disciplina_full, aloc_hist),

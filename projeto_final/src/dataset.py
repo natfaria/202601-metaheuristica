@@ -93,6 +93,13 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
         vagas_str = str(row.get('Vagas', '0')).strip()
         vagas = int(float(vagas_str)) if vagas_str else 0
         docente = str(row.get('DOCENTE', '')).strip()
+        nivel_curso = str(
+            row.get('NIVEL_CURSO', '')
+            or row.get('NÍVEL_CURSO', '')
+            or row.get('NIVEL', '')
+            or row.get('NÍVEL', '')
+            or row.get('TIPO_CURSO', '')
+        ).strip()
         
         # Separa anotacoes compostas da secretaria para redistribuir por dia.
         alocacao_raw = str(row.get('RESERVADO SECRETARIA', '')).strip()
@@ -157,6 +164,7 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
                     'CÓD. UC': cod_uc,
                     'UNIDADE CURRICULAR': disciplina,
                     'TURMA': turma_corrigida,
+                    'NIVEL_CURSO': nivel_curso,
                     'VAGAS': vagas,
                     'DOCENTE': docente,
                     'DIA': dia,

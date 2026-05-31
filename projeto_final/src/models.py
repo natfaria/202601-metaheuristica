@@ -69,6 +69,8 @@ class Evento:
         Identificador da turma ou oferta.
     vagas : int
         Quantidade de estudantes previstos para o evento.
+    nivel_curso : str
+        Nivel academico da oferta: ``'grad'`` ou ``'pos'``.
     recurso_exigido : str
         Recurso minimo exigido para uma alocacao valida.
     dia : str
@@ -91,6 +93,7 @@ class Evento:
     professor: str
     turma: str
     vagas: int
+    nivel_curso: str
     recurso_exigido: str
     dia: str
     horario: str

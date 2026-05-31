@@ -95,6 +95,7 @@ class DataLoader:
                 professor=row['professor'],
                 turma=row['turma'],
                 vagas=vagas_evento,
+                nivel_curso=str(row.get('nivel_curso', 'grad')).strip().lower() or 'grad',
                 recurso_exigido=row['recurso_exigido'],
                 dia=str(row.get('dia', '')),
                 horario=horario_val,

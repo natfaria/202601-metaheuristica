@@ -160,6 +160,29 @@ def classificar_periodo(horario_canonico):
     }
     return mapa.get(horario_canonico, 'Indeterminado')
 
+
+def normalizar_nivel_curso(valor, disciplina=''):
+    """Normaliza o nivel academico para ``'pos'`` ou ``'grad'``.
+
+    Se o valor vier vazio/invalido, tenta inferir por palavras-chave do nome
+    da disciplina. Fallback padrao: ``'grad'``.
+    """
+    bruto = str(valor or '').strip().lower()
+    disc = str(disciplina or '').strip().lower()
+
+    pos_tokens = ('pos', 'pós', 'mestrado', 'doutorado', 'stricto', 'lato')
+    grad_tokens = ('grad', 'graduacao', 'graduação', 'bacharelado', 'licenciatura')
+
+    if any(tok in bruto for tok in pos_tokens):
+        return 'pos'
+    if any(tok in bruto for tok in grad_tokens):
+        return 'grad'
+
+    if any(tok in disc for tok in pos_tokens):
+        return 'pos'
+
+    return 'grad'
+
 def extrair_id_e_andar(nome_bruto):
     """Extrai o codigo numerico da sala e o respectivo andar.
 

@@ -23,6 +23,7 @@ Restricoes verificadas durante a construcao (hard constraints):
     HC4 — Recurso exigido disponivel.
     HC5 — Tipo de ambiente compativel.
     HC6 — Sala fixa para eventos pinados.
+    HC7 — TALIM aceita apenas disciplinas de pos-graduacao.
 
 Functions
 ---------
@@ -64,6 +65,10 @@ def _sala_compativel(evento, sala) -> bool:
     if sala.capacidade == 0 or sala.capacidade < evento.vagas:
         return False
 
+    # HC7 — TALIM recebe apenas disciplinas de pos
+    if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
+        return False
+
     recurso = evento.recurso_exigido
 
     if recurso == 'computadores':
@@ -92,6 +97,8 @@ def _sala_compativel_sem_hc5(evento, sala) -> bool:
     A violacao de HC5 e aceita pela construcao e penalizada pelo objetivo.
     """
     if sala.capacidade == 0 or sala.capacidade < evento.vagas:
+        return False
+    if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
         return False
     if evento.recurso_exigido == 'computadores' and 'computadores' not in sala.recursos:
         return False
@@ -248,6 +255,11 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                     falhas.append('HC3_capacidade')
                     continue
 
+                # HC7 — TALIM apenas para pos
+                if sala.unidade == 'TALIM' and ev.nivel_curso != 'pos':
+                    falhas.append('HC7_talim_apenas_pos')
+                    continue
+
                 # HC4/HC5 — recurso e tipo
                 if not _sala_compativel(ev, sala):
                     if ev.recurso_exigido == 'computadores':
@@ -297,6 +309,11 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 if not any(s.capacidade >= ev.vagas for s in salas.values()):
                     motivo = "sem_sala_com_capacidade_suficiente"
                     codigo = "HC3"
+                elif ev.nivel_curso != 'pos' and not any(
+                    s.unidade != 'TALIM' and s.capacidade >= ev.vagas for s in salas.values()
+                ):
+                    motivo = "talim_apenas_pos_sem_alternativa_no_pq"
+                    codigo = "HC7"
                 elif not any(_sala_compativel(ev, s) for s in salas.values()):
                     motivo = "nenhuma_sala_atende_hc4_hc5"
                     codigo = "HC4/HC5"

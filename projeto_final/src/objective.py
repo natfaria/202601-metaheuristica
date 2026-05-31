@@ -12,6 +12,7 @@ Restricoes Hard (HC):
     HC4 — Recursos da sala atendem ao recurso exigido pelo evento.
     HC5 — Tipo de sala compativel com o recurso exigido.
     HC6 — Eventos pinados alocados na sala obrigatoria.
+    HC7 — TALIM aceita apenas disciplinas de pos-graduacao.
 
 Restricoes Soft (SC):
     SC1 — Preferencia por alocacao historica do evento.
@@ -107,7 +108,7 @@ def calcular_custo(decoder, eventos: list, salas: dict,
     Returns
     -------
     violacoes_hard : int
-        Numero total de violacoes de restricoes hard (HC1-HC6).
+        Numero total de violacoes de restricoes hard (HC1-HC7).
     custo_soft : int
         Soma ponderada de violacoes soft (SC1-SC5).
     """
@@ -174,6 +175,10 @@ def calcular_custo(decoder, eventos: list, salas: dict,
         # HC6 — Sala pinada (obrigatoria)
         sala_pin = decoder.pinados.get(id_evento)
         if sala_pin is not None and id_sala != sala_pin:
+            violacoes_hard += 1
+
+        # HC7 — TALIM recebe apenas disciplinas de pos
+        if sala.unidade == 'TALIM' and ev.nivel_curso != 'pos':
             violacoes_hard += 1
 
         # SC1 — Preferencia historica
@@ -432,6 +437,11 @@ def delta_fitness_mover(decoder, ev, nova_sala: str, salas: dict,
         old_hc6 = 0 if sala_antiga == pin else 1
         new_hc6 = 0 if nova_sala   == pin else 1
         delta += PESO_HC * (new_hc6 - old_hc6)
+
+    # --- ΔHC7 (TALIM apenas pos) ---
+    old_hc7 = 1 if (s_ant and s_ant.unidade == 'TALIM' and ev.nivel_curso != 'pos') else 0
+    new_hc7 = 1 if (s_nov.unidade == 'TALIM' and ev.nivel_curso != 'pos') else 0
+    delta += PESO_HC * (new_hc7 - old_hc7)
 
     # --- ΔSC1 (preferencia historica) ---
     hist = str(ev.alocacao_historica).strip()
