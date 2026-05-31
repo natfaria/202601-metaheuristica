@@ -86,7 +86,7 @@ def simulated_annealing(
     periodo_por_slot,
     max_iter=1000,
     temp_inicial=1000.0,
-    temp_final=1.0,
+    temp_final=0.1,
     alpha=0.995,
     seed=None,
     verbose=True
