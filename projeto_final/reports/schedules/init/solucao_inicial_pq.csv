@@ -88,9 +88,9 @@
 227;113;Fenômenos Eletromagnéticos Experimental (2);Rossano;nan;18;seg;21:00;Noite;grad;404;Inf.;Laboratorio de Informatica;50;4;nenhum;32;0;0
 212;106;Materiais Poliméricos (4);Mauricio;N;25;seg;21:00;Noite;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;nenhum;1;0;0
 310;157;Reologia dos Materiais (2);Lilia;I;75;ter;08:00;Manha;grad;308;Sala Teórica;Teorica;90;3;nenhum;15;0;0
-149;78;Laboratório de Bioquímica (4);Martin;I;25;ter;08:00;Manha;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;29;4;bancada;4;0;1
+148;78;Laboratório de Bioquímica (4);Martin;I;25;ter;08:00;Manha;grad;317;3° Andar - Bio I;Laboratorio;0;3;bancada;;1;0
 33;21;Lógica de Programação (4);Quiles;IE;50;ter;08:00;Manha;grad;403;Inf.;Laboratorio de Informatica;58;4;computadores;8;0;0
-148;78;Laboratório de Bioquímica (4);Martin;I;25;ter;08:00;Manha;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
+149;78;Laboratório de Bioquímica (4);Martin;I;25;ter;08:00;Manha;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
 72;39;Álgebra Linear (4);Vanessa;IC;65;ter;10:00;Manha;grad;203;Sala Teórica;Teorica;69;2;nenhum;4;0;0
 382;198;Laboratório de Matemática (2);Renato;IA;55;ter;10:00;Manha;grad;205;Sala Teórica;Teorica;56;2;nenhum;1;0;0
 383;199;Laboratório de Matemática (2);Erwin;IB;55;ter;10:00;Manha;grad;207;Sala Teórica;Teorica;56;2;nenhum;1;0;0
@@ -98,9 +98,9 @@
 384;200;Laboratório de Matemática (2);ClaudiaAline;IC;55;ter;10:00;Manha;grad;209;Sala Teórica;Teorica;56;2;nenhum;1;0;0
 402;214;Direitos Humanos, Multiculturalismo e Ciência e Tecno;Evandro;IA;75;ter;10:00;Manha;grad;308;Sala Teórica;Teorica;90;3;nenhum;15;0;0
 385;201;Laboratório de Matemática (2);Thadeu;ID;55;ter;10:00;Manha;grad;309;Sala Teórica;Teorica;56;3;nenhum;1;0;0
-403;215;Direitos Humanos, Multiculturalismo e Ciência e Tecno;Luciana;IB;25;ter;10:00;Manha;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;30;4;nenhum;5;0;0
-151;78;Laboratório de Bioquímica (4);Martin;I;25;ter;10:00;Manha;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;29;4;bancada;4;0;1
-150;78;Laboratório de Bioquímica (4);Martin;I;25;ter;10:00;Manha;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
+150;78;Laboratório de Bioquímica (4);Martin;I;25;ter;10:00;Manha;grad;317;3° Andar - Bio I;Laboratorio;0;3;bancada;;1;0
+403;215;Direitos Humanos, Multiculturalismo e Ciência e Tecno;Luciana;IB;25;ter;10:00;Manha;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;29;4;nenhum;4;0;0
+151;78;Laboratório de Bioquímica (4);Martin;I;25;ter;10:00;Manha;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
 408;219;Princípios e Técnicas de Encefalografia em Neurociên;Adenauer;I;40;ter;13:30;Tarde;grad;201;Sala Teórica;Teorica;100;2;nenhum;60;0;0
 128;67;Química Orgânica (4);Joao;I;65;ter;13:30;Tarde;grad;203;Sala Teórica;Teorica;69;2;nenhum;4;0;0
 134;70;Algoritmos e Estruturas de Dados II (4);Reginaldo;IB;50;ter;13:30;Tarde;grad;205;Sala Teórica;Teorica;56;2;computadores;6;0;1
@@ -329,14 +329,14 @@
 95;53;Probabilidade e Estatística (4);Samia;nan;65;qui;19:00;Noite;grad;302;Sala Teórica;Teorica;69;3;nenhum;4;0;0
 295;149;Introdução aos Materiais Elétricos (2);Antonelli;N;65;qui;19:00;Noite;grad;303;Sala Teórica;Teorica;100;3;nenhum;35;0;0
 143;75;Biologia do Desenvolvimento (2);Luciane;N;65;qui;19:00;Noite;grad;304;Sala Teórica;Teorica;99;3;nenhum;34;0;0
-228;114;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;Noite;grad;305;Sala Teórica;Teorica;51;3;nenhum;33;0;0
+229;114;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;Noite;grad;305;Sala Teórica;Teorica;51;3;nenhum;33;0;0
 322;164;Processamento de Materiais Metálicos (4);Dilermando;N;75;qui;19:00;Noite;grad;308;Sala Teórica;Teorica;90;3;nenhum;15;0;0
 241;120;Teoria de Grafos (4);Sanderson;N;65;qui;19:00;Noite;grad;310;Sala Teórica;Teorica;99;3;nenhum;34;0;0
-213;106;Materiais Poliméricos (4);Mauricio;N;25;qui;19:00;Noite;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;30;4;nenhum;5;0;0
-153;79;Laboratório de Bioquímica (4);Martin;N;25;qui;19:00;Noite;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;29;4;bancada;4;0;1
+152;79;Laboratório de Bioquímica (4);Martin;N;25;qui;19:00;Noite;grad;317;3° Andar - Bio I;Laboratorio;0;3;bancada;;1;0
+228;114;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;Noite;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;30;4;nenhum;12;0;0
+213;106;Materiais Poliméricos (4);Mauricio;N;25;qui;19:00;Noite;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;29;4;nenhum;4;0;0
 38;23;Lógica de Programação (4);Marcio;NB;50;qui;19:00;Noite;grad;404;Inf.;Laboratorio de Informatica;50;4;computadores;0;0;0
-229;114;Fenômenos Eletromagnéticos Experimental (2);Rossano;NB;18;qui;19:00;Noite;grad;405;Inf.;Laboratorio de Informatica;53;4;nenhum;35;0;0
-152;79;Laboratório de Bioquímica (4);Martin;N;25;qui;19:00;Noite;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
+153;79;Laboratório de Bioquímica (4);Martin;N;25;qui;19:00;Noite;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
 63;34;Cálculo em uma variável (6);Alfredo;nan;60;qui;19:00;Noite;grad;407;Inf.;Laboratorio de Informatica;63;4;nenhum;3;0;0
 131;68;Química Orgânica (4);Joao;N;65;qui;21:00;Noite;grad;203;Sala Teórica;Teorica;69;2;nenhum;4;0;0
 441;239;Geometria Análitica;Mattos;N;55;qui;21:00;Noite;grad;205;Sala Teórica;Teorica;56;2;nenhum;1;0;0
@@ -345,17 +345,17 @@
 427;231;Tópicos em Tecnologia da Computação III (Bioinformá;Reginaldo;N;50;qui;21:00;Noite;grad;209;Sala Teórica;Teorica;56;2;computadores;6;0;1
 293;147;Circuitos Elétricos II (4);Henrique;N;65;qui;21:00;Noite;grad;301;Sala Teórica;Teorica;73;3;nenhum;8;0;0
 259;130;Bioquimica Analítica (4);Conceição;N;65;qui;21:00;Noite;grad;302;Sala Teórica;Teorica;69;3;nenhum;4;0;0
-205;102;Materiais Cerâmicos (4);Eliandra;N;25;qui;21:00;Noite;grad;304;Sala Teórica;Teorica;99;3;nenhum;74;0;0
 137;71;Algoritmos e Estruturas de Dados II (4);Alvaro;N;50;qui;21:00;Noite;grad;305;Sala Teórica;Teorica;51;3;nenhum;1;0;0
 448;246;INICIAÇÃO AOS PEPICT I;Luciane;N;50;qui;21:00;Noite;grad;307;Sala Teórica;Teorica;58;3;nenhum;8;0;0
 370;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;Noite;grad;308;Sala Teórica;Teorica;90;3;nenhum;15;0;0
 431;234;Algoritmos e Estruturas de Dados I (4);Regina;N;50;qui;21:00;Noite;grad;309;Sala Teórica;Teorica;56;3;nenhum;6;0;0
+154;79;Laboratório de Bioquímica (4);Martin;N;25;qui;21:00;Noite;grad;317;3° Andar - Bio I;Laboratorio;0;3;bancada;;1;0
 333;170;Lab. de Sist. Comp.: Compiladores (4);Galvão;N;25;qui;21:00;Noite;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;30;4;computadores;5;0;0
-155;79;Laboratório de Bioquímica (4);Martin;N;25;qui;21:00;Noite;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;29;4;bancada;4;0;1
+205;102;Materiais Cerâmicos (4);Eliandra;N;25;qui;21:00;Noite;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;29;4;nenhum;4;0;0
 181;87;Algoritmos em Bioinformática (4);Martini;nan;50;qui;21:00;Noite;grad;403;Inf.;Laboratorio de Informatica;58;4;computadores;8;0;0
 40;24;Lógica de Programação (4);Kimura;NC;50;qui;21:00;Noite;grad;404;Inf.;Laboratorio de Informatica;50;4;computadores;0;0;0
 36;22;Lógica de Programação (4);Ana;nan;50;qui;21:00;Noite;grad;405;Inf.;Laboratorio de Informatica;53;4;computadores;3;0;0
-154;79;Laboratório de Bioquímica (4);Martin;N;25;qui;21:00;Noite;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
+155;79;Laboratório de Bioquímica (4);Martin;N;25;qui;21:00;Noite;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;26;4;bancada;1;0;1
 66;35;Cálculo em uma variável (6);Karen;NB;60;qui;21:00;Noite;grad;407;Inf.;Laboratorio de Informatica;63;4;nenhum;3;0;0
 73;39;Álgebra Linear (4);Vanessa;IC;65;sex;08:00;Manha;grad;203;Sala Teórica;Teorica;69;2;nenhum;4;0;0
 304;154;Biotecnologia Ambiental II (4);Danielle;I;75;sex;08:00;Manha;grad;308;Sala Teórica;Teorica;90;3;nenhum;15;0;0

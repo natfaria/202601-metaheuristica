@@ -147,14 +147,14 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 145;76;5741;Biologia Molecular da Célula (4);Claudia;I;65;grad;sex;13:30;nenhum;SL302;
 146;77;5741;Biologia Molecular da Célula (4);Claudia;N;65;grad;ter;21:00;nenhum;SL302;
 147;77;5741;Biologia Molecular da Célula (4);Claudia;N;65;grad;sex;19:00;nenhum;SL302;
-148;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;08:00;bancada;SL305(TER);
-149;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;08:00;bancada;LAB 317(TER);
-150;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;10:00;bancada;SL305(TER);
-151;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;10:00;bancada;LAB 317(TER);
-152;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;19:00;bancada;SL305(QUI);
-153;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;19:00;bancada;LAB 317(QUI);
-154;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;21:00;bancada;SL305(QUI);
-155;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;21:00;bancada;LAB 317(QUI);
+148;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;08:00;bancada;SL305(TER);317
+149;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;08:00;bancada;LAB 317(TER);317
+150;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;10:00;bancada;SL305(TER);317
+151;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;10:00;bancada;LAB 317(TER);317
+152;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;19:00;bancada;SL305(QUI);317
+153;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;19:00;bancada;LAB 317(QUI);317
+154;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;21:00;bancada;SL305(QUI);317
+155;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;21:00;bancada;LAB 317(QUI);317
 156;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;grad;qua;13:30;nenhum;SL309(QUA-SEX);
 157;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;grad;qua;13:30;nenhum;LAB 317(QUA-SEX);
 158;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;grad;sex;15:30;nenhum;SL309(QUA-SEX);

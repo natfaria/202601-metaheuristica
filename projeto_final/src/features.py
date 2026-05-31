@@ -111,6 +111,18 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
             tipo = salas_tipo.get(str(sala), '')
             if tipo in ('Laboratorio', 'Laboratorio de Informatica'):
                 pinning_map[(disc, prof)] = sala
+
+    # Forçar pinning de Bioquímica para LAB 317 e Circuitos Elétricos para LAB 312
+    for idx, row in df.iterrows():
+        disc = row['UNIDADE CURRICULAR']
+        prof = row['DOCENTE']
+        sala_hist = str(row['ALOCACAO_HISTORICA'])
+        # Bioquímica: só pinamos se for LAB 317
+        if 'Bioquímica' in disc and '317' in sala_hist:
+            pinning_map[(disc, prof)] = '317'
+        # Circuitos Elétricos: só pinamos se for LAB 312
+        if 'Circuitos Elétricos' in disc and '312' in sala_hist:
+            pinning_map[(disc, prof)] = '312'
     return pinning_map
 
 

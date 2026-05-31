@@ -8,8 +8,8 @@ seed:      42
 
 Custo (Fitness)
 ----------------
-Solução inicial (forçada): 431845
-Solução otimizada:         279824
+Solução inicial (forçada): 471859
+Solução otimizada:         319920
 
 Alocação Parque Tecnológico
 --------------------------
@@ -26,25 +26,29 @@ Não alocados
 Inicial: 0 | Otimizada: 0
 
 Violacoes de restricao (solucao otimizada):
-  Evento 391 - Cultura dos Jogos Digitais (2) | Sala 201 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 399 - Macroeconomia (2) | Sala 206 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 149 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
-  Evento 148 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
-  Evento 151 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
-  Evento 150 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
-  Evento 376 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade)
-  Evento 377 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade)
-  Evento 393 - Cultura dos Jogos Digitais (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 99 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 398 - Macroeconomia (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 239 - Teoria de Grafos (4) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 96 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 153 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
-  Evento 152 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
-  Evento 155 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
-  Evento 154 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
-  Evento 362 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade)
-  Evento 363 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade)
+  Evento <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Violacoes: <lista> | Sala Pinada: <sala_pinada>
+    HC3 (capacidade): Capacidade da sala menor que o número de vagas.
+    HC5 (recurso): Tipo de sala incompatível com o recurso exigido pela disciplina.
+    Sala Pinada: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.
+  Evento 391 - Cultura dos Jogos Digitais (2) | Sala 201 - Sala Teórica | Violacoes: HC5 (recurso) | Sala Pinada: 
+  Evento 399 - Macroeconomia (2) | Sala 206 - Sala Teórica | Violacoes: HC5 (recurso) | Sala Pinada: 
+  Evento 148 - Laboratório de Bioquímica (4) | Sala 317 - 3° Andar - Bio I | Violacoes: HC3 (capacidade) | Sala Pinada: 317
+  Evento 149 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso) | Sala Pinada: 317
+  Evento 150 - Laboratório de Bioquímica (4) | Sala 317 - 3° Andar - Bio I | Violacoes: HC3 (capacidade) | Sala Pinada: 317
+  Evento 151 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso) | Sala Pinada: 317
+  Evento 376 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade) | Sala Pinada: 312
+  Evento 377 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade) | Sala Pinada: 312
+  Evento 393 - Cultura dos Jogos Digitais (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso) | Sala Pinada: 
+  Evento 99 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Violacoes: HC5 (recurso) | Sala Pinada: 
+  Evento 398 - Macroeconomia (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso) | Sala Pinada: 
+  Evento 239 - Teoria de Grafos (4) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso) | Sala Pinada: 
+  Evento 96 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Violacoes: HC5 (recurso) | Sala Pinada: 
+  Evento 152 - Laboratório de Bioquímica (4) | Sala 317 - 3° Andar - Bio I | Violacoes: HC3 (capacidade) | Sala Pinada: 317
+  Evento 153 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso) | Sala Pinada: 317
+  Evento 154 - Laboratório de Bioquímica (4) | Sala 317 - 3° Andar - Bio I | Violacoes: HC3 (capacidade) | Sala Pinada: 317
+  Evento 155 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso) | Sala Pinada: 317
+  Evento 362 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade) | Sala Pinada: 403
+  Evento 363 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade) | Sala Pinada: 403
 
 Eventos com sala_pinada (fixos):
   Evento 25 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
@@ -59,6 +63,14 @@ Eventos com sala_pinada (fixos):
   Evento 36 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
   Evento 39 - Lógica de Programação (4) | Pinada: 404 | Alocada: 404 | Status: OK
   Evento 40 - Lógica de Programação (4) | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 148 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 149 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 406 | Status: MOVIDO para 406
+  Evento 150 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 151 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 406 | Status: MOVIDO para 406
+  Evento 152 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 153 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 406 | Status: MOVIDO para 406
+  Evento 154 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 155 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 406 | Status: MOVIDO para 406
   Evento 176 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
   Evento 177 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
   Evento 178 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK

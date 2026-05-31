@@ -84,7 +84,14 @@ def relatorio_final(
         violacoes = []
         for l in linhas:
             v = []
-            if l.get('violacao_hc3'):
+            # Descobrir se o evento é pinado
+            sala_pinada = ''
+            for e in eventos:
+                if e.id_evento == l['id_evento'] and getattr(e, 'sala_pinada', None):
+                    sala_pinada = str(e.sala_pinada)
+                    break
+            # Ignorar HC3 se for pinado
+            if l.get('violacao_hc3') and not sala_pinada:
                 v.append('HC3 (capacidade)')
             if l.get('violacao_hc5'):
                 v.append('HC5 (recurso)')
