@@ -110,6 +110,7 @@ def _sala_compativel_sem_hc5(evento, sala) -> bool:
 # ---------------------------------------------------------------------------
 
 def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
+   
     """Gera uma solucao inicial pela heuristica de Pinning + Agrupamento por Slot + LEF.
 
     **Heuristica em 5 passos:**
@@ -147,6 +148,11 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
     - HC5: Tipo de ambiente compatível
     - HC6: Sala fixa para eventos pinados
     """
+    
+    # Checagem defensiva: garantir que salas é dict
+    if not isinstance(salas, dict):
+        raise TypeError(f"O argumento 'salas' deve ser um dicionário, mas veio {type(salas)}. Verifique a chamada de construir_solucao_inicial.")
+    
     eventos_alocados: set  = set()
     nao_alocados:     list = []
     grupos_parciais:  list = []
