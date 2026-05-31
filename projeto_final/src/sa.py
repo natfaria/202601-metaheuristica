@@ -48,7 +48,15 @@ def simulated_annealing(
     ev_ids = [e.id_evento for e in eventos]
     
     if verbose:
-        print(f"[SA] Iniciando: custo inicial = {atual_custo}")
+        print("\n" + "="*60)
+        print("[SA] SIMULATED ANNEALING")
+        print("="*60)
+        print(f"  T inicial : {temp_inicial}")
+        print(f"  T final   : {temp_final}")
+        print(f"  alpha     : {alpha}")
+        print(f"  iterações : {max_iter}")
+        print(f"  custo inicial: {atual_custo}")
+        print("="*60)
     
     
     while temp > temp_final and iteracao < max_iter:
