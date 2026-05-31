@@ -1,3 +1,66 @@
+def calcular_temperatura_inicial_ben_ameur(
+    decoder,
+    eventos,
+    salas,
+    dist,
+    criterio,
+    slots_por_dia,
+    periodo_por_slot,
+    n_perturbacoes=100,
+    p0=0.8,
+    seed=None
+):
+    """
+    Calcula a temperatura inicial para o SA pelo método de Ben Ameur (2004).
+    Gera n_perturbacoes vizinhos piores e calcula a média dos deltas positivos.
+    """
+    import random
+    import math
+    rng = random.Random(seed)
+
+    # Estado inicial
+    base_decoder = copy.deepcopy(decoder)
+    vh, cs = calcular_custo(
+        base_decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
+    )
+    custo_inicial = vh * 10_000 + cs
+
+    deltas = []
+    ev_ids = [e.id_evento for e in eventos]
+
+    for _ in range(n_perturbacoes):
+        vizinho = copy.deepcopy(base_decoder)
+        op = rng.choices(['shift', 'swap', 'insert'], weights=[0.50, 0.25, 0.25])[0]
+        movimento_realizado = False
+
+        if op == 'shift':
+            evento_id = rng.choice(ev_ids)
+            movimento_realizado = room_shift(vizinho, eventos, salas, evento_id, rng)
+        elif op == 'swap' and len(ev_ids) >= 2:
+            evento_id1, evento_id2 = rng.sample(ev_ids, 2)
+            movimento_realizado = room_swap(vizinho, eventos, salas, evento_id1, evento_id2)
+        elif op == 'insert':
+            nao_alocados = [e.id_evento for e in eventos if base_decoder.alocacao_atual.get(e.id_evento) is None]
+            if nao_alocados:
+                evento_id = rng.choice(nao_alocados)
+                movimento_realizado = force_insert(vizinho, eventos, salas, evento_id, rng)
+
+        if movimento_realizado:
+            vh_novo, cs_novo = calcular_custo(
+                vizinho, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
+            )
+            novo_custo = vh_novo * 10_000 + cs_novo
+            delta = novo_custo - custo_inicial
+            if delta > 0:
+                deltas.append(delta)
+
+    if not deltas:
+        # Não encontrou vizinhos piores, retorna fallback
+        return 1.0
+
+    media_delta = sum(deltas) / len(deltas)
+    T0 = -media_delta / math.log(p0)
+    return T0
 """
 Movimentos de vizinhança para Simulated Annealing no UCTP (alocação de salas).
 
