@@ -112,9 +112,17 @@ def relatorio_final(
     # Violacoes de restricao
     violacoes_opt = _violacoes(l_pq_opt + l_talim_opt)
     violacoes_txt = ''
+    # Cabeçalho explicativo
+    violacoes_header = (
+        '\nViolacoes de restricao (solucao otimizada):\n'
+        '  Evento <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Violacoes: <lista> | Sala Pinada: <sala_pinada>\n'
+        '    HC3 (capacidade): Capacidade da sala menor que o número de vagas.\n'
+        '    HC5 (recurso): Tipo de sala incompatível com o recurso exigido pela disciplina.\n'
+        '    Sala Pinada: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.\n'
+    )
     if violacoes_opt:
-        violacoes_txt = '\nViolacoes de restricao (solucao otimizada):\n' + '\n'.join(
-            f"  Evento {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Violacoes: {', '.join(vs)}"
+        violacoes_txt = violacoes_header + '\n'.join(
+            f"  Evento {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Violacoes: {', '.join(vs)} | Sala Pinada: {next((str(e.sala_pinada) for e in eventos if e.id_evento == id_ev and getattr(e, 'sala_pinada', None)), '')}"
             for id_ev, disc, vs, id_sala, nome_sala in violacoes_opt
         )
     else:
