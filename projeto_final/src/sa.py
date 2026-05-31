@@ -170,7 +170,7 @@ def simulated_annealing(
         iteracao += 1
         
         if verbose and iteracao % 100 == 0:
-            print(f"[SA] it={iteracao} temp={temp:.2f} custo={atual_custo} melhor={melhor_custo}")
+            print(f"[SA] it={iteracao:,} temp={temp:,.4f} custo={atual_custo:,} melhor={melhor_custo:,}")
     
     if verbose:
         print(f"[SA] Finalizado: melhor custo = {melhor_custo}")

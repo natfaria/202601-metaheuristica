@@ -1,0 +1,133 @@
+import csv
+import os
+
+def _gerar_linhas(decoder, evs, sls):
+        l_pq, l_talim, l_nao = [], [], []
+        mapa_nao = {item['id_evento']: item for item in getattr(decoder, 'nao_alocados_detalhes', [])}
+        for e in evs:
+            aloc = decoder.alocacao_atual.get(e.id_evento)
+            if aloc is None:
+                info = mapa_nao.get(e.id_evento, {})
+                l_nao.append({
+                    'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
+                    'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario,
+                    'codigo_hc': info.get('codigo_hc', '?'), 'motivo': info.get('motivo', 'desconhecido'),
+                })
+                continue
+            id_sala, _ = aloc
+            s = sls[id_sala]
+            linha = {
+                'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
+                'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
+                'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': s.tipo, 'capacidade_sala': s.capacidade, 'andar': s.andar,
+                'recurso_exigido': e.recurso_exigido, 'folga_cap': s.capacidade - e.vagas if s.capacidade > 0 else '',
+                'violacao_hc3': 1 if (s.capacidade == 0 or s.capacidade < e.vagas) else 0,
+                'violacao_hc5': 1 if (e.recurso_exigido == 'computadores' and s.tipo != 'Laboratorio de Informatica') or (e.recurso_exigido == 'bancada' and s.tipo != 'Laboratorio') else 0,
+            }
+            if getattr(s, 'unidade', '') == 'TALIM': l_talim.append(linha)
+            else: l_pq.append(linha)
+        
+        ordem_dia = {'seg': 0, 'ter': 1, 'qua': 2, 'qui': 3, 'sex': 4, 'sab': 5}
+        l_pq.sort(key=lambda l: (ordem_dia.get(l['dia'], 9), l['horario'], str(l['id_sala'])))
+        l_talim.sort(key=lambda l: (ordem_dia.get(l['dia'], 9), l['horario'], str(l['id_sala'])))
+        return l_pq, l_talim, l_nao
+
+def _salvar(path, linhas, cabecalho):
+        with open(path, 'w', newline='', encoding='utf-8-sig') as f:
+            writer = csv.DictWriter(f, fieldnames=cabecalho, delimiter=';', lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(linhas)
+
+
+
+def relatorio_final(
+    solucao, custo, tempo_total, eventos, salas,
+    l_pq_opt=None, l_talim_opt=None, l_nao_opt=None,
+    temp_inicial=None, fitness_val=None, alpha=None, max_iter=None, temp_final=None, seed=None,
+    BASE_DIR=None, OUT_DIR_OPT=None
+):
+    print("\nRelatório Final:")
+    print(f"Melhor solução encontrada: {solucao}")
+    print(f"Custo da melhor solução: {custo}")
+    print(f"Tempo total de execução: {tempo_total:.2f} segundos")
+    
+    # Geração do relatório TXT detalhado
+    def _contar_alocacao_parque(linhas, nivel):
+        return sum(
+            1 for l in linhas
+            if ('id_sala' in l and l['id_sala'] in salas and getattr(salas[l['id_sala']], 'unidade', '') != 'TALIM')
+            and (('pos' in l.get('disciplina','').lower()) == (nivel=='pos'))
+        )
+
+    def _contar_alocacao_talim(linhas, nivel):
+        return sum(
+            1 for l in linhas
+            if ('id_sala' in l and l['id_sala'] in salas and getattr(salas[l['id_sala']], 'unidade', '') == 'TALIM')
+            and (('pos' in l.get('disciplina','').lower()) == (nivel=='pos'))
+        )
+
+    # Contagem de alocação
+    l_pq_init, l_talim_init, l_nao_init = _gerar_linhas(solucao, eventos, salas)
+    parque_grad_init = _contar_alocacao_parque(l_pq_init, 'grad')
+    parque_pos_init = _contar_alocacao_parque(l_pq_init, 'pos')
+    if l_pq_opt is None or l_talim_opt is None or l_nao_opt is None:
+        l_pq_opt, l_talim_opt, l_nao_opt = l_pq_init, l_talim_init, l_nao_init
+    parque_grad_opt = _contar_alocacao_parque(l_pq_opt, 'grad')
+    parque_pos_opt = _contar_alocacao_parque(l_pq_opt, 'pos')
+    talim_grad_init = _contar_alocacao_talim(l_talim_init, 'grad')
+    talim_pos_init = _contar_alocacao_talim(l_talim_init, 'pos')
+    talim_grad_opt = _contar_alocacao_talim(l_talim_opt, 'grad')
+    talim_pos_opt = _contar_alocacao_talim(l_talim_opt, 'pos')
+
+    # Não alocados
+    nao_alocados_init = len(l_nao_init)
+    nao_alocados_opt = len(l_nao_opt)
+
+    # Parâmetros do SA
+    def _safe(val, fmt=None):
+        if val is None:
+            return '?'
+        if fmt:
+            try:
+                return format(val, fmt)
+            except Exception:
+                return str(val)
+        return str(val)
+
+    log_txt = (
+        "Relatório de Execução - Simulated Annealing\n"
+        "===========================================\n"
+        f"T inicial: {_safe(temp_inicial)}\n"
+        f"T final:   {_safe(temp_final)}\n"
+        f"alpha:     {_safe(alpha)}\n"
+        f"max iter:  {_safe(max_iter)}\n"
+        f"seed:      {_safe(seed)}\n"
+        "\n"
+        "Custo (Fitness)\n"
+        "----------------\n"
+        f"Solução inicial (forçada): {_safe(fitness_val)}\n"
+        f"Solução otimizada:         {_safe(custo)}\n"
+        "\n"
+        "Alocação Parque Tecnológico\n"
+        "--------------------------\n"
+        f"Graduação - Inicial: {_safe(parque_grad_init)} | Otimizada: {_safe(parque_grad_opt)}\n"
+        f"Pós-graduação - Inicial: {_safe(parque_pos_init)} | Otimizada: {_safe(parque_pos_opt)}\n"
+        "\n"
+        "Alocação TALIM\n"
+        "--------------\n"
+        f"Graduação - Inicial: {_safe(talim_grad_init)} | Otimizada: {_safe(talim_grad_opt)}\n"
+        f"Pós-graduação - Inicial: {_safe(talim_pos_init)} | Otimizada: {_safe(talim_pos_opt)}\n"
+        "\n"
+        "Não alocados\n"
+        "------------\n"
+        f"Inicial: {_safe(nao_alocados_init)} | Otimizada: {_safe(nao_alocados_opt)}\n"
+    )
+    if OUT_DIR_OPT is None:
+        OUT_DIR_OPT = os.getcwd()
+    if BASE_DIR is None:
+        BASE_DIR = os.getcwd()
+    log_path = os.path.join(OUT_DIR_OPT, 'relatorio_SA.txt')
+    with open(log_path, 'w', encoding='utf-8') as f:
+        f.write(log_txt)
+    print(f"\nRelatório detalhado salvo em: {os.path.relpath(log_path, BASE_DIR)}\n")
+    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {_safe(temp_inicial)}\n")1

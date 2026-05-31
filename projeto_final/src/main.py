@@ -12,7 +12,6 @@ main
 
 import os
 import sys
-import csv
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
@@ -22,6 +21,9 @@ from construction import construir_solucao_inicial
 from objective import (preparar_slots, calcular_custo,
                        PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5)
 from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
+
+# Chamada do relatório final
+from utils.reports import relatorio_final, _gerar_linhas, _salvar
 
 def main():
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -45,43 +47,7 @@ def main():
     # FUNÇÕES AUXILIARES DE ESCRITA DE CSV (Definidas antes de salvar)
     # ==================================================================
     
-    def _gerar_linhas(decoder, evs, sls):
-        l_pq, l_talim, l_nao = [], [], []
-        mapa_nao = {item['id_evento']: item for item in getattr(decoder, 'nao_alocados_detalhes', [])}
-        for e in evs:
-            aloc = decoder.alocacao_atual.get(e.id_evento)
-            if aloc is None:
-                info = mapa_nao.get(e.id_evento, {})
-                l_nao.append({
-                    'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
-                    'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario,
-                    'codigo_hc': info.get('codigo_hc', '?'), 'motivo': info.get('motivo', 'desconhecido'),
-                })
-                continue
-            id_sala, _ = aloc
-            s = sls[id_sala]
-            linha = {
-                'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
-                'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
-                'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': s.tipo, 'capacidade_sala': s.capacidade, 'andar': s.andar,
-                'recurso_exigido': e.recurso_exigido, 'folga_cap': s.capacidade - e.vagas if s.capacidade > 0 else '',
-                'violacao_hc3': 1 if (s.capacidade == 0 or s.capacidade < e.vagas) else 0,
-                'violacao_hc5': 1 if (e.recurso_exigido == 'computadores' and s.tipo != 'Laboratorio de Informatica') or (e.recurso_exigido == 'bancada' and s.tipo != 'Laboratorio') else 0,
-            }
-            if getattr(s, 'unidade', '') == 'TALIM': l_talim.append(linha)
-            else: l_pq.append(linha)
-        
-        ordem_dia = {'seg': 0, 'ter': 1, 'qua': 2, 'qui': 3, 'sex': 4, 'sab': 5}
-        l_pq.sort(key=lambda l: (ordem_dia.get(l['dia'], 9), l['horario'], str(l['id_sala'])))
-        l_talim.sort(key=lambda l: (ordem_dia.get(l['dia'], 9), l['horario'], str(l['id_sala'])))
-        return l_pq, l_talim, l_nao
-
-    def _salvar(path, linhas, cabecalho):
-        with open(path, 'w', newline='', encoding='utf-8-sig') as f:
-            writer = csv.DictWriter(f, fieldnames=cabecalho, delimiter=';', lineterminator='\n')
-            writer.writeheader()
-            writer.writerows(linhas)
-
+    
     CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
@@ -229,7 +195,7 @@ def main():
         print("    Parâmetros do SA mantidos com os valores sugeridos.")
     
     
-    input("\nPressione Enter para iniciar o processo de otimização (SA)...")
+    input("\nPressione Enter para iniciar o processo de otimização (SA)...") if silencio != 's' else None
     # ------------------------------------------------------------------
     # [6] OTIMIZAÇÃO COM SIMULATED ANNEALING
     # ------------------------------------------------------------------
@@ -240,7 +206,7 @@ def main():
     solucao_otimizada, custo_otimizado = simulated_annealing(
         decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
         slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
-        max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.0001, alpha=0.9995, seed=42, verbose=True
+        max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.001, alpha=0.95, seed=42, verbose=True
     )
 
     print(f"\n    Custo inicial (Fitness) : {fitness_val:>6}")
@@ -272,13 +238,18 @@ def main():
     print("="*60)
 
     print("\nExecução finalizada. Saindo do programa...\n")
-    try:    
-        pass
-    except Exception as e:
-        print(f"Erro inesperado durante a execução: {e}")
-        sys.exit(0)
-        
-    sys.exit(0)
+
+    relatorio_final(solucao_otimizada, custo_otimizado, 0, eventos, salas)  # Passe o tempo total se disponível
+    relatorio_final(
+        solucao_otimizada, custo_otimizado, 0, eventos, salas, l_pq_opt, l_talim_opt, l_nao_opt,
+        temp_inicial=temp_inicial,
+        fitness_val=fitness_val,
+        alpha=0.95,  # ou alpha_s se variável
+        max_iter=1_000_000,
+        temp_final=0.001,
+        seed=42
+    )
+
 
 if __name__ == "__main__":
     main()
