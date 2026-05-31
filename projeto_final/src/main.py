@@ -206,7 +206,7 @@ def main():
     solucao_otimizada, custo_otimizado = simulated_annealing(
         decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
         slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
-        max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.001, alpha=0.995, seed=42, verbose=True
+        max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.005, alpha=0.995, seed=42, verbose=True
     )
 
     print(f"\n    Custo inicial (Fitness) : {fitness_val:>6}")

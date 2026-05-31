@@ -283,12 +283,23 @@ def inferir_recurso(disciplina, alocacao_historica=""):
     -------
     str
         Tag de recurso usada pelo decoder e por restricoes de alocacao.
+        Valores possíveis:
+        - 'computadores': Requer Laboratorio de Informatica (andar 4).
+        - 'bancada': Requer Laboratorio especializado (bio, quím, fís).
+        - 'teorica': Requer Sala Teorica (para eventos teóricos de disciplinas divididas).
+        - 'nenhum': Aceita qualquer tipo de sala.
 
     Notes
     -----
     A inferencia combina heuristicas lexicais sobre a disciplina e anotacoes
     administrativas para aproximar o tipo de ambiente necessario.
-    """
+    
+    O valor 'teorica' é gerado automaticamente no pipeline para eventos teóricos
+    de disciplinas com partes prática + teórica (ex: Laboratório de Bioquímica),
+    garantindo que a alocação ocorra apenas em salas teóricas e não em laboratórios.
+    Disciplinas desse tipo geram dois eventos no mesmo horário: um com recurso
+    'bancada' (prática, pinado) e outro com recurso 'teorica' (teórico, livre,
+    capacidade reduzida à metade)."""
     disc_lower = str(disciplina).lower()
     aloc_lower = str(alocacao_historica).lower()
 

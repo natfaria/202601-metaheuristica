@@ -132,6 +132,13 @@ def _sala_compativel(ev, sala):
         if getattr(sala, 'tipo', '') != 'Laboratorio':
             return False
     
+    elif recurso == 'teorica':
+        # HC5: eventos teóricos de disciplinas divididas (ex: Bioquímica)
+        # devem permanecer apenas em salas teóricas (não podem ser movidos
+        # para laboratórios durante a metaheurística).
+        if getattr(sala, 'tipo', '') != 'Teorica':
+            return False
+    
     return True
 
 def force_insert(decoder, eventos, salas, evento_id, rng=None):

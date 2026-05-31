@@ -117,12 +117,12 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
         disc = row['UNIDADE CURRICULAR']
         prof = row['DOCENTE']
         sala_hist = str(row['ALOCACAO_HISTORICA'])
-        # Bioquímica: só pinamos se for LAB 317
+        # Bioquímica: pinar apenas para LAB 317 (fixo), nunca para sala teórica
         if 'Bioquímica' in disc and '317' in sala_hist:
-            pinning_map[(disc, prof)] = '317'
+            pinning_map[(disc, prof, sala_hist)] = '317'
         # Circuitos Elétricos: só pinamos se for LAB 312
         if 'Circuitos Elétricos' in disc and '312' in sala_hist:
-            pinning_map[(disc, prof)] = '312'
+            pinning_map[(disc, prof, sala_hist)] = '312'
     return pinning_map
 
 
@@ -276,26 +276,48 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
     pinning_map = _detectar_salas_pinadas(df, salas_tipo)
 
     eventos_processados = []
+    id_evento_counter = 0  # Contador para atribuir IDs únicos e sequenciais aos eventos
+    
     for idx, row in df.iterrows():
         disciplina_full = row['UNIDADE CURRICULAR']
         aloc_hist = row['ALOCACAO_HISTORICA']
         nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
+        recurso_base = inferir_recurso(disciplina_full, aloc_hist)
+        
+        # Para disciplinas com partes prática + teórica (ex: Laboratório de Bioquímica),
+        # os dados brutos já contêm dois eventos separados: um teórico (SL305, SL308, etc)
+        # e outro prático (LAB 317, etc). Preciso ajustar o evento teórico para garantir
+        # alocação em sala teórica apenas, com capacidade reduzida à metade.
+        # Sincronismo: ambos eventos têm mesmo id_agrupador e mesmo horário.
+        # Rastreabilidade: mesmos dia/hora/professor permitem identificar pares.
+        vagas_evento = int(row['VAGAS'])
+        recurso_final = recurso_base
+        
+        # Detecta evento teórico de Bioquímica: tem recurso='bancada' mas alocacao histórica
+        # é sala teórica (não LAB 317). Converte para recurso='teorica' e reduz vagas.
+        if (recurso_base == 'bancada' and 
+            'bioquímica' in disciplina_full.lower() and 
+            '317' not in aloc_hist):
+            # Este é o evento teórico: muda recurso e reduz capacidade
+            recurso_final = 'teorica'
+            vagas_evento = vagas_evento // 2  # Metade da capacidade
         
         eventos_processados.append({
-            'id_evento': idx,
+            'id_evento': id_evento_counter,
             'id_agrupador': row['ID_AGRUPADOR'],
             'cod_uc': row['CÓD. UC'],
             'disciplina': disciplina_full,
             'professor': row['DOCENTE'],
             'turma': row['TURMA'],
-            'vagas': row['VAGAS'],
+            'vagas': vagas_evento,
             'nivel_curso': nivel_curso,
             'dia': row['DIA'],
             'horario': row['HORARIO'],
-            'recurso_exigido': inferir_recurso(disciplina_full, aloc_hist),
+            'recurso_exigido': recurso_final,
             'alocacao_historica': aloc_hist,
-            'sala_pinada': pinning_map.get((disciplina_full, row['DOCENTE']), ''),
+            'sala_pinada': pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), ''),
         })
+        id_evento_counter += 1
     
     df_ev = pd.DataFrame(eventos_processados)
     df_ev.to_csv(os.path.join(path_processed_dir, 'eventos_processados.csv'), sep=';', index=False, encoding='utf-8')

@@ -24,22 +24,22 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 22;15;5704;Química Geral (4);Maraísa;NB;50;grad;sex;19:00;nenhum;SL 303;
 23;16;5704;Química Geral (4);Hugo;NC;65;grad;qua;19:00;nenhum;SL 304;
 24;16;5704;Química Geral (4);Hugo;NC;65;grad;sex;19:00;nenhum;SL 304;
-25;17;9394;Lógica de Programação (4);Ana;IA;50;grad;ter;13:30;computadores;LAB 405 (TER);405
-26;17;9394;Lógica de Programação (4);Ana;IA;50;grad;qui;15:30;computadores;LAB 405 (QUI);405
-27;18;9394;Lógica de Programação (4);Arlindo;IB;50;grad;ter;15:30;computadores;LAB 405 (TER);405
-28;18;9394;Lógica de Programação (4);Arlindo;IB;50;grad;qui;13:30;computadores;LAB 405 (QUI);405
-29;19;9394;Lógica de Programação (4);Quiles;IC;50;grad;ter;13:30;computadores;LAB 403 (TER);403
-30;19;9394;Lógica de Programação (4);Quiles;IC;50;grad;qui;15:30;computadores;LAB 403 (QUI);403
+25;17;9394;Lógica de Programação (4);Ana;IA;50;grad;ter;13:30;computadores;LAB 405 (TER);
+26;17;9394;Lógica de Programação (4);Ana;IA;50;grad;qui;15:30;computadores;LAB 405 (QUI);
+27;18;9394;Lógica de Programação (4);Arlindo;IB;50;grad;ter;15:30;computadores;LAB 405 (TER);
+28;18;9394;Lógica de Programação (4);Arlindo;IB;50;grad;qui;13:30;computadores;LAB 405 (QUI);
+29;19;9394;Lógica de Programação (4);Quiles;IC;50;grad;ter;13:30;computadores;LAB 403 (TER);
+30;19;9394;Lógica de Programação (4);Quiles;IC;50;grad;qui;15:30;computadores;LAB 403 (QUI);
 31;20;9394;Lógica de Programação (4);Marcio;ID;50;grad;ter;15:30;computadores;LAB 403 (TER);
 32;20;9394;Lógica de Programação (4);Marcio;ID;50;grad;qui;13:30;computadores;LAB 403 (QUI);
-33;21;9394;Lógica de Programação (4);Quiles;IE;50;grad;ter;08:00;computadores;LAB 403 (TER);403
-34;21;9394;Lógica de Programação (4);Quiles;IE;50;grad;qui;10:00;computadores;LAB 403 (QUI);403
-35;22;9394;Lógica de Programação (4);Ana;NA;50;grad;ter;19:00;computadores;LAB 405 (TER);405
-36;22;9394;Lógica de Programação (4);Ana;NA;50;grad;qui;21:00;computadores;LAB 405 (QUI);405
+33;21;9394;Lógica de Programação (4);Quiles;IE;50;grad;ter;08:00;computadores;LAB 403 (TER);
+34;21;9394;Lógica de Programação (4);Quiles;IE;50;grad;qui;10:00;computadores;LAB 403 (QUI);
+35;22;9394;Lógica de Programação (4);Ana;NA;50;grad;ter;19:00;computadores;LAB 405 (TER);
+36;22;9394;Lógica de Programação (4);Ana;NA;50;grad;qui;21:00;computadores;LAB 405 (QUI);
 37;23;9394;Lógica de Programação (4);Marcio;NB;50;grad;ter;21:00;computadores;LAB 405 (TER);
 38;23;9394;Lógica de Programação (4);Marcio;NB;50;grad;qui;19:00;computadores;LAB 405 (QUI);
-39;24;9394;Lógica de Programação (4);Kimura;NC;50;grad;ter;19:00;computadores;LAB 404 (TER);404
-40;24;9394;Lógica de Programação (4);Kimura;NC;50;grad;qui;21:00;computadores;LAB 404 (QUI);404
+39;24;9394;Lógica de Programação (4);Kimura;NC;50;grad;ter;19:00;computadores;LAB 404 (TER);
+40;24;9394;Lógica de Programação (4);Kimura;NC;50;grad;qui;21:00;computadores;LAB 404 (QUI);
 41;25;5703;Fundamentos de Biologia Moderna (4);Fernando;IAC;110;grad;seg;13:30;nenhum;SL 306;
 42;25;5703;Fundamentos de Biologia Moderna (4);Fernando;IAC;110;grad;qua;15:30;nenhum;SL 306;
 43;26;5703;Fundamentos de Biologia Moderna (4);André;IBD;110;grad;seg;15:30;nenhum;SL 306;
@@ -147,13 +147,13 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 145;76;5741;Biologia Molecular da Célula (4);Claudia;I;65;grad;sex;13:30;nenhum;SL302;
 146;77;5741;Biologia Molecular da Célula (4);Claudia;N;65;grad;ter;21:00;nenhum;SL302;
 147;77;5741;Biologia Molecular da Célula (4);Claudia;N;65;grad;sex;19:00;nenhum;SL302;
-148;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;08:00;bancada;SL305(TER);317
+148;78;5845;Laboratório de Bioquímica (4);Martin;I;12;grad;ter;08:00;teorica;SL305(TER);
 149;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;08:00;bancada;LAB 317(TER);317
-150;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;10:00;bancada;SL305(TER);317
+150;78;5845;Laboratório de Bioquímica (4);Martin;I;12;grad;ter;10:00;teorica;SL305(TER);
 151;78;5845;Laboratório de Bioquímica (4);Martin;I;25;grad;ter;10:00;bancada;LAB 317(TER);317
-152;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;19:00;bancada;SL305(QUI);317
+152;79;5845;Laboratório de Bioquímica (4);Martin;N;12;grad;qui;19:00;teorica;SL305(QUI);
 153;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;19:00;bancada;LAB 317(QUI);317
-154;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;21:00;bancada;SL305(QUI);317
+154;79;5845;Laboratório de Bioquímica (4);Martin;N;12;grad;qui;21:00;teorica;SL305(QUI);
 155;79;5845;Laboratório de Bioquímica (4);Martin;N;25;grad;qui;21:00;bancada;LAB 317(QUI);317
 156;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;grad;qua;13:30;nenhum;SL309(QUA-SEX);
 157;80;5121;Microbiologia Aplicada e Industrial (4);Elisa;I;50;grad;qua;13:30;nenhum;LAB 317(QUA-SEX);
@@ -175,14 +175,14 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 173;84;8215;Fisiologia Humana I (4);Flavio;N;40;grad;seg;19:00;nenhum;LAB 318 (SEG-QUA);
 174;84;8215;Fisiologia Humana I (4);Flavio;N;40;grad;qua;21:00;nenhum;SL305(SEG-QUA);
 175;84;8215;Fisiologia Humana I (4);Flavio;N;40;grad;qua;21:00;nenhum;LAB 318 (SEG-QUA);
-176;85;5414;Algoritmos em Bioinformática (4);Shida;IA;50;grad;qua;08:00;computadores;LAB 403 (QUA-SEX);403
-177;85;5414;Algoritmos em Bioinformática (4);Shida;IA;50;grad;sex;10:00;computadores;LAB 403 (QUA-SEX);403
-178;86;5414;Algoritmos em Bioinformática (4);Shida;IB;50;grad;seg;08:00;computadores;LAB 403 (SEG-QUA);403
-179;86;5414;Algoritmos em Bioinformática (4);Shida;IB;50;grad;qua;10:00;computadores;LAB 403 (SEG-QUA);403
-180;87;5414;Algoritmos em Bioinformática (4);Martini;NA;50;grad;ter;19:00;computadores;LAB 403 (TER-QUI);403
-181;87;5414;Algoritmos em Bioinformática (4);Martini;NA;50;grad;qui;21:00;computadores;LAB 403 (TER-QUI);403
-182;88;5414;Algoritmos em Bioinformática (4);Martini;NB;50;grad;ter;21:00;computadores;LAB 403 (TER-SEX);403
-183;88;5414;Algoritmos em Bioinformática (4);Martini;NB;50;grad;sex;19:00;computadores;LAB 403 (TER-SEX);403
+176;85;5414;Algoritmos em Bioinformática (4);Shida;IA;50;grad;qua;08:00;computadores;LAB 403 (QUA-SEX);
+177;85;5414;Algoritmos em Bioinformática (4);Shida;IA;50;grad;sex;10:00;computadores;LAB 403 (QUA-SEX);
+178;86;5414;Algoritmos em Bioinformática (4);Shida;IB;50;grad;seg;08:00;computadores;LAB 403 (SEG-QUA);
+179;86;5414;Algoritmos em Bioinformática (4);Shida;IB;50;grad;qua;10:00;computadores;LAB 403 (SEG-QUA);
+180;87;5414;Algoritmos em Bioinformática (4);Martini;NA;50;grad;ter;19:00;computadores;LAB 403 (TER-QUI);
+181;87;5414;Algoritmos em Bioinformática (4);Martini;NA;50;grad;qui;21:00;computadores;LAB 403 (TER-QUI);
+182;88;5414;Algoritmos em Bioinformática (4);Martini;NB;50;grad;ter;21:00;computadores;LAB 403 (TER-SEX);
+183;88;5414;Algoritmos em Bioinformática (4);Martini;NB;50;grad;sex;19:00;computadores;LAB 403 (TER-SEX);
 184;89;3518;Circuitos Digitais (4);Fernanda;IA;30;grad;qua;13:30;computadores;LAB 405 (QUA);
 185;89;3518;Circuitos Digitais (4);Fernanda;IA;30;grad;sex;15:30;nenhum;SL 303 (SEX);
 186;92;3518;Circuitos Digitais (4);Thaina;IB;20;grad;qua;13:30;nenhum;SL 302 (QUA);
@@ -241,10 +241,10 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 239;119;2975;Teoria de Grafos (4);Luis;I;65;grad;qui;13:30;computadores;LAB 407 (QUI);
 240;120;2975;Teoria de Grafos (4);Sanderson;N;65;grad;seg;21:00;nenhum;SL 308 (SEG);
 241;120;2975;Teoria de Grafos (4);Sanderson;N;65;grad;qui;19:00;nenhum;SL 308 (QUI);
-242;121;5168;Projeto Orientado a Objetos (4);Fabio;I;50;grad;ter;15:30;computadores;LAB 407 (TER);407
-243;121;5168;Projeto Orientado a Objetos (4);Fabio;I;50;grad;sex;13:30;computadores;LAB 407 (SEX);407
-244;122;5168;Projeto Orientado a Objetos (4);Fabio;N;50;grad;ter;21:00;computadores;LAB 407 (TER);407
-245;122;5168;Projeto Orientado a Objetos (4);Fabio;N;50;grad;sex;19:00;computadores;LAB 407 (SEX);407
+242;121;5168;Projeto Orientado a Objetos (4);Fabio;I;50;grad;ter;15:30;computadores;LAB 407 (TER);
+243;121;5168;Projeto Orientado a Objetos (4);Fabio;I;50;grad;sex;13:30;computadores;LAB 407 (SEX);
+244;122;5168;Projeto Orientado a Objetos (4);Fabio;N;50;grad;ter;21:00;computadores;LAB 407 (TER);
+245;122;5168;Projeto Orientado a Objetos (4);Fabio;N;50;grad;sex;19:00;computadores;LAB 407 (SEX);
 246;123;2616;Linguagens Formais e Autômatos (4);Chaves;I;65;grad;seg;13:30;nenhum;SL 308 (SEG);
 247;123;2616;Linguagens Formais e Autômatos (4);Chaves;I;65;grad;qua;15:30;nenhum;SL 308 (QUA);
 248;124;2616;Linguagens Formais e Autômatos (4);Luis;N;65;grad;seg;19:00;nenhum;SL 308 (SEG);
@@ -295,10 +295,10 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 293;147;5903;Circuitos Elétricos II (4);Henrique;N;65;grad;qui;21:00;nenhum;SL302;
 294;148;9802;Introdução aos Materiais Elétricos (2);Antonelli;I;65;grad;qui;13:30;nenhum;SL 304;
 295;149;9802;Introdução aos Materiais Elétricos (2);Antonelli;N;65;grad;qui;19:00;nenhum;SL 304;
-296;150;6090;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;grad;qua;13:30;computadores;LAB 401;401
-297;150;6090;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;grad;sex;15:30;computadores;LAB 401;401
-298;151;6090;Laboratório de Sistemas Computacionais: Arquitetura;Tiago;N;25;grad;qua;19:00;computadores;LAB 401;401
-299;151;6090;Laboratório de Sistemas Computacionais: Arquitetura;Tiago;N;25;grad;sex;21:00;computadores;LAB 401;401
+296;150;6090;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;grad;qua;13:30;computadores;LAB 401;
+297;150;6090;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;grad;sex;15:30;computadores;LAB 401;
+298;151;6090;Laboratório de Sistemas Computacionais: Arquitetura;Tiago;N;25;grad;qua;19:00;computadores;LAB 401;
+299;151;6090;Laboratório de Sistemas Computacionais: Arquitetura;Tiago;N;25;grad;sex;21:00;computadores;LAB 401;
 300;152;5855;Imunologia Geral (4);Loures;I;75;grad;seg;13:30;nenhum;SL201;
 301;152;5855;Imunologia Geral (4);Loures;I;75;grad;seg;15:30;nenhum;SL201;
 302;153;5867;Biotecnologia Vegetal (4);Michael;I;75;grad;seg;08:00;nenhum;SL308;
@@ -329,22 +329,22 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 327;167;6682;Engenharia de Produtos Cerâmicos (4);Albers;N;75;grad;ter;19:00;nenhum;SL301;
 328;168;5881;Corrosão (4);Maraísa;I;75;grad;qua;15:30;nenhum;SL 302;
 329;168;5881;Corrosão (4);Maraísa;N;75;grad;qua;19:00;nenhum;SL 302;
-330;169;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;I;25;grad;seg;13:30;computadores;LAB 401 (SEG);401
-331;169;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;I;25;grad;qui;15:30;computadores;LAB 401 (QUI);401
-332;170;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;N;25;grad;seg;19:00;computadores;LAB 401 (SEG);401
-333;170;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;N;25;grad;qui;21:00;computadores;LAB 401 (QUI);401
-334;171;9806;Lab. de Controle Aplicado (2);Sergio;I;25;grad;qua;15:30;computadores;LAB 406;406
-335;172;9806;Lab. de Controle Aplicado (2);Sergio;N;25;grad;qua;19:00;computadores;LAB 406;406
+330;169;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;I;25;grad;seg;13:30;computadores;LAB 401 (SEG);
+331;169;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;I;25;grad;qui;15:30;computadores;LAB 401 (QUI);
+332;170;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;N;25;grad;seg;19:00;computadores;LAB 401 (SEG);
+333;170;6098;Lab. de Sist. Comp.: Compiladores (4);Galvão;N;25;grad;qui;21:00;computadores;LAB 401 (QUI);
+334;171;9806;Lab. de Controle Aplicado (2);Sergio;I;25;grad;qua;15:30;computadores;LAB 406;
+335;172;9806;Lab. de Controle Aplicado (2);Sergio;N;25;grad;qua;19:00;computadores;LAB 406;
 336;173;9882;Projetos em Engenharia de Computação (4);Tiago;I;25;grad;qua;13:30;computadores;LAB 402 (QUA);
 337;173;9882;Projetos em Engenharia de Computação (4);Tiago;I;25;grad;sex;15:30;nenhum;SALA 206 (SEX);
-338;174;9882;Projetos em Engenharia de Computação (4);Denise;N;25;grad;qua;21:00;computadores;LAB 402 (QUA);402
-339;174;9882;Projetos em Engenharia de Computação (4);Denise;N;25;grad;sex;19:00;computadores;LAB 402 (SEX);402
-340;175;6033;Sistemas Embarcados (4);Fernanda;I;25;grad;ter;15:30;computadores;LAB 402 (TER);402
-341;175;6033;Sistemas Embarcados (4);Fernanda;I;25;grad;sex;13:30;computadores;LAB 402 (SEX);402
-342;176;6033;Sistemas Embarcados (4);Marcorin;N;25;grad;seg;21:00;computadores;LAB 402 (SEG);402
-343;176;6033;Sistemas Embarcados (4);Marcorin;N;25;grad;qua;19:00;computadores;LAB 402 (QUA);402
-344;177;8271;Lab. de Sist. Comp.: Comunicação Digital (4);Marcorin;I;25;grad;seg;15:30;computadores;LAB 401 (SEG);401
-345;177;8271;Lab. de Sist. Comp.: Comunicação Digital (4);Marcorin;I;25;grad;qua;15:30;computadores;LAB 401 (QUA);401
+338;174;9882;Projetos em Engenharia de Computação (4);Denise;N;25;grad;qua;21:00;computadores;LAB 402 (QUA);
+339;174;9882;Projetos em Engenharia de Computação (4);Denise;N;25;grad;sex;19:00;computadores;LAB 402 (SEX);
+340;175;6033;Sistemas Embarcados (4);Fernanda;I;25;grad;ter;15:30;computadores;LAB 402 (TER);
+341;175;6033;Sistemas Embarcados (4);Fernanda;I;25;grad;sex;13:30;computadores;LAB 402 (SEX);
+342;176;6033;Sistemas Embarcados (4);Marcorin;N;25;grad;seg;21:00;computadores;LAB 402 (SEG);
+343;176;6033;Sistemas Embarcados (4);Marcorin;N;25;grad;qua;19:00;computadores;LAB 402 (QUA);
+344;177;8271;Lab. de Sist. Comp.: Comunicação Digital (4);Marcorin;I;25;grad;seg;15:30;computadores;LAB 401 (SEG);
+345;177;8271;Lab. de Sist. Comp.: Comunicação Digital (4);Marcorin;I;25;grad;qua;15:30;computadores;LAB 401 (QUA);
 346;178;4545;Eq. Diferenciais Parciais;Gama;I;50;grad;ter;13:30;nenhum;SL209;
 347;178;4545;Eq. Diferenciais Parciais;Gama;I;50;grad;sex;13:30;nenhum;SL209;
 348;179;4405;Espaços Métricos;Patricia;I;50;grad;seg;13:30;nenhum;SL205;
@@ -361,8 +361,8 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 359;186;6111;Bioengenharia;Aoki;N;75;grad;qua;21:00;nenhum;SL 206;
 360;187;5170;Biomateriais;Edson;N;75;grad;ter;21:00;nenhum;SL304;
 361;188;5170;Biomateriais;Edson;I;75;grad;sex;10:00;nenhum;SL304;
-362;189;4165;Imagens Biomédicas;Matheus;I;75;grad;sex;13:30;computadores;LAB 403;403
-363;189;4165;Imagens Biomédicas;Matheus;I;75;grad;sex;15:30;computadores;LAB 403;403
+362;189;4165;Imagens Biomédicas;Matheus;I;75;grad;sex;13:30;computadores;LAB 403;
+363;189;4165;Imagens Biomédicas;Matheus;I;75;grad;sex;15:30;computadores;LAB 403;
 364;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;grad;seg;13:30;nenhum;SL303(SEG-QUA);
 365;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;grad;seg;13:30;nenhum;LAB 312(SEG-QUA);
 366;190;5763;Transdução de Grandezas Biomédicas;Saraiva;I;75;grad;qua;13:30;nenhum;SL303(SEG-QUA);
@@ -417,8 +417,8 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 415;222;5871;Estrutura e Propriedades de Polímeros (4) - Alteração de PPC;Lilia;I;75;grad;seg;10:00;nenhum;SL208;
 416;223;6927;Materiais de construção civil (reof 6T);Quinteiro;N;75;grad;seg;19:00;nenhum;SL206;
 417;223;6927;Materiais de construção civil (reof 6T);Quinteiro;N;75;grad;seg;21:00;nenhum;SL206;
-418;224;4782;Aspectos de Implementação de Banco de Dados (4);Musa;N;50;grad;seg;19:00;computadores;LAB 405 (SEG);405
-419;224;4782;Aspectos de Implementação de Banco de Dados (4);Musa;N;50;grad;qua;21:00;computadores;LAB 405 (QUA);405
+418;224;4782;Aspectos de Implementação de Banco de Dados (4);Musa;N;50;grad;seg;19:00;computadores;LAB 405 (SEG);
+419;224;4782;Aspectos de Implementação de Banco de Dados (4);Musa;N;50;grad;qua;21:00;computadores;LAB 405 (QUA);
 420;225;7218;Tópicos em Tecnologia da Computação IV (Comunica;Kimura;I;50;grad;ter;13:30;computadores;LAB 401 (TER);
 421;225;7218;Tópicos em Tecnologia da Computação IV (Comunica;Kimura;I;50;grad;qui;15:30;nenhum;SL 309 (QUI);
 422;226;3050;Validação e Verificação de Software (4);Otavio;I;50;grad;ter;15:30;computadores;LAB 404 (TER);

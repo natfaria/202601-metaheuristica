@@ -84,6 +84,13 @@ def _sala_compativel(evento, sala) -> bool:
         # HC5 — laboratorio especializado; bancada nao consta em sala.recursos
         if sala.tipo != 'Laboratorio':
             return False
+    
+    elif recurso == 'teorica':
+        # HC5 — eventos teóricos de disciplinas divididas (ex: Bioquímica)
+        # devem ser alocados apenas em salas teóricas, nunca em laboratórios.
+        # Isso garante sincronismo: aula prática no lab, teórica na sala.
+        if sala.tipo != 'Teorica':
+            return False
 
     return True
 

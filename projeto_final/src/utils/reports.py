@@ -84,15 +84,18 @@ def relatorio_final(
         violacoes = []
         for l in linhas:
             v = []
-            # Descobrir se o evento é pinado
             sala_pinada = ''
             for e in eventos:
                 if e.id_evento == l['id_evento'] and getattr(e, 'sala_pinada', None):
                     sala_pinada = str(e.sala_pinada)
                     break
-            # Ignorar HC3 se for pinado
-            if l.get('violacao_hc3') and not sala_pinada:
-                v.append('HC3 (capacidade)')
+            # Só ignora HC3 se for pinado E a sala alocada for igual à sala pinada
+            if l.get('violacao_hc3'):
+                if sala_pinada:
+                    if str(l.get('id_sala')) != sala_pinada:
+                        v.append('HC3 (capacidade)')
+                else:
+                    v.append('HC3 (capacidade)')
             if l.get('violacao_hc5'):
                 v.append('HC5 (recurso)')
             if v:
@@ -122,14 +125,14 @@ def relatorio_final(
     # Cabeçalho explicativo
     violacoes_header = (
         '\nViolacoes de restricao (solucao otimizada):\n'
-        '  Evento <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Violacoes: <lista> | Sala Pinada: <sala_pinada>\n'
+        '  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pin: <sala_pinada>\n'
         '    HC3 (capacidade): Capacidade da sala menor que o número de vagas.\n'
         '    HC5 (recurso): Tipo de sala incompatível com o recurso exigido pela disciplina.\n'
-        '    Sala Pinada: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.\n'
+        '    Pin: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.\n'
     )
     if violacoes_opt:
         violacoes_txt = violacoes_header + '\n'.join(
-            f"  Evento {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Violacoes: {', '.join(vs)} | Sala Pinada: {next((str(e.sala_pinada) for e in eventos if e.id_evento == id_ev and getattr(e, 'sala_pinada', None)), '')}"
+            f"  Ev {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Viol.: {', '.join(vs)} | Pin: {next((str(e.sala_pinada) for e in eventos if e.id_evento == id_ev and getattr(e, 'sala_pinada', None)), '')}"
             for id_ev, disc, vs, id_sala, nome_sala in violacoes_opt
         )
     else:
@@ -157,18 +160,18 @@ def relatorio_final(
         "\n"
         "Custo (Fitness)\n"
         "----------------\n"
-        f"Solução inicial (forçada): {_safe(fitness_val)}\n"
-        f"Solução otimizada:         {_safe(custo)}\n"
+        "Solução inicial (forçada) | Solução otimizada\n"
+        f"        Custo: {_safe(fitness_val, ',.2f')} | {_safe(custo, ',.2f')}\n"
         "\n"
         "Alocação Parque Tecnológico\n"
         "--------------------------\n"
-        f"Graduação - Inicial: {_safe(parque_grad_init)} | Otimizada: {_safe(parque_grad_opt)}\n"
-        f"Pós-graduação - Inicial: {_safe(parque_pos_init)} | Otimizada: {_safe(parque_pos_opt)}\n"
+        f"           Graduação {_safe(parque_grad_init)} | {_safe(parque_grad_opt)}\n"
+        f".     Pós-graduação  {_safe(parque_pos_init)} | {_safe(parque_pos_opt)}\n"
         "\n"
         "Alocação TALIM\n"
         "--------------\n"
-        f"Graduação - Inicial: {_safe(talim_grad_init)} | Otimizada: {_safe(talim_grad_opt)}\n"
-        f"Pós-graduação - Inicial: {_safe(talim_pos_init)} | Otimizada: {_safe(talim_pos_opt)}\n"
+        f"   Graduação {_safe(talim_grad_init)} | {_safe(talim_grad_opt)}\n"
+        f"Pós-graduação {_safe(talim_pos_init)} | {_safe(talim_pos_opt)}\n"
         "\n"
         "Não alocados\n"
         "------------\n"
