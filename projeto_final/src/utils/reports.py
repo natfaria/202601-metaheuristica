@@ -134,31 +134,31 @@ def relatorio_final(
     log_txt = (
         "Relatório de Execução - Simulated Annealing\n"
         "===========================================\n"
-        f"T inicial: {{_safe(temp_inicial)}}\n"
-        f"T final:   {{_safe(temp_final)}}\n"
-        f"alpha:     {{_safe(alpha)}}\n"
-        f"max iter:  {{_safe(max_iter)}}\n"
-        f"seed:      {{_safe(seed)}}\n"
+        f"T inicial: {_safe(temp_inicial)}\n"
+        f"T final:   {_safe(temp_final)}\n"
+        f"alpha:     {_safe(alpha)}\n"
+        f"max iter:  {_safe(max_iter)}\n"
+        f"seed:      {_safe(seed)}\n"
         "\n"
         "Custo (Fitness)\n"
         "----------------\n"
-        f"Solução inicial (forçada): {{_safe(fitness_val)}}\n"
-        f"Solução otimizada:         {{_safe(custo)}}\n"
+        f"Solução inicial (forçada): {_safe(fitness_val)}\n"
+        f"Solução otimizada:         {_safe(custo)}\n"
         "\n"
         "Alocação Parque Tecnológico\n"
         "--------------------------\n"
-        f"Graduação - Inicial: {{_safe(parque_grad_init)}} | Otimizada: {{_safe(parque_grad_opt)}}\n"
-        f"Pós-graduação - Inicial: {{_safe(parque_pos_init)}} | Otimizada: {{_safe(parque_pos_opt)}}\n"
+        f"Graduação - Inicial: {_safe(parque_grad_init)} | Otimizada: {_safe(parque_grad_opt)}\n"
+        f"Pós-graduação - Inicial: {_safe(parque_pos_init)} | Otimizada: {_safe(parque_pos_opt)}\n"
         "\n"
         "Alocação TALIM\n"
         "--------------\n"
-        f"Graduação - Inicial: {{_safe(talim_grad_init)}} | Otimizada: {{_safe(talim_grad_opt)}}\n"
-        f"Pós-graduação - Inicial: {{_safe(talim_pos_init)}} | Otimizada: {{_safe(talim_pos_opt)}}\n"
+        f"Graduação - Inicial: {_safe(talim_grad_init)} | Otimizada: {_safe(talim_grad_opt)}\n"
+        f"Pós-graduação - Inicial: {_safe(talim_pos_init)} | Otimizada: {_safe(talim_pos_opt)}\n"
         "\n"
         "Não alocados\n"
         "------------\n"
-        f"Inicial: {{_safe(nao_alocados_init)}} | Otimizada: {{_safe(nao_alocados_opt)}}\n"
-        f"{{violacoes_txt}}\n"
+        f"Inicial: {_safe(nao_alocados_init)} | Otimizada: {_safe(nao_alocados_opt)}\n"
+        f"{violacoes_txt}\n"
     )
     # Imprime no terminal
     print(log_txt)
@@ -172,4 +172,4 @@ def relatorio_final(
     except Exception as e:
         print(f"[ERRO] Falha ao salvar relatório em {log_path}: {e}")
         return
-    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {{_safe(temp_inicial)}}\n")
+    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {_safe(temp_inicial)}\n")

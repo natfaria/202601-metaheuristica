@@ -1,27 +1,51 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial: {_safe(temp_inicial)}
-T final:   {_safe(temp_final)}
-alpha:     {_safe(alpha)}
-max iter:  {_safe(max_iter)}
-seed:      {_safe(seed)}
+T inicial: 606.6985569293325
+T final:   0.001
+alpha:     0.95
+max iter:  1000000
+seed:      42
 
 Custo (Fitness)
 ----------------
-Solução inicial (forçada): {_safe(fitness_val)}
-Solução otimizada:         {_safe(custo)}
+Solução inicial (forçada): 431845
+Solução otimizada:         342076
 
 Alocação Parque Tecnológico
 --------------------------
-Graduação - Inicial: {_safe(parque_grad_init)} | Otimizada: {_safe(parque_grad_opt)}
-Pós-graduação - Inicial: {_safe(parque_pos_init)} | Otimizada: {_safe(parque_pos_opt)}
+Graduação - Inicial: 455 | Otimizada: 455
+Pós-graduação - Inicial: 0 | Otimizada: 0
 
 Alocação TALIM
 --------------
-Graduação - Inicial: {_safe(talim_grad_init)} | Otimizada: {_safe(talim_grad_opt)}
-Pós-graduação - Inicial: {_safe(talim_pos_init)} | Otimizada: {_safe(talim_pos_opt)}
+Graduação - Inicial: 0 | Otimizada: 0
+Pós-graduação - Inicial: 0 | Otimizada: 0
 
 Não alocados
 ------------
-Inicial: {_safe(nao_alocados_init)} | Otimizada: {_safe(nao_alocados_opt)}
-{violacoes_txt}
+Inicial: 0 | Otimizada: 0
+
+Violacoes de restricao (solucao otimizada):
+  Evento 391 - Cultura dos Jogos Digitais (2) | Sala 201 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 399 - Macroeconomia (2) | Sala 206 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 272 - Análise Real I (4) | Sala 407 - Inf. | Violacoes: HC3 (capacidade)
+  Evento 149 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
+  Evento 148 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
+  Evento 151 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
+  Evento 150 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
+  Evento 376 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade)
+  Evento 377 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade)
+  Evento 434 - Programação Orientada a Objetos (4) | Sala 205 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 393 - Cultura dos Jogos Digitais (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 336 - Projetos em Engenharia de Computação (4) | Sala 201 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 99 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 398 - Macroeconomia (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 239 - Teoria de Grafos (4) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 96 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Violacoes: HC5 (recurso)
+  Evento 153 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
+  Evento 152 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
+  Evento 155 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
+  Evento 154 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
+  Evento 362 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade)
+  Evento 187 - Circuitos Digitais (4) | Sala 213 - Processamento De Materiais Metálicos E Polímericos | Violacoes: HC3 (capacidade), HC5 (recurso)
+  Evento 363 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade)
