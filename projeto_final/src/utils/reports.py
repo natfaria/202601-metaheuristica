@@ -15,10 +15,19 @@ def gerar_linhas(decoder, evs, sls):
                 })
                 continue
             id_sala, _ = aloc
-            s = sls[id_sala]
+            s = sls.get(id_sala)
+            if s is None:
+                # Sala não encontrada: registrar como não alocado/erro de integridade
+                l_nao.append({
+                    'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
+                    'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario,
+                    'codigo_hc': '?', 'motivo': f'ERRO: id_sala {id_sala} não encontrado em salas',
+                })
+                continue
             linha = {
                 'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
                 'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
+                'nivel_curso': getattr(e, 'nivel_curso', ''),
                 'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': s.tipo, 'capacidade_sala': s.capacidade, 'andar': s.andar,
                 'recurso_exigido': e.recurso_exigido, 'folga_cap': s.capacidade - e.vagas if s.capacidade > 0 else '',
                 'violacao_hc3': 1 if (s.capacidade == 0 or s.capacidade < e.vagas) else 0,
@@ -33,6 +42,7 @@ def gerar_linhas(decoder, evs, sls):
         return l_pq, l_talim, l_nao
 
 def salvar(path, linhas, cabecalho):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, 'w', newline='', encoding='utf-8-sig') as f:
             writer = csv.DictWriter(f, fieldnames=cabecalho, delimiter=';', lineterminator='\n')
             writer.writeheader()
@@ -55,19 +65,23 @@ def relatorio_final(
     def _contar_alocacao_parque(linhas, nivel):
         return sum(
             1 for l in linhas
-            if ('id_sala' in l and l['id_sala'] in salas and getattr(salas[l['id_sala']], 'unidade', '') != 'TALIM')
-            and (('pos' in l.get('disciplina','').lower()) == (nivel=='pos'))
+            if (
+                'id_sala' in l and l['id_sala'] in salas and getattr(salas[l['id_sala']], 'unidade', '') != 'TALIM'
+                and l.get('nivel_curso', '').lower() == nivel
+            )
         )
 
     def _contar_alocacao_talim(linhas, nivel):
         return sum(
             1 for l in linhas
-            if ('id_sala' in l and l['id_sala'] in salas and getattr(salas[l['id_sala']], 'unidade', '') == 'TALIM')
-            and (('pos' in l.get('disciplina','').lower()) == (nivel=='pos'))
+            if (
+                'id_sala' in l and l['id_sala'] in salas and getattr(salas[l['id_sala']], 'unidade', '') == 'TALIM'
+                and l.get('nivel_curso', '').lower() == nivel
+            )
         )
 
     # Contagem de alocação
-    l_pq_init, l_talim_init, l_nao_init = _gerar_linhas(solucao, eventos, salas)
+    l_pq_init, l_talim_init, l_nao_init = gerar_linhas(solucao, eventos, salas)
     parque_grad_init = _contar_alocacao_parque(l_pq_init, 'grad')
     parque_pos_init = _contar_alocacao_parque(l_pq_init, 'pos')
     if l_pq_opt is None or l_talim_opt is None or l_nao_opt is None:
@@ -122,12 +136,14 @@ def relatorio_final(
         "------------\n"
         f"Inicial: {_safe(nao_alocados_init)} | Otimizada: {_safe(nao_alocados_opt)}\n"
     )
-    if OUT_DIR_OPT is None:
-        OUT_DIR_OPT = os.getcwd()
-    if BASE_DIR is None:
-        BASE_DIR = os.getcwd()
+    # Garante que o diretório de saída existe antes de gravar o relatório
+    os.makedirs(OUT_DIR_OPT or os.getcwd(), exist_ok=True)
     log_path = os.path.join(OUT_DIR_OPT, 'relatorio_SA.txt')
-    with open(log_path, 'w', encoding='utf-8') as f:
-        f.write(log_txt)
-    print(f"\nRelatório detalhado salvo em: {os.path.relpath(log_path, BASE_DIR)}\n")
+    try:
+        with open(log_path, 'w', encoding='utf-8') as f:
+            f.write(log_txt)
+        print(f"\nRelatório detalhado salvo em: {os.path.relpath(log_path, BASE_DIR)}\n")
+    except Exception as e:
+        print(f"[ERRO] Falha ao salvar relatório em {log_path}: {e}")
+        return
     print(f"\n    Temperatura inicial sugerida (Ben Ameur): {_safe(temp_inicial)}\n")

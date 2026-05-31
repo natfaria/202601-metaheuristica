@@ -50,7 +50,7 @@ def main():
     # ==================================================================
     
     
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     # ------------------------------------------------------------------
@@ -83,7 +83,7 @@ def main():
     print(f"    Custo soft total     : {cs:>6}")
     print(f"    Fitness Total        : {fitness_val:>6}")
 
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     print("\n[3] SALVANDO GRADE INICIAL PURA (apenas alocados)...")
@@ -135,7 +135,7 @@ def main():
     if forcados:
         path_forcados = os.path.join(OUT_DIR_INIT, 'solucao_inicial_forcados.csv')
         campos_forcados = ['id_evento', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'motivo']
-        _salvar(path_forcados, forcados, campos_forcados)
+        salvar(path_forcados, forcados, campos_forcados)
         print(f"\n    ✔ Disciplinas forçadas salvas em: {os.path.relpath(path_forcados, BASE_DIR)}")
     else:
         print("    Nenhuma disciplina precisou ser forçada.")

@@ -1,0 +1,26 @@
+Relatório de Execução - Simulated Annealing
+===========================================
+T inicial: 606.6985569293325
+T final:   0.001
+alpha:     0.95
+max iter:  1000000
+seed:      42
+
+Custo (Fitness)
+----------------
+Solução inicial (forçada): 431845
+Solução otimizada:         460906
+
+Alocação Parque Tecnológico
+--------------------------
+Graduação - Inicial: 455 | Otimizada: 455
+Pós-graduação - Inicial: 0 | Otimizada: 0
+
+Alocação TALIM
+--------------
+Graduação - Inicial: 0 | Otimizada: 0
+Pós-graduação - Inicial: 0 | Otimizada: 0
+
+Não alocados
+------------
+Inicial: 0 | Otimizada: 0
