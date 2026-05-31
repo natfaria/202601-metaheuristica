@@ -187,46 +187,49 @@ def main():
     # ------------------------------------------------------------------
     
     print("\n[5] CALCULANDO TEMPERATURA INICIAL (Ben Ameur)...")
-    alpha = 0.95  # Valor sugerido para o fator de resfriamento
+    alpha_s = 0.95  # Valor sugerido para o fator de resfriamento
     p0 = 0.85  # Taxa de aceitação desejada para soluções piores no início
     n_perturbacoes = 300  # Número de vizinhos piores a amostrar
     
     temp_inicial = calcular_temperatura_inicial_ben_ameur(
         solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
         n_perturbacoes=n_perturbacoes, p0=p0, seed=42
-    )
+    ) 
     print(f"\n    Temperatura inicial sugerida (Ben Ameur): {temp_inicial:.2f}\n")
     
-    print("Deseja alterar os parametros alpha, p0 ou n_perturbacoes para o SA? (s/N)")
-    alterar = input("→ ").strip().lower()
-    if alterar == 's':
-        print(f"    α (fator de resfriamento) sugerido: {alpha}")
-        alpha = input("Insira o alpha desejado ou pressione Enter para usar o valor sugerido:")
-        if alpha:
-            alpha = float(alpha)
+    silencio = "s" # Para pular mensagens de parâmetros sugeridos
+    
+    if silencio != 's':
+        print("Deseja alterar os parametros alpha, p0 ou n_perturbacoes para o SA? (s/N)")
+        alterar = input("→ ").strip().lower()
+        if alterar == 's' and silencio != 's'  :
+            print(f"    α (fator de resfriamento) sugerido: {alpha_s}")
+            alpha_s = input("Insira o alpha desejado ou pressione Enter para usar o valor sugerido:")
+            if alpha_s:
+                alpha_s = float(alpha_s)
 
-        print("-----------------------------------------------------")
-        print(f"Taxa de aceitaçao em : {p0}")
-        p0 = input("→ Insira outro valor ou pressione Enter para usar o valor sugerido:")
-        if p0:
-            p0 = float(p0)
-            
-        print(f"    número de perturbações para amostragem : {n_perturbacoes}")
-        n_perturbacoes = input("→ Digite outro valor ou pressione Enter para usar o valor sugerido:")
-        if n_perturbacoes:
-            n_perturbacoes = int(n_perturbacoes)
-            
-        temp_inicial = calcular_temperatura_inicial_ben_ameur(
-            solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
-            n_perturbacoes=n_perturbacoes, p0=p0, seed=42
-        )
-        print(f"\n    Temperatura inicial recalculada (Ben Ameur): {temp_inicial:.2f}\n")
-            
+            print("-----------------------------------------------------")
+            print(f"Taxa de aceitaçao em : {p0}")
+            p0 = input("→ Insira outro valor ou pressione Enter para usar o valor sugerido:")
+            if p0:
+                p0 = float(p0)
+                
+            print(f"    número de perturbações para amostragem : {n_perturbacoes}")
+            n_perturbacoes = input("→ Digite outro valor ou pressione Enter para usar o valor sugerido:")
+            if n_perturbacoes:
+                n_perturbacoes = int(n_perturbacoes)
+                
+            temp_inicial = calcular_temperatura_inicial_ben_ameur(
+                solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+                n_perturbacoes=n_perturbacoes, p0=p0, seed=42
+            )
+            print(f"\n    Temperatura inicial recalculada (Ben Ameur): {temp_inicial:.2f}\n")
+                
     else:
         print("    Parâmetros do SA mantidos com os valores sugeridos.")
     
     
-    
+    input("\nPressione Enter para iniciar o processo de otimização (SA)...")
     # ------------------------------------------------------------------
     # [6] OTIMIZAÇÃO COM SIMULATED ANNEALING
     # ------------------------------------------------------------------
@@ -237,7 +240,7 @@ def main():
     solucao_otimizada, custo_otimizado = simulated_annealing(
         decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
         slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
-        max_iter=1000000, temp_inicial=temp_inicial, temp_final=1.0, alpha=0.995, seed=42, verbose=True
+        max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.0001, alpha=0.9995, seed=42, verbose=True
     )
 
     print(f"\n    Custo inicial (Fitness) : {fitness_val:>6}")
