@@ -160,6 +160,29 @@ def relatorio_final(
         f"Inicial: {_safe(nao_alocados_init)} | Otimizada: {_safe(nao_alocados_opt)}\n"
         f"{violacoes_txt}\n"
     )
+
+    # Diagnóstico de eventos pinados (sala_pinada)
+    eventos_pinados = [e for e in eventos if getattr(e, 'sala_pinada', None)]
+    movidos = []
+    for e in eventos_pinados:
+        aloc = solucao.alocacao_atual.get(e.id_evento)
+        if aloc is None:
+            movidos.append((e.id_evento, e.disciplina, e.sala_pinada, None, 'NÃO ALOCADO'))
+        else:
+            id_sala, _ = aloc
+            if str(id_sala) != str(e.sala_pinada):
+                movidos.append((e.id_evento, e.disciplina, e.sala_pinada, id_sala, 'MOVIDO'))
+    if eventos_pinados:
+        pinning_txt = '\nEventos com sala_pinada (fixos):\n'
+        for e in eventos_pinados:
+            aloc = solucao.alocacao_atual.get(e.id_evento)
+            id_sala = aloc[0] if aloc else None
+            status = 'OK' if str(id_sala) == str(e.sala_pinada) else ('NÃO ALOCADO' if aloc is None else f'MOVIDO para {id_sala}')
+            pinning_txt += f"  Evento {e.id_evento} - {e.disciplina} | Pinada: {e.sala_pinada} | Alocada: {id_sala} | Status: {status}\n"
+    else:
+        pinning_txt = '\nNenhum evento com sala_pinada detectado.'
+    log_txt += pinning_txt
+
     # Imprime no terminal
     print(log_txt)
     # Garante que o diretório de saída existe antes de gravar o relatório
@@ -172,4 +195,3 @@ def relatorio_final(
     except Exception as e:
         print(f"[ERRO] Falha ao salvar relatório em {log_path}: {e}")
         return
-    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {_safe(temp_inicial)}\n")

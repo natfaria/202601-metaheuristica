@@ -108,7 +108,9 @@ def simulated_annealing(
     temp = temp_inicial
     iteracao = 0
     
-    ev_ids = [e.id_evento for e in eventos]
+    # Filtro: não permitir mover eventos pinados
+    pinados = set(e.id_evento for e in eventos if getattr(e, 'sala_pinada', None))
+    ev_ids = [e.id_evento for e in eventos if e.id_evento not in pinados]
     
     if verbose:
         print("\n" + "="*60)

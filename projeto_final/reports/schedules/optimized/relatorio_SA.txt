@@ -9,7 +9,7 @@ seed:      42
 Custo (Fitness)
 ----------------
 Solução inicial (forçada): 431845
-Solução otimizada:         342076
+Solução otimizada:         279824
 
 Alocação Parque Tecnológico
 --------------------------
@@ -28,16 +28,13 @@ Inicial: 0 | Otimizada: 0
 Violacoes de restricao (solucao otimizada):
   Evento 391 - Cultura dos Jogos Digitais (2) | Sala 201 - Sala Teórica | Violacoes: HC5 (recurso)
   Evento 399 - Macroeconomia (2) | Sala 206 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 272 - Análise Real I (4) | Sala 407 - Inf. | Violacoes: HC3 (capacidade)
   Evento 149 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
   Evento 148 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
   Evento 151 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
   Evento 150 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
   Evento 376 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade)
   Evento 377 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Violacoes: HC3 (capacidade)
-  Evento 434 - Programação Orientada a Objetos (4) | Sala 205 - Sala Teórica | Violacoes: HC5 (recurso)
   Evento 393 - Cultura dos Jogos Digitais (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
-  Evento 336 - Projetos em Engenharia de Computação (4) | Sala 201 - Sala Teórica | Violacoes: HC5 (recurso)
   Evento 99 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Violacoes: HC5 (recurso)
   Evento 398 - Macroeconomia (2) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
   Evento 239 - Teoria de Grafos (4) | Sala 208 - Sala Teórica | Violacoes: HC5 (recurso)
@@ -47,5 +44,54 @@ Violacoes de restricao (solucao otimizada):
   Evento 155 - Laboratório de Bioquímica (4) | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Violacoes: HC5 (recurso)
   Evento 154 - Laboratório de Bioquímica (4) | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Violacoes: HC5 (recurso)
   Evento 362 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade)
-  Evento 187 - Circuitos Digitais (4) | Sala 213 - Processamento De Materiais Metálicos E Polímericos | Violacoes: HC3 (capacidade), HC5 (recurso)
   Evento 363 - Imagens Biomédicas | Sala 403 - Inf. | Violacoes: HC3 (capacidade)
+
+Eventos com sala_pinada (fixos):
+  Evento 25 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 26 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 27 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 28 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 29 - Lógica de Programação (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 30 - Lógica de Programação (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 33 - Lógica de Programação (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 34 - Lógica de Programação (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 35 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 36 - Lógica de Programação (4) | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 39 - Lógica de Programação (4) | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 40 - Lógica de Programação (4) | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 176 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 177 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 178 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 179 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 180 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 181 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 182 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 183 - Algoritmos em Bioinformática (4) | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 242 - Projeto Orientado a Objetos (4) | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 243 - Projeto Orientado a Objetos (4) | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 244 - Projeto Orientado a Objetos (4) | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 245 - Projeto Orientado a Objetos (4) | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 296 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 297 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 298 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 299 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 330 - Lab. de Sist. Comp.: Compiladores (4) | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 331 - Lab. de Sist. Comp.: Compiladores (4) | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 332 - Lab. de Sist. Comp.: Compiladores (4) | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 333 - Lab. de Sist. Comp.: Compiladores (4) | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 334 - Lab. de Controle Aplicado (2) | Pinada: 406 | Alocada: 406 | Status: OK
+  Evento 335 - Lab. de Controle Aplicado (2) | Pinada: 406 | Alocada: 406 | Status: OK
+  Evento 338 - Projetos em Engenharia de Computação (4) | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 339 - Projetos em Engenharia de Computação (4) | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 340 - Sistemas Embarcados (4) | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 341 - Sistemas Embarcados (4) | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 342 - Sistemas Embarcados (4) | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 343 - Sistemas Embarcados (4) | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 344 - Lab. de Sist. Comp.: Comunicação Digital (4) | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 345 - Lab. de Sist. Comp.: Comunicação Digital (4) | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 362 - Imagens Biomédicas | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 363 - Imagens Biomédicas | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 376 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 377 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 418 - Aspectos de Implementação de Banco de Dados (4) | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 419 - Aspectos de Implementação de Banco de Dados (4) | Pinada: 405 | Alocada: 405 | Status: OK
