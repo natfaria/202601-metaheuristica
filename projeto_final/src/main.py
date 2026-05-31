@@ -117,9 +117,16 @@ def main():
 
     print("\n[8] SALVANDO GRADE INICIAL...")
     l_pq, l_talim, l_nao = _gerar_linhas(solucao, eventos, salas)
-    _salvar(os.path.join(OUT_DIR_INIT, 'solucao_inicial_pq.csv'), l_pq, CABECALHO)
-    _salvar(os.path.join(OUT_DIR_INIT, 'solucao_inicial_talim.csv'), l_talim, CABECALHO)
-    _salvar(os.path.join(OUT_DIR_INIT, 'solucao_inicial_nao_alocados.csv'), l_nao, CABECALHO_NAO)
+    path_pq    = os.path.join(OUT_DIR_INIT, 'solucao_inicial_pq.csv')
+    path_talim = os.path.join(OUT_DIR_INIT, 'solucao_inicial_talim.csv')
+    path_nao   = os.path.join(OUT_DIR_INIT, 'solucao_inicial_nao_alocados.csv')
+    _salvar(path_pq, l_pq, CABECALHO)
+    _salvar(path_talim, l_talim, CABECALHO)
+    _salvar(path_nao, l_nao, CABECALHO_NAO)
+    print(f"\n    ✔ Parque Tecnológico : {len(l_pq):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
+    print(f"    ✔ TALIM              : {len(l_talim):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
+    if l_nao:
+        print(f"    ⚠ Não alocados       : {len(l_nao):>3} eventos  →  {os.path.relpath(path_nao, BASE_DIR)}")
 
     # ------------------------------------------------------------------
     # [7.5] OTIMIZAÇÃO COM SIMULATED ANNEALING
@@ -144,10 +151,19 @@ def main():
     # [9] SALVAR GRADE OTIMIZADA
     # ------------------------------------------------------------------
     print("\n[9] SALVANDO GRADE OTIMIZADA (SA)...")
+
+    # Gerar linhas da solução otimizada
     l_pq_opt, l_talim_opt, l_nao_opt = _gerar_linhas(solucao_otimizada, eventos, salas)
-    _salvar(os.path.join(OUT_DIR_OPT, 'solucao_SA_pq.csv'), l_pq_opt, CABECALHO)
-    _salvar(os.path.join(OUT_DIR_OPT, 'solucao_SA_talim.csv'), l_talim_opt, CABECALHO)
-    _salvar(os.path.join(OUT_DIR_OPT, 'solucao_SA_nao_alocados.csv'), l_nao_opt, CABECALHO_NAO)
+    path_pq_opt    = os.path.join(OUT_DIR_OPT, 'solucao_SA_pq.csv')
+    path_talim_opt = os.path.join(OUT_DIR_OPT, 'solucao_SA_talim.csv')
+    path_nao_opt   = os.path.join(OUT_DIR_OPT, 'solucao_SA_nao_alocados.csv')
+    _salvar(path_pq_opt, l_pq_opt, CABECALHO)
+    _salvar(path_talim_opt, l_talim_opt, CABECALHO)
+    _salvar(path_nao_opt, l_nao_opt, CABECALHO_NAO)
+    print(f"\n    ✔ Parque Tecnológico : {len(l_pq_opt):>3} eventos  →  {os.path.relpath(path_pq_opt, BASE_DIR)}")
+    print(f"    ✔ TALIM              : {len(l_talim_opt):>3} eventos  →  {os.path.relpath(path_talim_opt, BASE_DIR)}")
+    if l_nao_opt:
+        print(f"    ⚠ Não alocados       : {len(l_nao_opt):>3} eventos  →  {os.path.relpath(path_nao_opt, BASE_DIR)}")
 
     print("\n" + "="*60)
     print("MOTOR CONCLUÍDO — Soluções inicial e otimizada guardadas com sucesso.")
