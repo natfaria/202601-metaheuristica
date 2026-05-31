@@ -80,6 +80,18 @@ def relatorio_final(
             )
         )
 
+    def _violacoes(linhas):
+        violacoes = []
+        for l in linhas:
+            v = []
+            if l.get('violacao_hc3'):
+                v.append('HC3 (capacidade)')
+            if l.get('violacao_hc5'):
+                v.append('HC5 (recurso)')
+            if v:
+                violacoes.append((l['id_evento'], l['disciplina'], v, l.get('id_sala'), l.get('nome_sala')))
+        return violacoes
+
     # Contagem de alocação
     l_pq_init, l_talim_init, l_nao_init = gerar_linhas(solucao, eventos, salas)
     parque_grad_init = _contar_alocacao_parque(l_pq_init, 'grad')
@@ -97,6 +109,17 @@ def relatorio_final(
     nao_alocados_init = len(l_nao_init)
     nao_alocados_opt = len(l_nao_opt)
 
+    # Violacoes de restricao
+    violacoes_opt = _violacoes(l_pq_opt + l_talim_opt)
+    violacoes_txt = ''
+    if violacoes_opt:
+        violacoes_txt = '\nViolacoes de restricao (solucao otimizada):\n' + '\n'.join(
+            f"  Evento {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Violacoes: {', '.join(vs)}"
+            for id_ev, disc, vs, id_sala, nome_sala in violacoes_opt
+        )
+    else:
+        violacoes_txt = '\nNenhuma violacao de restricao detectada na solucao otimizada.'
+
     # Parâmetros do SA
     def _safe(val, fmt=None):
         if val is None:
@@ -111,31 +134,34 @@ def relatorio_final(
     log_txt = (
         "Relatório de Execução - Simulated Annealing\n"
         "===========================================\n"
-        f"T inicial: {_safe(temp_inicial)}\n"
-        f"T final:   {_safe(temp_final)}\n"
-        f"alpha:     {_safe(alpha)}\n"
-        f"max iter:  {_safe(max_iter)}\n"
-        f"seed:      {_safe(seed)}\n"
+        f"T inicial: {{_safe(temp_inicial)}}\n"
+        f"T final:   {{_safe(temp_final)}}\n"
+        f"alpha:     {{_safe(alpha)}}\n"
+        f"max iter:  {{_safe(max_iter)}}\n"
+        f"seed:      {{_safe(seed)}}\n"
         "\n"
         "Custo (Fitness)\n"
         "----------------\n"
-        f"Solução inicial (forçada): {_safe(fitness_val)}\n"
-        f"Solução otimizada:         {_safe(custo)}\n"
+        f"Solução inicial (forçada): {{_safe(fitness_val)}}\n"
+        f"Solução otimizada:         {{_safe(custo)}}\n"
         "\n"
         "Alocação Parque Tecnológico\n"
         "--------------------------\n"
-        f"Graduação - Inicial: {_safe(parque_grad_init)} | Otimizada: {_safe(parque_grad_opt)}\n"
-        f"Pós-graduação - Inicial: {_safe(parque_pos_init)} | Otimizada: {_safe(parque_pos_opt)}\n"
+        f"Graduação - Inicial: {{_safe(parque_grad_init)}} | Otimizada: {{_safe(parque_grad_opt)}}\n"
+        f"Pós-graduação - Inicial: {{_safe(parque_pos_init)}} | Otimizada: {{_safe(parque_pos_opt)}}\n"
         "\n"
         "Alocação TALIM\n"
         "--------------\n"
-        f"Graduação - Inicial: {_safe(talim_grad_init)} | Otimizada: {_safe(talim_grad_opt)}\n"
-        f"Pós-graduação - Inicial: {_safe(talim_pos_init)} | Otimizada: {_safe(talim_pos_opt)}\n"
+        f"Graduação - Inicial: {{_safe(talim_grad_init)}} | Otimizada: {{_safe(talim_grad_opt)}}\n"
+        f"Pós-graduação - Inicial: {{_safe(talim_pos_init)}} | Otimizada: {{_safe(talim_pos_opt)}}\n"
         "\n"
         "Não alocados\n"
         "------------\n"
-        f"Inicial: {_safe(nao_alocados_init)} | Otimizada: {_safe(nao_alocados_opt)}\n"
+        f"Inicial: {{_safe(nao_alocados_init)}} | Otimizada: {{_safe(nao_alocados_opt)}}\n"
+        f"{{violacoes_txt}}\n"
     )
+    # Imprime no terminal
+    print(log_txt)
     # Garante que o diretório de saída existe antes de gravar o relatório
     os.makedirs(OUT_DIR_OPT or os.getcwd(), exist_ok=True)
     log_path = os.path.join(OUT_DIR_OPT, 'relatorio_SA.txt')
@@ -146,4 +172,4 @@ def relatorio_final(
     except Exception as e:
         print(f"[ERRO] Falha ao salvar relatório em {log_path}: {e}")
         return
-    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {_safe(temp_inicial)}\n")
+    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {{_safe(temp_inicial)}}\n")
