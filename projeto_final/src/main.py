@@ -102,7 +102,7 @@ def main():
     print(f"    ▶ Não alocados       : {len(relatorio['nao_alocados'])}")
     print(f"    ▶ Grupos parciais    : {len(relatorio['grupos_parciais'])}")
     
-    
+    input("\nPressione Enter para avaliar a função objetivo da solução inicial...")
     # ------------------------------------------------------------------
     # [2] AVALIAÇÃO DA SOLUÇÃO INICIAL
     # ------------------------------------------------------------------
@@ -118,7 +118,7 @@ def main():
     CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
-    print("\n[8] SALVANDO GRADE INICIAL PURA (apenas alocados)...")
+    print("\n[3] SALVANDO GRADE INICIAL PURA (apenas alocados)...")
     l_pq, l_talim, l_nao = _gerar_linhas(solucao, eventos, salas)
     path_pq    = os.path.join(OUT_DIR_INIT, 'solucao_inicial_pq.csv')
     path_talim = os.path.join(OUT_DIR_INIT, 'solucao_inicial_talim.csv')
@@ -128,9 +128,9 @@ def main():
     print(f"    ✔ TALIM              : {len(l_talim):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
 
     # ------------------------------------------------------------------
-    # [3] INSERÇÃO FORÇADA DE NÃO ALOCADOS (RELAXANDO CAPACIDADE)
+    # [4] INSERÇÃO FORÇADA DE NÃO ALOCADOS (RELAXANDO CAPACIDADE)
     # ------------------------------------------------------------------
-    print("\n[3] INSERÇÃO FORÇADA (ALOCAÇÃO DE TURMAS NÃO INSERIDAS)...")
+    print("\n[4] INSERÇÃO FORÇADA (ALOCAÇÃO DE TURMAS NÃO INSERIDAS)...")
     
     forcados = []
     nao_alocados_ids = [e.id_evento for e in eventos if solucao.alocacao_atual.get(e.id_evento) is None]
@@ -186,7 +186,7 @@ def main():
     # [5] CÁLCULO AUTOMÁTICO DA TEMPERATURA INICIAL (BEN AMEUR)
     # ------------------------------------------------------------------
     
-    print("\n[5] CALCULANDO TEMPERATURA INICIAL (Ben Ameur)\n")
+    print("\n[5] CALCULANDO TEMPERATURA INICIAL (Ben Ameur)...")
     alpha = 0.95  # Valor sugerido para o fator de resfriamento
     p0 = 0.85  # Taxa de aceitação desejada para soluções piores no início
     n_perturbacoes = 300  # Número de vizinhos piores a amostrar
@@ -237,7 +237,7 @@ def main():
     solucao_otimizada, custo_otimizado = simulated_annealing(
         decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
         slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
-        max_iter=1000, temp_inicial=temp_inicial, temp_final=1.0, alpha=0.995, seed=42, verbose=True
+        max_iter=1000000, temp_inicial=temp_inicial, temp_final=1.0, alpha=0.995, seed=42, verbose=True
     )
 
     print(f"\n    Custo inicial (Fitness) : {fitness_val:>6}")

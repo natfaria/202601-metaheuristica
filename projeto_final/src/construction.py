@@ -311,7 +311,29 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                     compativeis.append(sala)
 
             if not compativeis:
-                # Determinar motivo mais específico
+                # Diagnóstico detalhado: contar quantas salas falham por HC1 e quantas por HC2
+                salas_hc1 = 0  # salas ocupadas
+                salas_hc2 = 0  # conflito de professor
+                salas_livres = []
+                for sala in salas.values():
+                    # Checa se sala é compatível (HC3, HC4, HC5, HC7)
+                    if not _sala_compativel(ev, sala):
+                        continue
+                    if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and 
+                            decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
+                        salas_hc1 += 1
+                        continue
+                    # Checa HC2
+                    prof_livre = True
+                    if ev.professor in decoder.matriz_professores:
+                        ocupado = decoder.matriz_professores[ev.professor][id_temporal]
+                        prof_livre = ocupado is None or ocupado == str(ev.id_agrupador)
+                    if not prof_livre:
+                        salas_hc2 += 1
+                        continue
+                    # Se chegou aqui, sala seria livre para o evento
+                    salas_livres.append(sala.id_sala)
+
                 if not any(s.capacidade >= ev.vagas for s in salas.values()):
                     motivo = "sem_sala_com_capacidade_suficiente"
                     codigo = "HC3"
@@ -323,6 +345,21 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 elif not any(_sala_compativel(ev, s) for s in salas.values()):
                     motivo = "nenhuma_sala_atende_hc4_hc5"
                     codigo = "HC4/HC5"
+                elif salas_hc1 > 0 or salas_hc2 > 0:
+                    detalhes = []
+                    if salas_hc1 > 0:
+                        detalhes.append(f"HC1: {salas_hc1} sala(s) ocupada(s)")
+                    if salas_hc2 > 0:
+                        detalhes.append(f"HC2: {salas_hc2} sala(s) com conflito de professor")
+                    if salas_livres:
+                        detalhes.append(f"Salas livres mas não selecionadas: {', '.join(salas_livres)}")
+                    motivo = ", ".join(detalhes)
+                    if salas_hc1 > 0 and salas_hc2 > 0:
+                        codigo = "HC1/HC2"
+                    elif salas_hc1 > 0:
+                        codigo = "HC1"
+                    else:
+                        codigo = "HC2"
                 else:
                     motivo = "todas_salas_ocupadas_ou_prof_conflito"
                     codigo = "HC1/HC2"
