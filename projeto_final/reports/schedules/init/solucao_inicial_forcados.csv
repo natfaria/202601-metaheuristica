@@ -1,0 +1,4 @@
+﻿id_evento;disciplina;professor;turma;vagas;dia;horario;id_sala;nome_sala;tipo_sala;capacidade_sala;motivo
+187;Circuitos Digitais (4);Thaina;IB;20;qua;08:00;201;Sala Teórica;Teorica;100;FORCADO
+272;Análise Real I (4);Grasiele;N;65;qua;10:00;201;Sala Teórica;Teorica;100;FORCADO
+274;Elementos de Álgebra (4);Patrícia;I;65;qua;19:00;201;Sala Teórica;Teorica;100;FORCADO

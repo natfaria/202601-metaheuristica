@@ -61,6 +61,8 @@ def main():
     print(f"\n    ▶ Eventos alocados   : {relatorio['alocados']} / {len(eventos)}")
     print(f"    ▶ Não alocados       : {len(relatorio['nao_alocados'])}")
     print(f"    ▶ Grupos parciais    : {len(relatorio['grupos_parciais'])}")
+    
+    
 
     # ------------------------------------------------------------------
     # [7] AVALIAÇÃO DA SOLUÇÃO INICIAL
@@ -128,6 +130,57 @@ def main():
     if l_nao:
         print(f"    ⚠ Não alocados       : {len(l_nao):>3} eventos  →  {os.path.relpath(path_nao, BASE_DIR)}")
 
+
+    # ------------------------------------------------------------------
+    # [8.5] FORÇAR INSERÇÃO DE NÃO ALOCADOS APÓS SALVAR INICIAL
+    # ------------------------------------------------------------------
+    print("\n[8.5] FORÇANDO INSERÇÃO DE DISCIPLINAS NÃO ALOCADAS...")
+    forcados = []
+    for e in eventos:
+        if solucao.alocacao_atual.get(e.id_evento) is not None:
+            continue
+        alocado = False
+        for s in salas.values():
+            for h in horarios:
+                id_temporal = f"{h.dia}_{h.horario}"
+                # Só força se o slot estiver vago
+                if solucao.matriz_alocacao[s.id_sala][id_temporal] is None:
+                    solucao.alocar_evento(e.id_evento, s.id_sala, id_temporal, e.professor, str(e.id_agrupador))
+                    forcados.append({
+                        'id_evento': e.id_evento,
+                        'disciplina': e.disciplina,
+                        'professor': e.professor,
+                            'turma': e.turma,
+                            'vagas': e.vagas,
+                            'dia': h.dia,
+                            'horario': h.horario,
+                            'id_sala': s.id_sala,
+                            'nome_sala': s.nome,
+                            'tipo_sala': s.tipo,
+                            'capacidade_sala': s.capacidade,
+                            'motivo': 'FORCADO'
+                        })
+                    print(f"    [FORÇADO] {e.id_evento} - {e.disciplina} em sala {s.nome} ({s.id_sala}) no slot {h.dia} {h.horario}")
+                    alocado = True
+                    break
+            if alocado:
+                break
+        if not alocado:
+            print(f"    [NÃO FOI POSSÍVEL FORÇAR] {e.id_evento} - {e.disciplina}")
+
+
+    # Salva CSV dos forçados (após o loop, não dentro dele)
+    if forcados:
+        path_forcados = os.path.join(OUT_DIR_INIT, 'solucao_inicial_forcados.csv')
+        campos = ['id_evento', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'motivo']
+        with open(path_forcados, 'w', newline='', encoding='utf-8-sig') as f:
+            writer = csv.DictWriter(f, fieldnames=campos, delimiter=';', lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(forcados)
+        print(f"\n    ✔ Disciplinas forçadas salvas em: {os.path.relpath(path_forcados, BASE_DIR)}")
+    else:
+        print("    Nenhuma disciplina precisou ser forçada.")
+            
     # ------------------------------------------------------------------
     # [7.5] OTIMIZAÇÃO COM SIMULATED ANNEALING
     # ------------------------------------------------------------------
