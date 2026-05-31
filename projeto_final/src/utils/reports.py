@@ -1,7 +1,7 @@
 import csv
 import os
 
-def _gerar_linhas(decoder, evs, sls):
+def gerar_linhas(decoder, evs, sls):
         l_pq, l_talim, l_nao = [], [], []
         mapa_nao = {item['id_evento']: item for item in getattr(decoder, 'nao_alocados_detalhes', [])}
         for e in evs:
@@ -32,7 +32,7 @@ def _gerar_linhas(decoder, evs, sls):
         l_talim.sort(key=lambda l: (ordem_dia.get(l['dia'], 9), l['horario'], str(l['id_sala'])))
         return l_pq, l_talim, l_nao
 
-def _salvar(path, linhas, cabecalho):
+def salvar(path, linhas, cabecalho):
         with open(path, 'w', newline='', encoding='utf-8-sig') as f:
             writer = csv.DictWriter(f, fieldnames=cabecalho, delimiter=';', lineterminator='\n')
             writer.writeheader()
@@ -130,4 +130,4 @@ def relatorio_final(
     with open(log_path, 'w', encoding='utf-8') as f:
         f.write(log_txt)
     print(f"\nRelatório detalhado salvo em: {os.path.relpath(log_path, BASE_DIR)}\n")
-    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {_safe(temp_inicial)}\n")1
+    print(f"\n    Temperatura inicial sugerida (Ben Ameur): {_safe(temp_inicial)}\n")

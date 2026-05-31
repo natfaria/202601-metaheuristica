@@ -23,7 +23,7 @@ from objective import (preparar_slots, calcular_custo,
 from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
 
 # Chamada do relatório final
-from utils.reports import relatorio_final, _gerar_linhas, _salvar
+from utils.reports import relatorio_final, gerar_linhas, salvar
 
 def main():
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -42,6 +42,8 @@ def main():
     criterio = loader.carregar_criterio_elevador()
     horarios = loader.carregar_horarios()
     slots_por_dia, periodo_por_slot = preparar_slots(horarios)
+    
+    silencio = "s" # Para pular mensagens de parâmetros sugeridos   
     
     # ==================================================================
     # FUNÇÕES AUXILIARES DE ESCRITA DE CSV (Definidas antes de salvar)
@@ -68,7 +70,7 @@ def main():
     print(f"    ▶ Não alocados       : {len(relatorio['nao_alocados'])}")
     print(f"    ▶ Grupos parciais    : {len(relatorio['grupos_parciais'])}")
     
-    input("\nPressione Enter para avaliar a função objetivo da solução inicial...")
+    input("\nPressione Enter para avaliar a função objetivo da solução inicial...") if silencio != 's' else None
     # ------------------------------------------------------------------
     # [2] AVALIAÇÃO DA SOLUÇÃO INICIAL
     # ------------------------------------------------------------------
@@ -85,11 +87,11 @@ def main():
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     print("\n[3] SALVANDO GRADE INICIAL PURA (apenas alocados)...")
-    l_pq, l_talim, l_nao = _gerar_linhas(solucao, eventos, salas)
+    l_pq, l_talim, l_nao = gerar_linhas(solucao, eventos, salas)
     path_pq    = os.path.join(OUT_DIR_INIT, 'solucao_inicial_pq.csv')
     path_talim = os.path.join(OUT_DIR_INIT, 'solucao_inicial_talim.csv')
-    _salvar(path_pq, l_pq, CABECALHO)
-    _salvar(path_talim, l_talim, CABECALHO)
+    salvar(path_pq, l_pq, CABECALHO)
+    salvar(path_talim, l_talim, CABECALHO)
     print(f"\n    ✔ Parque Tecnológico : {len(l_pq):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
     print(f"    ✔ TALIM              : {len(l_talim):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
 
@@ -139,9 +141,9 @@ def main():
         print("    Nenhuma disciplina precisou ser forçada.")
 
     # Salva CSV dos não alocados restantes reais (após a força)
-    _, _, l_nao2 = _gerar_linhas(solucao, eventos, salas)
+    _, _, l_nao2 = gerar_linhas(solucao, eventos, salas)
     path_nao2 = os.path.join(OUT_DIR_INIT, 'solucao_inicial_nao_alocados_pos_forca.csv')
-    _salvar(path_nao2, l_nao2, CABECALHO_NAO)
+    salvar(path_nao2, l_nao2, CABECALHO_NAO)
     
     if l_nao2:
         print(f"    ⚠ Não alocados após inserção forçada : {len(l_nao2):>3} eventos  →  {os.path.relpath(path_nao2, BASE_DIR)}")
@@ -162,8 +164,6 @@ def main():
         n_perturbacoes=n_perturbacoes, p0=p0, seed=42
     ) 
     print(f"\n    Temperatura inicial sugerida (Ben Ameur): {temp_inicial:.2f}\n")
-    
-    silencio = "s" # Para pular mensagens de parâmetros sugeridos
     
     if silencio != 's':
         print("Deseja alterar os parametros alpha, p0 ou n_perturbacoes para o SA? (s/N)")
@@ -221,13 +221,13 @@ def main():
     print("\n[7] SALVANDO GRADE OTIMIZADA (SA)...")
 
     # Gerar linhas da solução otimizada
-    l_pq_opt, l_talim_opt, l_nao_opt = _gerar_linhas(solucao_otimizada, eventos, salas)
+    l_pq_opt, l_talim_opt, l_nao_opt = gerar_linhas(solucao_otimizada, eventos, salas)
     path_pq_opt    = os.path.join(OUT_DIR_OPT, 'solucao_SA_pq.csv')
     path_talim_opt = os.path.join(OUT_DIR_OPT, 'solucao_SA_talim.csv')
     path_nao_opt   = os.path.join(OUT_DIR_OPT, 'solucao_SA_nao_alocados.csv')
-    _salvar(path_pq_opt, l_pq_opt, CABECALHO)
-    _salvar(path_talim_opt, l_talim_opt, CABECALHO)
-    _salvar(path_nao_opt, l_nao_opt, CABECALHO_NAO)
+    salvar(path_pq_opt, l_pq_opt, CABECALHO)
+    salvar(path_talim_opt, l_talim_opt, CABECALHO)
+    salvar(path_nao_opt, l_nao_opt, CABECALHO_NAO)
     print(f"\n    ✔ Parque Tecnológico : {len(l_pq_opt):>3} eventos  →  {os.path.relpath(path_pq_opt, BASE_DIR)}")
     print(f"    ✔ TALIM              : {len(l_talim_opt):>3} eventos  →  {os.path.relpath(path_talim_opt, BASE_DIR)}")
     if l_nao_opt:
@@ -239,15 +239,18 @@ def main():
 
     print("\nExecução finalizada. Saindo do programa...\n")
 
-    relatorio_final(solucao_otimizada, custo_otimizado, 0, eventos, salas)  # Passe o tempo total se disponível
+    # Calcule o tempo_total real se aplicável (exemplo: usando time.time() no início/fim)
+    tempo_total = 0  # Substitua pelo tempo real se disponível
     relatorio_final(
-        solucao_otimizada, custo_otimizado, 0, eventos, salas, l_pq_opt, l_talim_opt, l_nao_opt,
+        solucao_otimizada, custo_otimizado, tempo_total, eventos, salas, l_pq_opt, l_talim_opt, l_nao_opt,
         temp_inicial=temp_inicial,
         fitness_val=fitness_val,
         alpha=0.95,  # ou alpha_s se variável
         max_iter=1_000_000,
         temp_final=0.001,
-        seed=42
+        seed=42,
+        BASE_DIR=BASE_DIR,
+        OUT_DIR_OPT=OUT_DIR_OPT
     )
 
 
