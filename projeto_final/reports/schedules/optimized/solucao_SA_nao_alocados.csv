@@ -1,4 +1,2 @@
 ﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;codigo_hc;motivo
-187;92;Circuitos Digitais (4);Thaina;IB;20;sex;15:30;HC1/HC2;todas_salas_ocupadas_ou_prof_conflito
-272;135;Análise Real I (4);Grasiele;N;65;seg;19:00;HC1/HC2;todas_salas_ocupadas_ou_prof_conflito
-274;138;Elementos de Álgebra (4);Patrícia;I;65;seg;15:30;HC1/HC2;todas_salas_ocupadas_ou_prof_conflito
+399;211;Macroeconomia (2);Sato;N;75;seg;19:00;?;desconhecido
