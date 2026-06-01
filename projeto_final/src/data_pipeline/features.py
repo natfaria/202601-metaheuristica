@@ -1,7 +1,9 @@
+"""Wrapper for features data-preparation functions."""
 import pandas as pd
 import os
 import re
-from cleaning import (
+
+from projeto_final.src.data_pipeline.cleaning import (
     extrair_id_e_andar,
     limpar_nome_sala,
     mapear_recursos,
@@ -11,12 +13,13 @@ from cleaning import (
     inferir_recurso,
 )
 
+__all__ = []
+
 def validar_pares_pratico_teorico(eventos_processados):
     """
     Valida e imprime todos os agrupadores que possuem eventos sincronizados prático/teórico
     (mesmo id_agrupador, turma, dia, horario, com recursos 'bancada' e 'teorica').
     """
-    import pandas as pd
     df = pd.DataFrame(eventos_processados)
     # Agrupa por id_agrupador, turma, dia, horario
     grupos = df.groupby(['id_agrupador', 'turma', 'dia', 'horario'])
@@ -49,17 +52,7 @@ gerar_matriz_distancias
     Calcula a matriz de distancias Manhattan entre todos os pares de salas.
 """
 
-import pandas as pd
-import os
-from cleaning import (
-    extrair_id_e_andar,
-    limpar_nome_sala,
-    mapear_recursos,
-    inferir_recurso,
-    decompor_disciplina,
-    classificar_periodo,
-    normalizar_nivel_curso,
-)
+
 
 # ---------------------------------------------------------------------------
 # Constantes de topologia do campus para a matriz de distâncias Manhattan

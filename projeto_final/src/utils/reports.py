@@ -24,14 +24,30 @@ def gerar_linhas(decoder, evs, sls):
                     'codigo_hc': '?', 'motivo': f'ERRO: id_sala {id_sala} não encontrado em salas',
                 })
                 continue
+            recurso = getattr(e, 'recurso_exigido', '')
+            recursos_sala = getattr(s, 'recursos', []) or []
+            tipo_sala = getattr(s, 'tipo', '')
+            violacao_hc4 = 0
+            if recurso not in ('nenhum', '', None):
+                if recurso == 'computadores' and 'computadores' not in recursos_sala:
+                    violacao_hc4 = 1
+                elif recurso == 'bancada' and 'bancada' not in recursos_sala:
+                    violacao_hc4 = 1
+            violacao_hc5 = 1 if (recurso == 'computadores' and tipo_sala != 'Laboratorio de Informatica') or (recurso == 'bancada' and tipo_sala != 'Laboratorio') or (recurso == 'teorica' and tipo_sala != 'Sala Teórica') else 0
+            violacao_hc6 = 1 if getattr(e, 'sala_pinada', None) and str(id_sala) != str(e.sala_pinada) else 0
+            violacao_hc7 = 1 if getattr(s, 'unidade', '') == 'TALIM' and getattr(e, 'nivel_curso', '') != 'pos' else 0
+
             linha = {
                 'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
                 'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
                 'nivel_curso': getattr(e, 'nivel_curso', ''),
-                'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': s.tipo, 'capacidade_sala': s.capacidade, 'andar': s.andar,
-                'recurso_exigido': e.recurso_exigido, 'folga_cap': s.capacidade - e.vagas if s.capacidade > 0 else '',
+                'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': tipo_sala, 'capacidade_sala': s.capacidade, 'andar': s.andar,
+                'recurso_exigido': recurso, 'folga_cap': s.capacidade - e.vagas if s.capacidade > 0 else '',
                 'violacao_hc3': 1 if (s.capacidade == 0 or s.capacidade < e.vagas) else 0,
-                'violacao_hc5': 1 if (e.recurso_exigido == 'computadores' and s.tipo != 'Laboratorio de Informatica') or (e.recurso_exigido == 'bancada' and s.tipo != 'Laboratorio') else 0,
+                'violacao_hc4': violacao_hc4,
+                'violacao_hc5': violacao_hc5,
+                'violacao_hc6': violacao_hc6,
+                'violacao_hc7': violacao_hc7,
             }
             if getattr(s, 'unidade', '') == 'TALIM': l_talim.append(linha)
             else: l_pq.append(linha)
@@ -96,8 +112,14 @@ def relatorio_final(
                         v.append('HC3 (capacidade)')
                 else:
                     v.append('HC3 (capacidade)')
+            if l.get('violacao_hc4'):
+                v.append('HC4 (recursos)')
             if l.get('violacao_hc5'):
-                v.append('HC5 (recurso)')
+                v.append('HC5 (tipo de sala)')
+            if l.get('violacao_hc6'):
+                v.append('HC6 (sala pinada)')
+            if l.get('violacao_hc7'):
+                v.append('HC7 (TALIM pos)')
             if v:
                 violacoes.append((l['id_evento'], l['disciplina'], v, l.get('id_sala'), l.get('nome_sala')))
         return violacoes
@@ -127,7 +149,10 @@ def relatorio_final(
         '\nViolacoes de restricao (solucao otimizada):\n'
         '  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pin: <sala_pinada>\n'
         '    HC3 (capacidade): Capacidade da sala menor que o número de vagas.\n'
-        '    HC5 (recurso): Tipo de sala incompatível com o recurso exigido pela disciplina.\n'
+        '    HC4 (recursos): Sala não possui os recursos exigidos pelo evento.\n'
+        '    HC5 (tipo de sala): Tipo de sala incompatível com o recurso exigido.\n'
+        '    HC6 (sala pinada): Evento possui sala_pinada e foi alocado em outra sala.\n'
+        '    HC7 (TALIM pos): Sala TALIM recebeu evento de graduação.\n'
         '    Pin: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.\n'
     )
     if violacoes_opt:

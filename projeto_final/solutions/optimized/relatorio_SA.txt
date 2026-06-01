@@ -1,0 +1,83 @@
+Relatório de Execução - Simulated Annealing
+===========================================
+T inicial:   488341.4911044128
+T final:          0.001
+alpha:             0.95
+max iter:       1000000
+seed:                42
+
+Custo (Fitness)
+----------------
+                       |   Inicial    |  Otimizada  
+Custo                  |  472,714.00  |  472,611.00 
+
+Alocação Parque Tecnológico
+--------------------------
+                       |   Inicial    |  Otimizada  
+Graduação              |     457      |     457     
+Pós-graduação          |      0       |      0      
+
+Alocação TALIM
+--------------
+                       |   Inicial    |  Otimizada  
+Graduação              |      0       |      0      
+Pós-graduação          |      0       |      0      
+
+Não alocados
+------------
+                       |   Inicial    |  Otimizada  
+Eventos não alocados |      0       |      0      
+
+Violacoes de restricao (solucao otimizada):
+  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pin: <sala_pinada>
+    HC3 (capacidade): Capacidade da sala menor que o número de vagas.
+    HC4 (recursos): Sala não possui os recursos exigidos pelo evento.
+    HC5 (tipo de sala): Tipo de sala incompatível com o recurso exigido.
+    HC6 (sala pinada): Evento possui sala_pinada e foi alocado em outra sala.
+    HC7 (TALIM pos): Sala TALIM recebeu evento de graduação.
+    Pin: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.
+  Ev 420 - Teoria de Grafos | Sala 407 - Inf. | Viol.: HC3 (capacidade) | Pin: 
+  Ev 86 - Cultura dos Jogos Digitais | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 289 - Macroeconomia | Sala 304 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 348 - Probabilidade e Estatística | Sala 407 - Inf. | Viol.: HC3 (capacidade) | Pin: 
+  Ev 251 - Laboratório de Bioquímica | Sala 317 - 3° Andar - Bio I | Viol.: HC4 (recursos) | Pin: 317
+  Ev 250 - Laboratório de Bioquímica | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 253 - Laboratório de Bioquímica | Sala 317 - 3° Andar - Bio I | Viol.: HC4 (recursos) | Pin: 317
+  Ev 252 - Laboratório de Bioquímica | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 440 - Tópicos em Tecnologia da Computação IV (Comunica | Sala 304 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 277 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 442 - Validação e Verificação de Software | Sala 207 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 283 - Lógica de Programação | Sala 207 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 287 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 360 - Projeto Orientado a Objetos | Sala 305 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 84 - Cultura dos Jogos Digitais | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 133 - Engenharia Bioquímica I | Sala 317 - 3° Andar - Bio I | Viol.: HC4 (recursos) | Pin: 317
+  Ev 347 - Probabilidade e Estatística | Sala 310 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 288 - Macroeconomia | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 419 - Teoria de Grafos | Sala 201 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 276 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 416 - TCC I - EC | Sala 304 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 344 - Probabilidade e Estatística | Sala 206 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 255 - Laboratório de Bioquímica | Sala 317 - 3° Andar - Bio I | Viol.: HC4 (recursos) | Pin: 317
+  Ev 254 - Laboratório de Bioquímica | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 282 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 437 - Tópicos em Tecnologia da Computação III (Bioinformá | Sala 307 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 286 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 257 - Laboratório de Bioquímica | Sala 317 - 3° Andar - Bio I | Viol.: HC4 (recursos) | Pin: 317
+  Ev 256 - Laboratório de Bioquímica | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 209 - Imagens Biomédicas | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 135 - Engenharia Bioquímica I | Sala 317 - 3° Andar - Bio I | Viol.: HC4 (recursos) | Pin: 317
+  Ev 59 - Circuitos Digitais | Sala 213 - Processamento De Materiais Metálicos E Polímericos | Viol.: HC3 (capacidade), HC4 (recursos), HC5 (tipo de sala) | Pin: 
+  Ev 336 - Princípios e Técnicas de Encefalografia em Neurociên | Sala 303 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 210 - Imagens Biomédicas | Sala 304 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 455 - Álgebra Linear Computacional | Sala 207 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+
+Eventos com sala_pinada (fixos):
+  Evento 133 - Engenharia Bioquímica I | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 135 - Engenharia Bioquímica I | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 251 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 253 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 255 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 257 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 258 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 259 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK

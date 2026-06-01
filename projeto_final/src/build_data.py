@@ -12,14 +12,30 @@ main
     ``data/processed``.
 """
 
-import os
 import sys
+import os
+import importlib.util
 import pandas as pd
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# Ensure the projeto_final/src directory is importable so the local
+# data_pipeline package can resolve correctly.
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
-from dataset import processar_salas_para_interim, processar_agendamentos_para_interim
-from features import gerar_salas_processed, gerar_eventos_processed
+# Dynamically load the local src/data_pipeline.dataset module from its file.
+dp_dataset_path = os.path.abspath(os.path.join(os.path.dirname(__file__), 'data_pipeline', 'dataset.py'))
+spec = importlib.util.spec_from_file_location('dp_dataset', dp_dataset_path)
+dp_dataset = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(dp_dataset)
+processar_salas_para_interim = dp_dataset.processar_salas_para_interim
+processar_agendamentos_para_interim = dp_dataset.processar_agendamentos_para_interim
+
+# Dynamically load data_pipeline.features similarly
+dp_features_path = os.path.abspath(os.path.join(os.path.dirname(__file__), 'data_pipeline', 'features.py'))
+spec_f = importlib.util.spec_from_file_location('dp_features', dp_features_path)
+dp_features = importlib.util.module_from_spec(spec_f)
+spec_f.loader.exec_module(dp_features)
+gerar_salas_processed = dp_features.gerar_salas_processed
+gerar_eventos_processed = dp_features.gerar_eventos_processed
 
 
 def gerar_distancias(path_wide: str, path_criterio: str, path_out: str) -> None:

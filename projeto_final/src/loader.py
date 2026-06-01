@@ -13,7 +13,7 @@ DataLoader
 import pandas as pd
 import os
 from models import Sala, Evento, Horario
-from cleaning import classificar_periodo
+from projeto_final.src.data_pipeline.cleaning import classificar_periodo
 
 class DataLoader:
     """Carrega a instancia processada a partir de um diretorio de dados.

@@ -27,8 +27,8 @@ from utils.reports import relatorio_final, gerar_linhas, salvar
 
 def main():
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    OUT_DIR_INIT = os.path.join(BASE_DIR, 'reports', 'schedules', 'init')
-    OUT_DIR_OPT = os.path.join(BASE_DIR, 'reports', 'schedules', 'optimized')
+    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init')
+    OUT_DIR_OPT = os.path.join(BASE_DIR, 'solutions', 'optimized')
     os.makedirs(OUT_DIR_INIT, exist_ok=True)
     os.makedirs(OUT_DIR_OPT, exist_ok=True)
 
@@ -50,7 +50,7 @@ def main():
     # ==================================================================
     
     
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     # ------------------------------------------------------------------
@@ -82,7 +82,7 @@ def main():
     print(f"    Custo soft total puro     : {cs_puro:>6}")
     print(f"    Fitness total puro        : {(vh_puro * 10_000 + cs_puro):>6}")
 
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     print("\n[3] SALVANDO GRADE INICIAL PURA (apenas alocados)...")

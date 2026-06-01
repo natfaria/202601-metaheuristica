@@ -646,19 +646,19 @@ Restrições identificadas no domínio que ainda não estão codificadas e devem
 ### 6.1 Visão Geral do Roadmap
 
 ```
-[CONCLUÍDO] Fase 0 — Pipeline de Dados
-           ↓
-[CONCLUÍDO] Fase 1 — Estruturas de Solução (Decoder)
-           ↓
-[PRÓXIMO]  Fase 2 — Construção de Solução Inicial
-           ↓
-           Fase 3 — Função Objetivo (Fitness)
-           ↓
-           Fase 4 — Operadores de Vizinhança
-           ↓
-           Fase 5 — Simulated Annealing
-           ↓
-           Fase 6 — Saída e Visualização
+[CONCLUÍDO]    Fase 0 — Pipeline de Dados
+               ↓
+[CONCLUÍDO]    Fase 1 — Estruturas de Solução (Decoder)
+               ↓
+[CONCLUÍDO]    Fase 2 — Construção de Solução Inicial
+               ↓
+[CONCLUÍDO]    Fase 3 — Função Objetivo (Fitness)
+               ↓
+[EM ANDAMENTO] Fase 4 — Operadores de Vizinhança
+               ↓
+[CONCLUÍDO]    Fase 5 — Simulated Annealing
+               ↓
+[PRÓXIMO]      Fase 6 — Saída e Visualização
 ```
 
 ---
