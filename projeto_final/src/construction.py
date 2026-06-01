@@ -34,7 +34,38 @@ _sala_compativel
     Predicado interno que verifica HC3, HC4 e HC5 para um par (evento, sala).
 """
 
+
 from collections import defaultdict
+from typing import List, Dict, Tuple
+def _alocar_par_pratico_teorico(
+    decoder,
+    evento_pratico,
+    evento_teorico,
+    salas: Dict,
+    id_temporal: str
+) -> Tuple[bool, str]:
+    """
+    Tenta alocar um par prático/teórico de forma atômica.
+    O prático deve ir para laboratório compatível, o teórico para sala teórica mais próxima da capacidade.
+    Só aloca se ambos conseguirem sala adequada no mesmo slot.
+    Retorna (True, '') se sucesso, (False, motivo) se falha.
+    """
+    # Filtra laboratórios compatíveis para o prático
+    labs = [s for s in salas.values() if _sala_compativel(evento_pratico, s) and decoder.matriz_alocacao[s.id_sala][id_temporal] is None]
+    # Filtra salas teóricas para o teórico
+    teoricas = [s for s in salas.values() if s.tipo == 'Teorica' and s.capacidade >= evento_teorico.vagas and decoder.matriz_alocacao[s.id_sala][id_temporal] is None]
+    if not labs:
+        return False, 'Sem laboratório disponível para o evento prático'
+    if not teoricas:
+        return False, 'Sem sala teórica disponível para o evento teórico'
+    # Escolhe laboratório (menor folga de capacidade)
+    lab_escolhido = min(labs, key=lambda s: s.capacidade - evento_pratico.vagas)
+    # Escolhe sala teórica (menor folga de capacidade)
+    teorica_escolhida = min(teoricas, key=lambda s: s.capacidade - evento_teorico.vagas)
+    # Aloca ambos
+    decoder.alocar_evento(evento_pratico.id_evento, lab_escolhido.id_sala, id_temporal, evento_pratico.professor, evento_pratico.id_agrupador)
+    decoder.alocar_evento(evento_teorico.id_evento, teorica_escolhida.id_sala, id_temporal, evento_teorico.professor, evento_teorico.id_agrupador)
+    return True, ''
 
 
 # ---------------------------------------------------------------------------
@@ -228,6 +259,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
     # FASE 2 — Agrupamento por Slot + LEF + Best Fit
     # -----------------------------------------------------------------------
 
+
     # 2a. Eventos restantes (não alocados na Fase 1)
     eventos_restantes = [ev for ev in eventos if ev.id_evento not in eventos_alocados]
 
@@ -237,43 +269,140 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
         slot_key = (ev.dia, ev.horario)
         slots[slot_key].append(ev)
 
-    # 2c. Ordenar slots por ordem de dias/horários, mas processar eventos dentro 
+    # 2c. Ordenar slots por ordem de dias/horários, mas processar eventos dentro
     #     de cada slot em ordem LEF (maior quantidade de vagas primeiro)
     slots_ordenados = sorted(slots.items(), key=lambda x: x[0])  # (seg, 08:00), (seg, 09:30), ...
 
-    # 2d. Para cada slot, processar eventos em ordem LEF
     for slot_key, evs_slot in slots_ordenados:
         dia, horario = slot_key
         id_temporal = f"{dia}_{horario}"
 
-        # Ordenar eventos do slot por LEF (maior vagas primeiro)
-        evs_ordenados_lef = sorted(evs_slot, key=lambda e: e.vagas, reverse=True)
+        # Identifica pares prático/teórico sincronizados (mesmo agrupador, professor, turma, slot)
+        usados = set()
+        for i, ev1 in enumerate(evs_slot):
+            if i in usados:
+                continue
+            if ev1.recurso_exigido == 'bancada':
+                # Procura o teórico correspondente
+                for j, ev2 in enumerate(evs_slot):
+                    if j in usados or i == j:
+                        continue
+                    if (
+                        ev2.recurso_exigido == 'teorica' and
+                        ev2.id_agrupador == ev1.id_agrupador and
+                        ev2.professor == ev1.professor and
+                        ev2.turma == ev1.turma
+                    ):
+                        # Tenta alocação atômica
+                        sucesso, motivo = _alocar_par_pratico_teorico(decoder, ev1, ev2, salas, id_temporal)
+                        if sucesso:
+                            eventos_alocados.add(ev1.id_evento)
+                            eventos_alocados.add(ev2.id_evento)
+                            usados.add(i)
+                            usados.add(j)
+                        else:
+                            nao_alocados.append({
+                                'id_evento':  ev1.id_evento,
+                                'disciplina': ev1.disciplina,
+                                'motivo':     motivo,
+                                'codigo_hc':  'DUAL',
+                                'dia':        dia,
+                                'horario':    horario,
+                                'vagas':      ev1.vagas,
+                            })
+                            nao_alocados.append({
+                                'id_evento':  ev2.id_evento,
+                                'disciplina': ev2.disciplina,
+                                'motivo':     motivo,
+                                'codigo_hc':  'DUAL',
+                                'dia':        dia,
+                                'horario':    horario,
+                                'vagas':      ev2.vagas,
+                            })
+                            usados.add(i)
+                            usados.add(j)
+                        break
 
+        # Aloca os demais eventos normalmente (não fazem parte de par prático/teórico)
+        evs_restantes = [ev for idx, ev in enumerate(evs_slot) if idx not in usados]
+        evs_ordenados_lef = sorted(evs_restantes, key=lambda e: e.vagas, reverse=True)
         alocados_no_slot = 0
-
         for ev in evs_ordenados_lef:
-            # --- Candidatas: todas as salas no inventario ---
+            # IMPORTANTE: Eventos com sala_pinada DEVEM ser alocados APENAS naquela sala.
+            # Se não conseguir, fica não alocado (não tenta em outra sala).
+            if ev.sala_pinada is not None:
+                sala_pin = ev.sala_pinada
+                if sala_pin not in salas:
+                    nao_alocados.append({
+                        'id_evento':  ev.id_evento,
+                        'disciplina': ev.disciplina,
+                        'motivo':     f"Sala pinada não existe no inventário (Fase 2)",
+                        'codigo_hc':  "HC6",
+                        'dia':        ev.dia,
+                        'horario':    ev.horario,
+                        'vagas':      ev.vagas,
+                    })
+                    continue
+                
+                sala = salas[sala_pin]
+                if sala.capacidade == 0 or sala.capacidade < ev.vagas:
+                    nao_alocados.append({
+                        'id_evento':  ev.id_evento,
+                        'disciplina': ev.disciplina,
+                        'motivo':     "Sala pinada não tem capacidade suficiente",
+                        'codigo_hc':  "HC3+HC6",
+                        'dia':        ev.dia,
+                        'horario':    ev.horario,
+                        'vagas':      ev.vagas,
+                    })
+                    continue
+                
+                slot_livre = id_temporal in decoder.matriz_alocacao[sala_pin] and decoder.matriz_alocacao[sala_pin][id_temporal] is None
+                prof_livre = True
+                if ev.professor in decoder.matriz_professores:
+                    ocupado = decoder.matriz_professores[ev.professor][id_temporal]
+                    prof_livre = ocupado is None or ocupado == str(ev.id_agrupador)
+                
+                if slot_livre and prof_livre:
+                    decoder.alocar_evento(
+                        ev.id_evento,
+                        sala_pin,
+                        id_temporal,
+                        ev.professor,
+                        ev.id_agrupador,
+                    )
+                    eventos_alocados.add(ev.id_evento)
+                    alocados_no_slot += 1
+                else:
+                    motivos = []
+                    if not slot_livre:
+                        motivos.append("HC1 — sala pinada ocupada neste timeslot (Fase 2)")
+                    if not prof_livre:
+                        motivos.append("HC2 — conflito de professor no timeslot (Fase 2)")
+                    nao_alocados.append({
+                        'id_evento':  ev.id_evento,
+                        'disciplina': ev.disciplina,
+                        'motivo':     " | ".join(motivos),
+                        'codigo_hc':  "HC1/HC2+HC6",
+                        'dia':        ev.dia,
+                        'horario':    ev.horario,
+                        'vagas':      ev.vagas,
+                    })
+                continue
+            
+            # ... existing code for eventos sem sala_pinada...
             candidatas = list(salas.values())
             motivo_base = None
-
-            # --- Filtragem (HC1, HC2, HC3, HC4, HC5) e diagnostico ---
             compativeis = []
-            razoes_falha = []  # Para diagnostico detalhado
-
+            razoes_falha = []
             for sala in candidatas:
                 falhas = []
-
-                # HC3 — capacidade
                 if sala.capacidade == 0 or sala.capacidade < ev.vagas:
                     falhas.append('HC3_capacidade')
                     continue
-
-                # HC7 — TALIM apenas para pos
                 if sala.unidade == 'TALIM' and ev.nivel_curso != 'pos':
                     falhas.append('HC7_talim_apenas_pos')
                     continue
-
-                # HC4/HC5 — recurso e tipo
                 if not _sala_compativel(ev, sala):
                     if ev.recurso_exigido == 'computadores':
                         if 'computadores' not in sala.recursos:
@@ -284,14 +413,9 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                         if sala.tipo != 'Laboratorio':
                             falhas.append('HC5_tipo_bancada')
                     continue
-
-                # HC1 — slot livre
-                if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and 
-                        decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
+                if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
                     falhas.append('HC1_sala_ocupada')
                     continue
-
-                # HC2 — professor sem conflito
                 prof_livre = True
                 if ev.professor in decoder.matriz_professores:
                     ocupado = decoder.matriz_professores[ev.professor][id_temporal]
@@ -299,38 +423,28 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 if not prof_livre:
                     falhas.append('HC2_conflito_professor')
                     continue
-
-                # Todas as restrições passaram
                 compativeis.append(sala)
-
             if not compativeis:
-                # Fallback: sem sala que satisfaz HC5; tenta ignorar tipo de ambiente
                 for sala in salas.values():
                     if not _sala_compativel_sem_hc5(ev, sala):
                         continue
-                    if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and 
-                            decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
+                    if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
                         continue
                     if ev.professor in decoder.matriz_professores:
                         ocupado = decoder.matriz_professores[ev.professor][id_temporal]
                         if ocupado is not None and ocupado != str(ev.id_agrupador):
                             continue
                     compativeis.append(sala)
-
             if not compativeis:
-                # Diagnóstico detalhado: contar quantas salas falham por HC1 e quantas por HC2
-                salas_hc1 = 0  # salas ocupadas
-                salas_hc2 = 0  # conflito de professor
+                salas_hc1 = 0
+                salas_hc2 = 0
                 salas_livres = []
                 for sala in salas.values():
-                    # Checa se sala é compatível (HC3, HC4, HC5, HC7)
                     if not _sala_compativel(ev, sala):
                         continue
-                    if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and 
-                            decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
+                    if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
                         salas_hc1 += 1
                         continue
-                    # Checa HC2
                     prof_livre = True
                     if ev.professor in decoder.matriz_professores:
                         ocupado = decoder.matriz_professores[ev.professor][id_temporal]
@@ -338,9 +452,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                     if not prof_livre:
                         salas_hc2 += 1
                         continue
-                    # Se chegou aqui, sala seria livre para o evento
                     salas_livres.append(sala.id_sala)
-
                 if not any(s.capacidade >= ev.vagas for s in salas.values()):
                     motivo = "sem_sala_com_capacidade_suficiente"
                     codigo = "HC3"
@@ -370,7 +482,6 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 else:
                     motivo = "todas_salas_ocupadas_ou_prof_conflito"
                     codigo = "HC1/HC2"
-
                 nao_alocados.append({
                     'id_evento':  ev.id_evento,
                     'disciplina': ev.disciplina,
@@ -381,8 +492,6 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                     'vagas':      ev.vagas,
                 })
                 continue
-
-            # --- Best Fit: menor folga de capacidade ---
             melhor = min(compativeis, key=lambda s: s.capacidade - ev.vagas)
             decoder.alocar_evento(
                 ev.id_evento,
@@ -393,11 +502,8 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
             )
             eventos_alocados.add(ev.id_evento)
             alocados_no_slot += 1
-
-        # Detecta grupos parcialmente alocados (múltiplas disciplinas no mesmo slot)
-        if len(evs_ordenados_lef) > 1 and alocados_no_slot < len(evs_slot):
-            # Registrar agrupadores não totalmente alocados neste slot
-            for ev in evs_slot:
+        if len(evs_ordenados_lef) > 1 and alocados_no_slot < len(evs_ordenados_lef):
+            for ev in evs_ordenados_lef:
                 if ev.id_evento not in eventos_alocados:
                     agr_id = ev.id_agrupador
                     if agr_id not in grupos_parciais:

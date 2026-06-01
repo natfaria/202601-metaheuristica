@@ -331,6 +331,76 @@ def inferir_recurso(disciplina, alocacao_historica=""):
 
     return 'nenhum'
 
+def detectar_tipo_sala_por_codigo(id_sala):
+    """Classifica sala como Teorica ou Laboratorio baseado no codigo.
+    
+    Regras:
+    - Salas teoricas: 201-210 e 301-310
+    - Laboratorios: 211+, 311+ e 4xx
+    - Labs ECOMP (preferenciais): 401, 402, 406
+    
+    Parameters
+    ----------
+    id_sala : str
+        Codigo numerico da sala (ex: '305', '317', '401')
+        
+    Returns
+    -------
+    str
+        'Sala Teórica' ou 'Laboratorio' ou 'Laboratorio de Informatica'
+    """
+    try:
+        num = int(str(id_sala).strip())
+        
+        # Salas teoricas: 201-210 e 301-310
+        if (201 <= num <= 210) or (301 <= num <= 310):
+            return 'Sala Teórica'
+        
+        # Labs informatica (andar 4)
+        if 400 <= num <= 499:
+            return 'Laboratorio de Informatica'
+        
+        # Demais labs (211+, 311+)
+        if num >= 211:
+            return 'Laboratorio'
+            
+        return 'Sala Teórica'  # Fallback
+    except (ValueError, AttributeError):
+        return 'Sala Teórica'
+
+def detectar_lab_especifico(disciplina, alocacao_historica=""):
+    """Identifica se disciplina requer laboratorio especifico fixo.
+    
+    Casos especiais:
+    - Laboratorio de Bioquimica → LAB 317
+    - Laboratorio de Circuitos Eletricos → LAB 312
+    - Engenharia Bioquimica → LAB 317
+    
+    Parameters
+    ----------
+    disciplina : str
+        Nome da disciplina
+    alocacao_historica : str, optional
+        Alocacao historica da secretaria
+        
+    Returns
+    -------
+    str
+        Codigo do laboratorio (ex: '317', '312') ou string vazia
+    """
+    disc_lower = str(disciplina).lower()
+    aloc_lower = str(alocacao_historica).lower()
+    
+    # Bioquimica sempre em LAB 317
+    if 'bioquí' in disc_lower or 'bioqui' in disc_lower:
+        return '317'
+    
+    # Circuitos Eletricos em LAB 312
+    if 'circuitos elétricos' in disc_lower or 'circuitos eletricos' in disc_lower:
+        return '312'
+        
+    return ''
+
 def decompor_disciplina(texto_uc):
     """Separa codigo, nome e creditos a partir do texto consolidado da UC.
 

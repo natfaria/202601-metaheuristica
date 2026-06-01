@@ -1,23 +1,23 @@
 id_sala;nome;capacidade;andar;unidade;tipo;recursos
-201;Sala Teórica;100;2;PQ;Teorica;computadores,projetor
-203;Sala Teórica;69;2;PQ;Teorica;computadores,projetor
-204;Sala Teórica;110;2;PQ;Teorica;computadores,projetor
-205;Sala Teórica;56;2;PQ;Teorica;computadores,projetor
-206;Sala Teórica;100;2;PQ;Teorica;computadores,projetor
-207;Sala Teórica;56;2;PQ;Teorica;computadores,projetor
-208;Sala Teórica;97;2;PQ;Teorica;computadores,projetor
-209;Sala Teórica;56;2;PQ;Teorica;computadores,projetor
-210;Sala Teórica;110;2;PQ;Teorica;computadores,projetor
-301;Sala Teórica;73;3;PQ;Teorica;computadores,projetor
-302;Sala Teórica;69;3;PQ;Teorica;computadores,projetor
-303;Sala Teórica;100;3;PQ;Teorica;computadores,projetor
-304;Sala Teórica;99;3;PQ;Teorica;computadores,projetor
-305;Sala Teórica;51;3;PQ;Teorica;computadores,projetor
-306;Sala Teórica;112;3;PQ;Teorica;computadores,projetor
-307;Sala Teórica;58;3;PQ;Teorica;computadores,projetor
-308;Sala Teórica;90;3;PQ;Teorica;computadores,projetor
-309;Sala Teórica;56;3;PQ;Teorica;computadores,projetor
-310;Sala Teórica;99;3;PQ;Teorica;computadores,projetor
+201;Sala Teórica;100;2;PQ;Sala Teórica;computadores,projetor
+203;Sala Teórica;69;2;PQ;Sala Teórica;computadores,projetor
+204;Sala Teórica;110;2;PQ;Sala Teórica;computadores,projetor
+205;Sala Teórica;56;2;PQ;Sala Teórica;computadores,projetor
+206;Sala Teórica;100;2;PQ;Sala Teórica;computadores,projetor
+207;Sala Teórica;56;2;PQ;Sala Teórica;computadores,projetor
+208;Sala Teórica;97;2;PQ;Sala Teórica;computadores,projetor
+209;Sala Teórica;56;2;PQ;Sala Teórica;computadores,projetor
+210;Sala Teórica;110;2;PQ;Sala Teórica;computadores,projetor
+301;Sala Teórica;73;3;PQ;Sala Teórica;computadores,projetor
+302;Sala Teórica;69;3;PQ;Sala Teórica;computadores,projetor
+303;Sala Teórica;100;3;PQ;Sala Teórica;computadores,projetor
+304;Sala Teórica;99;3;PQ;Sala Teórica;computadores,projetor
+305;Sala Teórica;51;3;PQ;Sala Teórica;computadores,projetor
+306;Sala Teórica;112;3;PQ;Sala Teórica;computadores,projetor
+307;Sala Teórica;58;3;PQ;Sala Teórica;computadores,projetor
+308;Sala Teórica;90;3;PQ;Sala Teórica;computadores,projetor
+309;Sala Teórica;56;3;PQ;Sala Teórica;computadores,projetor
+310;Sala Teórica;99;3;PQ;Sala Teórica;computadores,projetor
 401;Engenharia De Computação I: Sistemas Computacionais;30;4;PQ;Laboratorio de Informatica;computadores,projetor
 402;Engenharia De Computação Ii: Sistemas Embarcados;29;4;PQ;Laboratorio de Informatica;computadores,projetor
 403;Inf.;58;4;PQ;Laboratorio de Informatica;computadores,projetor
@@ -40,9 +40,9 @@ ALT;Térreo - Ensaios Mecânicos;19;-1;PQ;Laboratorio;computadores,tv
 215;2° Andar - Trat. Térmicos;---;2;PQ;Laboratorio;nenhum
 317;3° Andar - Bio I;---;3;PQ;Laboratorio;computadores,microondas,geladeira
 318;3° Andar - Bio Ii/Fisiologia;---;3;PQ;Laboratorio;computadores,geladeira
-ALT;Auditório - Pq Tec;---;-1;PQ;Teorica;computadores,projetor
-ALT;Auditório - Talim;0;-1;TALIM;Teorica;computadores,projetor
+ALT;Auditório - Pq Tec;---;-1;PQ;Sala Teórica;computadores,projetor
+ALT;Auditório - Talim;0;-1;TALIM;Sala Teórica;computadores,projetor
 ALT;Lab. Inf. Anexo;6;-1;TALIM;Laboratorio;computadores,projetor
-103;Sala Teórica;51;1;TALIM;Teorica;computadores,projetor
+103;Sala Teórica;51;1;TALIM;Sala Teórica;computadores,projetor
 215;Videoconferência - Máximo;3;2;TALIM;Laboratorio;computadores,tv
-ALT;Sala De Estudos Talim (Pós-Graduação);---;-1;TALIM;Teorica;computadores
+ALT;Sala De Estudos Talim (Pós-Graduação);---;-1;TALIM;Sala Teórica;computadores

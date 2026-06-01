@@ -17,7 +17,13 @@ processar_agendamentos_para_interim
 import pandas as pd
 import os
 import re
-from cleaning import normalizar_codigo_uc, normalizar_timeslot, corrigir_turma
+from cleaning import (
+    normalizar_codigo_uc,
+    normalizar_timeslot,
+    corrigir_turma,
+    inferir_recurso,
+    detectar_lab_especifico,
+)
 
 def processar_salas_para_interim(path_raw, path_interim):
     """Gera o dataset intermediario de salas a partir do CSV bruto.
@@ -36,9 +42,12 @@ def processar_salas_para_interim(path_raw, path_interim):
     """
     df = pd.read_csv(path_raw, sep=';', header=1)
     
+    # Renomear coluna de capacidade para simplificar
+    df = df.rename(columns={'Quantidade de carteiras de alunos 2026': 'capacidade'})
+    
     colunas_desejadas = [
         'Data da informação', 'Unidade (Talim ou Parque Tecnológico)', 'Sala/Laboratório',
-        'Quantidade de carteiras de alunos 2026', 'Quantidade de cadeiras (diversos modelos e alturas)',
+        'capacidade', 'Quantidade de cadeiras (diversos modelos e alturas)',
         'Mesas de computadores individuais', 'Mesas diversas', 'Quantidade de computadores',
         'Quantidade de projetores', 'Televisores', 'Microondas', 'Geladeiras'
     ]
@@ -84,9 +93,24 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
     registros_achatados = []
 
     for idx_row, row in df.iterrows():
-        disciplina = str(row.get('UNIDADE CURRICULAR', '')).strip()
-        if not disciplina or disciplina.upper() == 'UNIDADE CURRICULAR' or 'Atividades de extensão' in disciplina:
+        disciplina_raw = str(row.get('UNIDADE CURRICULAR', '')).strip()
+        if not disciplina_raw or disciplina_raw.upper() == 'UNIDADE CURRICULAR' or 'Atividades de extensão' in disciplina_raw:
             continue
+
+        # Extrai créditos entre parênteses e remove do nome da disciplina
+        import re as _re
+        match_creditos = _re.search(r'\((\d+)\)\s*$', disciplina_raw)
+        if match_creditos:
+            creditos = int(match_creditos.group(1))
+            disciplina = disciplina_raw[:match_creditos.start()].strip()
+        else:
+            creditos = 0
+            disciplina = disciplina_raw
+        
+        # Extrai número do termo (ex: "TERMO 1" -> 1)
+        termo_raw = str(row.get('TERMO', '')).strip().upper()
+        match_termo = _re.search(r'\d+', termo_raw)
+        termo = int(match_termo.group(0)) if match_termo else 0
 
         cod_uc = normalizar_codigo_uc(row.get('CÓD. UC', ''))
         turma = str(row.get('TURMA', '')).strip()
@@ -159,17 +183,25 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
 
             # O flattening final gera um registro por combinacao dia-horario-sala.
             for sala_hist in salas_para_o_dia:
+                # Detecta recurso exigido e lab especifico ja no interim
+                recurso_exigido = inferir_recurso(disciplina, sala_hist)
+                lab_especifico = detectar_lab_especifico(disciplina, sala_hist)
+                
                 registros_achatados.append({
                     'ID_AGRUPADOR': idx_row,
+                    'TERMO': termo,
                     'CÓD. UC': cod_uc,
                     'UNIDADE CURRICULAR': disciplina,
+                    'CREDITOS': creditos,
                     'TURMA': turma_corrigida,
                     'NIVEL_CURSO': nivel_curso,
                     'VAGAS': vagas,
                     'DOCENTE': docente,
                     'DIA': dia,
                     'HORARIO': hor,
-                    'ALOCACAO_HISTORICA': sala_hist
+                    'ALOCACAO_HISTORICA': sala_hist,
+                    'RECURSO_EXIGIDO': recurso_exigido,
+                    'LAB_ESPECIFICO': lab_especifico
                 })
 
     df_interim = pd.DataFrame(registros_achatados)

@@ -5,8 +5,7 @@ devolve a contagem de violacoes hard (penalidade infinita) e o custo soft
 (minimizado). A estrutura segue a decomposicao HC1-HC6 e SC1-SC4 descrita na
 documentacao do projeto.
 
-Restricoes Hard (HC):
-    HC1 — Cada evento alocado em exatamente uma sala por timeslot.
+Restricoes Hard (HC):    HC0 — Evento não alocado (o mais grave; deve ser evitado sempre que possível).    HC1 — Cada evento alocado em exatamente uma sala por timeslot.
     HC2 — Professor sem conflito de timeslot.
     HC3 — Capacidade da sala suficiente para as vagas do evento.
     HC4 — Recursos da sala atendem ao recurso exigido pelo evento.
@@ -35,6 +34,7 @@ from collections import defaultdict
 # Constantes de penalidade
 # ---------------------------------------------------------------------------
 FALLBACK_DIST = 1000   # distancia usada quando par nao esta no dicionario
+PESO_HC0      = 10      # penalidade relativa por evento não alocado (HC0)
 PESO_HC       = 10_000  # multiplicador por violacao hard na funcao agregada
 
 # Pesos das soft constraints
@@ -146,7 +146,8 @@ def calcular_custo(decoder, eventos: list, salas: dict,
     # ------------------------------------------------------------------
     for id_evento, alocacao in decoder.alocacao_atual.items():
         if alocacao is None:
-            continue  # Evento nao alocado nao e penalizado aqui
+            violacoes_hard += PESO_HC0  # Evento não alocado deve ser penalizado como HC0
+            continue
 
         id_sala, _ = alocacao
         sala = salas.get(id_sala)
@@ -170,6 +171,8 @@ def calcular_custo(decoder, eventos: list, salas: dict,
         if recurso == 'computadores' and sala.tipo != 'Laboratorio de Informatica':
             violacoes_hard += 1
         elif recurso == 'bancada' and sala.tipo != 'Laboratorio':
+            violacoes_hard += 1
+        elif recurso == 'teorica' and sala.tipo != 'Sala Teórica':
             violacoes_hard += 1
 
         # HC6 — Sala pinada (obrigatoria)

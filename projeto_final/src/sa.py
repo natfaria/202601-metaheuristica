@@ -99,6 +99,9 @@ def simulated_annealing(
     
     # Estado inicial
     melhor_decoder = copy.deepcopy(decoder)
+    # PASSO 2: Printar quantos eventos estão alocados em melhor_decoder após deepcopy
+    total_alocados_deepcopy = sum(1 for e in eventos if melhor_decoder.alocacao_atual.get(e.id_evento) is not None)
+    print(f"[DEBUG] Eventos alocados em 'melhor_decoder' após deepcopy: {total_alocados_deepcopy} / {len(eventos)}")
     vh, cs = calcular_custo(
         melhor_decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
     )
@@ -109,8 +112,15 @@ def simulated_annealing(
     iteracao = 0
     
     # Filtro: não permitir mover eventos pinados
-    pinados = set(e.id_evento for e in eventos if getattr(e, 'sala_pinada', None))
+    # Pinados são eventos com sala_pinada não-vazia/não-None
+    pinados = set(
+        e.id_evento for e in eventos 
+        if getattr(e, 'sala_pinada', None) not in (None, '', 'nan', '---')
+    )
     ev_ids = [e.id_evento for e in eventos if e.id_evento not in pinados]
+    
+    if verbose:
+        print(f"[SA] Total eventos: {len(eventos)}, Pinados: {len(pinados)}, Movíveis: {len(ev_ids)}")
     
     if verbose:
         print("\n" + "="*60)

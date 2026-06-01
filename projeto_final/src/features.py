@@ -1,3 +1,37 @@
+import pandas as pd
+import os
+import re
+from cleaning import (
+    extrair_id_e_andar,
+    limpar_nome_sala,
+    mapear_recursos,
+    normalizar_nivel_curso,
+    classificar_periodo,
+    decompor_disciplina,
+    inferir_recurso,
+)
+
+def validar_pares_pratico_teorico(eventos_processados):
+    """
+    Valida e imprime todos os agrupadores que possuem eventos sincronizados prático/teórico
+    (mesmo id_agrupador, turma, dia, horario, com recursos 'bancada' e 'teorica').
+    """
+    import pandas as pd
+    df = pd.DataFrame(eventos_processados)
+    # Agrupa por id_agrupador, turma, dia, horario
+    grupos = df.groupby(['id_agrupador', 'turma', 'dia', 'horario'])
+    encontrados = []
+    for keys, grupo in grupos:
+        recursos = set(grupo['recurso_exigido'])
+        if 'bancada' in recursos and 'teorica' in recursos:
+            encontrados.append(grupo)
+    if encontrados:
+        print("\n==== Pares prático/teórico sincronizados encontrados ====")
+        for grupo in encontrados:
+            print(grupo[['id_agrupador','disciplina','turma','dia','horario','professor','vagas','recurso_exigido','alocacao_historica']].to_string(index=False))
+            print("-"*60)
+    else:
+        print("Nenhum par prático/teórico sincronizado encontrado.")
 """Geracao de atributos finais da instancia de timetabling.
 
 Este modulo converte os dados intermediarios em artefatos processados usados
@@ -41,10 +75,10 @@ def _classificar_tipo_sala(id_sala: str, andar: int, nome_bruto: str) -> str:
     """Classifica o tipo de uma sala pelas regras numericas do campus PQ.
 
     Regras institucionais aplicadas:
-    - Andar 4: sempre ``Laboratorio de Informatica`` (todos os 4XX sao labs de TI).
-    - Andares 2 e 3: numero de sala com sufixo <= 10 e ``Teorica``;
-      sufixo > 10 e ``Laboratorio`` (ex: 212, 313, 317).
-    - Demais casos (id_sala == 'ALT', andar desconhecido): fallback pelo nome bruto.
+    - Salas teóricas: 201-210 e 301-310
+    - Laboratórios: 211+, 311+ e 4xx (andar 4)
+    - Labs informatica: 4xx (andar 4) sempre são labs de TI
+    - Labs ECOMP (preferenciais): 401, 402, 406
 
     Parameters
     ----------
@@ -58,19 +92,29 @@ def _classificar_tipo_sala(id_sala: str, andar: int, nome_bruto: str) -> str:
     Returns
     -------
     str
-        Um de: ``'Teorica'``, ``'Laboratorio'`` ou ``'Laboratorio de Informatica'``.
+        Um de: ``'Sala Teórica'``, ``'Laboratorio'`` ou ``'Laboratorio de Informatica'``.
     """
     if id_sala != 'ALT':
         try:
-            sufixo = int(id_sala) % 100  # Ultimos dois digitos do codigo de sala
-            if andar == 4:
+            num = int(id_sala)
+            
+            # Salas teóricas: 201-210 e 301-310
+            if (201 <= num <= 210) or (301 <= num <= 310):
+                return 'Sala Teórica'
+            
+            # Labs informatica (andar 4)
+            if andar == 4 or (400 <= num <= 499):
                 return 'Laboratorio de Informatica'
-            if andar in (2, 3):
-                return 'Teorica' if sufixo <= 10 else 'Laboratorio'
+            
+            # Demais labs (211+, 311+)
+            if num >= 211:
+                return 'Laboratorio'
+                
         except (ValueError, TypeError):
             pass
+    
     # Fallback para salas sem numeracao padrao (ALT, auditorios, etc.)
-    return 'Laboratorio' if 'lab' in nome_bruto.lower() else 'Teorica'
+    return 'Laboratorio' if 'lab' in nome_bruto.lower() else 'Sala Teórica'
 
 
 def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
@@ -225,10 +269,15 @@ def gerar_salas_processed(path_interim, path_processed):
     for _, row in df.iterrows():
         nome_bruto = row['Sala/Laboratório']
         id_sala, andar = extrair_id_e_andar(nome_bruto)
+        
+        # Simplifica nome da sala (remove redundâncias como "- 69 lugares")
+        nome_limpo = limpar_nome_sala(nome_bruto)
+        nome_limpo = re.sub(r'\s*-\s*\d+\s*lugares?', '', nome_limpo, flags=re.IGNORECASE).strip()
+        
         processados.append({
             'id_sala': id_sala,
-            'nome': limpar_nome_sala(nome_bruto),
-            'capacidade': row['Quantidade de carteiras de alunos 2026'],
+            'nome': nome_limpo,
+            'capacidade': row.get('capacidade', '0'),
             'andar': andar,
             'unidade': 'PQ' if 'Parque' in str(row['Unidade (Talim ou Parque Tecnológico)']) else 'TALIM',
             'tipo': _classificar_tipo_sala(id_sala, andar, nome_bruto),
@@ -277,47 +326,208 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
 
     eventos_processados = []
     id_evento_counter = 0  # Contador para atribuir IDs únicos e sequenciais aos eventos
-    
-    for idx, row in df.iterrows():
-        disciplina_full = row['UNIDADE CURRICULAR']
-        aloc_hist = row['ALOCACAO_HISTORICA']
-        nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
-        recurso_base = inferir_recurso(disciplina_full, aloc_hist)
+
+    # Pré-processa para encontrar pares prático/teórico sincronizados
+    df['recurso_base'] = df.apply(lambda row: inferir_recurso(row['UNIDADE CURRICULAR'], row['ALOCACAO_HISTORICA']), axis=1)
+    # Agrupa por disciplina, turma, dia, horario, agrupador
+    grouped = df.groupby(['UNIDADE CURRICULAR', 'TURMA', 'DIA', 'HORARIO', 'ID_AGRUPADOR'])
+    # Mapeia para lookup rápido
+    idx_map = {(row['UNIDADE CURRICULAR'], row['TURMA'], row['DIA'], row['HORARIO'], row['ID_AGRUPADOR'], row['recurso_base']): idx for idx, row in df.iterrows()}
+    # Marca quais linhas já foram ajustadas
+    ajustados = set()
+
+    for group_keys, grupo in grouped:
+        recursos = set(grupo['recurso_base'])
+        # Critério: tem prático (bancada) e teórico (nenhum ou similar) no mesmo slot
+        is_bioquimica = any('Bioquímica' in str(row['UNIDADE CURRICULAR']) for _, row in grupo.iterrows())
         
-        # Para disciplinas com partes prática + teórica (ex: Laboratório de Bioquímica),
-        # os dados brutos já contêm dois eventos separados: um teórico (SL305, SL308, etc)
-        # e outro prático (LAB 317, etc). Preciso ajustar o evento teórico para garantir
-        # alocação em sala teórica apenas, com capacidade reduzida à metade.
-        # Sincronismo: ambos eventos têm mesmo id_agrupador e mesmo horário.
-        # Rastreabilidade: mesmos dia/hora/professor permitem identificar pares.
-        vagas_evento = int(row['VAGAS'])
-        recurso_final = recurso_base
+        # Se Bioquímica JÁ vem com múltiplas linhas no grupo, os dados originais
+        # já representam a alocação dupla (lab+teorica). Não forçar split nesses casos.
+        if is_bioquimica and len(grupo) > 1:
+            # Processa cada linha normalmente, ajustando recurso e sala_pinada baseado na alocação histórica
+            for idx in grupo.index:
+                if idx in ajustados:
+                    continue
+                row = df.loc[idx]
+                disciplina_full = row['UNIDADE CURRICULAR']
+                aloc_hist = row['ALOCACAO_HISTORICA']
+                nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
+                vagas_evento = int(row['VAGAS'])
+                
+                # Detecta se a linha aponta para LAB (prático) ou sala TEÓRICA
+                is_lab_allocation = 'LAB' in str(aloc_hist).upper() or '317' in str(aloc_hist)
+                
+                if is_lab_allocation:
+                    # Evento prático - bancada pinado em 317
+                    recurso_final = 'bancada'
+                    sala_pinada_final = '317'
+                else:
+                    # Evento teórico - sala teórica sem pinagem
+                    recurso_final = 'teorica'
+                    sala_pinada_final = ''
+                    
+                eventos_processados.append({
+                    'id_evento': id_evento_counter,
+                    'id_agrupador': row['ID_AGRUPADOR'],
+                    'cod_uc': row['CÓD. UC'],
+                    'disciplina': disciplina_full,
+                    'professor': row['DOCENTE'],
+                    'turma': row['TURMA'],
+                    'vagas': vagas_evento,
+                    'nivel_curso': nivel_curso,
+                    'dia': row['DIA'],
+                    'horario': row['HORARIO'],
+                    'recurso_exigido': recurso_final,
+                    'alocacao_historica': aloc_hist,
+                    'sala_pinada': sala_pinada_final,
+                })
+                id_evento_counter += 1
+                ajustados.add(idx)
         
-        # Detecta evento teórico de Bioquímica: tem recurso='bancada' mas alocacao histórica
-        # é sala teórica (não LAB 317). Converte para recurso='teorica' e reduz vagas.
-        if (recurso_base == 'bancada' and 
-            'bioquímica' in disciplina_full.lower() and 
-            '317' not in aloc_hist):
-            # Este é o evento teórico: muda recurso e reduz capacidade
-            recurso_final = 'teorica'
-            vagas_evento = vagas_evento // 2  # Metade da capacidade
+        elif is_bioquimica and len(grupo) == 1:
+            # Se Bioquímica vem com apenas 1 linha, força divisão prático/teórico
+            for idx in grupo.index:
+                if idx in ajustados:
+                    continue
+                row = df.loc[idx]
+                disciplina_full = row['UNIDADE CURRICULAR']
+                aloc_hist = row['ALOCACAO_HISTORICA']
+                nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
+                vagas_evento = int(row['VAGAS'])
+                
+                # Evento prático (bancada) - pinado em 317
+                eventos_processados.append({
+                    'id_evento': id_evento_counter,
+                    'id_agrupador': row['ID_AGRUPADOR'],
+                    'cod_uc': row['CÓD. UC'],
+                    'disciplina': disciplina_full,
+                    'professor': row['DOCENTE'],
+                    'turma': row['TURMA'],
+                    'vagas': vagas_evento,
+                    'nivel_curso': nivel_curso,
+                    'dia': row['DIA'],
+                    'horario': row['HORARIO'],
+                    'recurso_exigido': 'bancada',
+                    'alocacao_historica': aloc_hist,
+                    'sala_pinada': '317',
+                })
+                id_evento_counter += 1
+                
+                # Evento teórico - sem pinagem
+                eventos_processados.append({
+                    'id_evento': id_evento_counter,
+                    'id_agrupador': row['ID_AGRUPADOR'],
+                    'cod_uc': row['CÓD. UC'],
+                    'disciplina': disciplina_full,
+                    'professor': row['DOCENTE'],
+                    'turma': row['TURMA'],
+                    'vagas': vagas_evento // 2,
+                    'nivel_curso': nivel_curso,
+                    'dia': row['DIA'],
+                    'horario': row['HORARIO'],
+                    'recurso_exigido': 'teorica',
+                    'alocacao_historica': aloc_hist,
+                    'sala_pinada': '',
+                })
+                id_evento_counter += 1
+                ajustados.add(idx)
         
-        eventos_processados.append({
-            'id_evento': id_evento_counter,
-            'id_agrupador': row['ID_AGRUPADOR'],
-            'cod_uc': row['CÓD. UC'],
-            'disciplina': disciplina_full,
-            'professor': row['DOCENTE'],
-            'turma': row['TURMA'],
-            'vagas': vagas_evento,
-            'nivel_curso': nivel_curso,
-            'dia': row['DIA'],
-            'horario': row['HORARIO'],
-            'recurso_exigido': recurso_final,
-            'alocacao_historica': aloc_hist,
-            'sala_pinada': pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), ''),
-        })
-        id_evento_counter += 1
+        elif 'bancada' in recursos and any(r in recursos for r in ['nenhum', 'teorica']):
+            # Detecção automática de pares prático/teórico
+            idx_pratico = grupo[grupo['recurso_base'] == 'bancada'].index.tolist()
+            idx_teorico = grupo[grupo['recurso_base'].isin(['nenhum', 'teorica'])].index.tolist()
+            for idx in idx_teorico:
+                row = df.loc[idx]
+                disciplina_full = row['UNIDADE CURRICULAR']
+                aloc_hist = row['ALOCACAO_HISTORICA']
+                nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
+                vagas_evento = int(row['VAGAS']) // 2  # Metade da capacidade
+                
+                # Determina sala pinada: consulta mapa geral
+                sala_pinada_geral = pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), '')
+                
+                # Para disciplinas de laboratório, o teórico deve ficar sem pinagem
+                # pois será alocado em sala teórica (não laboratorial).
+                # Não forçamos pinagem para teóricos.
+                
+                eventos_processados.append({
+                    'id_evento': id_evento_counter,
+                    'id_agrupador': row['ID_AGRUPADOR'],
+                    'cod_uc': row['CÓD. UC'],
+                    'disciplina': disciplina_full,
+                    'professor': row['DOCENTE'],
+                    'turma': row['TURMA'],
+                    'vagas': vagas_evento,
+                    'nivel_curso': nivel_curso,
+                    'dia': row['DIA'],
+                    'horario': row['HORARIO'],
+                    'recurso_exigido': 'teorica',
+                    'alocacao_historica': aloc_hist,
+                    'sala_pinada': sala_pinada_geral,
+                })
+                id_evento_counter += 1
+                ajustados.add(idx)
+            for idx in idx_pratico:
+                row = df.loc[idx]
+                disciplina_full = row['UNIDADE CURRICULAR']
+                aloc_hist = row['ALOCACAO_HISTORICA']
+                nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
+                vagas_evento = int(row['VAGAS'])
+                
+                # Determina sala pinada: consulta mapa geral ou aplica regras específicas
+                sala_pinada_geral = pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), '')
+                
+                # Forçar sala pinada para disciplinas de laboratório específicas
+                if not sala_pinada_geral:
+                    if 'Bioquímica' in disciplina_full:
+                        sala_pinada_geral = '317'
+                    elif 'Circuitos Elétricos' in disciplina_full:
+                        sala_pinada_geral = '312'
+                
+                eventos_processados.append({
+                    'id_evento': id_evento_counter,
+                    'id_agrupador': row['ID_AGRUPADOR'],
+                    'cod_uc': row['CÓD. UC'],
+                    'disciplina': disciplina_full,
+                    'professor': row['DOCENTE'],
+                    'turma': row['TURMA'],
+                    'vagas': vagas_evento,
+                    'nivel_curso': nivel_curso,
+                    'dia': row['DIA'],
+                    'horario': row['HORARIO'],
+                    'recurso_exigido': 'bancada',
+                    'alocacao_historica': aloc_hist,
+                    'sala_pinada': sala_pinada_geral,
+                })
+                id_evento_counter += 1
+                ajustados.add(idx)
+        else:
+            # Para todos os outros eventos, mantém o recurso original
+            for idx in grupo.index:
+                if idx in ajustados:
+                    continue
+                row = df.loc[idx]
+                disciplina_full = row['UNIDADE CURRICULAR']
+                aloc_hist = row['ALOCACAO_HISTORICA']
+                nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
+                recurso_final = row['recurso_base']
+                vagas_evento = int(row['VAGAS'])
+                eventos_processados.append({
+                    'id_evento': id_evento_counter,
+                    'id_agrupador': row['ID_AGRUPADOR'],
+                    'cod_uc': row['CÓD. UC'],
+                    'disciplina': disciplina_full,
+                    'professor': row['DOCENTE'],
+                    'turma': row['TURMA'],
+                    'vagas': vagas_evento,
+                    'nivel_curso': nivel_curso,
+                    'dia': row['DIA'],
+                    'horario': row['HORARIO'],
+                    'recurso_exigido': recurso_final,
+                    'alocacao_historica': aloc_hist,
+                    'sala_pinada': pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), ''),
+                })
+                id_evento_counter += 1
     
     df_ev = pd.DataFrame(eventos_processados)
     df_ev.to_csv(os.path.join(path_processed_dir, 'eventos_processados.csv'), sep=';', index=False, encoding='utf-8')
@@ -355,3 +565,6 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
     pd.DataFrame(dados_horarios).sort_values(by=['dia', 'horario']).to_csv(os.path.join(path_processed_dir, 'horarios_disponiveis.csv'), index=False, sep=';', encoding='utf-8')
 
     return len(df_ev), len(dados_disciplinas), len(dados_prof)
+    # Validação automática dos pares prático/teórico
+    # (executa após salvar todos os arquivos)
+    validar_pares_pratico_teorico(eventos_processados)

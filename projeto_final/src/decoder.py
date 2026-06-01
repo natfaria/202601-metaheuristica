@@ -94,6 +94,9 @@ class TimetableDecoder:
                       professor: str, id_agrupador: str):
         """Atualiza a matriz de alocacao e a ocupacao docente.
 
+        Garante que nunca haja dois eventos marcados como alocados no mesmo sala/slot.
+        Se já houver um evento alocado no slot, ele é desalocado automaticamente.
+
         Multiplos eventos do mesmo ``id_agrupador`` podem ocupar o mesmo
         ``id_temporal`` (ex: disciplina que usa sala teorica e laboratorio
         simultaneamente). Nesses casos, ``matriz_professores`` recebe o mesmo
@@ -116,6 +119,37 @@ class TimetableDecoder:
         -------
         None
         """
+        # Se já houver um evento alocado neste slot, desaloca-o primeiro
+        ocupante_anterior = self.matriz_alocacao[id_sala][id_temporal]
+        if ocupante_anterior is not None and ocupante_anterior != id_evento:
+            # Descobre info do ocupante anterior para desalocar corretamente
+            # Procura o professor e agrupador do ocupante anterior
+            for ev_id, pos in self.alocacao_atual.items():
+                if ev_id == ocupante_anterior and pos is not None:
+                    # Encontrou o evento ocupante
+                    # Para desalocar, precisamos do professor e agrupador
+                    # Assumimos que eventos não mudam de professor/agrupador
+                    # durante a execução
+                    # (Se necessário, pode-se passar eventos como argumento)
+                    # Aqui, desalocamos de forma segura:
+                    # (Se não encontrar, desaloca só na matriz principal)
+                    try:
+                        from inspect import isclass
+                        # Se self.eventos existe, usa para buscar info
+                        eventos = getattr(self, 'eventos', None)
+                        if eventos:
+                            ev_ant = next(e for e in eventos if e.id_evento == ocupante_anterior)
+                            self.desalocar_evento(ocupante_anterior, ev_ant.professor, str(ev_ant.id_agrupador))
+                        else:
+                            # Fallback: desaloca só na matriz principal
+                            self.matriz_alocacao[id_sala][id_temporal] = None
+                            self.alocacao_atual[ocupante_anterior] = None
+                    except Exception:
+                        # Fallback: desaloca só na matriz principal
+                        self.matriz_alocacao[id_sala][id_temporal] = None
+                        self.alocacao_atual[ocupante_anterior] = None
+                    break
+
         self.matriz_alocacao[id_sala][id_temporal] = id_evento
         self.alocacao_atual[id_evento] = (id_sala, id_temporal)
 

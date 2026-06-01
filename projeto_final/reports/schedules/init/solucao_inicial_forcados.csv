@@ -1,4 +1,4 @@
 ﻿id_evento;disciplina;professor;turma;vagas;dia;horario;id_sala;nome_sala;tipo_sala;capacidade_sala;motivo
-187;Circuitos Digitais (4);Thaina;IB;20;sex;15:30;213;Processamento De Materiais Metálicos E Polímericos;Laboratorio;12;Forçado em sala menor/diferente (Vagas: 20 > Cap: 12)
-272;Análise Real I (4);Grasiele;N;65;seg;19:00;407;Inf.;Laboratorio de Informatica;63;Forçado em sala menor/diferente (Vagas: 65 > Cap: 63)
-274;Elementos de Álgebra (4);Patrícia;I;65;seg;15:30;407;Inf.;Laboratorio de Informatica;63;Forçado em sala menor/diferente (Vagas: 65 > Cap: 63)
+59;Circuitos Digitais;Thaina;IB;20;sex;15:30;213;Processamento De Materiais Metálicos E Polímericos;Laboratorio;12;Forçado em sala menor/diferente (Vagas: 20 > Cap: 12)
+348;Probabilidade e Estatística;Samia;NB;65;seg;19:00;407;Inf.;Laboratorio de Informatica;63;Forçado em sala menor/diferente (Vagas: 65 > Cap: 63)
+420;Teoria de Grafos;Luis;I;65;seg;15:30;407;Inf.;Laboratorio de Informatica;63;Forçado em sala menor/diferente (Vagas: 65 > Cap: 63)

@@ -75,13 +75,12 @@ def main():
     # [2] AVALIAÇÃO DA SOLUÇÃO INICIAL
     # ------------------------------------------------------------------
     print("\n" + "="*60)
-    print("[2] AVALIAÇÃO DA FUNÇÃO OBJETIVO (INICIAL)")
+    print("[2] AVALIAÇÃO DA FUNÇÃO OBJETIVO (INICIAL - SOLUÇÃO PURA)")
     print("="*60)
-    vh, cs = calcular_custo(solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
-    fitness_val = vh * 10_000 + cs
-    print(f"    Custo inicial (HC)   : {vh:>6} (penalidade = {vh*10_000})")
-    print(f"    Custo soft total     : {cs:>6}")
-    print(f"    Fitness Total        : {fitness_val:>6}")
+    vh_puro, cs_puro = calcular_custo(solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
+    print(f"    Custo inicial puro (HC)   : {vh_puro:>6} (penalidade = {vh_puro*10_000})")
+    print(f"    Custo soft total puro     : {cs_puro:>6}")
+    print(f"    Fitness total puro        : {(vh_puro * 10_000 + cs_puro):>6}")
 
     CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc5']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
@@ -149,22 +148,26 @@ def main():
         print(f"    ⚠ Não alocados após inserção forçada : {len(l_nao2):>3} eventos  →  {os.path.relpath(path_nao2, BASE_DIR)}")
     else:
         print("    ✔ 100% dos eventos estão alocados após a inserção forçada!")
-        
+
+    # Reavalia a solução após a inserção forçada e atualiza o fitness inicial
+    vh, cs = calcular_custo(solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
+    fitness_val = vh * 10_000 + cs
+    print(f"\n    Custo inicial pós-força (HC)   : {vh:>6} (penalidade = {vh*10_000})")
+    print(f"    Custo soft total pós-força   : {cs:>6}")
+    print(f"    Fitness total pós-força      : {fitness_val:>6}")
+
     # ------------------------------------------------------------------
     # [5] CÁLCULO AUTOMÁTICO DA TEMPERATURA INICIAL (BEN AMEUR)
     # ------------------------------------------------------------------
-    
     print("\n[5] CALCULANDO TEMPERATURA INICIAL (Ben Ameur)...")
     alpha_s = 0.95  # Valor sugerido para o fator de resfriamento
     p0 = 0.85  # Taxa de aceitação desejada para soluções piores no início
     n_perturbacoes = 300  # Número de vizinhos piores a amostrar
-    
     temp_inicial = calcular_temperatura_inicial_ben_ameur(
         solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
         n_perturbacoes=n_perturbacoes, p0=p0, seed=42
     ) 
     print(f"\n    Temperatura inicial sugerida (Ben Ameur): {temp_inicial:.2f}\n")
-    
     if silencio != 's':
         print("Deseja alterar os parametros alpha, p0 ou n_perturbacoes para o SA? (s/N)")
         alterar = input("→ ").strip().lower()
@@ -173,28 +176,27 @@ def main():
             alpha_s = input("Insira o alpha desejado ou pressione Enter para usar o valor sugerido:")
             if alpha_s:
                 alpha_s = float(alpha_s)
-
             print("-----------------------------------------------------")
             print(f"Taxa de aceitaçao em : {p0}")
             p0 = input("→ Insira outro valor ou pressione Enter para usar o valor sugerido:")
             if p0:
                 p0 = float(p0)
-                
             print(f"    número de perturbações para amostragem : {n_perturbacoes}")
             n_perturbacoes = input("→ Digite outro valor ou pressione Enter para usar o valor sugerido:")
             if n_perturbacoes:
                 n_perturbacoes = int(n_perturbacoes)
-                
             temp_inicial = calcular_temperatura_inicial_ben_ameur(
                 solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
                 n_perturbacoes=n_perturbacoes, p0=p0, seed=42
             )
             print(f"\n    Temperatura inicial recalculada (Ben Ameur): {temp_inicial:.2f}\n")
-                
     else:
         print("    Parâmetros do SA mantidos com os valores sugeridos.")
-    
-    
+
+    # PASSO 1: Printar quantos eventos estão alocados em 'solucao' antes do SA
+    total_alocados = sum(1 for e in eventos if solucao.alocacao_atual.get(e.id_evento) is not None)
+    print(f"[DEBUG] Eventos alocados em 'solucao' antes do SA: {total_alocados} / {len(eventos)}")
+
     input("\nPressione Enter para iniciar o processo de otimização (SA)...") if silencio != 's' else None
     # ------------------------------------------------------------------
     # [6] OTIMIZAÇÃO COM SIMULATED ANNEALING
@@ -208,6 +210,9 @@ def main():
         slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
         max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.005, alpha=0.995, seed=42, verbose=True
     )
+    # PASSO 3: Printar quantos eventos estão alocados em 'solucao_otimizada' após o SA
+    total_alocados_otimizada = sum(1 for e in eventos if solucao_otimizada.alocacao_atual.get(e.id_evento) is not None)
+    print(f"[DEBUG] Eventos alocados em 'solucao_otimizada' após SA: {total_alocados_otimizada} / {len(eventos)}")
 
     print(f"\n    Custo inicial (Fitness) : {fitness_val:>6}")
     print(f"    Custo final (Fitness)   : {custo_otimizado:>6}")

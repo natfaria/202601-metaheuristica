@@ -1,52 +1,70 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial: 624.9821413746095
-T final:   0.001
-alpha:     0.95
-max iter:  1000000
-seed:      42
+T inicial:   488341.4911044128
+T final:          0.001
+alpha:             0.95
+max iter:       1000000
+seed:                42
 
 Custo (Fitness)
 ----------------
-Solução inicial (forçada) | Solução otimizada
-        Custo: 372,479.00 | 250,233.00
+                       |   Inicial    |  Otimizada  
+Custo                  |  472,714.00  |  472,611.00 
 
 Alocação Parque Tecnológico
 --------------------------
-           Graduação 455 | 455
-.     Pós-graduação  0 | 0
+                       |   Inicial    |  Otimizada  
+Graduação              |     457      |     457     
+Pós-graduação          |      0       |      0      
 
 Alocação TALIM
 --------------
-   Graduação 0 | 0
-Pós-graduação 0 | 0
+                       |   Inicial    |  Otimizada  
+Graduação              |      0       |      0      
+Pós-graduação          |      0       |      0      
 
 Não alocados
 ------------
-Inicial: 0 | Otimizada: 0
+                       |   Inicial    |  Otimizada  
+Eventos não alocados |      0       |      0      
 
 Violacoes de restricao (solucao otimizada):
   Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pin: <sala_pinada>
     HC3 (capacidade): Capacidade da sala menor que o número de vagas.
     HC5 (recurso): Tipo de sala incompatível com o recurso exigido pela disciplina.
     Pin: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.
-  Ev 391 - Cultura dos Jogos Digitais (2) | Sala 201 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 399 - Macroeconomia (2) | Sala 206 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 393 - Cultura dos Jogos Digitais (2) | Sala 208 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 99 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 398 - Macroeconomia (2) | Sala 208 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 239 - Teoria de Grafos (4) | Sala 208 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 96 - Probabilidade e Estatística (4) | Sala 301 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 233 - Inteligência Artificial (4) | Sala 207 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 362 - Imagens Biomédicas | Sala 304 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 187 - Circuitos Digitais (4) | Sala 213 - Processamento De Materiais Metálicos E Polímericos | Viol.: HC3 (capacidade), HC5 (recurso) | Pin: 
-  Ev 363 - Imagens Biomédicas | Sala 310 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
-  Ev 237 - Sistemas Operacionais (4) | Sala 205 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 420 - Teoria de Grafos | Sala 407 - Inf. | Viol.: HC3 (capacidade) | Pin: 
+  Ev 86 - Cultura dos Jogos Digitais | Sala 208 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 289 - Macroeconomia | Sala 304 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 348 - Probabilidade e Estatística | Sala 407 - Inf. | Viol.: HC3 (capacidade) | Pin: 
+  Ev 440 - Tópicos em Tecnologia da Computação IV (Comunica | Sala 304 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 277 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 442 - Validação e Verificação de Software | Sala 207 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 283 - Lógica de Programação | Sala 207 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 287 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 360 - Projeto Orientado a Objetos | Sala 305 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 84 - Cultura dos Jogos Digitais | Sala 208 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 347 - Probabilidade e Estatística | Sala 310 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 288 - Macroeconomia | Sala 208 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 419 - Teoria de Grafos | Sala 201 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 276 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 416 - TCC I - EC | Sala 304 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 344 - Probabilidade e Estatística | Sala 206 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 282 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 437 - Tópicos em Tecnologia da Computação III (Bioinformá | Sala 307 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 286 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 209 - Imagens Biomédicas | Sala 208 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 59 - Circuitos Digitais | Sala 213 - Processamento De Materiais Metálicos E Polímericos | Viol.: HC3 (capacidade), HC5 (recurso) | Pin: 
+  Ev 336 - Princípios e Técnicas de Encefalografia em Neurociên | Sala 303 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 210 - Imagens Biomédicas | Sala 304 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
+  Ev 455 - Álgebra Linear Computacional | Sala 207 - Sala Teórica | Viol.: HC5 (recurso) | Pin: 
 
 Eventos com sala_pinada (fixos):
-  Evento 149 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
-  Evento 151 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
-  Evento 153 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
-  Evento 155 - Laboratório de Bioquímica (4) | Pinada: 317 | Alocada: 317 | Status: OK
-  Evento 376 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK
-  Evento 377 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 133 - Engenharia Bioquímica I | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 135 - Engenharia Bioquímica I | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 251 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 253 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 255 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 257 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 258 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 259 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: 312 | Status: OK
