@@ -28,7 +28,10 @@ Estrutura esperada do workspace
             └── ...
 """
 import os
-import sys
+import glob
+import glob
+import pandas as pd
+from pathlib import Path
 
 # ── Configuração de paths ────────────────────────────────────────────────────
 _ROOT          = os.path.dirname(os.path.abspath(__file__))
@@ -505,6 +508,116 @@ def main() -> None:
         except Exception as exc:
             print(f"\n  Erro durante a execução: {exc}")
 
+# ============================================================================
+# 🦴 CONSOLIDADOR CAVEMAN - TABELA FINAL
+# ============================================================================
+
+def consolidar_relatorio():
+    """GORGA! Gera tabela final com TUDO - todas instâncias x todas metha
+    
+    COMO USAR:
+    1. python main.py
+    2. No menu, digita: cons
+    3. Gera relatorio_final.csv automaticamente
+    
+    OU rodando direto: python -c "from main import consolidar_relatorio; consolidar_relatorio()"
+    """
+    from collections import defaultdict
+    
+    print("\n" + "="*80)
+    print("🦴 CONSOLIDADOR - TABELA FINAL 🦴")
+    print("="*80)
+    print("\n1️⃣  Lendo CSVs...")
+    
+    dados = defaultdict(dict)
+    
+    for csv_f in glob.glob('resultados/**/*.csv', recursive=True):
+        try:
+            df = pd.read_csv(csv_f)
+            partes = Path(csv_f).parts
+            metha = partes[partes.index('resultados')+1] if 'resultados' in partes else 'UNKNOWN'
+            
+            for _, row in df.iterrows():
+                if pd.isna(row.get('instance_name')):
+                    continue
+                nome = row['instance_name']
+                dados[nome][metha] = {
+                    'OF': row.get('best_cost', row.get('objective_value')),
+                    'RPD': row.get('rpd', row.get('gap')),
+                    'T': row.get('best_found_at_s', row.get('time_best_found')),
+                    'N': row.get('dimension', row.get('N')),
+                    'K': row.get('num_vehicles', row.get('K')),
+                    'BKS': row.get('bks', row.get('best_known')),
+                }
+        except:
+            pass
+    
+    if not dados:
+        print("❌ Nenhum CSV em 'resultados/'!")
+        return
+    
+    ms = set().union(*[set(v.keys()) for v in dados.values()])
+    print(f"✓ {len(dados)} instâncias, {len(ms)} metha")
+    print(f"   {', '.join(sorted(ms))}")
+    
+    def fmt(v, t='f'):
+        if v is None or pd.isna(v):
+            return '-'
+        try:
+            x = float(v)
+        except:
+            return '-'
+        return f'{x:.2f}' if t=='f' else (f'{x:.1f}s' if t=='t' else f'{int(x)}')
+    
+    print("\n2️⃣  Gerando tabela...")
+    
+    ms_l = sorted(ms)
+    is_l = sorted(dados.keys())
+    
+    cab = ['Instância', 'N', 'K', 'BKS']
+    for m in ms_l:
+        cab.extend([f'{m}_OF', f'{m}_RPD(%)', f'{m}_Best(s)'])
+    cab.extend(['Status', 'Gap(%)'])
+    
+    linhas = [cab]
+    
+    for nome in is_l:
+        inst = dados[nome]
+        bks = n = k = None
+        for m, v in inst.items():
+            bks = bks or v.get('BKS')
+            n = n or v.get('N')
+            k = k or v.get('K')
+        
+        lin = [nome, fmt(n, 'i'), fmt(k, 'i'), fmt(bks, 'f')]
+        mgap = float('inf')
+        otim = False
+        
+        for m in ms_l:
+            if m in inst:
+                of, rp, t = inst[m].get('OF'), inst[m].get('RPD'), inst[m].get('T')
+                lin.extend([fmt(of, 'f'), fmt(rp, 'f'), fmt(t, 't')])
+                if rp:
+                    try:
+                        r = float(rp)
+                        mgap = min(mgap, r)
+                        otim = otim or (r < 0.5)
+                    except:
+                        pass
+            else:
+                lin.extend(['-', '-', '-'])
+        
+        lin.append('✓' if otim else 'no')
+        lin.append(fmt(mgap, 'f') if mgap<float('inf') else '-')
+        linhas.append(lin)
+    
+    df = pd.DataFrame(linhas[1:], columns=linhas[0])
+    df.to_csv('relatorio_final.csv', index=False, encoding='utf-8')
+    
+    print(f"✓ Salvo: relatorio_final.csv")
+    print("\n3️⃣  PREVIEW (10 linhas):")
+    print(df.head(10).to_string(index=False))
+    print("\n" + "="*80 + "\n")
 
 if __name__ == "__main__":
     main()
