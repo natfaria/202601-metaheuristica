@@ -649,6 +649,148 @@ def run_2opt_star(solution: Solution) -> Solution:
     return solution
 
 
+def run_swap_star(solution: Solution) -> Solution:
+    """
+    Operador SWAP* (Vidal et al. 2022): Troca com posições re-otimizadas.
+    
+    Algoritmo (verdadeiro SWAP*):
+    1. Seleciona cliente A da Rota 1 e cliente B da Rota 2.
+    2. Remove A de Rota 1 e B de Rota 2.
+    3. Encontra MELHOR posição para inserir A em Rota 2 (sem B).
+    4. Encontra MELHOR posição para inserir B em Rota 1 (sem A).
+    5. Insere ambos nessas posições ótimas.
+    
+    Diferença fundamental com Swap tradicional:
+    - Swap: troca A↔B mantendo posições (a ↔ b)
+    - SWAP*: troca A e B, mas cada um vai para sua posição ÓTIMA na rota destino
+    
+    O asterisco (*) indica que as posições de destino não são fixas,
+    elas são re-otimizadas após a remoção.
+    
+    Complexidade: O(N² × R²) onde N=clientes, R=rotas.
+    Ideal para refinamento final pois muito mais exploratório que Swap simples.
+    
+    Parameters
+    ----------
+    solution : Solution
+        Solução a refinar. Modificada in-place.
+    
+    Returns
+    -------
+    Solution
+        A mesma instância após convergência.
+    """
+    improved = True
+    problem = solution.problem
+    dist = problem.dist_matrix
+    demands = problem.demands
+    cap = problem.capacity
+    
+    while improved:
+        improved = False
+        best_delta = 0
+        best_move = None  # (r1_idx, i, r2_idx, j, best_pos_a, best_pos_b, delta)
+        
+        # Itera sobre todos os pares (A em r1, B em r2)
+        for r1_idx in range(len(solution.routes)):
+            route1 = solution.routes[r1_idx]
+            
+            for i, client_a in enumerate(route1):
+                for r2_idx in range(len(solution.routes)):
+                    if r2_idx == r1_idx:
+                        continue
+                    
+                    route2 = solution.routes[r2_idx]
+                    
+                    for j, client_b in enumerate(route2):
+                        # Verifica viabilidade de capacidade após troca
+                        new_demand1 = solution.route_demands[r1_idx] - demands[client_a] + demands[client_b]
+                        new_demand2 = solution.route_demands[r2_idx] - demands[client_b] + demands[client_a]
+                        
+                        if new_demand1 > cap or new_demand2 > cap:
+                            continue
+                        
+                        # Custo de remover A de r1 e B de r2
+                        n1 = len(route1)
+                        prev_a = route1[i - 1] if i > 0 else 0
+                        next_a = route1[i + 1] if i < n1 - 1 else 0
+                        cost_remove_a = dist[prev_a][client_a] + dist[client_a][next_a] - dist[prev_a][next_a]
+                        
+                        n2 = len(route2)
+                        prev_b = route2[j - 1] if j > 0 else 0
+                        next_b = route2[j + 1] if j < n2 - 1 else 0
+                        cost_remove_b = dist[prev_b][client_b] + dist[client_b][next_b] - dist[prev_b][next_b]
+                        
+                        # Encontra MELHOR posição para inserir A em route2 (sem B)
+                        best_pos_a = -1
+                        best_cost_insert_a = float('inf')
+                        route2_without_b = route2[:j] + route2[j+1:]
+                        n2_without_b = len(route2_without_b)
+                        
+                        for pos_a in range(n2_without_b + 1):
+                            prev_pa = route2_without_b[pos_a - 1] if pos_a > 0 else 0
+                            next_pa = route2_without_b[pos_a] if pos_a < n2_without_b else 0
+                            cost_insert_a = dist[prev_pa][client_a] + dist[client_a][next_pa] - dist[prev_pa][next_pa]
+                            
+                            if cost_insert_a < best_cost_insert_a:
+                                best_cost_insert_a = cost_insert_a
+                                best_pos_a = pos_a
+                        
+                        # Encontra MELHOR posição para inserir B em route1 (sem A)
+                        best_pos_b = -1
+                        best_cost_insert_b = float('inf')
+                        route1_without_a = route1[:i] + route1[i+1:]
+                        n1_without_a = len(route1_without_a)
+                        
+                        for pos_b in range(n1_without_a + 1):
+                            prev_pb = route1_without_a[pos_b - 1] if pos_b > 0 else 0
+                            next_pb = route1_without_a[pos_b] if pos_b < n1_without_a else 0
+                            cost_insert_b = dist[prev_pb][client_b] + dist[client_b][next_pb] - dist[prev_pb][next_pb]
+                            
+                            if cost_insert_b < best_cost_insert_b:
+                                best_cost_insert_b = cost_insert_b
+                                best_pos_b = pos_b
+                        
+                        # Delta total: remova + inserções
+                        delta = cost_remove_a + cost_remove_b - best_cost_insert_a - best_cost_insert_b
+                        
+                        if delta > best_delta:
+                            best_delta = delta
+                            best_move = (r1_idx, i, r2_idx, j, best_pos_a, best_pos_b, delta)
+        
+        if best_move:
+            r1_idx, i, r2_idx, j, best_pos_a, best_pos_b, _ = best_move
+            client_a = solution.routes[r1_idx][i]
+            client_b = solution.routes[r2_idx][j]
+            
+            # Remove A de r1 e B de r2
+            route1_without_a = solution.routes[r1_idx][:i] + solution.routes[r1_idx][i+1:]
+            route2_without_b = solution.routes[r2_idx][:j] + solution.routes[r2_idx][j+1:]
+            
+            # Insere B em melhor posição de r1
+            route1_new = route1_without_a[:best_pos_b] + [client_b] + route1_without_a[best_pos_b:]
+            
+            # Insere A em melhor posição de r2 (ajusta índice se necessário)
+            if best_pos_a > j:
+                best_pos_a -= 1  # Ajusta porque B foi removido antes
+            route2_new = route2_without_b[:best_pos_a] + [client_a] + route2_without_b[best_pos_a:]
+            
+            solution.routes[r1_idx] = route1_new
+            solution.routes[r2_idx] = route2_new
+            
+            solution.route_demands[r1_idx] += demands[client_b] - demands[client_a]
+            solution.route_demands[r2_idx] += demands[client_a] - demands[client_b]
+            
+            improved = True
+        
+        if improved:
+            # Limpeza: remove rotas vazias
+            solution.routes = [r for r in solution.routes if r]
+            solution.route_demands = [d for d in solution.route_demands if d > 0]
+    
+    return solution
+
+
 def polimento_final_timed(sol: Solution, t_deadline: float) -> Solution:
     """
     Refino final cronometrado inspirado em ILS: usa 100% do tempo restante.
