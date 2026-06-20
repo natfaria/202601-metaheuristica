@@ -254,6 +254,46 @@ def mapear_recursos(row):
             tags.append(tag)
     return ",".join(tags) if tags else "nenhum"
 
+def extrair_capacidade_sala(row):
+    """
+    Extrai a capacidade da sala com um sistema de fallback (cascata).
+    Tenta primeiro a coluna oficial de carteiras. Se estiver vazia ou '---',
+    tenta as colunas alternativas de assentos/cadeiras.
+    
+    Parameters
+    ----------
+    row : pandas.Series or Mapping
+        Registro bruto da sala vindo do CSV.
+        
+    Returns
+    -------
+    int
+        Capacidade final validada da sala. Retorna 0 se não encontrar nada.
+    """
+    # Ordem de prioridade da cascata
+    colunas_prioridade = [
+        'Quantidade de carteiras de alunos 2026',
+        'Quantidade de carteiras de alunos 2025',
+        'Quantidade de cadeiras (diversos modelos e alturas)',
+        'Mesas de computadores individuais',
+        'Quantidade de assentos (poltronas)'
+    ]
+    
+    for coluna in colunas_prioridade:
+        valor_raw = str(row.get(coluna, '---')).strip()
+        
+        # Se não for um valor vazio/inválido
+        if valor_raw not in ('', 'nan', 'None', '---', '-'):
+            try:
+                # Usa float primeiro para evitar erro se houver '42.0'
+                capacidade = int(float(valor_raw))
+                if capacidade > 0:
+                    return capacidade  # Achou um valor válido, interrompe a cascata!
+            except ValueError:
+                continue # Se for texto lixo, pula para a próxima coluna
+                
+    return 0 # Fallback final se todas as colunas falharem
+
 def normalizar_codigo_uc(valor):
     """Padroniza o codigo de unidade curricular para chave textual.
 

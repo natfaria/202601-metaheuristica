@@ -147,13 +147,61 @@ def run_ils(folder_path: str) -> None:
     run_all_instances(folder_path)
 
 
+def run_tabu_search(folder_path: str) -> None:
+    """
+    Executa o Projeto 10: Tabu Search (TS).
+
+    Lista tabu dinâmica com critério de aspiração, best-fit neighbor selection
+    e diversificação automática por perturbação.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_tabu_search import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+
+
+def run_aco(folder_path: str) -> None:
+    """
+    Executa o Projeto 11: ACO — Ant Colony Optimization.
+
+    Feromônio em arestas com construção gulosa, depósito adaptativo
+    e best-fit para reparação de soluções.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_aco import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+
+
+def run_alns(folder_path: str) -> None:
+    """
+    Executa o Projeto 12: ALNS — Adaptive Large Neighborhood Search.
+
+    Operadores de destruição (random, worst-cost) + reparação (best-fit, greedy)
+    com pesos adaptativos e threshold accepting.
+
+    Parameters
+    ----------
+    folder_path : str
+        Caminho absoluto para a pasta de instâncias ``.vrp``.
+    """
+    from main_alns import run_all_instances  # importação adiada para isolar contexto
+    run_all_instances(folder_path)
+
+
 # =================================
 # Execução de todos os projetos
 # =================================
 
 def run_all_projects() -> None:
     """
-    Executa todos os 7 projetos de metaheurísticas em sequência.
+    Executa todos os 10 projetos de metaheurísticas em sequência.
 
     Para cada projeto, roda todas as instâncias disponíveis (A, B, C, etc.)
     e salva os resultados em suas respectivas pastas de soluções.
@@ -169,6 +217,9 @@ def run_all_projects() -> None:
         ("5", run_vns, "VNS - Variable Neighborhood Search (GVNS)"),
         ("6", run_grasp, "GRASP - Greedy Randomized Adaptive Search"),
         ("7", run_ils, "ILS - Iterated Local Search"),
+        ("8", run_tabu_search, "TS - Tabu Search"),
+        ("9", run_aco, "ACO - Ant Colony Optimization"),
+        ("10", run_alns, "ALNS - Adaptive Large Neighborhood Search"),
     ]
 
     # Obtém as pastas de instâncias disponíveis
@@ -191,7 +242,7 @@ def run_all_projects() -> None:
     print("  EXECUÇÃO BATCH DE TODOS OS PROJETOS")
     print("="*60)
     print(f"  Instâncias: {', '.join(subfolders)}")
-    print(f"  Projetos: 7 metaheurísticas")
+    print(f"  Projetos: 10 metaheurísticas")
     print("="*60 + "\n")
 
     project_count = 0
@@ -200,7 +251,7 @@ def run_all_projects() -> None:
     for project_id, runner, project_name in _ALL_PROJECTS:
         project_count += 1
         print(f"\n{'█'*60}")
-        print(f"  [{project_count}/7] {project_name}")
+        print(f"  [{project_count}/10] {project_name}")
         print(f"{'█'*60}\n")
 
         try:
@@ -223,7 +274,7 @@ def run_all_projects() -> None:
     print("\n" + "="*60)
     print("  RESUMO DA EXECUÇÃO BATCH")
     print("="*60)
-    print(f"  Projetos executados: {project_count - len(failed_projects)}/7")
+    print(f"  Projetos executados: {project_count - len(failed_projects)}/10")
 
     if failed_projects:
         print(f"\n  Projetos com problemas:")
@@ -381,6 +432,9 @@ _MENU = """\
 ║  5.  VNS - Variable Neighborhood Search (GVNS)           ║
 ║  6.  GRASP - Greedy Randomized Adaptive Search Procedure ║
 ║  7.  ILS - Iterated Local Search                         ║
+║  8.  TS - Tabu Search                                    ║
+║  9.  ACO - Ant Colony Optimization                       ║
+║  10. ALNS - Adaptive Large Neighborhood Search           ║
 ║                                                          ║
 ║  11. Projeto Final                                       ║
 ║  Q.  Sair                                                ║
@@ -395,6 +449,9 @@ _HANDLERS = {
     "5": run_vns,
     "6": run_grasp,
     "7": run_ils,
+    "8": run_tabu_search,
+    "9": run_aco,
+    "10": run_alns,
     "11": run_final,
 }
 
@@ -420,7 +477,7 @@ def main() -> None:
             continue
 
         if choice not in _HANDLERS:
-            print(f"  Opção inválida. Digite 0-7, 11 ou Q para sair.")
+            print(f"  Opção inválida. Digite 1-10, 11 ou Q para sair.")
             continue
         elif choice == "11":
             # Projeto Final tem sub-menu próprio — não usa pasta de instâncias

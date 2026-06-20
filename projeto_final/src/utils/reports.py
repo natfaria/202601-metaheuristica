@@ -1,5 +1,8 @@
 import csv
 import os
+from projeto_final.src.constraints import (
+    validar_hc3, validar_hc4, validar_hc5, validar_hc6, validar_hc7
+)
 
 def gerar_linhas(decoder, evs, sls):
         l_pq, l_talim, l_nao = [], [], []
@@ -25,25 +28,33 @@ def gerar_linhas(decoder, evs, sls):
                 })
                 continue
             recurso = getattr(e, 'recurso_exigido', '')
-            recursos_sala = getattr(s, 'recursos', []) or []
-            tipo_sala = getattr(s, 'tipo', '')
-            violacao_hc4 = 0
-            if recurso not in ('nenhum', '', None):
-                if recurso == 'computadores' and 'computadores' not in recursos_sala:
-                    violacao_hc4 = 1
-                elif recurso == 'bancada' and 'bancada' not in recursos_sala:
-                    violacao_hc4 = 1
-            violacao_hc5 = 1 if (recurso == 'computadores' and tipo_sala != 'Laboratorio de Informatica') or (recurso == 'bancada' and tipo_sala != 'Laboratorio') or (recurso == 'teorica' and tipo_sala != 'Sala Teórica') else 0
-            violacao_hc6 = 1 if getattr(e, 'sala_pinada', None) and str(id_sala) != str(e.sala_pinada) else 0
-            violacao_hc7 = 1 if getattr(s, 'unidade', '') == 'TALIM' and getattr(e, 'nivel_curso', '') != 'pos' else 0
+            
+            # Verifica se a sala é pinada
+            is_pinada = getattr(e, 'sala_pinada', None) and str(id_sala) == str(e.sala_pinada)
+            
+            # Calcula violações usando as funções centralizadas de constraints
+            violacao_hc3 = validar_hc3(e, s)
+            violacao_hc4 = validar_hc4(e, s, is_pinada=is_pinada)
+            violacao_hc5 = validar_hc5(e, s, is_pinada=is_pinada)
+            violacao_hc6 = validar_hc6(e, id_sala, decoder)
+            violacao_hc7 = validar_hc7(e, s)
 
+            # Determinar tipo de sala requisitado baseado no recurso exigido
+            tipo_sala_req = 'Qualquer'
+            if recurso == 'computadores':
+                tipo_sala_req = 'Laboratório de Informática'
+            elif recurso == 'bancada':
+                tipo_sala_req = 'Laboratório'
+            elif recurso == 'teorica':
+                tipo_sala_req = 'Sala Teórica'
+            
             linha = {
                 'id_evento': e.id_evento, 'id_agrupador': e.id_agrupador, 'disciplina': e.disciplina,
                 'professor': e.professor, 'turma': e.turma, 'vagas': e.vagas, 'dia': e.dia, 'horario': e.horario, 'periodo': e.periodo,
                 'nivel_curso': getattr(e, 'nivel_curso', ''),
-                'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': tipo_sala, 'capacidade_sala': s.capacidade, 'andar': s.andar,
+                'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': getattr(s, 'tipo', ''), 'tipo_sala_requisitado': tipo_sala_req, 'capacidade_sala': s.capacidade, 'andar': s.andar,
                 'recurso_exigido': recurso, 'folga_cap': s.capacidade - e.vagas if s.capacidade > 0 else '',
-                'violacao_hc3': 1 if (s.capacidade == 0 or s.capacidade < e.vagas) else 0,
+                'violacao_hc3': violacao_hc3,
                 'violacao_hc4': violacao_hc4,
                 'violacao_hc5': violacao_hc5,
                 'violacao_hc6': violacao_hc6,

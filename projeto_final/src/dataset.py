@@ -23,6 +23,7 @@ from data_pipeline.cleaning import (
     corrigir_turma,
     inferir_recurso,
     detectar_lab_especifico,
+    extrair_capacidade_sala,
 )
 
 def processar_salas_para_interim(path_raw, path_interim):
@@ -42,9 +43,6 @@ def processar_salas_para_interim(path_raw, path_interim):
     """
     df = pd.read_csv(path_raw, sep=';', header=1)
     
-    # Renomear coluna de capacidade para simplificar
-    df = df.rename(columns={'Quantidade de carteiras de alunos 2026': 'capacidade'})
-    
     colunas_desejadas = [
         'Data da informação', 'Unidade (Talim ou Parque Tecnológico)', 'Sala/Laboratório',
         'capacidade', 'Quantidade de cadeiras (diversos modelos e alturas)',
@@ -61,7 +59,17 @@ def processar_salas_para_interim(path_raw, path_interim):
         # Descarta espacos nao alocaveis que aparecem no inventario administrativo.
         if any(t in nb.lower() for t in termos_proibidos): continue
         if 'Parque' in str(row.get('Unidade (Talim ou Parque Tecnológico)')) and 'Videoconferência' in nb: continue
-        registros.append({col: (row.get(col, '---') if pd.notna(row.get(col)) else '---') for col in colunas_desejadas})
+        
+        # Aplica a cascata de extração de capacidade
+        capacidade_final = extrair_capacidade_sala(row)
+        
+        registro = {}
+        for col in colunas_desejadas:
+            if col == 'capacidade':
+                registro[col] = capacidade_final
+            else:
+                registro[col] = (row.get(col, '---') if pd.notna(row.get(col)) else '---')
+        registros.append(registro)
 
     pd.DataFrame(registros, columns=colunas_desejadas).to_csv(path_interim, sep=';', index=False, encoding='utf-8')
     return len(registros)

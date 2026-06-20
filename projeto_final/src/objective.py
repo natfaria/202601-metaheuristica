@@ -29,6 +29,12 @@ calcular_custo
 """
 
 from collections import defaultdict
+from projeto_final.src.constraints import (
+    validar_hc1, validar_hc2, validar_hc3, validar_hc4, validar_hc5,
+    validar_hc6, validar_hc7,
+    calcular_sc1, calcular_sc2, calcular_sc3, calcular_sc4,
+    PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5
+)
 
 # ---------------------------------------------------------------------------
 # Constantes de penalidade
@@ -37,12 +43,8 @@ FALLBACK_DIST = 1000   # distancia usada quando par nao esta no dicionario
 PESO_HC0      = 10      # penalidade relativa por evento não alocado (HC0)
 PESO_HC       = 10_000  # multiplicador por violacao hard na funcao agregada
 
-# Pesos das soft constraints
-PESO_SC1 = 5    # alocacao historica desrespeitada
-PESO_SC2 = 3    # superlotacao
-PESO_SC3 = 1    # sala grande demais
-PESO_SC4 = 2    # unidade diferente do historico
-PESO_SC5 = 1    # deslocamento docente
+# Pesos das soft constraints importados de constraints.py:
+# PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4
 
 
 # ---------------------------------------------------------------------------
@@ -120,29 +122,16 @@ def calcular_custo(decoder, eventos: list, salas: dict,
 
     # ------------------------------------------------------------------
     # HC1 — Sala ocupada por no maximo um evento por timeslot
-    # (garantido estruturalmente pelo decoder; verificacao de consistencia)
     # ------------------------------------------------------------------
-    for id_sala, slots in decoder.matriz_alocacao.items():
-        ocupacoes = [v for v in slots.values() if v is not None]
-        # Se dois ids distintos compartilhassem o mesmo slot, seria detectado
-        # aqui. O decoder garante isso por construcao, entao HC1 = 0.
+    violacoes_hard += validar_hc1(decoder)
 
     # ------------------------------------------------------------------
     # HC2 — Conflito docente (dois agrupadores distintos no mesmo slot)
     # ------------------------------------------------------------------
-    for prof, slots in decoder.matriz_professores.items():
-        # O decoder ja impede conflito via alocar_evento; a contagem abaixo e
-        # para solucoes externas (ex: geradas por crossover).
-        vistos = defaultdict(set)
-        for id_temporal, id_agrup in slots.items():
-            if id_agrup is not None:
-                vistos[id_temporal].add(id_agrup)
-        for id_temporal, agrupadores in vistos.items():
-            if len(agrupadores) > 1:
-                violacoes_hard += len(agrupadores) - 1
+    violacoes_hard += validar_hc2(decoder)
 
     # ------------------------------------------------------------------
-    # HC3, HC4, HC5, HC6 + SC1, SC2, SC3, SC4 — por evento alocado
+    # HC3, HC4, HC5, HC6, HC7 + SC1, SC2, SC3, SC4 — por evento alocado
     # ------------------------------------------------------------------
     for id_evento, alocacao in decoder.alocacao_atual.items():
         if alocacao is None:
@@ -152,55 +141,39 @@ def calcular_custo(decoder, eventos: list, salas: dict,
         id_sala, _ = alocacao
         sala = salas.get(id_sala)
         ev   = ev_por_id.get(id_evento)
+        
         if sala is None or ev is None:
             continue
 
+        # Verifica se a sala é pinada para o evento
+        is_pinada = ev.sala_pinada and str(sala.id_sala) == str(ev.sala_pinada)
+
         # HC3 — Capacidade
-        if sala.capacidade == 0 or sala.capacidade < ev.vagas:
-            violacoes_hard += 1
+        violacoes_hard += validar_hc3(ev, sala)
 
-        # HC4 — Recursos exigidos
-        recurso = ev.recurso_exigido
-        if recurso not in ('nenhum', '', None):
-            if recurso == 'computadores' and 'computadores' not in sala.recursos:
-                violacoes_hard += 1
-            elif recurso == 'bancada' and 'bancada' not in sala.recursos:
-                violacoes_hard += 1
+        # HC4 — Recursos exigidos (ignora se pinada)
+        violacoes_hard += validar_hc4(ev, sala, is_pinada=is_pinada)
 
-        # HC5 — Tipo de sala compativel com o recurso
-        if recurso == 'computadores' and sala.tipo != 'Laboratorio de Informatica':
-            violacoes_hard += 1
-        elif recurso == 'bancada' and sala.tipo != 'Laboratorio':
-            violacoes_hard += 1
-        elif recurso == 'teorica' and sala.tipo != 'Sala Teórica':
-            violacoes_hard += 1
+        # HC5 — Tipo de sala compatível (ignora se pinada)
+        violacoes_hard += validar_hc5(ev, sala, is_pinada=is_pinada)
 
-        # HC6 — Sala pinada (obrigatoria)
-        sala_pin = decoder.pinados.get(id_evento)
-        if sala_pin is not None and id_sala != sala_pin:
-            violacoes_hard += 1
+        # HC6 — Sala pinada (obrigatória)
+        violacoes_hard += validar_hc6(ev, id_sala, decoder)
 
-        # HC7 — TALIM recebe apenas disciplinas de pos
-        if sala.unidade == 'TALIM' and ev.nivel_curso != 'pos':
-            violacoes_hard += 1
+        # HC7 — TALIM recebe apenas disciplinas de pós
+        violacoes_hard += validar_hc7(ev, sala)
 
-        # SC1 — Preferencia historica
-        hist = str(ev.alocacao_historica).strip()
-        if hist not in ('', 'nan', '---', 'None') and hist != id_sala:
-            custo_soft += PESO_SC1
+        # SC1 — Preferência histórica
+        custo_soft += calcular_sc1(ev, id_sala, salas)
 
-        # SC2 — Superlotacao (vagas > capacidade)
-        if sala.capacidade > 0 and ev.vagas > sala.capacidade:
-            custo_soft += PESO_SC2 * (ev.vagas - sala.capacidade)
+        # SC2 — Superlotação (vagas > capacidade)
+        custo_soft += calcular_sc2(ev, sala)
 
         # SC3 — Sala grande demais (capacidade > 2 * vagas)
-        if sala.capacidade > 0 and sala.capacidade > 2 * max(ev.vagas, 1):
-            custo_soft += PESO_SC3
+        custo_soft += calcular_sc3(ev, sala)
 
-        # SC4 — Unidade diferente da historica
-        hist_sala = salas.get(hist)
-        if hist_sala is not None and hist_sala.unidade != sala.unidade:
-            custo_soft += PESO_SC4
+        # SC4 — Unidade diferente da histórica
+        custo_soft += calcular_sc4(ev, id_sala, salas)
 
     # ------------------------------------------------------------------
     # SC5 — Deslocamento docente

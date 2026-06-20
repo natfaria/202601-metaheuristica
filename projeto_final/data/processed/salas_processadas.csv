@@ -26,23 +26,23 @@ id_sala;nome;capacidade;andar;unidade;tipo;recursos
 406;Engenharia De Computação Iii: Robótica E Controle Aplicado;26;4;PQ;Laboratorio de Informatica;computadores,projetor
 407;Inf.;63;4;PQ;Laboratorio de Informatica;computadores,projetor
 ALT;Térreo - Ensaios Mecânicos;19;-1;PQ;Laboratorio;computadores,tv
-216;Fí­Sica Ii;---;2;PQ;Laboratorio;computadores
-214;Fí­Sica I;---;2;PQ;Laboratorio;computadores
+216;Fí­Sica Ii;28;2;PQ;Laboratorio;computadores
+214;Fí­Sica I;43;2;PQ;Laboratorio;computadores
 213;Processamento De Materiais Metálicos E Polímericos;12;2;PQ;Laboratorio;nenhum
-212;Materiais Cerâmicos;---;2;PQ;Laboratorio;nenhum
-217;Metalografia E Ceramografia;---;2;PQ;Laboratorio;computadores,geladeira
-218;Procesamento De Mat. Cerâmicos;---;2;PQ;Laboratorio;nenhum
+212;Materiais Cerâmicos;17;2;PQ;Laboratorio;nenhum
+217;Metalografia E Ceramografia;39;2;PQ;Laboratorio;computadores,geladeira
+218;Procesamento De Mat. Cerâmicos;36;2;PQ;Laboratorio;nenhum
 312;Eletrônica;1;3;PQ;Laboratorio;computadores
 313;Bio Engenharia E Instrumentaçãoo Biomédica;1;3;PQ;Laboratorio;computadores
-315;Quí­Mica Organica E Sìntese;---;3;PQ;Laboratorio;nenhum
-316;Química Geral I;---;3;PQ;Laboratorio;nenhum
-314;Quí­Mica Geral Ii;---;3;PQ;Laboratorio;computadores
-215;2° Andar - Trat. Térmicos;---;2;PQ;Laboratorio;nenhum
-317;3° Andar - Bio I;---;3;PQ;Laboratorio;computadores,microondas,geladeira
-318;3° Andar - Bio Ii/Fisiologia;---;3;PQ;Laboratorio;computadores,geladeira
-ALT;Auditório - Pq Tec;---;-1;PQ;Sala Teórica;computadores,projetor
-ALT;Auditório - Talim;0;-1;TALIM;Sala Teórica;computadores,projetor
+315;Quí­Mica Organica E Sìntese;36;3;PQ;Laboratorio;nenhum
+316;Química Geral I;38;3;PQ;Laboratorio;nenhum
+314;Quí­Mica Geral Ii;37;3;PQ;Laboratorio;computadores
+215;2° Andar - Trat. Térmicos;37;2;PQ;Laboratorio;nenhum
+317;3° Andar - Bio I;42;3;PQ;Laboratorio;computadores,microondas,geladeira
+318;3° Andar - Bio Ii/Fisiologia;38;3;PQ;Laboratorio;computadores,geladeira
+ALT;Auditório - Pq Tec;8;-1;PQ;Sala Teórica;computadores,projetor
+ALT;Auditório - Talim;1;-1;TALIM;Sala Teórica;computadores,projetor
 ALT;Lab. Inf. Anexo;6;-1;TALIM;Laboratorio;computadores,projetor
 103;Sala Teórica;51;1;TALIM;Sala Teórica;computadores,projetor
 215;Videoconferência - Máximo;3;2;TALIM;Laboratorio;computadores,tv
-ALT;Sala De Estudos Talim (Pós-Graduação);---;-1;TALIM;Sala Teórica;computadores
+ALT;Sala De Estudos Talim (Pós-Graduação);9;-1;TALIM;Sala Teórica;computadores

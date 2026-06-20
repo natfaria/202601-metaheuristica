@@ -154,12 +154,16 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
         disc = row['UNIDADE CURRICULAR']
         prof = row['DOCENTE']
         sala_hist = str(row['ALOCACAO_HISTORICA'])
-        # Bioquímica: pinar apenas para LAB 317 (fixo), nunca para sala teórica
-        if 'Bioquímica' in disc and '317' in sala_hist:
+        
+        # Bioquímica: SEMPRE pinada em LAB 317, independente da alocação histórica
+        # (garante que eventos de Bioquímica nunca saiam do lab correto)
+        if 'Bioquímica' in disc:
             pinning_map[(disc, prof, sala_hist)] = '317'
-        # Circuitos Elétricos: só pinamos se for LAB 312
-        if 'Circuitos Elétricos' in disc and '312' in sala_hist:
+        
+        # Circuitos Elétricos: SEMPRE pinado em LAB 312, independente da alocação histórica
+        if 'Circuitos Elétricos' in disc:
             pinning_map[(disc, prof, sala_hist)] = '312'
+    
     return pinning_map
 
 
@@ -343,6 +347,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     continue
                 row = df.loc[idx]
                 disciplina_full = row['UNIDADE CURRICULAR']
+                # Padronizar: "Engenharia De Computação" → "EComp"
+                if 'Engenharia De Computação' in disciplina_full:
+                    disciplina_full = disciplina_full.replace('Engenharia De Computação', 'EComp')
                 aloc_hist = row['ALOCACAO_HISTORICA']
                 nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
                 vagas_evento = int(row['VAGAS'])
@@ -384,6 +391,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     continue
                 row = df.loc[idx]
                 disciplina_full = row['UNIDADE CURRICULAR']
+                # Padronizar: "Engenharia De Computação" → "EComp"
+                if 'Engenharia De Computação' in disciplina_full:
+                    disciplina_full = disciplina_full.replace('Engenharia De Computação', 'EComp')
                 aloc_hist = row['ALOCACAO_HISTORICA']
                 nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
                 vagas_evento = int(row['VAGAS'])
@@ -432,6 +442,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
             for idx in idx_teorico:
                 row = df.loc[idx]
                 disciplina_full = row['UNIDADE CURRICULAR']
+                # Padronizar: "Engenharia De Computação" → "EComp"
+                if 'Engenharia De Computação' in disciplina_full:
+                    disciplina_full = disciplina_full.replace('Engenharia De Computação', 'EComp')
                 aloc_hist = row['ALOCACAO_HISTORICA']
                 nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
                 vagas_evento = int(row['VAGAS']) // 2  # Metade da capacidade
@@ -463,6 +476,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
             for idx in idx_pratico:
                 row = df.loc[idx]
                 disciplina_full = row['UNIDADE CURRICULAR']
+                # Padronizar: "Engenharia De Computação" → "EComp"
+                if 'Engenharia De Computação' in disciplina_full:
+                    disciplina_full = disciplina_full.replace('Engenharia De Computação', 'EComp')
                 aloc_hist = row['ALOCACAO_HISTORICA']
                 nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
                 vagas_evento = int(row['VAGAS'])
@@ -501,6 +517,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     continue
                 row = df.loc[idx]
                 disciplina_full = row['UNIDADE CURRICULAR']
+                # Padronizar: "Engenharia De Computação" → "EComp"
+                if 'Engenharia De Computação' in disciplina_full:
+                    disciplina_full = disciplina_full.replace('Engenharia De Computação', 'EComp')
                 aloc_hist = row['ALOCACAO_HISTORICA']
                 nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
                 recurso_final = row['recurso_base']

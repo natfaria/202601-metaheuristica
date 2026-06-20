@@ -17,6 +17,8 @@ import os
 import importlib.util
 import pandas as pd
 
+from data_pipeline.cleaning import extrair_capacidade_sala
+
 # Ensure the projeto_final/src directory is importable so the local
 # data_pipeline package can resolve correctly.
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))

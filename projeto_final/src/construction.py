@@ -238,22 +238,67 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 ev.id_agrupador,
             )
             eventos_alocados.add(ev.id_evento)
-        else:
-            # Falha em Fase 1 — registrar motivo
-            motivos = []
-            if not slot_livre:
-                motivos.append("HC1 — sala pinada ocupada neste timeslot")
-            if not prof_livre:
-                motivos.append("HC2 — conflito de professor no timeslot")
+        elif slot_livre and not prof_livre:
+            # Falha por conflito de professor (HC2)
             nao_alocados.append({
                 'id_evento':  ev.id_evento,
                 'disciplina': ev.disciplina,
-                'motivo':     " | ".join(motivos),
-                'codigo_hc':  "HC1/HC2",
+                'motivo':     "HC2 — conflito de professor no timeslot da sala pinada",
+                'codigo_hc':  "HC2",
                 'dia':        ev.dia,
                 'horario':    ev.horario,
                 'vagas':      ev.vagas,
             })
+        elif not slot_livre:
+            # Sala pinada está ocupada: DEVE desalocar o ocupante (se não for pinado)
+            # para garantir que o evento pinado seja alocado na sua sala obrigatória
+            ocupante_id = decoder.matriz_alocacao[sala_pin][id_temporal]
+            try:
+                ocupante = next(e for e in eventos if e.id_evento == ocupante_id)
+                if getattr(ocupante, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+                    # Ocupante também é pinado — não pode desalocar
+                    nao_alocados.append({
+                        'id_evento':  ev.id_evento,
+                        'disciplina': ev.disciplina,
+                        'motivo':     f"Sala pinada ocupada por outro evento pinado ({ocupante.disciplina})",
+                        'codigo_hc':  "HC6",
+                        'dia':        ev.dia,
+                        'horario':    ev.horario,
+                        'vagas':      ev.vagas,
+                    })
+                else:
+                    # Ocupante não é pinado — desalocar e colocar o pinado
+                    decoder.desalocar_evento(ocupante.id_evento, ocupante.professor, str(ocupante.id_agrupador))
+                    decoder.alocar_evento(
+                        ev.id_evento,
+                        sala_pin,
+                        id_temporal,
+                        ev.professor,
+                        ev.id_agrupador,
+                    )
+                    eventos_alocados.add(ev.id_evento)
+                    # Marcar ocupante para reprocessamento posterior
+                    if ocupante.id_evento not in eventos_alocados:
+                        nao_alocados.append({
+                            'id_evento':  ocupante.id_evento,
+                            'disciplina': ocupante.disciplina,
+                            'motivo':     f"Desalocado para ceder espaço para evento pinado ({ev.disciplina})",
+                            'codigo_hc':  "HC1",
+                            'dia':        ocupante.dia,
+                            'horario':    ocupante.horario,
+                            'vagas':      ocupante.vagas,
+                        })
+            except StopIteration:
+                # Ocupante não encontrado — não desalocar
+                nao_alocados.append({
+                    'id_evento':  ev.id_evento,
+                    'disciplina': ev.disciplina,
+                    'motivo':     "Sala pinada ocupada (ocupante não identificado)",
+                    'codigo_hc':  "HC1",
+                    'dia':        ev.dia,
+                    'horario':    ev.horario,
+                    'vagas':      ev.vagas,
+                })
 
     # -----------------------------------------------------------------------
     # FASE 2 — Agrupamento por Slot + LEF + Best Fit

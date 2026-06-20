@@ -67,10 +67,10 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 65;93;3518;Circuitos Digitais;Thaina;IE;20;grad;sex;10:00;computadores;LAB 405 (SEX);
 66;96;3518;Circuitos Digitais;Denise;N;50;grad;qua;19:00;nenhum;SL 210 (QUA);
 67;96;3518;Circuitos Digitais;Denise;N;50;grad;sex;21:00;computadores;LAB 405 (SEX);
-68;146;5903;Circuitos Elétricos II;Henrique;I;65;grad;qui;15:30;nenhum;SL302;
-69;146;5903;Circuitos Elétricos II;Henrique;I;65;grad;ter;13:30;nenhum;SL302;
-70;147;5903;Circuitos Elétricos II;Henrique;N;65;grad;qui;21:00;nenhum;SL302;
-71;147;5903;Circuitos Elétricos II;Henrique;N;65;grad;ter;19:00;nenhum;SL302;
+68;146;5903;Circuitos Elétricos II;Henrique;I;65;grad;qui;15:30;nenhum;SL302;312
+69;146;5903;Circuitos Elétricos II;Henrique;I;65;grad;ter;13:30;nenhum;SL302;312
+70;147;5903;Circuitos Elétricos II;Henrique;N;65;grad;qui;21:00;nenhum;SL302;312
+71;147;5903;Circuitos Elétricos II;Henrique;N;65;grad;ter;19:00;nenhum;SL302;312
 72;0;2672;Ciência, Tecnologia e Sociedade;Pereira;IA;65;grad;seg;15:30;nenhum;SL 210;
 73;1;2672;Ciência, Tecnologia e Sociedade;Pereira;IB;65;grad;seg;13:30;nenhum;SL 210;
 74;2;2672;Ciência, Tecnologia e Sociedade;Walter;IC;65;grad;seg;15:30;nenhum;SL 204;

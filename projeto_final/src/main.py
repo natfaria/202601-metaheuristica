@@ -18,8 +18,8 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from loader import DataLoader
 from decoder import TimetableDecoder
 from construction import construir_solucao_inicial
-from objective import (preparar_slots, calcular_custo,
-                       PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5)
+from objective import preparar_slots, calcular_custo
+from constraints import PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5
 from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
 
 # Chamada do relatório final
@@ -50,7 +50,7 @@ def main():
     # ==================================================================
     
     
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     # ------------------------------------------------------------------
@@ -82,7 +82,7 @@ def main():
     print(f"    Custo soft total puro     : {cs_puro:>6}")
     print(f"    Fitness total puro        : {(vh_puro * 10_000 + cs_puro):>6}")
 
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     print("\n[3] SALVANDO GRADE INICIAL PURA (apenas alocados)...")
@@ -106,6 +106,22 @@ def main():
         # Pega o objeto evento
         ev = next(e for e in eventos if e.id_evento == ev_id)
         id_temporal = f"{ev.dia}_{ev.horario}"
+
+        # Se o evento tem sala pinada, só tenta alocar na sala pinada
+        if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+            sala_pinada = salas.get(ev.sala_pinada)
+            if sala_pinada is None:
+                # Sala pinada não existe no inventário
+                print(f"    ⚠ Evento {ev.disciplina} tem sala_pinada={ev.sala_pinada}, mas sala não encontrada. Deixando não alocado.")
+                continue
+            
+            # Verifica se a sala pinada está vazia no horário
+            if solucao.matriz_alocacao[sala_pinada.id_sala][id_temporal] is None:
+                solucao.alocar_evento(ev.id_evento, sala_pinada.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            else:
+                # Sala pinada está ocupada, deixar não alocado
+                print(f"    ⚠ Evento {ev.disciplina} com sala_pinada={ev.sala_pinada} não pode ser alocado (sala ocupada em {id_temporal}). Deixando não alocado.")
+            continue
 
         # Procura TODAS as salas que estão VAZIAS neste exato horário
         salas_vazias = [s for s in salas.values() if solucao.matriz_alocacao[s.id_sala][id_temporal] is None]

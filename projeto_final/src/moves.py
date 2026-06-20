@@ -27,6 +27,10 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
     except StopIteration:
         return False
     
+    # Não mover eventos que já têm sala pinada fixa (HC6)
+    if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+        return False
+
     # Verificar se evento está alocado
     aloc = decoder.alocacao_atual.get(ev.id_evento)
     if aloc is None:
@@ -74,10 +78,12 @@ def room_swap(decoder, eventos, salas, evento_id1, evento_id2):
     if id_temporal1 != id_temporal2 or sala1 == sala2:
         return False
     
-    # Checa restrições para ambos após swap
-    if _sala_compativel(ev1, salas[sala2]) and _sala_compativel(ev2, salas[sala1]):
-        decoder.desalocar_evento(ev1.id_evento, ev1.professor, ev1.id_agrupador)
-        decoder.desalocar_evento(ev2.id_evento, ev2.professor, ev2.id_agrupador)
+    # Não mover eventos com sala pinada
+    if getattr(ev1, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+        return False
+    if getattr(ev2, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+        return False
+
         decoder.alocar_evento(ev1.id_evento, sala2, id_temporal1, ev1.professor, ev1.id_agrupador)
         decoder.alocar_evento(ev2.id_evento, sala1, id_temporal2, ev2.professor, ev2.id_agrupador)
         return True
@@ -154,11 +160,15 @@ def force_insert(decoder, eventos, salas, evento_id, rng=None):
     except StopIteration:
         return False
     
+    # Não inserir eventos que têm sala pinada fixa (HC6)
+    if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+        return False
+
     # 1. Verifica se realmente está não alocado
     aloc = decoder.alocacao_atual.get(ev.id_evento)
     if aloc is not None:
         return False 
-    
+
     id_temporal = f"{ev.dia}_{ev.horario}"
     candidatas = list(salas.values())
     rng.shuffle(candidatas)
@@ -173,9 +183,11 @@ def force_insert(decoder, eventos, salas, evento_id, rng=None):
                 decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
                 return True
             else:
-                # Ocupada! Vamos despejar o ocupante atual para colocar o novo
+                # Ocupada! Não deslocar ocupantes pinados.
                 try:
                     ocupante = next(e for e in eventos if e.id_evento == ocupante_id)
+                    if getattr(ocupante, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+                        continue
                     # Desaloca quem estava lá
                     decoder.desalocar_evento(ocupante_id, ocupante.professor, str(ocupante.id_agrupador))
                     # Aloca o evento que estava de fora
