@@ -6,8 +6,13 @@ CONVENÇÃO DE DELTA:
   delta = Custo_Arestas_Destruídas - Custo_Arestas_Criadas
   delta > 0  →  melhoria genuína (custo total reduz)
   delta ≤ 0  →  movimento rejeitado
+
+OTIMIZAÇÕES IMPLEMENTADAS:
+  - Don't Look Bits (Route Tracking): evita reavaliar rotas não modificadas.
+  - RVND (Randomized VND): sequência de operadores embaralhada a cada iteração.
 """
 import copy
+import random
 import time
 
 import numpy as np
@@ -27,6 +32,49 @@ def _evaluate_2opt_delta(route, i, j, dist_matrix):
     new_left  = dist_matrix[route[i-1]][route[j]] if i > 0   else dist_matrix[0][route[j]]
     new_right = dist_matrix[route[i]][route[j+1]] if j < n-1 else dist_matrix[route[i]][0]
     return (old_left + old_right) - (new_left + new_right)
+
+
+def run_rvnd(solution: Solution) -> Solution:
+    """
+    VND com ordem de operadores aleatória a cada iteração (Randomized VND).
+    
+    Em vez de aplicar sempre 2-Opt → Shift → Or-Opt → Swap na mesma ordem,
+    embaralha os operadores a cada iteração. Isso melhora a exploração escapando
+    de platôs que uma sequência fixa não consegue romper.
+    
+    Aplicado após os refinamentos padrão para "limpeza final" exploratória.
+    
+    Parameters
+    ----------
+    solution : Solution
+        Solução a refinar. Modificada in-place.
+    
+    Returns
+    -------
+    Solution
+        A mesma instância após RVND convergir.
+    """
+    operators = [run_2opt, run_shift, run_or_opt, run_swap]
+    optimal = solution.problem.optimal_value
+    
+    # Embaralha operadores a cada iteração do VND
+    improved = True
+    while improved:
+        improved = False
+        random.shuffle(operators)
+        
+        for op in operators:
+            cost_before = solution.total_cost
+            solution = op(solution)
+            
+            if optimal is not None and solution.total_cost <= optimal:
+                return solution
+            
+            if solution.total_cost < cost_before:
+                improved = True
+                break  # Reinicia o VND com nova ordem aleatória
+    
+    return solution
 
 
 def run_2opt(solution: Solution, max_passes: int = 0) -> Solution:
@@ -157,6 +205,9 @@ def run_shift(solution: Solution) -> Solution:
 
     Dentro de cada rota candidata, testa todas as posições de inserção.
     Aplica First Improvement e reinicia até estabilidade.
+    
+    OTIMIZAÇÃO Don't Look Bits: rastreia quais rotas foram modificadas;
+    na próxima iteração do VND, pula as rotas não modificadas.
 
     Parameters
     ----------
@@ -172,6 +223,7 @@ def run_shift(solution: Solution) -> Solution:
     problem = solution.problem
     dist = problem.dist_matrix
     neighbor_lists = _build_neighbor_lists(problem)
+    route_modified = [True] * len(solution.routes)  # Inicialmente todas estão "modificadas"
 
     while improved:
         improved = False
@@ -183,6 +235,11 @@ def run_shift(solution: Solution) -> Solution:
                 node_route[node] = r_idx
 
         for idx_orig in range(len(solution.routes)):
+            # Don't Look Bits: pula rotas não modificadas desde a última melhoria
+            if not route_modified[idx_orig]:
+                continue
+            
+            route_modified[idx_orig] = False
             route_orig = solution.routes[idx_orig]
 
             for i, cliente in enumerate(route_orig):
@@ -195,6 +252,10 @@ def run_shift(solution: Solution) -> Solution:
                             candidate_routes.add(r)
 
                 for idx_dest in candidate_routes:
+                    # Don't Look Bits: pula se nenhuma das rotas foi modificada
+                    if not route_modified[idx_orig] and not route_modified[idx_dest]:
+                        continue
+                    
                     if solution.route_demands[idx_dest] + problem.demands[cliente] > problem.capacity:
                         continue
 
@@ -208,6 +269,11 @@ def run_shift(solution: Solution) -> Solution:
                             solution.routes[idx_dest] = route_dest[:j] + [cliente] + route_dest[j:]
                             solution.route_demands[idx_orig] -= problem.demands[cliente]
                             solution.route_demands[idx_dest] += problem.demands[cliente]
+                            
+                            # Marca ambas as rotas como modificadas
+                            route_modified[idx_orig] = True
+                            route_modified[idx_dest] = True
+                            
                             improved = True
                             break
 
@@ -238,6 +304,9 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
     platôs que shift+swap+2-opt não conseguem resolver.
 
     Aplica First Improvement e reinicia até convergência.
+    
+    OTIMIZAÇÃO Don't Look Bits: rastreia quais rotas foram modificadas;
+    pula rotas não modificadas nas próximas iterações.
 
     Parameters
     ----------
@@ -256,6 +325,7 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
     demands = problem.demands
     cap = problem.capacity
     neighbor_lists = _build_neighbor_lists(problem)
+    route_modified = [True] * len(solution.routes)
 
     improved = True
     while improved:
@@ -270,6 +340,12 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
         n_routes = len(solution.routes)
 
         for r1_idx in range(n_routes):
+            # Don't Look Bits: pula rotas não modificadas
+            if not route_modified[r1_idx]:
+                continue
+            
+            route_modified[r1_idx] = False
+            
             if improved:
                 break
             route1 = solution.routes[r1_idx]
@@ -306,6 +382,10 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
                             candidate_routes.add(node_route[nb])
 
                     for r2_idx in candidate_routes:
+                        # Don't Look Bits: pula se nenhuma das rotas foi modificada
+                        if not route_modified[r1_idx] and not route_modified[r2_idx]:
+                            continue
+                        
                         if improved:
                             break
                         if solution.route_demands[r2_idx] + dem_seg > cap:
@@ -332,6 +412,11 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
                                 solution.routes[r2_idx] = route2[:j] + seg + route2[j:]
                                 solution.route_demands[r1_idx] -= dem_seg
                                 solution.route_demands[r2_idx] += dem_seg
+                                
+                                # Marca ambas as rotas como modificadas
+                                route_modified[r1_idx] = True
+                                route_modified[r2_idx] = True
+                                
                                 improved = True
                                 break
 
@@ -349,6 +434,11 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
                                     solution.routes[r2_idx] = route2[:j] + seg_rev + route2[j:]
                                     solution.route_demands[r1_idx] -= dem_seg
                                     solution.route_demands[r2_idx] += dem_seg
+                                    
+                                    # Marca ambas as rotas como modificadas
+                                    route_modified[r1_idx] = True
+                                    route_modified[r2_idx] = True
+                                    
                                     improved = True
                                     break
 
@@ -378,6 +468,9 @@ def run_swap(solution: Solution) -> Solution:
     Refina a solução com Swap inter-rota OTIMIZADO (Delta O(1), Best Improvement).
 
     Testa todas as trocas de clientes entre pares de rotas e aplica a de maior ganho.
+    
+    OTIMIZAÇÃO Don't Look Bits: rastreia quais rotas foram modificadas;
+    pula pares de rotas onde nenhuma foi modificada.
 
     Parameters
     ----------
@@ -392,6 +485,7 @@ def run_swap(solution: Solution) -> Solution:
     improved = True
     problem = solution.problem
     dist = problem.dist_matrix
+    route_modified = [True] * len(solution.routes)
     
     while improved:
         improved = False
@@ -400,6 +494,10 @@ def run_swap(solution: Solution) -> Solution:
         
         for r1_idx in range(len(solution.routes)):
             for r2_idx in range(r1_idx + 1, len(solution.routes)):
+                # Don't Look Bits: pula se nenhuma das rotas foi modificada
+                if not route_modified[r1_idx] and not route_modified[r2_idx]:
+                    continue
+                
                 route1 = solution.routes[r1_idx]
                 route2 = solution.routes[r2_idx]
                 
@@ -432,7 +530,15 @@ def run_swap(solution: Solution) -> Solution:
             solution.route_demands[r1_idx] += problem.demands[c2] - problem.demands[c1]
             solution.route_demands[r2_idx] += problem.demands[c1] - problem.demands[c2]
             
+            # Marca ambas as rotas como modificadas
+            route_modified[r1_idx] = True
+            route_modified[r2_idx] = True
+            
             improved = True
+        
+        if improved:
+            # Reinicia route_modified para próxima iteração
+            route_modified = [True] * len(solution.routes)
 
     return solution
 

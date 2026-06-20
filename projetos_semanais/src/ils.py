@@ -71,7 +71,7 @@ from typing import Optional
 
 import numpy as np
 
-from local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
+from local_search import run_2opt, run_shift, run_or_opt, run_2opt_star, run_swap
 from parser import ProblemInstance
 from perturbation import double_bridge
 from solution import Solution
@@ -265,8 +265,23 @@ def run_ils(
         # ── Perturbação ───────────────────────────────────────────────────────
         candidate_raw = _perturb(incumbent, k, rng)
 
-        # ── Refinamento ───────────────────────────────────────────────────────
-        candidate = _vnd(candidate_raw)
+        # ── Polimento Pós-Perturbação com Filtro ──────────────────────────────
+        # Fase 1: Polimento "leve" (2-Opt + Shift apenas)
+        candidate = copy.deepcopy(candidate_raw)
+        candidate = run_2opt(candidate, max_passes=1)
+        candidate = run_shift(candidate)
+        
+        # Fase 2: Filtro de decisão
+        # Se o polimento leve ficou dentro de 5% do best_global, aplica VND completo
+        light_polish_cost = candidate.total_cost
+        threshold_vnd = best_global.total_cost * 1.05
+        
+        if light_polish_cost <= threshold_vnd:
+            # Polimento completo: adiciona Swap + Or-Opt
+            candidate = run_swap(candidate)
+            candidate = run_or_opt(candidate)
+        
+        # else: mantém apenas o polimento leve (candidate já está 2-Opt + Shift)
 
         if candidate.is_feasible():
             if best_feasible_global is None or candidate.total_cost < best_feasible_global.total_cost:

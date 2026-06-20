@@ -15,7 +15,7 @@ from typing import Callable, List, Optional, Tuple
 
 import numpy as np
 
-from local_search import run_2opt
+from local_search import run_2opt, run_shift, run_swap, run_or_opt
 from parser import ProblemInstance
 from solution import Solution
 
@@ -97,6 +97,65 @@ class WorstCostDestruction(DestructionOperator):
                               reverse=True)[:k]
         
         for client in worst_clients:
+            for r_idx, route in enumerate(destroyed.routes):
+                if client in route:
+                    pos = route.index(client)
+                    route.pop(pos)
+                    destroyed.route_demands[r_idx] -= destroyed.problem.demands[client]
+                    removed_clients.append(client)
+                    break
+        
+        return destroyed, removed_clients
+
+
+class SpatialDestruction(DestructionOperator):
+    """
+    Remove k clientes que são geograficamente próximos (Shaw Removal).
+    
+    Algoritmo:
+    1. Sorteia um cliente semente aleatoriamente.
+    2. Remove os k clientes mais próximos (em termos de distância euclidiana) do semente.
+    
+    Intuição: clientes próximos tendem a ser servidos juntos; removê-los permite
+    que o operador de reparação explore novas configurações de rotas.
+    """
+    
+    def __init__(self):
+        super().__init__("spatial")
+    
+    def destroy(self, sol: Solution, rng: np.random.Generator, k: int) -> Tuple[Solution, List[int]]:
+        dist = sol.problem.dist_matrix
+        destroyed = sol.clone()
+        removed_clients = []
+        
+        # Coleta todos os clientes
+        all_clients = []
+        for route in destroyed.routes:
+            all_clients.extend(route)
+        
+        if not all_clients:
+            return destroyed, removed_clients
+        
+        # Sorteia cliente semente
+        seed_client = rng.choice(all_clients)
+        
+        # Calcula distância do semente para todos os outros clientes
+        distances_to_seed = []
+        for client in all_clients:
+            if client != seed_client:
+                d = dist[seed_client][client]
+                distances_to_seed.append((d, client))
+        
+        # Ordena por distância crescente e tira os k mais próximos
+        distances_to_seed.sort(key=lambda x: x[0])
+        closest_k = [c for _, c in distances_to_seed[:min(k, len(distances_to_seed))]]
+        
+        # Remove o semente também (já que será destruído)
+        to_remove = [seed_client] + closest_k
+        to_remove = to_remove[:k]  # Garante que não exceda k
+        
+        # Efetua a remoção
+        for client in to_remove:
             for r_idx, route in enumerate(destroyed.routes):
                 if client in route:
                     pos = route.index(client)
@@ -270,7 +329,7 @@ def run_alns(
     destroy_k = max(2, int(destroy_size * N))
     
     # Inicializa operadores
-    destruction_ops = [RandomDestruction(), WorstCostDestruction()]
+    destruction_ops = [RandomDestruction(), WorstCostDestruction(), SpatialDestruction()]
     repair_ops = [BestFitRepair(), GreedyRepair()]
     
     # Refino inicial
@@ -298,7 +357,13 @@ def run_alns(
         # Destruição + Reparação
         destroyed, removed = destroy_op.destroy(incumbent, rng, destroy_k)
         candidate = repair_op.repair(destroyed, removed)
+        
+        # Busca Local Inter-rota Obrigatória (após repair e antes do critério de aceitação)
+        # 2-Opt é leve; shift + swap + or-opt são mais caros
         candidate = run_2opt(candidate, max_passes=1)
+        candidate = run_shift(candidate)
+        candidate = run_swap(candidate)
+        candidate = run_or_opt(candidate)
         
         candidate_cost = candidate.total_cost
         
