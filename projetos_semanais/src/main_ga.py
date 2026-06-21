@@ -89,7 +89,7 @@ def run_all_instances(folder_path: str) -> None:
                 # Mais generoso que N²/80 para instâncias pequenas/médias;
                 # praticamente equivalente para N≥80.
                 # N=31 → 31s | N=45 → 45s | N=57 → 57s | N=78 → 78s
-                dyn_time_limit   = float(N)
+                dyn_time_limit   = float(N) *3
                 # Reserva os últimos segundos para refino com or-opt estendido
                 refine_secs      = max(3.0, N * 0.08)
                 dyn_pop_size     = min(250, int(3.0 * N))
