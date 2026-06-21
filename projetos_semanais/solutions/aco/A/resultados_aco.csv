@@ -1,1 +1,3 @@
 Instancia;Dim;Cap;Custo_Inicial;Custo_ACO;Tempo;Viavel;Otimo;Gap
+A-n32-k5;32;100;842;784;93.0125;S;784;0.00%
+A-n33-k5;33;100;716;661;96.0214;S;661;0.00%

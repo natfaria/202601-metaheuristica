@@ -137,8 +137,9 @@ def _construct_solution_aco(
                         delta_cost = cost_insert - cost_remove
                         
                         # Score baseado em feromônio + heurística
+                        # ⚠️ PROTEÇÃO: delta_cost pode ser -1, causando divisão por zero em 1/(1+delta_cost)
                         phe = pheromone.get(prev_n, next_n)
-                        heuristic = 1.0 / (1.0 + delta_cost)  # Inverso do custo
+                        heuristic = 1.0 / max(1e-6, 1.0 + delta_cost)  # Proteção contra divisão por zero
                         
                         score = (phe ** alpha) * (heuristic ** beta)
                         
@@ -244,6 +245,10 @@ def run_aco(
     best_sol = run_2opt(best_sol, max_passes=3)
     best_cost = best_sol.total_cost
     
+    # Proteção contra divisão por zero
+    if best_cost <= 0:
+        best_cost = 1.0  # Valor mínimo para evitar divisão por zero
+    
     # Calibração: deposita feromônio na solução inicial
     _deposit_pheromone(best_sol, pheromone, 1.0 / best_cost)
     
@@ -264,6 +269,10 @@ def run_aco(
         best_ant_sol = min(ant_solutions, key=lambda s: s.total_cost)
         best_ant_cost = best_ant_sol.total_cost
         
+        # Proteção contra divisão por zero
+        if best_ant_cost <= 0:
+            best_ant_cost = best_cost if best_cost > 0 else 1.0
+        
         # Atualiza best global
         if best_ant_cost < best_cost:
             best_sol = best_ant_sol.clone()
@@ -273,12 +282,12 @@ def run_aco(
                 break
         
         # Deposita feromônio: melhor da iteração
-        deposit_amount = 1.0 / best_ant_cost
+        deposit_amount = 1.0 / max(best_ant_cost, 1e-6)  # Proteção adicional
         _deposit_pheromone(best_ant_sol, pheromone, deposit_amount)
         
         # Deposita menos na melhor global (reforço mais fraco)
         if best_ant_cost > best_cost:
-            deposit_amount_global = 0.5 / best_cost
+            deposit_amount_global = 0.5 / max(best_cost, 1e-6)  # Proteção adicional
             _deposit_pheromone(best_sol, pheromone, deposit_amount_global)
         
         # Evaporação global
