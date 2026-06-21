@@ -15,6 +15,7 @@ env/
 .env/
 
 .docs/
+.docs2/
 .analise_detalhada/
 # Ambiente Virtual específico do projeto
 metaheuristica2026/
