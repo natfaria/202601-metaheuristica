@@ -13,7 +13,7 @@ import glob
 import os
 import time
 
-from construction import clarke_wright
+from construction import clarke_wright, force_feasibility
 from local_search import polimento_final_timed
 from parser import read_vrp_with_sol
 from alns import run_alns
@@ -86,6 +86,12 @@ def run_all_instances(folder_path: str) -> None:
                 # Refino final
                 if problem.optimal_value is None or sol_alns.total_cost > problem.optimal_value:
                     sol_alns   = polimento_final_timed(sol_alns, t_start + limite)
+                    custo_alns = sol_alns.total_cost
+                    viavel     = sol_alns.is_feasible()
+
+                # ✅ Força viabilidade se necessário (realocar clientes faltantes)
+                if not viavel:
+                    sol_alns   = force_feasibility(sol_alns)
                     custo_alns = sol_alns.total_cost
                     viavel     = sol_alns.is_feasible()
 

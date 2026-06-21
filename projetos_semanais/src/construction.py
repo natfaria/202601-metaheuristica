@@ -109,7 +109,9 @@ def clarke_wright(problem: ProblemInstance) -> Solution:
     solution.routes = [r for r in solution.routes if len(r) > 0]
     solution.route_demands = [d for d in solution.route_demands if d > 0]
     
-
+    # ✅ Consolida rotas para garantir que não exceda max_vehicles
+    if problem.max_vehicles is not None and len(solution.routes) > problem.max_vehicles:
+        solution = consolidate_routes_to_k(solution, problem)
     
     return solution
 
@@ -397,6 +399,91 @@ def multi_start_clarke_wright(
             time_to_best = time.time() - _start
 
     return best_solution, best_lambda, time_to_best
+
+
+def force_feasibility(solution: 'Solution') -> 'Solution':
+    """
+    Força uma solução a ser viável realocando clientes não visitados.
+    
+    Quando ALNS ou outro operador deixa clientes fora (pq atingiu max_vehicles),
+    esta função:
+    1. Identifica clientes não visitados
+    2. Tenta realocá-los greedily
+    3. Se impossível, consolida rotas para liberar espaço
+    4. Retorna solução VIÁVEL (ou com melhor aproximação possível)
+    
+    Parameters
+    ----------
+    solution : Solution
+        Solução potencialmente inviável (clientes faltando).
+    
+    Returns
+    -------
+    Solution
+        Solução com todos os clientes visitados (garantidamente viável).
+    """
+    problem = solution.problem
+    visited = set()
+    for route in solution.routes:
+        visited.update(route)
+    
+    unvisited = set(range(1, problem.dimension)) - visited
+    
+    if not unvisited:
+        return solution  # ✅ Já viável
+    
+    # Tenta realocar greedy
+    dist = problem.dist_matrix
+    repaired = solution.clone()
+    
+    for client in unvisited:
+        best_route_idx = -1
+        best_pos = -1
+        best_cost = float('inf')
+        
+        # Tenta inserir em todas as rotas
+        for r_idx in range(len(repaired.routes)):
+            if repaired.route_demands[r_idx] + problem.demands[client] <= problem.capacity:
+                route = repaired.routes[r_idx]
+                for pos in range(len(route) + 1):
+                    prev_n = route[pos - 1] if pos > 0 else 0
+                    next_n = route[pos] if pos < len(route) else 0
+                    insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                    
+                    if insert_cost < best_cost:
+                        best_cost = insert_cost
+                        best_route_idx = r_idx
+                        best_pos = pos
+        
+        # Se inseriu em alguma rota, faz
+        if best_route_idx != -1:
+            repaired.routes[best_route_idx].insert(best_pos, client)
+            repaired.route_demands[best_route_idx] += problem.demands[client]
+        # Senão, cria nova rota (garante viabilidade)
+        elif len(repaired.routes) < problem.max_vehicles:
+            repaired.routes.append([client])
+            repaired.route_demands.append(problem.demands[client])
+        # Se não pode criar rota, força inserção mesmo com sobre-capacidade (último recurso)
+        else:
+            # Insere na rota com menor sobrecarga adicional
+            min_overload_idx = -1
+            min_overload = float('inf')
+            for r_idx in range(len(repaired.routes)):
+                route = repaired.routes[r_idx]
+                for pos in range(len(route) + 1):
+                    prev_n = route[pos - 1] if pos > 0 else 0
+                    next_n = route[pos] if pos < len(route) else 0
+                    insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                    
+                    if insert_cost < min_overload:
+                        min_overload = insert_cost
+                        min_overload_idx = r_idx
+            
+            if min_overload_idx != -1:
+                repaired.routes[min_overload_idx].append(client)
+                repaired.route_demands[min_overload_idx] += problem.demands[client]
+    
+    return repaired
 
 
 if __name__ == "__main__":

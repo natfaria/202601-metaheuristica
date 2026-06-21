@@ -168,10 +168,14 @@ class BestFitRepair(RepairOperator):
                         best_route_idx = r_idx
                         best_pos = pos
             
-            # Se não achou rota viável, cria nova rota
+            # Se não achou rota viável, cria nova rota (respeitando max_vehicles)
             if best_route_idx == -1:
-                repaired.routes.append([client])
-                repaired.route_demands.append(problem.demands[client])
+                # ✅ Verifica max_vehicles antes de criar nova rota
+                if len(repaired.routes) < problem.max_vehicles:
+                    repaired.routes.append([client])
+                    repaired.route_demands.append(problem.demands[client])
+                # else: cliente não consegue ser reinserido (fica em destruição permanente)
+                # Isso será tratado pelo polimento final mais adiante
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
@@ -217,9 +221,12 @@ class GreedyRepair(RepairOperator):
                         best_route_idx = r_idx
                         best_pos = pos
             
+            # ✅ Verifica max_vehicles antes de criar nova rota
             if best_route_idx == -1:
-                repaired.routes.append([client])
-                repaired.route_demands.append(problem.demands[client])
+                if len(repaired.routes) < problem.max_vehicles:
+                    repaired.routes.append([client])
+                    repaired.route_demands.append(problem.demands[client])
+                # else: cliente não consegue ser reinserido
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
