@@ -48,7 +48,7 @@ def run_all_instances(folder_path: str) -> None:
         O basename da pasta é usado como identificador do grupo.
     """
     padrao   = os.path.join(folder_path, "*.vrp")
-    arquivos = sorted(glob.glob(padrao))
+    arquivos = natural_sort(glob.glob(padrao))
 
     if not arquivos:
         print(f"Erro: Nenhuma instância encontrada em {folder_path}")

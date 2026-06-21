@@ -2,6 +2,32 @@
 Utilitários de suporte para persistência de soluções e resultados do CVRP.
 """
 import os
+import re
+
+
+def natural_sort(filenames: list) -> list:
+    """
+    Ordenação natural numérica (não lexicográfica).
+    
+    Ordena por números encontrados no filename, não por string.
+    Ex: [A-n32, A-n101, A-n1001] em vez de [A-n1001, A-n101, A-n32]
+    
+    Parameters
+    ----------
+    filenames : list
+        Lista de caminhos/nomes de arquivo.
+    
+    Returns
+    -------
+    list
+        Lista ordenada numericamente.
+    """
+    def numeric_key(filename):
+        # Extrai números do filename: A-n32-k5 → (1, 32, 5)
+        numbers = tuple(map(int, re.findall(r'\d+', filename)))
+        return numbers
+    
+    return sorted(filenames, key=numeric_key)
 
 
 class CSVReportWriter:

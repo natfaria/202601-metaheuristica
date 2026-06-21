@@ -18,7 +18,7 @@ from construction import clarke_wright
 from parser import read_vrp_instance
 from local_search import polimento_final_timed
 from sa import run_simulated_annealing
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, natural_sort
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -45,7 +45,7 @@ def run_all_instances(folder_path: str) -> None:
         O basename da pasta é usado como identificador do grupo.
     """
     padrao   = os.path.join(folder_path, "*.vrp")
-    arquivos = sorted(glob.glob(padrao))
+    arquivos = natural_sort(glob.glob(padrao))
 
     if not arquivos:
         print(f"Erro: Nenhuma instância encontrada em {folder_path}")
