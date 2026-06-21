@@ -5,10 +5,20 @@ Implementa ALNS com:
   - Operadores de destruição: random, worstcost, frequência
   - Operadores de reparação: greedy, best-fit
   - Pesos adaptativos baseados em histórico de qualidade
-  - Critério de aceitação: threshold accepting
+  - Critério de aceitação: threshold accepting + Metropolis (opcional)
+
+Integração com Simulated Annealing (SA)
+----------------------------------------
+O ALNS pode usar o critério de aceitação de Metropolis do SA, permitindo
+que a busca explore pioras com probabilidade controlada por temperatura:
+
+    P(aceitar) = exp(-delta_cost / T)
+
+onde delta_cost > 0 é a piora e T é a temperatura decrescente.
 """
 from __future__ import annotations
 
+import math
 import random
 import time
 from typing import Callable, List, Optional, Tuple
@@ -217,6 +227,50 @@ class GreedyRepair(RepairOperator):
         return repaired
 
 
+# ─── Critério de Aceitação: Metropolis (Integração com SA) ──────────────────
+
+def _metropolis_accept(delta_cost: int, temperature: float) -> bool:
+    """
+    Critério de Metropolis para aceitação de movimentos.
+
+    Baseado no critério de aceitação do Simulated Annealing:
+    - Se delta_cost <= 0: aceita (melhoria ou indiferente).
+    - Se delta_cost > 0: aceita com probabilidade exp(-delta_cost / T).
+
+    Parameters
+    ----------
+    delta_cost : int
+        Diferença de custo: candidate_cost - incumbent_cost.
+        Se negativo, é melhoria; se positivo, é piora.
+    temperature : float
+        Temperatura atual do resfriamento. Valores maiores → maior tolerância
+        a pioras. Valores menores → mais guloso.
+
+    Returns
+    -------
+    bool
+        True se o movimento deve ser aceito, False caso contrário.
+
+    Notes
+    -----
+    O critério de Metropolis é fundamental para exploração:
+    - T alta (início): aceita pioras com alta probabilidade.
+    - T baixa (fim): aceit apenas pequenas pioras ou melhorias.
+    - Integra-se ao ALNS permitindo escapar de ótimos locais
+      enquanto usa a diversidade dos operadores de destruição/reparação.
+    """
+    if delta_cost <= 0:
+        return True  # Sempre aceita melhoria
+    
+    # Se temperature é muito pequena, evita overflow em exp()
+    if temperature < 1e-6:
+        return False
+    
+    # Critério de Metropolis: P = exp(-delta / T)
+    probability = math.exp(-delta_cost / temperature)
+    return random.random() < probability
+
+
 # ─── Motor Principal ──────────────────────────────────────────────────────────
 
 def run_alns(
@@ -225,10 +279,18 @@ def run_alns(
     seed: Optional[int] = None,
     destroy_size: float = 0.2,
     theta_max: float = 0.05,
+    use_metropolis: bool = True,
+    T_initial: Optional[float] = None,
+    cooling_rate: float = 0.9995,
 ) -> Solution:
     """
-    Executa ALNS (Adaptive Large Neighborhood Search) no CVRP.
-    
+    Executa ALNS (Adaptive Large Neighborhood Search) no CVRP com suporte a Metropolis.
+
+    O ALNS combina destruição/reparação adaptativa com critério de aceitação flexível:
+    - Threshold Accepting (padrão): aceita pioras até theta_max * custo_incumbente.
+    - Metropolis (opcional): aceita pioras com probabilidade exp(-delta / T), integrando
+      com Simulated Annealing para melhor exploração do espaço de soluções.
+
     Parameters
     ----------
     sol_inicial : Solution
@@ -240,7 +302,17 @@ def run_alns(
     destroy_size : float, optional
         Fração de clientes a remover: destroy_size * N. Padrão: 0.2 (20%).
     theta_max : float, optional
-        Aceitação de pioras: até theta_max * custo_incumbente. Padrão: 0.05 (5%).
+        Aceitação de pioras (Threshold): até theta_max * custo_incumbente. 
+        Padrão: 0.05 (5%). Ignorado se use_metropolis=True.
+    use_metropolis : bool, optional
+        Se True, usa critério de Metropolis (SA) para aceitação.
+        Se False, usa Threshold Accepting. Padrão: True.
+    T_initial : float, optional
+        Temperatura inicial para Metropolis. Padrão: 10 * cost_inicial.
+        Ignorado se use_metropolis=False.
+    cooling_rate : float, optional
+        Taxa de resfriamento: T *= cooling_rate a cada iteração.
+        Padrão: 0.9995. Ignorado se use_metropolis=False.
     
     Returns
     -------
@@ -254,7 +326,7 @@ def run_alns(
        a. Seleciona operadores baseado em pesos (roulette wheel).
        b. Destrói k clientes, repara.
        c. Refina com 2-Opt local.
-       d. Aceita baseado em threshold accepting.
+       d. Aceita baseado em Metropolis (SA) ou Threshold Accepting.
        e. Atualiza pesos dos operadores baseado em sucesso.
     """
     if seed is not None:
@@ -280,6 +352,13 @@ def run_alns(
     incumbent = best_sol.clone()
     incumbent_cost = incumbent.total_cost
     
+    # ── Inicialização de Metropolis (SA) ──────────────────────────────────────
+    if use_metropolis:
+        if T_initial is None:
+            # Temperatura inicial: ~10x o custo da solução inicial
+            T_initial = 10.0 * best_sol.total_cost
+        T = T_initial
+    
     t_start = time.time()
     iteration = 0
     
@@ -303,10 +382,16 @@ def run_alns(
         
         candidate_cost = candidate.total_cost
         
-        # Critério de aceitação: Threshold Accepting
-        time_frac = (time.time() - t_start) / time_limit
-        theta = theta_max * (1.0 - time_frac)  # Vai de theta_max a 0
-        threshold = incumbent_cost * (1.0 + theta)
+        # ── Critério de aceitação: Metropolis (SA) ou Threshold ──────────────
+        if use_metropolis:
+            # Usa critério de Metropolis: aceita pioras com probabilidade T-dependente
+            delta_cost = candidate_cost - incumbent_cost
+            accept_move = _metropolis_accept(delta_cost, T)
+        else:
+            # Usa Threshold Accepting: aceita pioras até theta * custo
+            time_frac = (time.time() - t_start) / time_limit
+            theta = theta_max * (1.0 - time_frac)  # Vai de theta_max a 0
+            threshold = incumbent_cost * (1.0 + theta)
         
         accepted = False
         if candidate_cost < best_sol.total_cost:
@@ -321,8 +406,14 @@ def run_alns(
             # Early stopping: ótimo atingido
             if is_optimal_reached(best_sol.total_cost, problem):
                 break
+        elif use_metropolis:
+            # Usa critério de Metropolis para pioras (já calculado acima)
+            if accept_move:
+                incumbent = candidate.clone()
+                incumbent_cost = candidate_cost
+                accepted = True
         elif candidate_cost <= threshold:
-            # Aceita piora dentro do threshold
+            # Usa Threshold Accepting: aceita piora dentro do threshold
             incumbent = candidate.clone()
             incumbent_cost = candidate_cost
             accepted = True
@@ -342,5 +433,9 @@ def run_alns(
             # Reduz peso de operadores que não melhoraram
             destroy_op.weight = 0.9 * destroy_op.weight + 0.1 * 0.5
             repair_op.weight = 0.9 * repair_op.weight + 0.1 * 0.5
+        
+        # ── Resfriamento da temperatura (Metropolis) ─────────────────────────
+        if use_metropolis:
+            T *= cooling_rate
     
     return best_sol
