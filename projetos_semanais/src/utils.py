@@ -2,6 +2,10 @@
 Utilitários de suporte para persistência de soluções e resultados do CVRP.
 """
 import os
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from parser import ProblemInstance
 
 
 class CSVReportWriter:
@@ -112,3 +116,45 @@ def salvar_solucao(solucao, nome_base, pasta_destino):
             rota_str = " ".join(str(cliente) for cliente in rota)
             f.write(f"Route #{idx}: {rota_str}\n")
         f.write(f"Cost {solucao.total_cost}\n")
+
+
+def is_optimal_reached(cost: int, problem: 'ProblemInstance') -> bool:
+    """
+    Condicional global para early stopping — verifica se o ótimo foi atingido.
+
+    Funciona como um critério unificado similar a ``Solution.is_feasible()``,
+    permitindo que todos os algoritmos (SA, VNS, ILS, ACO, GRASP, Tabu,
+    ALNS, GA, BRKGA) interrupam a busca quando uma solução ótima for
+    encontrada.
+
+    Parameters
+    ----------
+    cost : int
+        Custo total da solução encontrada.
+    problem : ProblemInstance
+        Instância do problema com ``optimal_value`` (pode ser None).
+
+    Returns
+    -------
+    bool
+        ``True`` se o custo atingiu o valor ótimo conhecido;
+        ``False`` se o ótimo é desconhecido ou ainda não foi atingido.
+
+    Notes
+    -----
+    Uso recomendado:
+    ::
+
+        from utils import is_optimal_reached
+
+        while time.time() - t_start < time_limit:
+            # ... lógica do algoritmo ...
+            if is_optimal_reached(best_cost, problem):
+                break  # Early stop: ótimo encontrado
+
+    Esta função garante que **todos os algoritmos respeitam o mesmo
+    critério de parada**, independentemente de implementação interna.
+    """
+    if problem.optimal_value is None:
+        return False
+    return cost <= problem.optimal_value
