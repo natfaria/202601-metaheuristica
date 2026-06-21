@@ -17,7 +17,7 @@ from construction import clarke_wright
 from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from ils import run_ils
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, natural_sort
 
 
 def run_all_instances(folder_path: str) -> None:

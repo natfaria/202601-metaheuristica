@@ -11,7 +11,7 @@ import time
 from parser import read_vrp_instance
 from construction import clarke_wright, multi_start_clarke_wright
 from local_search import run_2opt, run_shift, run_swap, run_2opt_star
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, natural_sort
 
 
 def _run_pipeline(sol):
@@ -90,8 +90,7 @@ def run_all_instances(folder_path: str):
         grupo nas subpastas de saída e nos nomes dos relatórios.
     """
     padrao = os.path.join(folder_path, "*.vrp")
-    arquivos = glob.glob(padrao)
-    arquivos.sort()
+    arquivos = natural_sort(glob.glob(padrao))
 
     if not arquivos:
         print(f"Erro: Nenhuma instância encontrada em {folder_path}")
