@@ -22,7 +22,7 @@ Uso típico
 ----------
 GA::
 
-    from genetic_ops import order_crossover, mutate_swap, mutate_inversion, tournament_select
+    from .genetic_ops import order_crossover, mutate_swap, mutate_inversion, tournament_select
     child = order_crossover(p1, p2)
     child = mutate_swap(child, rate=1.0/n)
     child = mutate_inversion(child, rate=0.2)
@@ -30,7 +30,7 @@ GA::
 
 BRKGA::
 
-    from genetic_ops import uniform_crossover
+    from .genetic_ops import uniform_crossover
     child_keys = uniform_crossover(elite_keys, non_elite_keys, p_elite=0.70, rng=rng)
 """
 from __future__ import annotations

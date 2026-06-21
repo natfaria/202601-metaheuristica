@@ -28,10 +28,10 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from objective import get_total_cost
-from parser import ProblemInstance
-from perturbation import double_bridge
-from solution import Solution
+from .objective import get_total_cost
+from .parser import ProblemInstance
+from .perturbation import double_bridge
+from .solution import Solution
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -872,6 +872,6 @@ class SimulatedAnnealing:
         """Resolve o problema usando run_simulated_annealing."""
         if time_limit is None:
             time_limit = float(problem.dimension *3)
-        from construction import clarke_wright
+        from .construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_simulated_annealing(sol_inicial, time_limit=time_limit, **kwargs)

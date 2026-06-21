@@ -71,10 +71,10 @@ from typing import Optional
 
 import numpy as np
 
-from local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
-from parser import ProblemInstance
-from perturbation import double_bridge
-from solution import Solution
+from .local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
+from .parser import ProblemInstance
+from .perturbation import double_bridge
+from .solution import Solution
 
 
 # ─── Constantes de projeto ────────────────────────────────────────────────────
@@ -312,7 +312,7 @@ class ILS:
         """Resolve o problema usando run_ils."""
         if time_limit is None:
             time_limit = float(problem.dimension *3)
-        from construction import clarke_wright
+        from .construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_ils(sol_inicial, time_limit=time_limit, **kwargs)
 

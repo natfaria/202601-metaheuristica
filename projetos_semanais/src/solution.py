@@ -3,8 +3,8 @@ Módulo responsável por representar e gerenciar o estado de uma solução do CV
 """
 import copy
 from typing import List
-import parser
-from objective import get_total_cost
+from . import parser
+from .objective import get_total_cost
 
 class Solution:
     """
@@ -176,7 +176,7 @@ class Solution:
         return new_sol
 
 if __name__ == "__main__":
-    from parser import read_vrp_instance
+    from .parser import read_vrp_instance
     import os
     
     test_path = "instances/A/A-n32-k5.vrp"
