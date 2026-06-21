@@ -220,17 +220,17 @@ def read_vrp_with_sol(filepath_vrp: str) -> ProblemInstance:
     Lê instância CVRP combinando dados do .vrp e .sol.
 
     O .vrp contém:
-      - Ótimo (COMMENT "Optimal value: ...") — valor autoritário
+      - Ótimo (COMMENT "Optimal value: ...") — valor prioritário
       - Max veículos (fallback via "-kN" no nome)
 
     O .sol contém:
-      - Número de rotas da solução (para verificação)
-      - Custo da solução (NÃO é necessariamente o ótimo)
+      - Número de rotas da solução (para extrair max_vehicles)
+      - Custo da solução — usado como fallback para optimal_value
+        se o .vrp não contiver "Optimal value:" no COMMENT
 
-    Nota: O .sol é APENAS para extrair num_routes. O optimal_value
-    SEMPRE vem do .vrp, nunca do .sol. O arquivo .sol pode conter
-    uma solução subótima, então seu custo não é confiável como
-    valor ótimo.
+    Prioridade de optimal_value:
+      1. COMMENT "Optimal value: ..." no .vrp (instâncias A, B)
+      2. Cost do .sol como fallback (instâncias X: BKS está no .sol)
 
     Parameters
     ----------
@@ -240,16 +240,20 @@ def read_vrp_with_sol(filepath_vrp: str) -> ProblemInstance:
     Returns
     -------
     ProblemInstance
-        Instância com optimal_value do .vrp (não sobrescrito pelo .sol)
+        Instância com optimal_value do .vrp ou do .sol (fallback)
     """
     problem = read_vrp_instance(filepath_vrp)
     filepath_sol = filepath_vrp.replace('.vrp', '.sol')
     
-    num_routes, _ = read_sol_instance(filepath_sol)  # Ignora o custo do .sol
+    num_routes, solution_cost = read_sol_instance(filepath_sol)
     
     if num_routes is not None:
         problem.max_vehicles = num_routes
-    # NÃO sobrescreve problem.optimal_value — ele vem do .vrp e é autoritário
+    
+    # Se optimal_value não foi encontrado no .vrp, usa o custo do .sol como fallback
+    # (para instâncias como X onde o BKS está no arquivo .sol)
+    if problem.optimal_value is None and solution_cost is not None:
+        problem.optimal_value = solution_cost
     
     return problem
 

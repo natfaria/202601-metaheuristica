@@ -14,7 +14,7 @@ import os
 import time
 
 from construction import clarke_wright
-from parser import read_vrp_instance
+from parser import read_vrp_with_sol
 from ga import run_genetic_algorithm
 from local_search import polimento_final_timed
 from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
@@ -72,7 +72,7 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
 
                 # Mantemos o C&W apenas para ter o baseline na coluna "Inicial" da tabela
                 sol_inicial   = clarke_wright(problem)
