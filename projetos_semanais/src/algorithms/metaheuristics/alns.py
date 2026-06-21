@@ -9,6 +9,7 @@ Implementa ALNS com:
 """
 from __future__ import annotations
 
+import math
 import random
 import time
 from typing import Callable, List, Optional, Tuple
@@ -502,14 +503,24 @@ def run_alns(
     destroy_size: float = 0.2,
     theta_max: float = 0.05,
     use_tier2: bool = True,
+    use_sa: bool = True,
+    sa_t0_factor: float = 0.05,
+    sa_cooling: float = 0.9998,
 ) -> Solution:
     """
-    ALNS com MERIT FILTER (SOTA) + DESTRUIÇÃO ADAPTATIVA + TIER 2 COMPLETO.
-    
+    ALNS com SA (Metropolis) + MERIT FILTER (SOTA) + DESTRUIÇÃO ADAPTATIVA + TIER 2.
+
+    Critério de aceitação:
+      - use_sa=True (padrão): Simulated Annealing — aceita piora com
+        probabilidade exp(-Δ/T). T0 calibrado para aceitar ~50 % de soluções
+        sa_t0_factor*custo piores que o incumbente.  Resfriamento geométrico
+        T *= sa_cooling a cada iteração.
+      - use_sa=False: Threshold Accepting original (theta decrescente).
+
     Merit Filter: 2-Opt + Shift (leve). Se cost <= best*1.05, aplica Swap+Or-Opt.
     Destruição: Tamanho adaptativo com aleatoriedade.
     Tier 2: SavingsRepair, FrequencyDestruction, Perturbação Forte.
-    
+
     Competição: Sem early stopping, roda até T final.
     """
     if seed is not None:
@@ -551,14 +562,18 @@ def run_alns(
 
     incumbent_cost = get_penalized_cost(incumbent)
     best_cost = get_penalized_cost(best_sol)
-    
+
+    # SA: T0 calibrado — aceita ~50 % de pioras de sa_t0_factor*custo
+    # T0 = delta / ln(2), onde delta = sa_t0_factor * best_cost
+    sa_temp = (sa_t0_factor * best_cost / math.log(2)) if use_sa and best_cost > 0 else 0.0
+
     t_start = time.time()
     iteration = 0
-    
+
     # TIER 2: Rastreador de moves para FrequencyDestruction
     perturbation_count = 0
     stagnation_counter = 0
-    
+
     optimal = problem.optimal_value
     
     
@@ -597,43 +612,50 @@ def run_alns(
             candidate = run_or_opt(candidate)
             candidate_cost = candidate.total_cost
         
-        # avaliaçao com penalizacao
+        # Avaliação com penalização
         candidate_cost = get_penalized_cost(candidate)
-        
-        # Critério de aceitação: Threshold Accepting
-        theta = theta_max * (1.0 - time_frac)
-        threshold = incumbent_cost * (1.0 + theta)
-        
+
         accepted = False
         is_new_best = False
-        
-        #if candidate_cost < best_sol.total_cost:
+
         if candidate_cost < best_cost:
             # Nova melhor solução
             best_sol = candidate.clone()
             best_cost = candidate_cost
-            
+
             incumbent = candidate.clone()
             incumbent_cost = candidate_cost
-            
+
             accepted = True
             is_new_best = True
-            
+
             stagnation_counter = 0
             destroy_op.improvement_count += 1
             repair_op.improvement_count += 1
-            
-            
+
             if optimal is not None and best_sol.is_feasible() and best_sol.total_cost <= optimal:
                 break
-        elif candidate_cost <= threshold:
-            # Aceita piora dentro do threshold
-            incumbent = candidate.clone()
+        elif use_sa:
+            # Critério de aceitação: Simulated Annealing (Metropolis)
+            delta = candidate_cost - incumbent_cost
+            if delta <= 0 or (sa_temp > 1e-9 and random.random() < math.exp(-delta / sa_temp)):
+                incumbent = candidate.clone()
+                incumbent_cost = candidate_cost
+                accepted = True
             stagnation_counter += 1
-            incumbent_cost = candidate_cost
-            accepted = True
         else:
+            # Critério de aceitação: Threshold Accepting (legado)
+            theta = theta_max * (1.0 - time_frac)
+            threshold = incumbent_cost * (1.0 + theta)
+            if candidate_cost <= threshold:
+                incumbent = candidate.clone()
+                incumbent_cost = candidate_cost
+                accepted = True
             stagnation_counter += 1
+
+        # SA: resfria a cada iteração (independente de aceitar)
+        if use_sa:
+            sa_temp = max(sa_temp * sa_cooling, 1e-6)
         
         # TIER 2: Perturbação forte ocasional (a cada 50 iterações sem progresso)
         if use_tier2 and stagnation_counter >= 50:
