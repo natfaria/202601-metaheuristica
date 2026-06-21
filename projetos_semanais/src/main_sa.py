@@ -17,7 +17,7 @@ import time
 from .construction import clarke_wright
 from .parser import read_vrp_with_sol
 from .local_search import polimento_final_timed
-from sa import run_simulated_annealing
+from .sa import run_simulated_annealing
 from .utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 def run_all_instances(folder_path: str) -> None:

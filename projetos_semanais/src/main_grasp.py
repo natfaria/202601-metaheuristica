@@ -16,7 +16,7 @@ import os
 import time
 
 from .construction import clarke_wright
-from grasp import run_grasp
+from .grasp import run_grasp
 from .local_search import polimento_final_timed
 from .parser import read_vrp_with_sol
 from .utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
