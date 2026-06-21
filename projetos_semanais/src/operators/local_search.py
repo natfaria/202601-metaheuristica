@@ -518,7 +518,16 @@ def run_swap(solution: Solution) -> Solution:
                 route2 = solution.routes[r2_idx]
                 demand2 = solution.route_demands[r2_idx]
                 
-                for j, c2 in enumerate(route2):
+                # OTIMIZAÇÃO: iterar APENAS vizinhos em route2 (não TODA route2)
+                for nb in neighbor_lists[cliente]:
+                    if nb not in node_route or node_route[nb] != r2_idx:
+                        continue
+                    c2 = nb
+                    try:
+                        j = route2.index(c2)
+                    except ValueError:
+                        continue
+                    
                     # Verifica capacidade
                     new_demand1 = demand1 - problem.demands[c1] + problem.demands[c2]
                     new_demand2 = demand2 - problem.demands[c2] + problem.demands[c1]
@@ -621,12 +630,21 @@ def run_2opt_star(solution: Solution) -> Solution:
                 for k in range(n2 - 1, -1, -1):
                     suf_demand2[k] = suf_demand2[k + 1] + problem.demands[route2[k]]
                 
-                for cut_i in range(n1):
-                    a = route1[cut_i]
-                    b = route1[cut_i + 1] if cut_i + 1 < n1 else 0
-                    sd1 = suf_demand1[cut_i + 1]
+                # OTIMIZAÇÃO: iterar APENAS cut points perto de vizinhos (não TODOS)
+                for nb in neighbor_lists[cliente]:
+                    if nb not in node_route or node_route[nb] != r2_idx:
+                        continue
+                    try:
+                        cut_j = route2.index(nb)
+                    except ValueError:
+                        continue
                     
-                    for cut_j in range(n2):
+                    # Testar todos os cut_i com esse cut_j
+                    for cut_i in range(n1):
+                        a = route1[cut_i]
+                        b = route1[cut_i + 1] if cut_i + 1 < n1 else 0
+                        sd1 = suf_demand1[cut_i + 1]
+                        
                         c = route2[cut_j]
                         d = route2[cut_j + 1] if cut_j + 1 < n2 else 0
                         sd2 = suf_demand2[cut_j + 1]
