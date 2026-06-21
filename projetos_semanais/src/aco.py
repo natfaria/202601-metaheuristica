@@ -20,6 +20,7 @@ import numpy as np
 from local_search import run_2opt
 from parser import ProblemInstance
 from solution import Solution
+from utils import is_optimal_reached
 
 
 # ─── Classe para gerenciar Feromônio ──────────────────────────────────────────
@@ -267,6 +268,10 @@ def run_aco(
         if best_ant_cost < best_cost:
             best_sol = best_ant_sol.clone()
             best_cost = best_ant_cost
+        
+        # Early stopping: ótimo atingido
+        if is_optimal_reached(best_cost, problem):
+            break
         
         # Deposita feromônio: melhor da iteração
         deposit_amount = 1.0 / best_ant_cost

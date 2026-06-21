@@ -55,6 +55,7 @@ from objective import get_total_cost
 from parser import ProblemInstance
 from perturbation import double_bridge
 from solution import Solution
+from utils import is_optimal_reached
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -251,6 +252,10 @@ def run_brkga(
                     best_feasible_cost = sol_cost
                     best_feasible_sol = best_sol
             last_improve_t1 = time.time()   # renova o relógio de estagnação da Fase 1
+        
+        # Early stopping: ótimo atingido na Fase 1
+        if best_feasible_sol is not None and is_optimal_reached(best_feasible_cost, problem):
+            break
 
         # Saída antecipada: se best_fit não melhora por phase1_stagnation segundos,
         # a evolução convergiu → cede budget restante para ILS

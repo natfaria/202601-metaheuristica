@@ -18,6 +18,7 @@ import numpy as np
 from local_search import run_2opt
 from parser import ProblemInstance
 from solution import Solution
+from utils import is_optimal_reached
 
 
 # ─── Operadores de Destruição ────────────────────────────────────────────────
@@ -316,6 +317,10 @@ def run_alns(
             accepted = True
             destroy_op.improvement_count += 1
             repair_op.improvement_count += 1
+            
+            # Early stopping: ótimo atingido
+            if is_optimal_reached(best_sol.total_cost, problem):
+                break
         elif candidate_cost <= threshold:
             # Aceita piora dentro do threshold
             incumbent = candidate.clone()

@@ -70,6 +70,7 @@ from construction import calculate_savings
 from local_search import run_2opt, run_shift
 from parser import ProblemInstance
 from solution import Solution
+from utils import is_optimal_reached
 from vns import _vnd
 
 
@@ -521,6 +522,11 @@ def run_grasp(
         # ── Actualiza distribuição de α a cada UPDATE_FREQ iterações ──────
         fallback_sol = sol if fallback_sol is None else fallback_sol
         iter_count += 1
+        
+        # Early stopping: ótimo atingido
+        if best is not None and is_optimal_reached(best_cost, problem):
+            break
+        
         if iter_count % _UPDATE_FREQ == 0 and best_cost < float('inf'):
             alpha_probs = _update_alpha_probs(
                 alpha_count, alpha_cost_sum, best_cost

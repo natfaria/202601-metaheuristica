@@ -19,6 +19,7 @@ import numpy as np
 from local_search import run_2opt
 from parser import ProblemInstance
 from solution import Solution
+from utils import is_optimal_reached
 
 
 # ─── Estrutura de Movimento Tabu ─────────────────────────────────────────────
@@ -280,6 +281,10 @@ def run_tabu_search(
         if current_sol.total_cost < best_sol.total_cost:
             best_sol = current_sol.clone()
             no_improve = 0
+        
+        # Early stopping: ótimo atingido
+        if is_optimal_reached(best_sol.total_cost, sol_inicial.problem):
+            break
         
         # Adiciona movimento à lista tabu
         reverse_move = move.reverse()

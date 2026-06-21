@@ -24,6 +24,7 @@ from perturbation import double_bridge
 from objective import get_route_cost, get_total_cost
 from parser import ProblemInstance
 from solution import Solution
+from utils import is_optimal_reached
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -416,6 +417,9 @@ def run_genetic_algorithm(
                 fitnesses[idx] = fit
 
         # Early stopping: ótimo encontrado
+        if best_feasible_sol is not None and is_optimal_reached(best_feasible_cost, problem):
+            break
+        
         if best_fit == problem.optimal_value:
             break
 
