@@ -18,6 +18,8 @@ env/
 metaheuristica2026/
 2026mh
 
+projetos_semanais/solutions/
+
 # Bibliotecas instaladas via pip
 bin/
 lib/
