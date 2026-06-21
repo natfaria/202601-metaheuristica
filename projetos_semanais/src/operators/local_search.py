@@ -461,12 +461,13 @@ def _evaluate_swap_delta(route1, i, route2, j, c1, c2, dist_matrix):
 
 def run_swap(solution: Solution) -> Solution:
     """
-    Refina a solução com Swap inter-rota OTIMIZADO (Delta O(1), Best Improvement).
+    Refina a solução com Swap inter-rota OTIMIZADO (Candidate Lists + Delta O(1)).
 
-    Testa todas as trocas de clientes entre pares de rotas e aplica a de maior ganho.
+    Testa trocas de clientes apenas entre pares de rotas que contêm vizinhos próximos.
+    Reduz complexidade de O(M²×N²) para O(N×k) via candidate lists.
     
-    OTIMIZAÇÃO Don't Look Bits: rastreia quais rotas foram modificadas;
-    pula pares de rotas onde nenhuma foi modificada.
+    OTIMIZAÇÃO Candidate Lists: testa apenas rotas candidatas que contêm 
+    clientes vizinhos (k=7 ou 10 vizinhos mais próximos).
 
     Parameters
     ----------
@@ -481,39 +482,55 @@ def run_swap(solution: Solution) -> Solution:
     improved = True
     problem = solution.problem
     dist = problem.dist_matrix
-    route_modified = [True] * len(solution.routes)
+    neighbor_lists = _build_neighbor_lists(problem)
     
     while improved:
         improved = False
         best_delta = 0
         best_move = None  # (r1_idx, i, r2_idx, j)
         
-        for r1_idx in range(len(solution.routes)):
-            for r2_idx in range(r1_idx + 1, len(solution.routes)):
-                # Don't Look Bits: pula se nenhuma das rotas foi modificada
-                if not route_modified[r1_idx] and not route_modified[r2_idx]:
-                    continue
-                
-                route1 = solution.routes[r1_idx]
+        # Mapa node → route_idx
+        node_route = {}
+        for r_idx, route in enumerate(solution.routes):
+            for node in route:
+                node_route[node] = r_idx
+        
+        for cliente in range(1, problem.dimension):
+            if cliente not in node_route:
+                continue
+            
+            r1_idx = node_route[cliente]
+            
+            # Encontrar rotas candidatas usando neighbor_lists
+            candidate_routes = set()
+            for nb in neighbor_lists[cliente]:
+                if nb in node_route:
+                    r = node_route[nb]
+                    if r != r1_idx:
+                        candidate_routes.add(r)
+            
+            route1 = solution.routes[r1_idx]
+            demand1 = solution.route_demands[r1_idx]
+            i = route1.index(cliente)
+            c1 = cliente
+            
+            for r2_idx in candidate_routes:
                 route2 = solution.routes[r2_idx]
-                
-                demand1 = solution.route_demands[r1_idx]
                 demand2 = solution.route_demands[r2_idx]
                 
-                for i, c1 in enumerate(route1):
-                    for j, c2 in enumerate(route2):
-                        # Verifica capacidade
-                        new_demand1 = demand1 - problem.demands[c1] + problem.demands[c2]
-                        new_demand2 = demand2 - problem.demands[c2] + problem.demands[c1]
-                        
-                        if new_demand1 > problem.capacity or new_demand2 > problem.capacity:
-                            continue
-                        
-                        delta = _evaluate_swap_delta(route1, i, route2, j, c1, c2, dist)
-                        
-                        if delta > best_delta:
-                            best_delta = delta
-                            best_move = (r1_idx, i, r2_idx, j)
+                for j, c2 in enumerate(route2):
+                    # Verifica capacidade
+                    new_demand1 = demand1 - problem.demands[c1] + problem.demands[c2]
+                    new_demand2 = demand2 - problem.demands[c2] + problem.demands[c1]
+                    
+                    if new_demand1 > problem.capacity or new_demand2 > problem.capacity:
+                        continue
+                    
+                    delta = _evaluate_swap_delta(route1, i, route2, j, c1, c2, dist)
+                    
+                    if delta > best_delta:
+                        best_delta = delta
+                        best_move = (r1_idx, i, r2_idx, j)
         
         if best_move:
             r1_idx, i, r2_idx, j = best_move
@@ -526,24 +543,19 @@ def run_swap(solution: Solution) -> Solution:
             solution.route_demands[r1_idx] += problem.demands[c2] - problem.demands[c1]
             solution.route_demands[r2_idx] += problem.demands[c1] - problem.demands[c2]
             
-            # Marca ambas as rotas como modificadas
-            route_modified[r1_idx] = True
-            route_modified[r2_idx] = True
-            
             improved = True
-        
-        if improved:
-            # Reinicia route_modified para próxima iteração
-            route_modified = [True] * len(solution.routes)
     return solution
 
 
 def run_2opt_star(solution: Solution) -> Solution:
     """
-    Refina a solução com 2-Opt* inter-rota OTIMIZADO (Delta O(1), Best Improvement).
+    Refina a solução com 2-Opt* inter-rota OTIMIZADO (Candidate Lists + Delta O(1)).
 
-    Troca sufixos entre pares de rotas, avaliando viabilidade de capacidade em O(1)
-    via somas pré-computadas.
+    Troca sufixos apenas entre pares de rotas que contêm clientes vizinhos.
+    Reduz complexidade de O(M²×N²) para O(N×k) via candidate lists.
+    
+    OTIMIZAÇÃO Candidate Lists: testa apenas rotas candidatas que contêm
+    clientes vizinhos do cliente sendo movido.
 
     Parameters
     ----------
@@ -558,23 +570,49 @@ def run_2opt_star(solution: Solution) -> Solution:
     improved = True
     problem = solution.problem
     dist = problem.dist_matrix
+    neighbor_lists = _build_neighbor_lists(problem)
     
     while improved:
         improved = False
         best_delta = 0
         best_move = None  # (r1_idx, cut_i, r2_idx, cut_j)
         
-        for r1_idx in range(len(solution.routes)):
+        # Mapa node → route_idx
+        node_route = {}
+        for r_idx, route in enumerate(solution.routes):
+            for node in route:
+                node_route[node] = r_idx
+        
+        for cliente in range(1, problem.dimension):
+            if cliente not in node_route:
+                continue
+            
+            r1_idx = node_route[cliente]
+            
+            # Encontrar rotas candidatas usando neighbor_lists
+            candidate_routes = set()
+            for nb in neighbor_lists[cliente]:
+                if nb in node_route:
+                    r = node_route[nb]
+                    if r != r1_idx:
+                        candidate_routes.add(r)
+            
             route1 = solution.routes[r1_idx]
             n1 = len(route1)
             load1 = solution.route_demands[r1_idx]
+            
+            # Encontrar posição do cliente em route1
+            try:
+                cut_i_pos = route1.index(cliente)
+            except ValueError:
+                continue
             
             # Pré-computa somas de sufixo: suf_demand[k] = sum(demands[k:])
             suf_demand1 = [0] * (n1 + 1)
             for k in range(n1 - 1, -1, -1):
                 suf_demand1[k] = suf_demand1[k + 1] + problem.demands[route1[k]]
             
-            for r2_idx in range(r1_idx + 1, len(solution.routes)):
+            for r2_idx in candidate_routes:
                 route2 = solution.routes[r2_idx]
                 n2 = len(route2)
                 load2 = solution.route_demands[r2_idx]
