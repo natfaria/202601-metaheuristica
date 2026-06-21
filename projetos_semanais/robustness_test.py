@@ -224,14 +224,14 @@ def run_single_task(task: tuple) -> tuple:
 
 
 def run_robustness_test():
-    """Executa o teste de robustez com máxima paralelização."""
+    """Executa o teste de robustez com máxima paralelização e salvamento incremental."""
     ensure_reports_dir()
     
     print("\n" + "="*100)
     print("TESTE DE ROBUSTEZ PARALELIZADO - 10 Rodadas x 10 Instâncias x 9 Algoritmos")
     print("="*100)
     print(f"Total: {NUM_RUNS} rodadas × 10 instâncias × {len(ALGORITHMS)} algoritmos = 900 tarefas")
-    print(f"Modo: Paralelização por tarefa (1 processo por combinação de algoritmo+instância)")
+    print(f"Modo: Paralelização por tarefa + Salvamento Incremental (CSV atualizado em tempo real)")
     print(f"Saída: {REPORTS_DIR}/\n")
     
     # Concatena todas as instâncias
@@ -264,6 +264,14 @@ def run_robustness_test():
             
             if result_row is not None:
                 results[algo_name].append(result_row)
+                
+                # Salva incrementalmente: atualiza CSV do algoritmo
+                csv_path = REPORTS_DIR / f"{algo_name}.csv"
+                with open(csv_path, "w", newline="") as f:
+                    writer = csv.DictWriter(f, fieldnames=["run", "instance", "n", "k", "bks", "fo", "time_s", "feasible"])
+                    writer.writeheader()
+                    writer.writerows(sorted(results[algo_name], key=lambda r: (r["instance"], r["run"])))
+                
                 status = "✓" if result_row["feasible"] == 1 else "✗"
                 gap = ((result_row["fo"] - result_row["bks"]) / result_row["bks"] * 100) if result_row["bks"] > 0 else 0
                 print(f"[{completed:3d}/{len(tasks)}] {algo_name:12s} | Run {run_idx+1:2d} | {instance_name:15s} | FO={result_row['fo']:8.0f} | Gap={gap:6.2f}% | {status}")
@@ -271,19 +279,6 @@ def run_robustness_test():
                 print(f"[{completed:3d}/{len(tasks)}] {algo_name:12s} | Run {run_idx+1:2d} | {instance_name:15s} | ERROR")
     
     print(f"\n✅ Todas as {completed} tarefas concluídas!\n")
-    
-    # Salva resultados por algoritmo
-    for algo_name in ALGORITHMS.keys():
-        algo_results = results[algo_name]
-        csv_path = REPORTS_DIR / f"{algo_name}.csv"
-        
-        if algo_results:
-            with open(csv_path, "w", newline="") as f:
-                writer = csv.DictWriter(f, fieldnames=["run", "instance", "n", "k", "bks", "fo", "time_s", "feasible"])
-                writer.writeheader()
-                writer.writerows(sorted(algo_results, key=lambda r: (r["instance"], r["run"])))
-            
-            print(f"[CSV] {algo_name:12s}: {csv_path}")
     
     # Resumo final
     print("\n" + "="*100)
