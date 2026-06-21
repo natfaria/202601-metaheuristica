@@ -301,6 +301,78 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
     return solution
 
 
+def force_consolidate_to_k_with_2opt(solution: Solution, problem: ProblemInstance, max_iterations: int = 100) -> Solution:
+    """
+    Força consolidação de rotas para <= k usando 2-opt quando merge greedy falha.
+
+    Se após merge greedy ainda houver mais de k rotas, aplica 2-opt intra-rota
+    para remover custos desnecessários e potencialmente liberar espaço de capacidade
+    para futuras consolidações, depois tenta merge novamente.
+
+    Parameters
+    ----------
+    solution : Solution
+        Solução potencialmente com len(routes) > k.
+    problem : ProblemInstance
+        Instância do problema contendo capacidade e min_vehicles.
+    max_iterations : int, optional
+        Máximo de iterações de 2-opt + merge. Por omissão 100.
+
+    Returns
+    -------
+    Solution
+        Solução com len(routes) <= k se possível viável. Se estruturalmente impossível
+        (capacidade máxima com todos os clientes), retorna com len(routes) > k.
+    """
+    from objective import get_route_cost
+    
+    # Primeiro tenta merge greedy padrão
+    solution = consolidate_routes_to_k(solution, problem)
+    
+    if len(solution.routes) <= problem.min_vehicles:
+        return solution
+    
+    # Fallback: tenta 2-opt + merge iterativo
+    for iteration in range(max_iterations):
+        if len(solution.routes) <= problem.min_vehicles:
+            return solution
+        
+        # Aplica 2-opt leve em cada rota (até 1 iteração)
+        improved = False
+        for r_idx in range(len(solution.routes)):
+            route = solution.routes[r_idx]
+            if len(route) < 4:  # muito curta para 2-opt
+                continue
+            
+            for i in range(len(route)):
+                for j in range(i + 2, min(i + 4, len(route))):  # apenas janela local
+                    # Tenta reverse
+                    new_route = route[:i] + list(reversed(route[i:j+1])) + route[j+1:]
+                    old_cost = get_route_cost(route, problem)
+                    new_cost = get_route_cost(new_route, problem)
+                    
+                    if new_cost < old_cost:
+                        solution.routes[r_idx] = new_route
+                        improved = True
+                        break
+                if improved:
+                    break
+        
+        # Tenta merge novamente
+        old_count = len(solution.routes)
+        solution = consolidate_routes_to_k(solution, problem)
+        
+        # Se conseguiu reduzir, continua
+        if len(solution.routes) < old_count:
+            continue
+        
+        # Se não conseguiu melhorar e não melhorou com 2-opt, para
+        if not improved:
+            break
+    
+    return solution
+
+
 def multi_start_clarke_wright(
     problem: ProblemInstance,
     pipeline_fn: Callable[['Solution'], 'Solution'],
