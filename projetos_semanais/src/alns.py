@@ -519,9 +519,9 @@ def run_alns(
     while time.time() - t_start < time_limit:
         iteration += 1
         
-        # Early stopping: verifica periodicamente se BKS foi alcançado
-        # (para não depender exclusivamente de novas melhorias)
-        if iteration % 50 == 0 and is_optimal_reached(best_sol.total_cost, problem):
+        # Early stopping: verifica a cada iteração se BKS foi alcançado
+        # (para parar instantaneamente ao encontrar o ótimo)
+        if is_optimal_reached(best_sol.total_cost, problem):
             break
         
         # Seleciona operadores por roulette wheel (proporcional aos pesos)
