@@ -209,12 +209,18 @@ def format_result_line(
 
     Notes
     -----
+    **Exibição de BKS (Coluna Ótimo):**
+    - Se optimal_value é None: "NA"
+    - Se optimal_value é conhecido: Mostra o valor (ex: "784", "1034")
+    - **Importante**: BKS é mostrado MESMO para soluções inviáveis, ajudando
+      diagnóstico (permite comparar custo encontrado vs ótimo)
+    
     **Cálculo de Gap:**
     - Se optimal_value é None: "N/A"
+    - Se não viável: "N/A" (não calcula gap para inviável)
     - Se viável e optimal_value conhecido:
       - gap = (final_cost - optimal_value) / optimal_value * 100
       - Formato: "X.XX%"
-    - Se não viável: "N/A" (não calcula gap para inviável)
 
     **Linhas geradas:**
     - Terminal: Alinhada em colunas fixas, formatação legível
@@ -238,17 +244,21 @@ def format_result_line(
         print(linha_term)
         writer.write_row(linha_csv)
     """
-    # ── Cálculo de Gap ────────────────────────────────────────────────────
+    # ── BKS: sempre exibir se disponível (mesmo para inviáveis) ────────────
+    if optimal_value is None:
+        optimal_str = "NA"
+    else:
+        optimal_str = str(optimal_value)
+
+    # ── Cálculo de Gap: N/A se inviável, mesmo que BKS seja conhecido ──────
     if optimal_value is None or not is_feasible:
         gap = "N/A"
-        optimal_str = "NA"
     else:
         if optimal_value > 0:
             gap_percent = ((final_cost - optimal_value) / optimal_value) * 100
             gap = f"{gap_percent:.2f}%"
         else:
             gap = "N/A"
-        optimal_str = str(optimal_value)
 
     # ── String para número de veículos ─────────────────────────────────────
     vehicles_str = "NA" if num_vehicles is None else str(num_vehicles)
