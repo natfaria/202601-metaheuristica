@@ -103,9 +103,9 @@ def run_all_instances(folder_path: str):
     
     os.makedirs(pasta_projeto, exist_ok=True)
     
-    csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Otimo;Gap"
+    csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Rotas;Otimo;Gap"
     cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'Best_λ':<6} | "
-                 f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
+                 f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Rotas':<5} | {'Ótimo':<5} | {'Gap'}")
     sep = "-" * len(cabecalho)
 
     print("\n" + "="*len(cabecalho))
@@ -150,15 +150,16 @@ def run_all_instances(folder_path: str):
                 
                 # 2. Escrever no CSV
                 v_status = "Y" if viavel else "N"
+                n_rotas = len(sol.routes)
                 writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{best_lam:.1f};{custo_final};"
-                    f"{tempo_total:.3f};{v_status};{otimo_str};{gap_str}"
+                    f"{tempo_total:.3f};{v_status};{n_rotas};{otimo_str};{gap_str}"
                 )
                 
                 # 3. Montar a linha da tabela e imprimir
                 linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {best_lam:<6.1f} | "
-                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
+                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {n_rotas:<5} | {otimo_str:<5} | {gap_str}")
                 
                 print(linha)
                 

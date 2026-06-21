@@ -64,11 +64,11 @@ def run_all_instances(folder_path: str) -> None:
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_sa.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Otimo;Gap"
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Rotas;Otimo;Gap"
     cabecalho = (
         f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
         f"{'Inicial':<7} | {'SA':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+        f"{'V':<1} | {'Rotas':<5} | {'Ótimo':<6} | {'Gap'}"
     )
     sep = "-" * len(cabecalho)
 
@@ -131,18 +131,19 @@ def run_all_instances(folder_path: str) -> None:
                     salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
 
                 # CSV
+                v_status = "Y" if viavel else "N"
+                n_rotas = len(sol_final.routes)
                 writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{custo_sa};"
-                    f"{tempo_sa:.3f};{viavel};{otimo_str};{gap_str}"
+                    f"{tempo_sa:.3f};{v_status};{n_rotas};{otimo_str};{gap_str}"
                 )
 
                 # Linha da tabela
-                v_status = "Y" if viavel else "N"
                 linha = (
                     f"{nome_arquivo:<15} | {problem.dimension:<3} | "
                     f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_sa:<7} | "
-                    f"{tempo_sa:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
+                    f"{tempo_sa:<8.3f} | {v_status:<1} | {n_rotas:<5} | {otimo_str:<6} | {gap_str}"
                 )
                 print(linha)
 

@@ -63,11 +63,11 @@ def run_all_instances(folder_path: str) -> None:
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_ga.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap"
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Rotas;Otimo;Gap"
     cabecalho = (
         f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
         f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+        f"{'V':<1} | {'Rotas':<5} | {'Ótimo':<6} | {'Gap'}"
     )
     sep = "-" * len(cabecalho)
 

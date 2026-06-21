@@ -65,11 +65,11 @@ def run_all_instances(folder_path: str) -> None:
 
     arquivo_csv = os.path.join(pasta_projeto, f"resultados_vns_{grupo}.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_VNS;Tempo;Viavel;Otimo;Gap"
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_VNS;Tempo;Viavel;Rotas;Otimo;Gap"
     cabecalho = (
         f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
         f"{'Inicial':<7} | {'VNS':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+        f"{'V':<1} | {'Rotas':<5} | {'Ótimo':<6} | {'Gap'}"
     )
     sep = "-" * len(cabecalho)
 
@@ -125,16 +125,17 @@ def run_all_instances(folder_path: str) -> None:
                     gap_str  = "N/A"
 
                 v_status = "Y" if viavel else "N"
+                n_rotas = len(sol_final.routes)
                 linha = (
                     f"{nome_arquivo:<15} | {problem.dimension:<3} | "
                     f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_vns:<7} | "
-                    f"{tempo_vns:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
+                    f"{tempo_vns:<8.3f} | {v_status:<1} | {n_rotas:<5} | {otimo_str:<6} | {gap_str}"
                 )
                 print(linha)
                 writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{custo_vns};{tempo_vns:.3f};"
-                    f"{v_status};{otimo_str};{gap_str}"
+                    f"{v_status};{n_rotas};{otimo_str};{gap_str}"
                 )
 
             except Exception as exc:

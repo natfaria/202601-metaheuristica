@@ -43,11 +43,11 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ALNS;Tempo;Viavel;Otimo;Gap"
+    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ALNS;Tempo;Viavel;Rotas;Otimo;Gap"
     cabecalho = (
         f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
         f"{'Inicial':<7} | {'ALNS':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
+        f"{'V':<1} | {'Rotas':<5} | {'Ótimo':<6} | {'Gap'}"
     )
     sep = "-" * len(cabecalho)
 
@@ -109,15 +109,16 @@ def run_all_instances(folder_path: str) -> None:
                     salvar_solucao(sol_alns, nome_base, pasta_solucoes_grupo)
 
                 # Saída formatada
+                n_rotas = len(sol_alns.routes)
                 linha_terminal = (
                     f"{nome_base:<15} | {N:<3} | {problem.capacity:<4} | "
                     f"{custo_inicial:<7} | {custo_alns:<7} | {tempo:<8.2f} | "
-                    f"{'S' if viavel else 'N':<1} | {str(otimo):<6} | {gap}"
+                    f"{'S' if viavel else 'N':<1} | {n_rotas:<5} | {str(otimo):<6} | {gap}"
                 )
                 linha_csv = (
                     f"{nome_base};{N};{problem.capacity};"
                     f"{custo_inicial};{custo_alns};{tempo:.4f};"
-                    f"{'S' if viavel else 'N'};{otimo};{gap}\n"
+                    f"{'S' if viavel else 'N'};{n_rotas};{otimo};{gap}\n"
                 )
 
                 print(f"\r{linha_terminal}")
