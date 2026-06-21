@@ -36,12 +36,12 @@ from pathlib import Path
 # ── Configuração de paths ────────────────────────────────────────────────────
 _ROOT          = os.path.dirname(os.path.abspath(__file__))
 _PROJ_DIR      = os.path.join(_ROOT, "projetos_semanais")
-_SRC_DIR       = os.path.join(_PROJ_DIR, "src")
 _INSTANCES_DIR = os.path.join(_PROJ_DIR, "instances")
 
-# Adiciona src/ ao path para que os imports internos funcionem
-if _SRC_DIR not in sys.path:
-    sys.path.insert(0, _SRC_DIR)
+# Adiciona projetos_semanais/ ao path (não src/) para que imports relativos funcionem
+# Os módulos em src/cli/ usam "from ..algorithms" que requer pacote completo
+if _PROJ_DIR not in sys.path:
+    sys.path.insert(0, _PROJ_DIR)
 
 # Os pipelines dos projetos usam caminhos relativos (ex.: "solutions/...")
 # portanto precisam que o CWD seja projetos_semanais/
@@ -62,7 +62,7 @@ def run_heuristic(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_heuristics import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_heuristics import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
@@ -78,7 +78,7 @@ def run_sa(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_sa import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_sa import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
@@ -91,7 +91,7 @@ def run_ga(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_ga import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_ga import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
     
 def run_brkga(folder_path: str) -> None:
@@ -103,7 +103,7 @@ def run_brkga(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_brkga import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_brkga import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
@@ -119,7 +119,7 @@ def run_vns(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_vns import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_vns import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 def run_grasp(folder_path: str) -> None:
@@ -134,7 +134,7 @@ def run_grasp(folder_path: str) -> None:
     4. Salvamento do arquivo ``.sol`` individual (apenas soluções viáveis).
     5. Relatório em CSV e TXT no padrão dos demais projetos.       
     """
-    from main_grasp import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_grasp import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
     
 def run_ils(folder_path: str) -> None:
@@ -146,7 +146,7 @@ def run_ils(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_ils import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_ils import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
@@ -162,7 +162,7 @@ def run_tabu_search(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_tabu_search import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_tabu_search import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
@@ -178,7 +178,7 @@ def run_aco(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_aco import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_aco import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
@@ -194,7 +194,7 @@ def run_alns(folder_path: str) -> None:
     folder_path : str
         Caminho absoluto para a pasta de instâncias ``.vrp``.
     """
-    from main_alns import run_all_instances  # importação adiada para isolar contexto
+    from src.cli.main_alns import run_all_instances  # importação adiada para isolar contexto
     run_all_instances(folder_path)
 
 
