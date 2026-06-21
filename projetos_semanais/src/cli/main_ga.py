@@ -168,10 +168,11 @@ def run_all_instances(folder_path: str) -> None:
                     salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
 
                 # CSV
+                n_rotas = len(sol_final.routes)
                 writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{restarts};{custo_ga};"
-                    f"{tempo_ga:.3f};{viavel};{otimo_str};{gap_str}"
+                    f"{tempo_ga:.3f};{viavel};{n_rotas};{otimo_str};{gap_str}"
                 )
 
                 # Linha da tabela

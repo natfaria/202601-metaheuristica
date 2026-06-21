@@ -161,7 +161,6 @@ def _construct_solution_aco(
                 break
     
     # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-    solution.invalidate_cost()
     
     return solution
 

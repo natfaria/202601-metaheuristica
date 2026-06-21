@@ -73,7 +73,6 @@ def run_rvnd(solution: Solution) -> Solution:
             if solution.total_cost < cost_before:
                 improved = True
                 break  # Reinicia o VND com nova ordem aleatória
-    
     return solution
 
 
@@ -130,7 +129,6 @@ def run_2opt(solution: Solution, max_passes: int = 0) -> Solution:
                 
                 if improved:
                     break
-    
     return solution
 
 
@@ -289,7 +287,6 @@ def run_shift(solution: Solution) -> Solution:
         if improved:
             solution.routes = [r for r in solution.routes if r]
             solution.route_demands = [d for d in solution.route_demands if d > 0]
-
     return solution
 
 
@@ -445,7 +442,6 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
         if improved:
             solution.routes = [r for r in solution.routes if r]
             solution.route_demands = [d for d in solution.route_demands if d > 0]
-
     return solution
 
 
@@ -539,7 +535,6 @@ def run_swap(solution: Solution) -> Solution:
         if improved:
             # Reinicia route_modified para próxima iteração
             route_modified = [True] * len(solution.routes)
-
     return solution
 
 
@@ -645,7 +640,6 @@ def run_2opt_star(solution: Solution) -> Solution:
             solution.route_demands = new_demands
             
             improved = True
-    
     return solution
 
 
@@ -787,7 +781,6 @@ def run_swap_star(solution: Solution) -> Solution:
             # Limpeza: remove rotas vazias
             solution.routes = [r for r in solution.routes if r]
             solution.route_demands = [d for d in solution.route_demands if d > 0]
-    
     return solution
 
 

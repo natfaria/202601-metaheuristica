@@ -132,7 +132,6 @@ def _shift_client_best_fit(sol: Solution, client_idx: int, src_route_idx: int,
     new_sol.route_demands[best_dst_idx] += sol.problem.demands[client]
     
     # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-    new_sol.invalidate_cost()
     
     move = TabuMove('shift', client, src_route_idx, best_dst_idx)
     return new_sol, move
@@ -181,7 +180,6 @@ def _best_neighbor_best_fit(sol: Solution, tabu_list: Set[TabuMove],
                 new_sol.route_demands[dst_idx] += sol.problem.demands[c]
                 
                 # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-                new_sol.invalidate_cost()
                 
                 move = TabuMove('shift', c, src_idx, dst_idx)
                 cost = new_sol.total_cost

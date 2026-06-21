@@ -99,7 +99,6 @@ class RandomDestruction(DestructionOperator):
                     break
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 
@@ -140,7 +139,6 @@ class WorstCostDestruction(DestructionOperator):
         
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 
@@ -172,7 +170,6 @@ class SpatialDestruction(DestructionOperator):
         if not all_clients:
             
             # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-            destroyed.invalidate_cost()
             
             return destroyed, removed_clients
         
@@ -204,7 +201,6 @@ class SpatialDestruction(DestructionOperator):
         
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 
@@ -247,7 +243,6 @@ class WeightedSpatialDestruction(DestructionOperator):
         if not all_clients:
             
             # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-            destroyed.invalidate_cost()
             
             return destroyed, removed_clients
         
@@ -313,7 +308,6 @@ class WeightedSpatialDestruction(DestructionOperator):
         
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 
@@ -390,7 +384,6 @@ class BestFitRepair(RepairOperator):
                 repaired.route_demands[best_route_idx] += problem.demands[client]
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        repaired.invalidate_cost()
         
         return repaired
     
@@ -476,7 +469,6 @@ class BestFitRepair(RepairOperator):
                 last_modified_route = best_route_idx
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        repaired.invalidate_cost()
         
         return repaired
 
@@ -531,7 +523,6 @@ class GreedyRepair(RepairOperator):
                 repaired.route_demands[best_route_idx] += problem.demands[client]
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        repaired.invalidate_cost()
         
         return repaired
 
@@ -587,7 +578,6 @@ class SavingsRepair(RepairOperator):
                 repaired.route_demands[best_route_idx] += problem.demands[client]
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        repaired.invalidate_cost()
         
         return repaired
 
@@ -616,7 +606,6 @@ class FrequencyDestruction(DestructionOperator):
         if not all_clients:
             
             # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-            destroyed.invalidate_cost()
             
             return destroyed, removed_clients
         
@@ -643,7 +632,6 @@ class FrequencyDestruction(DestructionOperator):
         
         
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 

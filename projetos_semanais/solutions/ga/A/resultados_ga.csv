@@ -1,1 +1,2 @@
 Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Rotas;Otimo;Gap
+A-n32-k5.vrp;32;100;842;11;784;16.784;True;784;0.0%

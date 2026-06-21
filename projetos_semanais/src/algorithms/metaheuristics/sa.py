@@ -747,7 +747,6 @@ def run_simulated_annealing(
             result_sol = Solution(problem)
             result_sol.routes        = best_routes
             result_sol.route_demands = best_demands
-            result_sol.invalidate_cost()  # CRÍTICO: invalidar cache
             return result_sol
 
     # ── Parâmetros do laço ───────────────────────────────────────────────────
@@ -901,7 +900,6 @@ def run_simulated_annealing(
         result_sol.route_demands = route_demands[:]
     
     # CRÍTICO: Invalidar cache pois atribuímos novas routes/demands
-    result_sol.invalidate_cost()
 
     return result_sol
 
