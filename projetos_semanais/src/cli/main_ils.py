@@ -17,7 +17,7 @@ from algorithms.constructive.construction import clarke_wright
 from local_search.local_search import polimento_final_timed
 from core.parser import read_vrp_with_sol
 from algorithms.metaheuristics.ils import run_ils
-from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
+from utils.utils import salvar_solucao, CSVReportWriter, natural_sort, SolutionFormatter
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -46,14 +46,11 @@ def run_all_instances(folder_path: str) -> None:
     # Instâncias X (grandes): 1x (tempo linear com N)
     # Instâncias A/B (pequenas): 3x (mais generoso para exploração)
     time_multiplier = 1.0 if grupo.upper() == "X" else 3.0
-    arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_ils.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ILS;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'ILS':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
+    # ── Preparação do formatador ─────────────────────────────────────────────
+    formatter = SolutionFormatter(algo_name="ILS")
+    cabecalho, csv_header = formatter.get_headers()
+    sep = "-" * len(cabecalho)
     sep = "-" * len(cabecalho)
 
     print(f"\n{'=' * len(cabecalho)}")
@@ -93,34 +90,23 @@ def run_all_instances(folder_path: str) -> None:
                     custo_ils = sol_ils.total_cost
                     viavel    = sol_ils.is_feasible()
 
-                # Gap em relação ao ótimo conhecido
-                otimo = problem.optimal_value
-                if otimo is not None and otimo > 0:
-                    gap = f"{((custo_ils - otimo) / otimo) * 100:.2f}%"
-                else:
-                    gap = "N/A"
-
-                # ── Persistência da solução ──────────────────────────────────
+                # Persiste solução viável
                 if viavel:
                     salvar_solucao(sol_ils, nome_base, pasta_solucoes_grupo)
 
-                # ── Saída formatada ──────────────────────────────────────────
-                linha_terminal = (
-                    f"{nome_base:<15} | {N:<3} | {problem.capacity:<4} | "
-                    f"{custo_inicial:<7} | {custo_ils:<7} | {tempo:<8.2f} | "
-                    f"{'S' if viavel else 'N':<1} | {str(otimo):<6} | {gap}"
+                # Formata saída para terminal e CSV (centralizado)
+                linha_terminal, linha_csv = formatter.format_result(
+                    nome_arquivo=nome_arquivo,
+                    problema=problem,
+                    solucao=sol_ils,
+                    custo_inicial=custo_inicial,
+                    custo_final=custo_ils,
+                    tempo=tempo,
+                    viavel=viavel
                 )
-                linha_csv = (
-                    f"{nome_base};{N};{problem.capacity};"
-                    f"{custo_inicial};{custo_ils};{tempo:.4f};"
-                    f"{'S' if viavel else 'N'};{otimo};{gap}\n"
-                )
-
+                
+                writer.write_row(linha_csv)
                 print(f"\r{linha_terminal}")
-                writer.write_row(linha_csv.rstrip())
-
-            except Exception as e:
-                erro = f"{nome_arquivo:<15} | ERRO: {e}"
                 print(erro)
 
     print(sep)

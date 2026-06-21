@@ -19,7 +19,7 @@ from algorithms.constructive.construction import clarke_wright
 from algorithms.metaheuristics.grasp import run_grasp
 from local_search.local_search import polimento_final_timed
 from core.parser import read_vrp_with_sol
-from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
+from utils.utils import salvar_solucao, CSVReportWriter, natural_sort, SolutionFormatter
 
 
 def run_all_instances(folder_path: str) -> None:

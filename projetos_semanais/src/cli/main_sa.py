@@ -18,7 +18,7 @@ from algorithms.constructive.construction import clarke_wright
 from core.parser import read_vrp_with_sol
 from local_search.local_search import polimento_final_timed
 from algorithms.metaheuristics.sa import run_simulated_annealing
-from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
+from utils.utils import salvar_solucao, CSVReportWriter, natural_sort, SolutionFormatter
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -62,14 +62,9 @@ def run_all_instances(folder_path: str) -> None:
     time_multiplier = 1.0 if grupo.upper() == "X" else 3.0
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_sa.csv")
-
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'SA':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
+    # ── Preparação do formatador ─────────────────────────────────────────────
+    formatter = SolutionFormatter(algo_name="SA")
+    cabecalho, csv_header = formatter.get_headers()
     sep = "-" * len(cabecalho)
 
     print(f"\n{'=' * len(cabecalho)}")
@@ -113,38 +108,23 @@ def run_all_instances(folder_path: str) -> None:
                 custo_sa = sol_final.total_cost
                 viavel = sol_final.is_feasible()
 
-                # Cálculo do Gap
-                otimo = problem.optimal_value
-                if otimo and viavel:
-                    gap     = ((custo_sa - otimo) / otimo) * 100
-                    gap_str  = f"{gap:.1f}%"
-                    otimo_str = str(otimo)
-                elif otimo:
-                    gap_str   = "N/A(inf)"
-                    otimo_str = str(otimo)
-                else:
-                    gap_str   = "N/A"
-                    otimo_str = "N/A"
-
                 # Persiste solução viável
                 if viavel:
                     salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
 
-                # CSV
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{custo_inicial};{custo_sa};"
-                    f"{tempo_sa:.3f};{viavel};{otimo_str};{gap_str}"
+                # Formata saída para terminal e CSV (centralizado)
+                linha_terminal, linha_csv = formatter.format_result(
+                    nome_arquivo=nome_arquivo,
+                    problema=problem,
+                    solucao=sol_final,
+                    custo_inicial=custo_inicial,
+                    custo_final=custo_sa,
+                    tempo=tempo_sa,
+                    viavel=viavel
                 )
-
-                # Linha da tabela
-                v_status = "Y" if viavel else "N"
-                linha = (
-                    f"{nome_arquivo:<15} | {problem.dimension:<3} | "
-                    f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_sa:<7} | "
-                    f"{tempo_sa:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
-                )
-                print(linha)
+                
+                writer.write_row(linha_csv)
+                print(linha_terminal)
 
             except Exception as exc:
                 msg = f"{nome_arquivo:<15} | ERRO: {exc}"

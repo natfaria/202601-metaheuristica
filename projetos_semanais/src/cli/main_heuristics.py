@@ -11,7 +11,7 @@ import time
 from core.parser import read_vrp_with_sol
 from algorithms.constructive.construction import clarke_wright, multi_start_clarke_wright
 from local_search.local_search import run_2opt, run_shift, run_swap, run_2opt_star
-from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
+from utils.utils import salvar_solucao, CSVReportWriter, natural_sort, SolutionFormatter
 
 
 def _run_pipeline(sol):

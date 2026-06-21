@@ -138,3 +138,137 @@ def salvar_solucao(solucao, nome_base, pasta_destino):
             rota_str = " ".join(str(cliente) for cliente in rota)
             f.write(f"Route #{idx}: {rota_str}\n")
         f.write(f"Cost {solucao.total_cost}\n")
+
+
+class SolutionFormatter:
+    """
+    Formata linhas de saída para terminal e CSV, centraliza cálculos comuns.
+
+    Encapsula a lógica de formatação repetida em todos os CLIs (main_*.py):
+    - Cálculo e formatação do gap
+    - Inclusão do número de veículos
+    - Construção de linhas para terminal e CSV com formato consistente
+
+    Uso
+    ---
+    ::
+
+        formatter = SolutionFormatter(algo_name="SA")
+        header_terminal, header_csv = formatter.get_headers()
+        
+        linha_term, linha_csv = formatter.format_result(
+            nome_arquivo="A-n32-k5",
+            problema=problem,
+            solucao=sol,
+            custo_inicial=784,
+            custo_final=800,
+            tempo=10.5,
+            viavel=True
+        )
+        print(linha_term)
+        writer.write_row(linha_csv)
+    """
+
+    def __init__(self, algo_name: str = "ALGO"):
+        """
+        Inicializa o formatador.
+
+        Parameters
+        ----------
+        algo_name : str
+            Nome do algoritmo (ex: "SA", "ILS", "VNS") para o cabeçalho
+            da tabela. Default: "ALGO".
+        """
+        self.algo_name = algo_name
+
+    def get_headers(self) -> tuple[str, str]:
+        """
+        Retorna os cabeçalhos para terminal e CSV.
+
+        Returns
+        -------
+        tuple[str, str]
+            (header_terminal, header_csv) — ambos já formatados e prontos
+            para impressão/gravação. O header_csv NÃO inclui quebra de linha.
+        """
+        header_csv = f"Instancia;Dim;Cap;Veiculos;Custo_Inicial;Custo_{self.algo_name};Tempo;Viavel;Otimo;Gap"
+        
+        header_terminal = (
+            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | {'V':<3} | "
+            f"{'Inicial':<7} | {self.algo_name:<7} | {'Tempo(s)':<8} | "
+            f"{'Ok':<2} | {'Ótimo':<6} | {'Gap'}"
+        )
+        
+        return header_terminal, header_csv
+
+    def format_result(
+        self,
+        nome_arquivo: str,
+        problema,
+        solucao,
+        custo_inicial: float,
+        custo_final: float,
+        tempo: float,
+        viavel: bool
+    ) -> tuple[str, str]:
+        """
+        Formata resultado de uma execução para terminal e CSV.
+
+        Parameters
+        ----------
+        nome_arquivo : str
+            Nome do arquivo (ex: "A-n32-k5.vrp").
+        problema : ProblemInstance
+            Objeto com dimension, capacity, optimal_value.
+        solucao : Solution
+            Objeto com routes (lista de rotas).
+        custo_inicial : float
+            Custo da solução inicial.
+        custo_final : float
+            Custo da solução final (após otimização).
+        tempo : float
+            Tempo de execução em segundos.
+        viavel : bool
+            Se a solução é viável (respeita capacidade).
+
+        Returns
+        -------
+        tuple[str, str]
+            (linha_terminal, linha_csv) — ambas sem quebra de linha no final.
+            Prontas para print() ou writer.write_row().
+        """
+        nome_base = os.path.splitext(nome_arquivo)[0]
+        n_veiculos = len(solucao.routes)
+        otimo = problema.optimal_value
+        
+        # Cálculo do gap
+        if otimo and viavel:
+            gap_pct = ((custo_final - otimo) / otimo) * 100
+            gap_str = f"{gap_pct:.2f}%"
+            otimo_str = str(int(otimo))
+        elif otimo:
+            gap_str = "N/A(inf)"
+            otimo_str = str(int(otimo))
+        else:
+            gap_str = "N/A"
+            otimo_str = "N/A"
+        
+        # Status de viabilidade
+        v_status_terminal = "S" if viavel else "N"
+        v_status_csv = "S" if viavel else "N"
+        
+        # Linha para terminal
+        linha_terminal = (
+            f"{nome_base:<15} | {problema.dimension:<3} | {problema.capacity:<4} | "
+            f"{n_veiculos:<3} | {custo_inicial:<7.0f} | {custo_final:<7.0f} | "
+            f"{tempo:<8.3f} | {v_status_terminal:<2} | {otimo_str:<6} | {gap_str}"
+        )
+        
+        # Linha para CSV
+        linha_csv = (
+            f"{nome_base};{problema.dimension};{problema.capacity};{n_veiculos};"
+            f"{custo_inicial:.0f};{custo_final:.0f};{tempo:.4f};"
+            f"{v_status_csv};{otimo_str};{gap_str}"
+        )
+        
+        return linha_terminal, linha_csv
