@@ -15,6 +15,8 @@ import time as _time
 from decoders import giant_tour_to_solution, solution_to_tour
 from genetic_ops import (
     order_crossover,
+    generalized_precedence_crossover,
+    iterative_partial_crossover,
     mutate_swap,
     mutate_inversion,
     tournament_select,
@@ -225,6 +227,7 @@ def run_genetic_algorithm(
     tournament_size: int = 3,
     seed: int = None,
     max_time: float = 60.0,
+    crossover_type: str = "OX",
 ) -> Tuple[Solution, float, int, int]:
     """
     Executa o Algoritmo Genético com Restart Automático para o CVRP.
@@ -400,7 +403,14 @@ def run_genetic_algorithm(
             p1_idx = _tournament_select(population, fitnesses, tournament_size)
             p2_idx = _tournament_select(population, fitnesses, tournament_size)
 
-            child = order_crossover(population[p1_idx], population[p2_idx])
+            # Selecionar crossover: OX (padrão), GPX (preserva precedência), IPX (iterativo)
+            if crossover_type.upper() == "GPX":
+                child = generalized_precedence_crossover(population[p1_idx], population[p2_idx])
+            elif crossover_type.upper() == "IPX":
+                child = iterative_partial_crossover(population[p1_idx], population[p2_idx], iterations=3)
+            else:  # OX é padrão
+                child = order_crossover(population[p1_idx], population[p2_idx])
+            
             # Swap: 1/N por gene (canônico). Inversão: adaptativa (evento único).
             child = mutate(child, 1.0 / n_clientes)
             child = mutate_inversion(child, adaptive_mut_rate)

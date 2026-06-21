@@ -579,13 +579,14 @@ def run_simulated_annealing(
     T_initial: Optional[float] = None,
     T_final: float = 0.1,
     cooling_rate: float = 0.996,
-    alpha_min: float = 60.0,
-    alpha_max: float = 200.0,
-    beta_min: float = 200.0,
-    beta_max: float = 2000.0,
+    alpha_min: Optional[float] = None,
+    alpha_max: Optional[float] = None,
+    beta_min: Optional[float] = None,
+    beta_max: Optional[float] = None,
     markov_factor: Optional[int] = None,
     time_limit: Optional[float] = None,
     seed: Optional[int] = None,
+    auto_tune: bool = True,
 ) -> Solution:
     """
     Executa o Simulated Annealing para o CVRP a partir de uma solução inicial.
@@ -701,6 +702,35 @@ def run_simulated_annealing(
     # ── Temperatura inicial auto-calculada ───────────────────────────────────
     if T_initial is None:
         T_initial = max(1.0, current_cost * 0.10)
+
+    # ── Auto-tuning: calibrar penalidades baseado na instância ────────────────
+    # Sem amostragem cara — usa heurísticas baseadas em N e tamanho da instância
+    if auto_tune:
+        N = problem.dimension
+        
+        # alpha_min/max: controla transição exploração → intensificação
+        # Heurística: instâncias maiores precisam de penalidades maiores (evita infeasibilidade)
+        if alpha_min is None:
+            alpha_min = max(30.0, 60.0 * (N / 100.0) ** 0.3)  # aumenta com N
+        if alpha_max is None:
+            alpha_max = max(100.0, 250.0 * (N / 100.0) ** 0.4)
+        
+        # beta_min/max: penalidade de veículos
+        # Heurística: maiores para instâncias com k alto (múltiplos veículos crítico)
+        if beta_min is None:
+            beta_min = max(100.0, 250.0 * (k / 10.0) ** 0.5)
+        if beta_max is None:
+            beta_max = max(1000.0, 3000.0 * (k / 10.0) ** 0.6)
+    else:
+        # Usar defaults clássicos se auto_tune=False
+        if alpha_min is None:
+            alpha_min = 60.0
+        if alpha_max is None:
+            alpha_max = 200.0
+        if beta_min is None:
+            beta_min = 200.0
+        if beta_max is None:
+            beta_max = 2000.0
 
     # ── Melhor solução viável vista até agora ────────────────────────────────
     best_feasible_cost: float = float("inf")

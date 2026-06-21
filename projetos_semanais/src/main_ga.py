@@ -105,7 +105,12 @@ def run_all_instances(folder_path: str) -> None:
                 # Evita que o GA termine cedo por contador de gerações antes de esgotar o budget.
                 dyn_generations  = 999_999
                 dyn_stagnation   = int(3 * N)
-                print(f" -> {nome_arquivo}: N={N}, limite={dyn_time_limit:.0f}s ...", end="\r")
+                
+                # Tipo de crossover: OX (padrão), GPX (precedência), IPX (iterativo)
+                # Usar: GA_CROSSOVER=GPX python main_ga.py
+                crossover_choice = os.environ.get("GA_CROSSOVER", "OX").upper()
+                
+                print(f" -> {nome_arquivo}: N={N}, limite={dyn_time_limit:.0f}s, crossover={crossover_choice} ...", end="\r")
                 
                 sol_ga, _, _, restarts   = run_genetic_algorithm(
                     problem, 
@@ -116,6 +121,7 @@ def run_all_instances(folder_path: str) -> None:
                     stagnation_limit=dyn_stagnation,
                     tournament_size=2,
                     max_time=dyn_time_limit - refine_secs,
+                    crossover_type=crossover_choice,
                 )
                 tempo_ga = time.time() - t_start
 
