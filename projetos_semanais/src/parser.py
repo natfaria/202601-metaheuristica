@@ -162,11 +162,38 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
     
     
 def read_sol_instance(filepath: str) -> Tuple[Optional[int], Optional[int]]:
+    """
+    Lê informações básicas de um arquivo .sol (solução).
+
+    O arquivo .sol contém:
+      - Routes: linhas começando com "Route #" (total de rotas usadas)
+      - Cost: linha começando com "Cost" (custo total da solução)
+
+    ⚠️ IMPORTANTE: O custo do .sol NÃO deve ser usado como optimal_value.
+    O arquivo .sol contém uma solução conhecida (geralmente ótima, mas
+    não garantido), então seu custo é apenas informativo.
+
+    O optimal_value correto deve vir SEMPRE do arquivo .vrp
+    (campo COMMENT "Optimal value: ...").
+
+    Parameters
+    ----------
+    filepath : str
+        Caminho para arquivo .sol
+
+    Returns
+    -------
+    num_routes : Optional[int]
+        Número de rotas na solução (ou None se não encontrado)
+    solution_cost : Optional[int]
+        Custo da solução no .sol (ou None se não encontrado)
+        ⚠️ NÃO é o optimal_value — apenas informativo
+    """
     if not os.path.exists(filepath):
         return None, None
     
     num_routes = 0
-    optimal_cost = None
+    solution_cost = None
     try:
         with open(filepath, 'r') as f:
             for line in f:
@@ -174,23 +201,48 @@ def read_sol_instance(filepath: str) -> Tuple[Optional[int], Optional[int]]:
                 if line.startswith("Route #"):
                     num_routes += 1
                 elif line.startswith("Cost"):
-                    optimal_cost = int(line.split()[-1])
+                    solution_cost = int(line.split()[-1])
     except Exception:
         return None, None
     
-    return num_routes if num_routes > 0 else None, optimal_cost
+    return num_routes if num_routes > 0 else None, solution_cost
 
 def read_vrp_with_sol(filepath_vrp: str) -> ProblemInstance:
+    """
+    Lê instância CVRP combinando dados do .vrp e .sol.
+
+    O .vrp contém:
+      - Ótimo (COMMENT "Optimal value: ...") — valor autoritário
+      - Max veículos (fallback via "-kN" no nome)
+
+    O .sol contém:
+      - Número de rotas da solução (para verificação)
+      - Custo da solução (NÃO é necessariamente o ótimo)
+
+    Nota: O .sol é APENAS para extrair num_routes. O optimal_value
+    SEMPRE vem do .vrp, nunca do .sol. O arquivo .sol pode conter
+    uma solução subótima, então seu custo não é confiável como
+    valor ótimo.
+
+    Parameters
+    ----------
+    filepath_vrp : str
+        Caminho para arquivo .vrp
+
+    Returns
+    -------
+    ProblemInstance
+        Instância com optimal_value do .vrp (não sobrescrito pelo .sol)
+    """
     problem = read_vrp_instance(filepath_vrp)
     filepath_sol = filepath_vrp.replace('.vrp', '.sol')
     
-    num_routes, optimal_cost = read_sol_instance(filepath_sol)
+    num_routes, _ = read_sol_instance(filepath_sol)  # Ignora o custo do .sol
     
     if num_routes is not None:
         problem.max_vehicles = num_routes
-    if optimal_cost is not None:
-        problem.optimal_value = optimal_cost
-        
+    # NÃO sobrescreve problem.optimal_value — ele vem do .vrp e é autoritário
+    
     return problem
 
 if __name__ == "__main__":
