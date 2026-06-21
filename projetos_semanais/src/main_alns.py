@@ -75,7 +75,8 @@ def run_all_instances(folder_path: str) -> None:
                     sol_inicial,
                     time_limit=limite - refine_secs,
                     destroy_size=0.15 + (0.1 if N > 60 else 0.0),  # Adapta ao tamanho
-                    theta_max=0.05
+                    theta_max=0.05,
+                    use_metropolis=False  # Usa Threshold Accepting (mais rápido) ao invés de Metropolis
                 )
                 tempo    = time.time() - t_start
 

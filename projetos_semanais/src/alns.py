@@ -365,6 +365,11 @@ def run_alns(
     while time.time() - t_start < time_limit:
         iteration += 1
         
+        # Early stopping: verifica periodicamente se BKS foi alcançado
+        # (para não depender exclusivamente de novas melhorias)
+        if iteration % 50 == 0 and is_optimal_reached(best_sol.total_cost, problem):
+            break
+        
         # Seleciona operadores por roulette wheel (proporcional aos pesos)
         destroy_weights = [op.weight for op in destruction_ops]
         repair_weights = [op.weight for op in repair_ops]
