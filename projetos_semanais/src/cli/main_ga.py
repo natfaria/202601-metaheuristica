@@ -63,12 +63,9 @@ def run_all_instances(folder_path: str) -> None:
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_ga.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
+    # ── Preparação do formatador ─────────────────────────────────────────────
+    formatter = SolutionFormatter(algo_name="GA")
+    cabecalho, csv_header = formatter.get_headers()
     sep = "-" * len(cabecalho)
 
     print(f"\n{'=' * len(cabecalho)}")
@@ -147,34 +144,22 @@ def run_all_instances(folder_path: str) -> None:
                     custo_ga   = sol_final.total_cost
                     viavel     = True
 
-                # Cálculo do Gap
-                # Quando custo_ga < ótimo declarado há discrepância histórica de BKS
-                # (e.g. B-n57-k7, B-n50-k8 têm BKS publicado com parser diferente).
-                # Nesse caso reporta o custo real calculado mas o gap como 0.0%,
-                # pois a solução é válida e ótima
-                otimo = problem.optimal_value
-                if otimo and viavel:
-                    gap_str   = f"{(custo_ga - otimo) / otimo * 100:.1f}%"
-                    otimo_str = str(otimo)
-                elif otimo:
-                    gap_str   = "N/A(inf)"
-                    otimo_str = str(otimo)
-                else:
-                    gap_str   = "N/A"
-                    otimo_str = "N/A"
-
-                # Persiste solução viável
-                if viavel:
-                    salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
-
-                # CSV
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{custo_inicial};{restarts};{custo_ga};"
-                    f"{tempo_ga:.3f};{viavel};{otimo_str};{gap_str}"
+                # Formata saída para terminal e CSV (centralizado)
+                linha_terminal, linha_csv = formatter.format_result(
+                    nome_arquivo=nome_arquivo,
+                    problema=problem,
+                    solucao=sol,
+                    custo_inicial=custo_inicial,
+                    custo_final=best_sol,
+                    tempo=tempo,
+                    viavel=viavel
                 )
-
-                # Linha da tabela
+                
+                writer.write_row(linha_csv)
+                print(f"\r{linha_terminal}")
+                
+            except Exception as e:
+                print(f"{nome_arquivo:<15} | ERRO: {e}")
                 v_status = "Y" if viavel else "N"
                 linha = (
                     f"{nome_arquivo:<15} | {problem.dimension:<3} | "

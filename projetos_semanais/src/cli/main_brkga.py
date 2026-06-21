@@ -64,12 +64,9 @@ def run_all_instances(folder_path: str) -> None:
 
     arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_brkga.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_BRKGA;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'BRKGA':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
+    # ── Preparação do formatador ─────────────────────────────────────────────
+    formatter = SolutionFormatter(algo_name="BRKGA")
+    cabecalho, csv_header = formatter.get_headers()
     sep = "-" * len(cabecalho)
 
     print(f"\n{'=' * len(cabecalho)}")
@@ -114,41 +111,22 @@ def run_all_instances(folder_path: str) -> None:
                     custo_brkga = sol_brkga.total_cost
                     viavel      = sol_brkga.is_feasible()
 
-                # Cálculo do Gap
-                otimo = problem.optimal_value
-                if otimo and viavel:
-                    gap_str   = f"{(custo_brkga - otimo) / otimo * 100:.1f}%"
-                    otimo_str = str(otimo)
-                elif otimo:
-                    gap_str   = "N/A(inf)"
-                    otimo_str = str(otimo)
-                else:
-                    gap_str   = "N/A"
-                    otimo_str = "N/A"
-
-                # Persiste solução viável
-                if viavel:
-                    salvar_solucao(sol_brkga, nome_base, pasta_solucoes_grupo)
-
-                # CSV
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{custo_inicial};{custo_brkga};"
-                    f"{tempo_brkga:.3f};{viavel};{otimo_str};{gap_str}"
+                # Formata saída para terminal e CSV (centralizado)
+                linha_terminal, linha_csv = formatter.format_result(
+                    nome_arquivo=nome_arquivo,
+                    problema=problem,
+                    solucao=sol_brkga,
+                    custo_inicial=custo_inicial,
+                    custo_final=sol_brkga,
+                    tempo=tempo,
+                    viavel=viavel
                 )
-
-                # Linha da tabela
-                v_status = "Y" if viavel else "N"
-                linha = (
-                    f"{nome_arquivo:<15} | {problem.dimension:<3} | "
-                    f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_brkga:<7} | "
-                    f"{tempo_brkga:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
-                )
-                print(linha)
-
-            except Exception as exc:
-                msg = f"{nome_arquivo:<15} | ERRO: {exc}"
-                print(msg)
+                
+                writer.write_row(linha_csv)
+                print(f"\r{linha_terminal}")
+                
+            except Exception as e:
+                print(f"{nome_arquivo:<15} | ERRO: {e}")
 
     print(sep)
     print(f"Relatório salvo em: {writer.get_filepath()}")

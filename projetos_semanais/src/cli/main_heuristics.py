@@ -103,9 +103,9 @@ def run_all_instances(folder_path: str):
     
     os.makedirs(pasta_projeto, exist_ok=True)
     
-    csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'Best_λ':<6} | "
-                 f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
+    # ── Preparação do formatador ─────────────────────────────────────────────
+    formatter = SolutionFormatter(algo_name="CW")
+    cabecalho, csv_header = formatter.get_headers()
     sep = "-" * len(cabecalho)
 
     print("\n" + "="*len(cabecalho))
@@ -131,36 +131,23 @@ def run_all_instances(folder_path: str):
                 custo_final = sol.total_cost
                 viavel = sol.is_feasible()
                 
-                # Cálculo do Gap (apenas para soluções viáveis)
-                otimo = problem.optimal_value
-                if otimo and viavel:
-                    gap = ((custo_final - otimo) / otimo) * 100
-                    gap_str = f"{gap:.1f}%"
-                    otimo_str = str(otimo)
-                elif otimo:
-                    gap_str = "N/A(inf)"
-                    otimo_str = str(otimo)
-                else:
-                    gap_str = "N/A"
-                    otimo_str = "N/A"
-
-                # 1. Guardar ficheiro .sol individual apenas se viável
+                # Salva solução viável
                 if viavel:
                     salvar_solucao(sol, nome_base, pasta_solucoes_grupo)
                 
-                # 2. Escrever no CSV
-                v_status = "Y" if viavel else "N"
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{best_lam:.1f};{custo_final};"
-                    f"{tempo_total:.3f};{v_status};{otimo_str};{gap_str}"
+                # Formata saída para terminal e CSV (centralizado)
+                linha_terminal, linha_csv = formatter.format_result(
+                    nome_arquivo=nome_arquivo,
+                    problema=problem,
+                    solucao=sol,
+                    custo_inicial=custo_final,  # Não há "inicial" no C&W multi-start
+                    custo_final=custo_final,
+                    tempo=tempo_total,
+                    viavel=viavel
                 )
                 
-                # 3. Montar a linha da tabela e imprimir
-                linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {best_lam:<6.1f} | "
-                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
-                
-                print(linha)
+                writer.write_row(linha_csv)
+                print(f"\r{linha_terminal}")
                 
             except Exception as e:
                 print(f"{nome_arquivo:<15} | ERRO: {e}")

@@ -65,12 +65,9 @@ def run_all_instances(folder_path: str) -> None:
 
     arquivo_csv = os.path.join(pasta_projeto, f"resultados_vns_{grupo}.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_VNS;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'VNS':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
+    # ── Preparação do formatador ─────────────────────────────────────────────
+    formatter = SolutionFormatter(algo_name="VNS")
+    cabecalho, csv_header = formatter.get_headers()
     sep = "-" * len(cabecalho)
 
     print(f"\n{'=' * len(cabecalho)}")
@@ -115,22 +112,19 @@ def run_all_instances(folder_path: str) -> None:
                 if viavel:
                     salvar_solucao(sol_vns, nome_base, pasta_solucoes_grupo)
 
-                # Cálculo do Gap
-                if problem.optimal_value is not None:
-                    gap      = (custo_vns - problem.optimal_value) / problem.optimal_value * 100
-                    otimo_str = str(problem.optimal_value)
-                    gap_str  = f"{gap:.2f}%"
-                else:
-                    otimo_str = "N/A"
-                    gap_str  = "N/A"
-
-                v_status = "Y" if viavel else "N"
-                linha = (
-                    f"{nome_arquivo:<15} | {problem.dimension:<3} | "
-                    f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_vns:<7} | "
-                    f"{tempo_vns:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
+                # Formata saída para terminal e CSV (centralizado)
+                linha_terminal, linha_csv = formatter.format_result(
+                    nome_arquivo=nome_arquivo,
+                    problema=problem,
+                    solucao=sol_vns,
+                    custo_inicial=custo_inicial,
+                    custo_final=custo_vns,
+                    tempo=tempo,
+                    viavel=viavel
                 )
-                print(linha)
+                
+                writer.write_row(linha_csv)
+                print(f"\r{linha_terminal}")
                 writer.write_row(
                     f"{nome_arquivo};{problem.dimension};{problem.capacity};"
                     f"{custo_inicial};{custo_vns};{tempo_vns:.3f};"

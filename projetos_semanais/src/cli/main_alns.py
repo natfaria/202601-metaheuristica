@@ -43,12 +43,9 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ALNS;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'ALNS':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
+    # ── Preparação do formatador ─────────────────────────────────────────────
+    formatter = SolutionFormatter(algo_name="ALNS")
+    cabecalho, csv_header = formatter.get_headers()
     sep = "-" * len(cabecalho)
 
     print(f"\n{'=' * len(cabecalho)}")
@@ -97,35 +94,26 @@ def run_all_instances(folder_path: str) -> None:
                     custo_alns = sol_alns.total_cost
                     viavel     = sol_alns.is_feasible()
 
-                # Gap
-                otimo = problem.optimal_value
-                if otimo is not None and otimo > 0:
-                    gap = f"{((custo_alns - otimo) / otimo) * 100:.2f}%"
-                else:
-                    gap = "N/A"
-
                 # Persistência da solução
                 if viavel:
                     salvar_solucao(sol_alns, nome_base, pasta_solucoes_grupo)
 
-                # Saída formatada
-                linha_terminal = (
-                    f"{nome_base:<15} | {N:<3} | {problem.capacity:<4} | "
-                    f"{custo_inicial:<7} | {custo_alns:<7} | {tempo:<8.2f} | "
-                    f"{'S' if viavel else 'N':<1} | {str(otimo):<6} | {gap}"
+                # Formata saída para terminal e CSV (centralizado)
+                linha_terminal, linha_csv = formatter.format_result(
+                    nome_arquivo=nome_arquivo,
+                    problema=problem,
+                    solucao=sol_alns,
+                    custo_inicial=custo_inicial,
+                    custo_final=custo_alns,
+                    tempo=tempo,
+                    viavel=viavel
                 )
-                linha_csv = (
-                    f"{nome_base};{N};{problem.capacity};"
-                    f"{custo_inicial};{custo_alns};{tempo:.4f};"
-                    f"{'S' if viavel else 'N'};{otimo};{gap}\n"
-                )
-
+                
+                writer.write_row(linha_csv)
                 print(f"\r{linha_terminal}")
-                writer.write_row(linha_csv.rstrip())
-
+            
             except Exception as e:
-                erro = f"{nome_arquivo:<15} | ERRO: {e}"
-                print(erro)
+                print(f"{nome_arquivo:<15} | ERRO: {e}")
 
     print(sep)
     print(f"\nResultados salvos em: {pasta_solucoes_grupo}")
