@@ -42,8 +42,10 @@ def run_all_instances(folder_path: str) -> None:
     pasta_projeto        = os.path.join("solutions", "ils")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)    
-    # ⭐ 3x tempo de execução
-    time_multiplier = 3.0
+    # ⭐ Multiplicador de tempo dinâmico por tipo de instância
+    # Instâncias X (grandes): 1x (tempo linear com N)
+    # Instâncias A/B (pequenas): 3x (mais generoso para exploração)
+    time_multiplier = 1.0 if grupo.upper() == "X" else 3.0
     arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_ils.csv")
 
     csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ILS;Tempo;Viavel;Otimo;Gap"

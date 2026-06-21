@@ -65,7 +65,9 @@ def run_all_instances(folder_path: str) -> None:
             try:
                 problem = read_vrp_with_sol(filepath)
                 N       = problem.dimension
-                limite  = float(N) * 3.0   # DIMACS: 1 s/nó × 3
+                # Multiplicador dinâmico: X (grandes) → 1x, A/B (pequenas) → 3x
+                time_mult = 1.0 if nome_base[0].upper() == "X" else 3.0
+                limite  = float(N) * time_mult  # DIMACS: 1 s/nó × time_mult
                 # Reserva tempo para refino final
                 refine_secs = max(3.0, N * 0.08)
 
