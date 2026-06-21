@@ -17,9 +17,9 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from local_search import run_2opt
-from parser import ProblemInstance
-from solution import Solution
+from local_search.local_search import run_2opt
+from core.parser import ProblemInstance
+from core.solution import Solution
 
 
 # ─── Classe para gerenciar Feromônio ──────────────────────────────────────────
@@ -296,7 +296,7 @@ def run_aco(
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     result_sol = best_sol
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol

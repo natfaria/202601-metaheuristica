@@ -66,10 +66,10 @@ from typing import Optional
 
 import numpy as np
 
-from construction import calculate_savings
-from local_search import run_2opt, run_shift
-from parser import ProblemInstance
-from solution import Solution
+from algorithms.constructive.construction import calculate_savings
+from local_search.local_search import run_2opt, run_shift
+from core.parser import ProblemInstance
+from core.solution import Solution
 from vns import _vnd
 
 
@@ -505,7 +505,7 @@ def run_grasp(
                     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     result_sol = best
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol
@@ -544,7 +544,7 @@ def run_grasp(
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     result_sol = best
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol

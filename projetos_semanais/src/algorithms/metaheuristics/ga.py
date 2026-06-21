@@ -12,8 +12,8 @@ import random
 from typing import List, Tuple
 
 import time as _time
-from decoders import giant_tour_to_solution, solution_to_tour
-from genetic_ops import (
+from operators.decoders import giant_tour_to_solution, solution_to_tour
+from operators.genetic_ops import (
     order_crossover,
     generalized_precedence_crossover,
     iterative_partial_crossover,
@@ -22,15 +22,15 @@ from genetic_ops import (
     tournament_select,
 )
 import numpy as np
-from local_search import run_2opt, run_shift, run_2opt_star, run_or_opt, run_swap
-from perturbation import double_bridge
-from objective import get_route_cost, get_total_cost
-from parser import ProblemInstance
+from local_search.local_search import run_2opt, run_shift, run_2opt_star, run_or_opt, run_swap
+from operators.perturbation import double_bridge
+from core.objective import get_route_cost, get_total_cost
+from core.parser import ProblemInstance
 
 # Flag de teste A/B: quando GA_LEGACY_LS=1, usa o sorteio cego light/deep antigo
 # em vez da Busca Local Hierárquica. Apenas para benchmarking; padrão = hierárquico.
 _GA_LEGACY_LS = os.environ.get("GA_LEGACY_LS", "0") == "1"
-from solution import Solution
+from core.solution import Solution
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -548,7 +548,7 @@ def run_genetic_algorithm(
 
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     if not best_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         best_sol = ensure_feasible_routes(best_sol, problem, max_iterations=50)
 
     return best_sol, best_fit, gen + 1, restart_count

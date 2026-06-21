@@ -13,11 +13,11 @@ import glob
 import os
 import time
 
-from construction import clarke_wright
-from local_search import polimento_final_timed
-from parser import read_vrp_with_sol
-from alns import run_alns
-from utils import salvar_solucao, CSVReportWriter, natural_sort
+from algorithms.constructive.construction import clarke_wright
+from local_search.local_search import polimento_final_timed
+from core.parser import read_vrp_with_sol
+from algorithms.metaheuristics.alns import run_alns
+from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
 
 
 def run_all_instances(folder_path: str) -> None:

@@ -28,10 +28,10 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from objective import get_total_cost
-from parser import ProblemInstance
-from perturbation import double_bridge
-from solution import Solution
+from core.objective import get_total_cost
+from core.parser import ProblemInstance
+from operators.perturbation import double_bridge
+from core.solution import Solution
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -901,7 +901,7 @@ def run_simulated_annealing(
 
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol

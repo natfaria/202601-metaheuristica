@@ -9,7 +9,7 @@ Heurísticas simples baseadas em:
 """
 from __future__ import annotations
 from typing import Dict, Any
-from parser import ProblemInstance
+from core.parser import ProblemInstance
 
 
 def auto_tune_sa(problem: ProblemInstance) -> Dict[str, Any]:

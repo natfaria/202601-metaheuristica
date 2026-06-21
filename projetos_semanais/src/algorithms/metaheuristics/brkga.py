@@ -44,17 +44,17 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from decoders import (
+from operators.decoders import (
     random_keys_to_tour,
     giant_tour_to_solution,
     solution_to_keys,
 )
-from genetic_ops import uniform_crossover
-from local_search import run_2opt, run_shift, run_2opt_star, run_swap, run_or_opt
-from objective import get_total_cost
-from parser import ProblemInstance
-from perturbation import double_bridge
-from solution import Solution
+from operators.genetic_ops import uniform_crossover
+from local_search.local_search import run_2opt, run_shift, run_2opt_star, run_swap, run_or_opt
+from core.objective import get_total_cost
+from core.parser import ProblemInstance
+from operators.perturbation import double_bridge
+from core.solution import Solution
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -381,7 +381,7 @@ def run_brkga(
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     result_sol = best_sol
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol

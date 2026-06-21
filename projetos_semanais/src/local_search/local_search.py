@@ -17,8 +17,8 @@ import time
 
 import numpy as np
 
-from perturbation import double_bridge
-from solution import Solution
+from operators.perturbation import double_bridge
+from core.solution import Solution
 
 
 def _evaluate_2opt_delta(route, i, j, dist_matrix):
@@ -878,8 +878,8 @@ def polimento_final_timed(sol: Solution, t_deadline: float) -> Solution:
 
 if __name__ == "__main__":
     import os
-    from parser import read_vrp_instance
-    from construction import clarke_wright
+    from core.parser import read_vrp_instance
+    from algorithms.constructive.construction import clarke_wright
     
     test_path = "instances/A/A-n32-k5.vrp"
     

@@ -9,9 +9,9 @@ Extensão do GA clássico com:
 from __future__ import annotations
 
 from typing import List, Optional, Tuple
-from solution import Solution
-from objective import get_total_cost
-from parser import ProblemInstance
+from core.solution import Solution
+from core.objective import get_total_cost
+from core.parser import ProblemInstance
 
 
 class ElitePool:
@@ -97,7 +97,7 @@ class ElitePool:
         """
         if not self.pool:
             return 1.0
-        from decoders import solution_to_tour
+        from operators.decoders import solution_to_tour
         sol_tour = solution_to_tour(sol)
         distances = []
         for pool_sol, _, _, _ in self.pool:
@@ -124,7 +124,7 @@ def biased_fitness(
     - diversity_bonus = -diversity_weight * diversity_score(elite_pool)
       (negativo porque queremos minimizar, então desconto se diverso)
     """
-    from objective import get_total_cost
+    from core.objective import get_total_cost
     
     k = sol.problem.min_vehicles or 0
     if precomputed_cost is None:

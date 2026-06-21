@@ -4,8 +4,8 @@ Gera uma solução inicial viável a partir dos dados brutos do problema.
 """
 import time
 from typing import Callable, List, Optional, Tuple
-from parser import ProblemInstance, read_vrp_instance
-from solution import Solution
+from core.parser import ProblemInstance, read_vrp_instance
+from core.solution import Solution
 
 def calculate_savings(problem: ProblemInstance) -> List[Tuple[int, int, int]]:
     """
@@ -252,7 +252,7 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
     a solução permanece inviável por número de rotas, mantendo o custo
     original e marcada como não-viável via ``solution.is_feasible()``.
     """
-    from objective import get_route_cost
+    from core.objective import get_route_cost
 
     while len(solution.routes) > problem.min_vehicles:
         best_cost_increase = float('inf')
@@ -324,7 +324,7 @@ def ensure_feasible_routes(solution: Solution, problem: ProblemInstance) -> Solu
         Solução com len(routes) <= k quando possível. Se impossível, mantém
         como está (marcada inviável) mas tenta ao máximo.
     """
-    from objective import get_route_cost
+    from core.objective import get_route_cost
     
     # Se já é viável, retorna
     if solution.is_feasible():
@@ -420,7 +420,7 @@ def force_consolidate_to_k_with_2opt(solution: Solution, problem: ProblemInstanc
         Solução com len(routes) <= k se possível viável. Se estruturalmente impossível
         (capacidade máxima com todos os clientes), retorna com len(routes) > k.
     """
-    from objective import get_route_cost
+    from core.objective import get_route_cost
     
     # Primeiro tenta merge greedy padrão
     solution = consolidate_routes_to_k(solution, problem)

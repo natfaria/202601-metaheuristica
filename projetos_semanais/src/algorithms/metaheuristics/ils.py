@@ -71,10 +71,10 @@ from typing import Optional
 
 import numpy as np
 
-from local_search import run_2opt, run_shift, run_or_opt, run_2opt_star, run_swap
-from parser import ProblemInstance
-from perturbation import double_bridge
-from solution import Solution
+from local_search.local_search import run_2opt, run_shift, run_or_opt, run_2opt_star, run_swap
+from core.parser import ProblemInstance
+from operators.perturbation import double_bridge
+from core.solution import Solution
 
 
 # ─── Constantes de projeto ────────────────────────────────────────────────────
@@ -319,7 +319,7 @@ def run_ils(
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     result_sol = best_feasible_global if best_feasible_global is not None else best_global
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol

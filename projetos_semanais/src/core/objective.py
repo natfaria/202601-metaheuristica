@@ -2,7 +2,7 @@
 Módulo responsável pelo cálculo da Função Objetivo e Avaliação de Movimentos.
 """
 from typing import List
-from parser import ProblemInstance
+from core.parser import ProblemInstance
 
 def get_route_cost(route: List[int], problem: ProblemInstance) -> int:
     """

@@ -15,9 +15,9 @@ from typing import Callable, List, Optional, Tuple
 
 import numpy as np
 
-from local_search import run_2opt, run_shift, run_swap, run_or_opt
-from parser import ProblemInstance
-from solution import Solution
+from local_search.local_search import run_2opt, run_shift, run_swap, run_or_opt
+from core.parser import ProblemInstance
+from core.solution import Solution
 
 
 # ─── Operadores de Destruição ────────────────────────────────────────────────
@@ -637,7 +637,7 @@ def run_alns(
         
         # TIER 2: Perturbação forte ocasional (a cada 50 iterações sem progresso)
         if use_tier2 and stagnation_counter >= 50:
-            from perturbation import double_bridge
+            from operators.perturbation import double_bridge
             incumbent = double_bridge(incumbent, problem, rng)
             incumbent = run_2opt(incumbent, max_passes=2)
             #incumbent_cost = incumbent.total_cost
@@ -661,7 +661,7 @@ def run_alns(
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     result_sol = best_sol
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import ensure_feasible_routes
+        from algorithms.constructive.construction import ensure_feasible_routes
         result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol
