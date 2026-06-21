@@ -242,7 +242,9 @@ def run_tabu_search(
     rng = np.random.Generator(np.random.PCG64(seed))
     
     if time_limit is None:
-        time_limit = float(sol_inicial.problem.dimension)
+        time_limit = float(sol_inicial.problem.dimension) * 3.0
+    
+    optimal = sol_inicial.problem.optimal_value
     
     # Refinamento inicial
     best_sol = sol_inicial.clone()
@@ -280,6 +282,9 @@ def run_tabu_search(
         if current_sol.total_cost < best_sol.total_cost:
             best_sol = current_sol.clone()
             no_improve = 0
+            # ⭐ Early stop: atingiu BKS
+            if optimal is not None and best_sol.is_feasible() and best_sol.total_cost <= optimal:
+                break
         
         # Adiciona movimento à lista tabu
         reverse_move = move.reverse()

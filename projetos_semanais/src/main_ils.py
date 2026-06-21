@@ -41,8 +41,9 @@ def run_all_instances(folder_path: str) -> None:
     grupo                = os.path.basename(folder_path)
     pasta_projeto        = os.path.join("solutions", "ils")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
-    os.makedirs(pasta_solucoes_grupo, exist_ok=True)
-
+    os.makedirs(pasta_solucoes_grupo, exist_ok=True)    
+    # ⭐ 3x tempo de execução
+    time_multiplier = 3.0
     arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_ils.csv")
 
     csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ILS;Tempo;Viavel;Otimo;Gap"
@@ -66,7 +67,7 @@ def run_all_instances(folder_path: str) -> None:
             try:
                 problem = read_vrp_instance(filepath)
                 N       = problem.dimension
-                limite  = float(N)   # DIMACS: 1 s/nó
+                limite  = float(N) * 3.0   # DIMACS: 1 s/nó × 3
                 # Reserva os últimos segundos para refino com or-opt estendido
                 refine_secs = max(3.0, N * 0.08)
 

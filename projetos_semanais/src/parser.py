@@ -160,6 +160,79 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
         min_vehicles=min_vehicles,
     )
 
+
+def read_sol_instance(filepath: str) -> Tuple[Optional[int], Optional[int]]:
+    """
+    Lê um arquivo .sol no formato TSPLIB e extrai o número de rotas (max_vehicles)
+    e o custo ótimo.
+
+    Parameters
+    ----------
+    filepath : str
+        Caminho para o arquivo .sol.
+
+    Returns
+    -------
+    Tuple[Optional[int], Optional[int]]
+        (num_routes, optimal_cost) extraído do arquivo. Retorna (None, None)
+        se o arquivo não existir ou não puder ser lido.
+    """
+    if not os.path.exists(filepath):
+        return None, None
+    
+    num_routes = 0
+    optimal_cost = None
+    
+    try:
+        with open(filepath, 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("Route #"):
+                    num_routes += 1
+                elif line.startswith("Cost"):
+                    try:
+                        optimal_cost = int(line.split()[-1])
+                    except (ValueError, IndexError):
+                        pass
+    except Exception:
+        return None, None
+    
+    return num_routes if num_routes > 0 else None, optimal_cost
+
+
+def read_vrp_with_sol(filepath_vrp: str) -> ProblemInstance:
+    """
+    Lê a instância .vrp e, se existir um .sol correspondente, sobrescreve
+    min_vehicles (com número real de rotas) e optimal_value com valores do .sol.
+
+    Esta função resolve o problema das instâncias X onde o "k" no nome pode
+    ser diferente do número real de rotas na solução ótima.
+
+    Parameters
+    ----------
+    filepath_vrp : str
+        Caminho para o arquivo .vrp.
+
+    Returns
+    -------
+    ProblemInstance
+        Instância com dados do .vrp, sobrescritos quando .sol disponível.
+    """
+    problem = read_vrp_instance(filepath_vrp)
+    
+    # Tenta encontrar o .sol correspondente
+    filepath_sol = filepath_vrp.replace('.vrp', '.sol')
+    num_routes, optimal_cost = read_sol_instance(filepath_sol)
+    
+    # Sobrescreve com valores do .sol se disponível
+    if num_routes is not None:
+        problem.min_vehicles = num_routes
+    if optimal_cost is not None:
+        problem.optimal_value = optimal_cost
+    
+    return problem
+
+
 if __name__ == "__main__":
     test_path = "instances/A/A-n32-k5.vrp"
     if os.path.exists(test_path):

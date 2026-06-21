@@ -234,9 +234,10 @@ def run_aco(
         np.random.seed(seed)
     
     if time_limit is None:
-        time_limit = float(sol_inicial.problem.dimension)
+        time_limit = float(sol_inicial.problem.dimension) * 3.0
     
     problem = sol_inicial.problem
+    optimal = problem.optimal_value
     pheromone = PheromoneMat(problem.dimension, initial_value=1.0)
     
     best_sol = sol_inicial.clone()
@@ -267,6 +268,9 @@ def run_aco(
         if best_ant_cost < best_cost:
             best_sol = best_ant_sol.clone()
             best_cost = best_ant_cost
+            # ⭐ Early stop: atingiu BKS
+            if optimal is not None and best_sol.is_feasible() and best_cost <= optimal:
+                break
         
         # Deposita feromônio: melhor da iteração
         deposit_amount = 1.0 / best_ant_cost

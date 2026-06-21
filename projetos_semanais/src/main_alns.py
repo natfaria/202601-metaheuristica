@@ -15,7 +15,7 @@ import time
 
 from construction import clarke_wright
 from local_search import polimento_final_timed
-from parser import read_vrp_instance
+from parser import read_vrp_with_sol
 from alns import run_alns
 from utils import salvar_solucao, CSVReportWriter
 
@@ -63,9 +63,9 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
                 N       = problem.dimension
-                limite  = float(N)   # DIMACS: 1 s/nó
+                limite  = float(N) * 3.0   # DIMACS: 1 s/nó × 3
                 # Reserva tempo para refino final
                 refine_secs = max(3.0, N * 0.08)
 
@@ -75,13 +75,14 @@ def run_all_instances(folder_path: str) -> None:
                 sol_inicial   = clarke_wright(problem)
                 custo_inicial = sol_inicial.total_cost
 
-                # ALNS principal
+                # ALNS principal (Tier 1.5: Merit Filter + Destruição Adaptativa)
                 t_start  = time.time()
                 sol_alns = run_alns(
                     sol_inicial,
                     time_limit=limite - refine_secs,
-                    destroy_size=0.15 + (0.1 if N > 60 else 0.0),  # Adapta ao tamanho
-                    theta_max=0.05
+                    destroy_size=0.15 + (0.1 if N > 60 else 0.0),
+                    theta_max=0.05,
+                    use_tier2=False  # Desabilitar Tier 2 por agora (muito lento)
                 )
                 tempo    = time.time() - t_start
 

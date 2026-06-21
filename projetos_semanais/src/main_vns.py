@@ -57,6 +57,9 @@ def run_all_instances(folder_path: str) -> None:
     pasta_projeto        = os.path.join("solutions", "vns")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
+    
+    # ⭐ 3x tempo de execução
+    time_multiplier = 3.0
 
     arquivo_csv = os.path.join(pasta_projeto, f"resultados_vns_{grupo}.csv")
 
@@ -83,7 +86,7 @@ def run_all_instances(folder_path: str) -> None:
             try:
                 problem = read_vrp_instance(filepath)
                 N = problem.dimension
-                limite_vns = float(N)  # DIMACS: 1 s/nó
+                limite_vns = float(N) * time_multiplier  # DIMACS: 1 s/nó × 3
                 # Reserva os últimos segundos para refino com or-opt estendido
                 refine_secs = max(3.0, N * 0.08)
                 print(f" -> {nome_arquivo}: N={N}, limite={limite_vns:.0f}s ...", end="\r")

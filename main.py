@@ -27,8 +27,8 @@ Estrutura esperada do workspace
             ├── main_proj4.py
             └── ...
 """
+import sys
 import os
-import glob
 import glob
 import pandas as pd
 from pathlib import Path

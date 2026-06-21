@@ -56,6 +56,9 @@ def run_all_instances(folder_path: str) -> None:
     pasta_projeto        = os.path.join("solutions", "brkga")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
+    
+    # ⭐ 3x tempo de execução
+    time_multiplier = 3.0
 
     arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_brkga.csv")
 
@@ -81,7 +84,7 @@ def run_all_instances(folder_path: str) -> None:
             try:
                 problem = read_vrp_instance(filepath)
                 N = problem.dimension
-                dyn_time_limit = float(N)  # DIMACS: 1 s por nó
+                dyn_time_limit = float(N) * time_multiplier  # DIMACS: 1 s por nó × 3
                 # Reserva os últimos segundos para refino com or-opt estendido
                 refine_secs = max(3.0, N * 0.08)
 

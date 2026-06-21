@@ -55,6 +55,9 @@ def run_all_instances(folder_path: str) -> None:
     pasta_projeto        = os.path.join("solutions", "ga")
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
+    
+    # ⭐ 3x tempo de execução
+    time_multiplier = 3.0
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_ga.csv")
 
@@ -88,11 +91,11 @@ def run_all_instances(folder_path: str) -> None:
                 t_start  = time.time()
                 
                 N = problem.dimension - 1
-                # Tempo limite dinâmico: escala linear com N (N segundos).
+                # Tempo limite dinâmico: escala linear com N (N segundos × 3).
                 # Mais generoso que N²/80 para instâncias pequenas/médias;
                 # praticamente equivalente para N≥80.
-                # N=31 → 31s | N=45 → 45s | N=57 → 57s | N=78 → 78s
-                dyn_time_limit   = float(N)
+                # N=31 → 93s | N=45 → 135s | N=57 → 171s | N=78 → 234s
+                dyn_time_limit   = float(N) * time_multiplier
                 # Reserva os últimos segundos para refino com or-opt estendido
                 refine_secs      = max(3.0, N * 0.08)
                 dyn_pop_size     = min(250, int(3.0 * N))
