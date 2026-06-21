@@ -1,21 +1,25 @@
+
 #!/usr/bin/env python3
 """
 Detailed comparison: shows which algorithms got closest to optimum for each instance.
 """
 
 import os
+
+# Determinar diretório base (raiz de projetos_semanais)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import csv
 from collections import defaultdict
 
 all_results = defaultdict(dict)
 
 csv_files = {
-    'BRKGA': 'solutions/brkga/tmp/resultados_brkga.csv',
-    'GA': 'solutions/ga/tmp/resultados_ga.csv',
-    'GRASP': 'solutions/grasp/tmp/resultados_grasp.csv',
-    'ILS': 'solutions/ils/tmp/resultados_ils.csv',
-    'SA': 'solutions/sa/tmp/resultados_sa.csv',
-    'VNS': 'solutions/vns/tmp/resultados_vns.csv',
+    'BRKGA': os.path.join(BASE_DIR, 'solutions', 'brkga/tmp/resultados_brkga.csv'),
+    'GA': os.path.join(BASE_DIR, 'solutions', 'ga/tmp/resultados_ga.csv'),
+    'GRASP': os.path.join(BASE_DIR, 'solutions', 'grasp/tmp/resultados_grasp.csv'),
+    'ILS': os.path.join(BASE_DIR, 'solutions', 'ils/tmp/resultados_ils.csv'),
+    'SA': os.path.join(BASE_DIR, 'solutions', 'sa/tmp/resultados_sa.csv'),
+    'VNS': os.path.join(BASE_DIR, 'solutions', 'vns/tmp/resultados_vns.csv'),
 }
 
 print("Reading tmp results...\n")

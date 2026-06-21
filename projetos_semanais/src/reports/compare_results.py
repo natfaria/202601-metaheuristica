@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 Compare optimal results across all algorithms on tmp instances.
@@ -8,18 +9,21 @@ import os
 import csv
 from collections import defaultdict
 
+# Determinar diretório base (raiz de projetos_semanais)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # Dictionary to store results
 best_by_instance = {}
 all_results = defaultdict(dict)
 
 # CSV files to process
 csv_files = {
-    'BRKGA': 'solutions/brkga/tmp/resultados_brkga.csv',
-    'GA': 'solutions/ga/tmp/resultados_ga.csv',
-    'GRASP': 'solutions/grasp/tmp/resultados_grasp.csv',
-    'ILS': 'solutions/ils/tmp/resultados_ils.csv',
-    'SA': 'solutions/sa/tmp/resultados_sa.csv',
-    'VNS': 'solutions/vns/tmp/resultados_vns.csv',
+    'BRKGA': os.path.join(BASE_DIR, 'solutions', 'brkga/tmp/resultados_brkga.csv'),
+    'GA': os.path.join(BASE_DIR, 'solutions', 'ga/tmp/resultados_ga.csv'),
+    'GRASP': os.path.join(BASE_DIR, 'solutions', 'grasp/tmp/resultados_grasp.csv'),
+    'ILS': os.path.join(BASE_DIR, 'solutions', 'ils/tmp/resultados_ils.csv'),
+    'SA': os.path.join(BASE_DIR, 'solutions', 'sa/tmp/resultados_sa.csv'),
+    'VNS': os.path.join(BASE_DIR, 'solutions', 'vns/tmp/resultados_vns.csv'),
 }
 
 print("Reading result files...\n")

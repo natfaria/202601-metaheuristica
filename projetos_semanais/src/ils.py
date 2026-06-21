@@ -320,6 +320,6 @@ def run_ils(
     result_sol = best_feasible_global if best_feasible_global is not None else best_global
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
         from construction import ensure_feasible_routes
-        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
+        result_sol = ensure_feasible_routes(result_sol, problem)
 
     return result_sol

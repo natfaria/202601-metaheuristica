@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 """
 Deep analysis: For each instance NOT at optimum, show detailed performance.
@@ -7,15 +8,18 @@ import os
 import csv
 from collections import defaultdict
 
+# Determinar diretório base (raiz de projetos_semanais)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 all_results = defaultdict(dict)
 
 csv_files = {
-    'BRKGA': ['solutions/brkga/A/resultados_brkga.csv', 'solutions/brkga/B/resultados_brkga.csv', 'solutions/brkga/tmp/resultados_brkga.csv'],
-    'GA': ['solutions/ga/A/resultados_ga.csv', 'solutions/ga/B/resultados_ga.csv', 'solutions/ga/tmp/resultados_ga.csv'],
-    'GRASP': ['solutions/grasp/A/resultados_grasp.csv', 'solutions/grasp/B/resultados_grasp.csv', 'solutions/grasp/tmp/resultados_grasp.csv'],
-    'ILS': ['solutions/ils/A/resultados_ils.csv', 'solutions/ils/B/resultados_ils.csv', 'solutions/ils/tmp/resultados_ils.csv'],
-    'SA': ['solutions/sa/A/resultados_sa.csv', 'solutions/sa/B/resultados_sa.csv', 'solutions/sa/tmp/resultados_sa.csv'],
-    'VNS': ['solutions/vns/A/resultados_vns.csv', 'solutions/vns/B/resultados_vns.csv', 'solutions/vns/tmp/resultados_vns.csv'],
+    'BRKGA': [os.path.join(BASE_DIR, 'solutions', 'brkga/A/resultados_brkga.csv'), os.path.join(BASE_DIR, 'solutions', 'brkga/B/resultados_brkga.csv'), os.path.join(BASE_DIR, 'solutions', 'brkga/tmp/resultados_brkga.csv')],
+    'GA': [os.path.join(BASE_DIR, 'solutions', 'ga/A/resultados_ga.csv'), os.path.join(BASE_DIR, 'solutions', 'ga/B/resultados_ga.csv'), os.path.join(BASE_DIR, 'solutions', 'ga/tmp/resultados_ga.csv')],
+    'GRASP': [os.path.join(BASE_DIR, 'solutions', 'grasp/A/resultados_grasp.csv'), os.path.join(BASE_DIR, 'solutions', 'grasp/B/resultados_grasp.csv'), os.path.join(BASE_DIR, 'solutions', 'grasp/tmp/resultados_grasp.csv')],
+    'ILS': [os.path.join(BASE_DIR, 'solutions', 'ils/A/resultados_ils.csv'), os.path.join(BASE_DIR, 'solutions', 'ils/B/resultados_ils.csv'), os.path.join(BASE_DIR, 'solutions', 'ils/tmp/resultados_ils.csv')],
+    'SA': [os.path.join(BASE_DIR, 'solutions', 'sa/A/resultados_sa.csv'), os.path.join(BASE_DIR, 'solutions', 'sa/B/resultados_sa.csv'), os.path.join(BASE_DIR, 'solutions', 'sa/tmp/resultados_sa.csv')],
+    'VNS': [os.path.join(BASE_DIR, 'solutions', 'vns/A/resultados_vns.csv'), os.path.join(BASE_DIR, 'solutions', 'vns/B/resultados_vns.csv'), os.path.join(BASE_DIR, 'solutions', 'vns/tmp/resultados_vns.csv')],
 }
 
 for algo_name, csv_list in csv_files.items():
