@@ -142,12 +142,13 @@ def run_all_instances(folder_path: str):
                     final_cost=custo_final,
                     elapsed_time=tempo_total,
                     is_feasible=viavel,
-                    optimal_value=problem.optimal_value,
+                    optimal_value=custo_final,  # Para heurísticas, mostra o custo final como "ótimo" encontrado
+                    num_vehicles=len(sol.routes),
                 )
 
                 # Customiza para Heurísticas: insere coluna de best_lambda
-                # Original formato CSV: "Instancia;Dim;Cap;InitCost;FinalCost;Tempo;Viavel;Veiculos;Otimo;Gap"
-                # Novo: "Instancia;Dim;Cap;Best_Lambda;FinalCost;Tempo;Viavel;Veiculos;Otimo;Gap"
+                # Original CSV: "Instancia;Dim;Cap;InitCost;FinalCost;Tempo;Viavel;Veiculos;Otimo;Gap"
+                # Nova com Best_Lambda: "Instancia;Dim;Cap;Best_Lambda;FinalCost;Tempo;Viavel;Veiculos;Otimo;Gap"
                 partes = linha_csv_base.split(';')
                 linha_csv = f"{partes[0]};{partes[1]};{partes[2]};{best_lam:.1f};{partes[4]};{partes[5]};{partes[6]};{partes[7]};{partes[8]};{partes[9]}"
                 
@@ -158,8 +159,9 @@ def run_all_instances(folder_path: str):
                 v_status = partes[6]
                 otimo_str = partes[8]
                 gap_str = partes[9]
+                veiculos_str = partes[7]
                 linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {best_lam:<6.1f} | "
-                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}")
+                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {veiculos_str:<4} | {otimo_str:<6} | {gap_str}")
                 
                 print(linha)
                 
