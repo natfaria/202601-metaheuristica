@@ -254,7 +254,7 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
     a solução permanece inviável por número de rotas, mantendo o custo
     original e marcada como não-viável via ``solution.is_feasible()``.
     """
-    from objective import get_route_cost
+    from .objective import get_route_cost
 
     while len(solution.routes) > problem.max_vehicles:
         best_cost_increase = float('inf')
