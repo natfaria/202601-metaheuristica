@@ -68,8 +68,16 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
 
     Notes
     -----
-    O valor ótimo é extraído apenas quando a linha COMMENT contém a
-    substring ``"Optimal value:"``.
+    Fontes dos dados:
+      - **optimal_value**: Campo COMMENT do .vrp (ex: "Optimal value: 784")
+        É a fonte autoritária — NUNCA sobrescrever com dados do .sol.
+      - **max_vehicles**: Campo COMMENT "No of trucks: N" ou fallback
+        do nome (ex: "A-n51-k5" → k=5). O arquivo .sol pode ser usado
+        como confirmação, mas o .vrp é a fonte principal.
+
+    Importante: O arquivo .sol contém uma solução conhecida cujo custo
+    pode ser ótimo, mas não é garantido. O optimal_value confiável
+    sempre vem do .vrp.
     """
     with open(filepath, 'r') as f:
         lines = f.readlines()
