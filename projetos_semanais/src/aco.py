@@ -9,6 +9,10 @@ Implementa ACO com:
 """
 from __future__ import annotations
 
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 import copy
 import math
 import random
@@ -17,10 +21,10 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from .local_search import run_2opt
-from .parser import ProblemInstance
-from .solution import Solution
-from .utils import is_optimal_reached
+from local_search import run_2opt
+from parser import ProblemInstance
+from solution import Solution
+from utils import is_optimal_reached
 
 
 # ─── Classe para gerenciar Feromônio ──────────────────────────────────────────
@@ -297,7 +301,7 @@ class ACO:
         """Resolve o problema usando run_aco."""
         if time_limit is None:
             time_limit = float(problem.dimension *3)
-        from .construction import clarke_wright
+        from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_aco(sol_inicial, time_limit=time_limit, **kwargs)
 

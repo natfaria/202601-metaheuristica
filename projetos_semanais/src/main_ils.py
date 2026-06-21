@@ -11,13 +11,17 @@ Pipeline por instância
 """
 import glob
 import os
+import sys
 import time
 
-from .construction import clarke_wright
-from .local_search import polimento_final_timed
-from .parser import read_vrp_with_sol
-from .ils import run_ils
-from .utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
+sys.path.insert(0, os.path.dirname(__file__))
+
+# Adiciona diretório do arquivo ao path para imports funcionarem
+from construction import clarke_wright
+from local_search import polimento_final_timed
+from parser import read_vrp_with_sol
+from ils import run_ils
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -52,6 +56,7 @@ def run_all_instances(folder_path: str) -> None:
     print(sep)
 
     with CSVReportWriter(pasta_solucoes_grupo, "resultados_ils.csv", csv_header) as writer:
+        for filepath in arquivos:
             nome_arquivo = os.path.basename(filepath)
             nome_base    = os.path.splitext(nome_arquivo)[0]
 

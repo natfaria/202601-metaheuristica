@@ -7,24 +7,28 @@ mutação (swap e inversão), elitismo absoluto e early stopping básico.
 """
 from __future__ import annotations
 
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 import random
 from typing import List, Tuple
 
 import time as _time
-from .decoders import giant_tour_to_solution, solution_to_tour
-from .genetic_ops import (
+from decoders import giant_tour_to_solution, solution_to_tour
+from genetic_ops import (
     order_crossover,
     mutate_swap,
     mutate_inversion,
     tournament_select,
 )
 import numpy as np
-from .local_search import run_2opt, run_shift, run_2opt_star, run_or_opt, run_swap
-from .perturbation import double_bridge
-from .objective import get_route_cost, get_total_cost
-from .parser import ProblemInstance
-from .solution import Solution
-from .utils import is_optimal_reached
+from local_search import run_2opt, run_shift, run_2opt_star, run_or_opt, run_swap
+from perturbation import double_bridge
+from objective import get_route_cost, get_total_cost
+from parser import ProblemInstance
+from solution import Solution
+from utils import is_optimal_reached
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -474,7 +478,7 @@ class GA:
         """Resolve o problema usando run_genetic_algorithm."""
         if time_limit is None:
             time_limit = float(problem.dimension *3)
-        from .construction import clarke_wright
+        from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         # GA retorna (sol, metrics) - extrair apenas a solução
         result = run_genetic_algorithm(

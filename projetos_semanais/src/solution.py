@@ -1,10 +1,14 @@
 """
 Módulo responsável por representar e gerenciar o estado de uma solução do CVRP.
 """
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 import copy
 from typing import List
-from . import parser
-from .objective import get_total_cost
+import parser
+from objective import get_total_cost
 
 class Solution:
     """
@@ -176,7 +180,7 @@ class Solution:
         return new_sol
 
 if __name__ == "__main__":
-    from .parser import read_vrp_instance
+    from parser import read_vrp_instance
     import os
     
     test_path = "instances/A/A-n32-k5.vrp"

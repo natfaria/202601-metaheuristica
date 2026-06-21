@@ -1,8 +1,12 @@
 """
 Módulo responsável pelo cálculo da Função Objetivo e Avaliação de Movimentos.
 """
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 from typing import List
-from .parser import ProblemInstance
+from parser import ProblemInstance
 
 def get_route_cost(route: List[int], problem: ProblemInstance) -> int:
     """

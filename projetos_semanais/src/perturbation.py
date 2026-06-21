@@ -16,11 +16,15 @@ Todos os operadores recebem uma ``Solution`` e retornam uma ``Solution`` nova
 """
 from __future__ import annotations
 
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 import numpy as np
 
-from .decoders import giant_tour_to_solution, solution_to_tour
-from .parser import ProblemInstance
-from .solution import Solution
+from decoders import giant_tour_to_solution, solution_to_tour
+from parser import ProblemInstance
+from solution import Solution
 
 
 def double_bridge(

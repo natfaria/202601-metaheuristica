@@ -1,11 +1,14 @@
 """
 Utilitários de suporte para persistência de soluções e resultados do CVRP.
 """
+import sys
 import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .parser import ProblemInstance
+    from parser import ProblemInstance
 
 
 class CSVReportWriter:
@@ -145,7 +148,7 @@ def is_optimal_reached(cost: int, problem: 'ProblemInstance') -> bool:
     Uso recomendado:
     ::
 
-        from .utils import is_optimal_reached
+        from utils import is_optimal_reached
 
         while time.time() - t_start < time_limit:
             # ... lógica do algoritmo ...

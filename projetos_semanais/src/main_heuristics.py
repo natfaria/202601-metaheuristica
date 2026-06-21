@@ -5,13 +5,17 @@ Pipeline completo via Multi-Start C&W(λ): para cada λ em {0.6…1.4} constrói
 uma solução com Clarke & Wright parametrizado e aplica o pipeline de busca
 local 2-Opt → Shift → Swap → 2-Opt* → 2-Opt, retendo a melhor solução.
 """
-import os
 import glob
+import os
+import sys
 import time
-from .parser import read_vrp_with_sol
-from .construction import clarke_wright, multi_start_clarke_wright
-from .local_search import run_2opt, run_shift, run_swap, run_2opt_star
-from .utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+from parser import read_vrp_with_sol
+from construction import clarke_wright, multi_start_clarke_wright
+from local_search import run_2opt, run_shift, run_swap, run_2opt_star
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 
 def _run_pipeline(sol):

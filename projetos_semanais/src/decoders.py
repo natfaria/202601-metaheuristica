@@ -19,32 +19,36 @@ Uso típico
 ----------
 GA::
 
-    from .decoders import giant_tour_to_solution, solution_to_tour
+    from decoders import giant_tour_to_solution, solution_to_tour
     sol = giant_tour_to_solution(chromosome, problem)
 
 BRKGA::
 
-    from .decoders import random_keys_to_tour, giant_tour_to_solution, solution_to_keys
+    from decoders import random_keys_to_tour, giant_tour_to_solution, solution_to_keys
     tour = random_keys_to_tour(keys)
     sol  = giant_tour_to_solution(tour, problem)
     keys = solution_to_keys(sol, n_clients, rng)
 
 ILS / VNS / GRASP::
 
-    from .decoders import giant_tour_to_solution, solution_to_tour
+    from decoders import giant_tour_to_solution, solution_to_tour
     tour = solution_to_tour(sol)
     # ... perturbar tour ...
     sol  = giant_tour_to_solution(tour, problem)
 """
 from __future__ import annotations
 
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 import math
 from typing import List
 
 import numpy as np
 
-from .parser import ProblemInstance
-from .solution import Solution
+from parser import ProblemInstance
+from solution import Solution
 
 
 # ---------------------------------------------------------------------------

@@ -1,69 +1,9 @@
 """Motor de Iterated Local Search (ILS) para o CVRP."""
-
-# ─── Análise de Perturbação ───────────────────────────────────────────────────
-#
-# Candidatos avaliados:
-#   (a) 1 Double-Bridge fixo
-#   (b) k Double-Bridges consecutivos (como o shaking do VNS)
-#   (c) Alternância de DB com trocas aleatórias de clientes entre rotas
-#
-# Raciocínio:
-#   O run_vnd tem custo O(N²·R) por convergência. Com budget = N segundos,
-#   cada chamada ao VND custa aprox. 0.05–0.2 s para N=32 e 0.5–2 s para N=100.
-#   A perturbação precisa ser forte o suficiente para escapar do ótimo local atual,
-#   mas fraca o suficiente para que o VND consiga reconstruir uma boa solução
-#   sem desperdiçar o budget inteiro na recuperação.
-#
-#   - k ≥ 3 Double-Bridges sequenciais reambolam o Giant Tour tão profundamente
-#     que o VND passa a maior parte do tempo apenas tentando recuperar a viabilidade
-#     estrutural — custo inaceitável em tempo estrito.
-#   - DECISÃO: perturbação adaptativa com k ∈ {1, 2}.
-#       * k=1 (padrão): perturbação mínima, VND recupera rápido — mais iterações/s.
-#       * k=2 (após estagnação): tenta escapar de bacias de atração mais profundas.
-#       * k reseta para 1 após qualquer melhoria no best_global.
-#   Esta escala cobre os dois extremos de perturbação sem os parâmetros extras do VNS.
-#
-# ─── Análise de Critério de Aceitação ────────────────────────────────────────
-#
-# Candidatos avaliados:
-#   (a) Guloso (Better-Walk): aceita apenas se new_cost < incumbent_cost
-#   (b) Threshold Accepting (TA): aceita se new_cost ≤ incumbent_cost × (1 + θ)
-#   (c) Metropolis/SA embutido: aceita pioras com prob. exp(−Δ/T)
-#
-# Raciocínio:
-#   - Guloso + k=1 DB = essencialmente o VNS em modo diferente.
-#     Estagna muito cedo: perturbação mínima não produz soluções melhores
-#     diretamente, desperdiçando o budget restante em perturbações inúteis.
-#
-#   - SA embutido: poderoso, mas exige calibração de T0 e α dentro do loop do ILS.
-#     T0 depende da escala do custo da instância, que varia de 104 (N=32) a 10⁶
-#     (N=200). Sem calibração automática bem feita, o SA ou aceita tudo (T0 alto
-#     demais) ou se comporta como guloso (T0 baixo demais). Complexidade injustificada.
-#
-#   - Threshold Accepting (TA): aceita se new_cost ≤ incumbent.cost × (1 + θ(t)).
-#     * θ é expresso como fração do custo incumbente, tornando-o auto-escalado.
-#     * θ_max = 2% → empírico em benchmarks CVRPLIB A/B; aceita pioras moderadas.
-#     * θ decai linearmente até 0% no último CONVERGENCE_FRAC do budget:
-#       fase final é puramente gulosa, garantindo convergência antes do timeout.
-#     * Parâmetro único, intuitivo, sem dependência da escala do custo.
-#   - DECISÃO: Threshold Accepting com θ adaptativo ao tempo restante.
-#
-# ─── Mecanismo de Restart ─────────────────────────────────────────────────────
-#
-# O TA com θ > 0 permite que o incumbent se afaste do best_global (passeio
-# aleatório no espaço de ótimos locais). Se o incumbent piorar demais, o VND
-# não consegue mais recuperar soluções de qualidade, desperdiçando iterações.
-#
-# Mecanismo: se o incumbent não melhorar o best_global por `stagnation_limit`
-# iterações consecutivas, resetamos o incumbent para best_global e subimos k para 2.
-# Isso reinicia a busca a partir da melhor região conhecida com perturbação
-# ligeiramente mais forte, sem perder o histórico do best_global.
-#
-# stagnation_limit = max(10, N // 5) — escala linearmente com a dimensão;
-# instâncias maiores têm vizinhança mais rica e precisam de mais iterações antes
-# de declarar estagnação.
-
 from __future__ import annotations
+
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
 
 import copy
 import time
@@ -71,10 +11,10 @@ from typing import Optional
 
 import numpy as np
 
-from .local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
-from .parser import ProblemInstance
-from .perturbation import double_bridge
-from .solution import Solution
+from local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
+from parser import ProblemInstance
+from perturbation import double_bridge
+from solution import Solution
 
 
 # ─── Constantes de projeto ────────────────────────────────────────────────────
@@ -312,7 +252,7 @@ class ILS:
         """Resolve o problema usando run_ils."""
         if time_limit is None:
             time_limit = float(problem.dimension *3)
-        from .construction import clarke_wright
+        from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_ils(sol_inicial, time_limit=time_limit, **kwargs)
 

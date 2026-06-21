@@ -50,16 +50,20 @@ Notas
 """
 from __future__ import annotations
 
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 import copy
 import time
 from typing import Optional
 
 import numpy as np
 
-from .local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
-from .parser import ProblemInstance
-from .perturbation import double_bridge
-from .solution import Solution
+from local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
+from parser import ProblemInstance
+from perturbation import double_bridge
+from solution import Solution
 
 
 # ---------------------------------------------------------------------------
@@ -260,7 +264,7 @@ class VNS:
         """Resolve o problema usando run_vns."""
         if time_limit is None:
             time_limit = float(problem.dimension *3)
-        from .construction import clarke_wright
+        from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_vns(sol_inicial, time_limit=time_limit, **kwargs)
 

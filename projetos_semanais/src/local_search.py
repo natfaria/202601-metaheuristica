@@ -7,13 +7,17 @@ CONVENÇÃO DE DELTA:
   delta > 0  →  melhoria genuína (custo total reduz)
   delta ≤ 0  →  movimento rejeitado
 """
+import sys
+import os
+sys.path.insert(0, os.path.dirname(__file__))
+
 import copy
 import time
 
 import numpy as np
 
-from .perturbation import double_bridge
-from .solution import Solution
+from perturbation import double_bridge
+from solution import Solution
 
 
 def _evaluate_2opt_delta(route, i, j, dist_matrix):
@@ -628,8 +632,8 @@ def polimento_final_timed(sol: Solution, t_deadline: float) -> Solution:
 
 if __name__ == "__main__":
     import os
-    from .parser import read_vrp_instance
-    from .construction import clarke_wright
+    from parser import read_vrp_instance
+    from construction import clarke_wright
     
     test_path = "instances/A/A-n32-k5.vrp"
     
