@@ -549,6 +549,6 @@ def run_genetic_algorithm(
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     if not best_sol.is_feasible() and problem.min_vehicles is not None:
         from algorithms.constructive.construction import ensure_feasible_routes
-        best_sol = ensure_feasible_routes(best_sol, problem, max_iterations=50)
+        best_sol = ensure_feasible_routes(best_sol, problem)
 
     return best_sol, best_fit, gen + 1, restart_count

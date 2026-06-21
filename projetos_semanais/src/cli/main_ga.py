@@ -3,7 +3,7 @@ Ponto de entrada principal para o Projeto 5 - CVRP com Algoritmos Genéticos (GA
 
 Pipeline por instância
 ----------------------
-1. Leitura da instância via ``read_vrp_instance``.
+1. Leitura da instância via ``read_vrp_with_sol`` (inclui .sol se disponível).
 2. Construção da solução inicial com ``clarke_wright`` (usada como base de comparação).
 3. Resolução via ``run_genetic_algorithm`` (GA Memético).
 4. Salvamento do arquivo ``.sol`` individual (apenas soluções viáveis).
@@ -14,7 +14,7 @@ import os
 import time
 
 from algorithms.constructive.construction import clarke_wright
-from core.parser import read_vrp_instance
+from core.parser import read_vrp_with_sol
 from algorithms.metaheuristics.ga import run_genetic_algorithm
 from local_search.local_search import polimento_final_timed
 from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
@@ -83,7 +83,7 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
 
                 # Mantemos o C&W apenas para ter o baseline na coluna "Inicial" da tabela
                 sol_inicial   = clarke_wright(problem)

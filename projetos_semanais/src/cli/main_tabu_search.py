@@ -3,7 +3,7 @@ Ponto de entrada principal para Busca Tabu (Tabu Search) — CVRP.
 
 Pipeline por instância
 ----------------------
-1. Leitura da instância via ``read_vrp_instance``.
+1. Leitura da instância via ``read_vrp_with_sol`` (inclui .sol se disponível).
 2. Construção da solução inicial com ``clarke_wright``.
 3. Refinamento via ``run_tabu_search`` com budget = problem.dimension segundos (DIMACS).
 4. Salvamento do arquivo ``.sol`` individual (apenas soluções viáveis).
@@ -15,7 +15,7 @@ import time
 
 from algorithms.constructive.construction import clarke_wright
 from local_search.local_search import polimento_final_timed
-from core.parser import read_vrp_instance
+from core.parser import read_vrp_with_sol
 from algorithms.metaheuristics.tabu_search import run_tabu_search
 from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
 
@@ -63,7 +63,7 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
                 N       = problem.dimension
                 # Multiplicador dinâmico: X (grandes) → 1x, A/B (pequenas) → 3x
                 time_mult = 1.0 if nome_base[0].upper() == "X" else 3.0

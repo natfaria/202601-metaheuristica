@@ -3,7 +3,7 @@ Ponto de entrada principal para o Projeto 4 - CVRP com Simulated Annealing.
 
 Pipeline por instância
 ----------------------
-1. Leitura da instância via ``read_vrp_instance``.
+1. Leitura da instância via ``read_vrp_with_sol`` (inclui .sol se disponível).
 2. Construção da solução inicial com ``clarke_wright`` (solução rápida,
    sem multi-start, pois o SA irá explorar o espaço de busca).
 3. Refinamento via ``run_simulated_annealing``.
@@ -15,7 +15,7 @@ import os
 import time
 
 from algorithms.constructive.construction import clarke_wright
-from core.parser import read_vrp_instance
+from core.parser import read_vrp_with_sol
 from local_search.local_search import polimento_final_timed
 from algorithms.metaheuristics.sa import run_simulated_annealing
 from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
@@ -84,7 +84,7 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
                 N = problem.dimension
                 limite_sa = float(N) * time_multiplier   # DIMACS: 1 s por nó × 3
                 # Reserva os últimos segundos para refino com or-opt estendido

@@ -3,7 +3,7 @@ Ponto de entrada principal para o BRKGA - CVRP com Biased Random-Key Genetic Alg
 
 Pipeline por instância
 ----------------------
-1. Leitura da instância via ``read_vrp_instance``.
+1. Leitura da instância via ``read_vrp_with_sol`` (inclui .sol se disponível).
 2. Construção da solução inicial com ``clarke_wright`` (usada como baseline).
 3. Resolução via ``run_brkga`` com budget de tempo = problem.dimension segundos.
 4. Salvamento do arquivo ``.sol`` individual (apenas soluções viáveis).
@@ -15,7 +15,7 @@ import time
 
 from algorithms.constructive.construction import clarke_wright
 from local_search.local_search import polimento_final_timed
-from core.parser import read_vrp_instance
+from core.parser import read_vrp_with_sol
 from algorithms.metaheuristics.brkga import run_brkga
 from utils.utils import salvar_solucao, CSVReportWriter, natural_sort
 
@@ -84,7 +84,7 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
                 N = problem.dimension
                 dyn_time_limit = float(N) * time_multiplier  # DIMACS: 1 s por nó × 3
                 # Reserva os últimos segundos para refino com or-opt estendido
