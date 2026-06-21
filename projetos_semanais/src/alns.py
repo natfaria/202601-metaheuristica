@@ -20,6 +20,36 @@ from parser import ProblemInstance
 from solution import Solution
 
 
+# ─── Candidate Lists ──────────────────────────────────────────────────────────
+
+class CandidateList:
+    """Pré-computa k vizinhos mais próximos para cada cliente."""
+    
+    def __init__(self, problem: ProblemInstance, k: int = 8):
+        self.problem = problem
+        self.k = min(k, problem.dimension - 1)
+        self.neighbors = self._build_candidates()
+    
+    def _build_candidates(self) -> dict:
+        """Retorna dict: client -> list of (distance, neighbor_client) sorted by distance."""
+        neighbors = {}
+        dist = self.problem.dist_matrix
+        
+        for i in range(self.problem.dimension):
+            distances = []
+            for j in range(self.problem.dimension):
+                if i != j:
+                    distances.append((dist[i][j], j))
+            distances.sort()
+            neighbors[i] = [j for _, j in distances[:self.k]]
+        
+        return neighbors
+    
+    def get_neighbors(self, client: int) -> List[int]:
+        """Retorna lista de k vizinhos mais próximos de um cliente."""
+        return self.neighbors.get(client, [])
+
+
 # ─── Operadores de Destruição ────────────────────────────────────────────────
 
 class DestructionOperator:
@@ -110,21 +140,20 @@ class WorstCostDestruction(DestructionOperator):
 
 class SpatialDestruction(DestructionOperator):
     """
-    Remove k clientes que são geograficamente próximos (Shaw Removal).
+    Remove k clientes geograficamente próximos (Shaw Removal com Candidate Lists).
     
     Algoritmo:
-    1. Sorteia um cliente semente aleatoriamente.
-    2. Remove os k clientes mais próximos (em termos de distância euclidiana) do semente.
-    
-    Intuição: clientes próximos tendem a ser servidos juntos; removê-los permite
-    que o operador de reparação explore novas configurações de rotas.
+    1. Cria candidate lists (k vizinhos mais próximos para cada cliente)
+    2. Sorteia cliente semente
+    3. Remove semente + seus k vizinhos da candidate list
     """
     
-    def __init__(self):
+    def __init__(self, candidate_k: int = 8):
         super().__init__("spatial")
+        self.candidate_k = candidate_k
+        self._candidate_lists_cache = {}
     
     def destroy(self, sol: Solution, rng: np.random.Generator, k: int) -> Tuple[Solution, List[int]]:
-        dist = sol.problem.dist_matrix
         destroyed = sol.clone()
         removed_clients = []
         
@@ -136,23 +165,21 @@ class SpatialDestruction(DestructionOperator):
         if not all_clients:
             return destroyed, removed_clients
         
+        # Build candidate lists (cache by problem id)
+        prob_id = id(sol.problem)
+        if prob_id not in self._candidate_lists_cache:
+            self._candidate_lists_cache[prob_id] = CandidateList(sol.problem, self.candidate_k)
+        cand_list = self._candidate_lists_cache[prob_id]
+        
         # Sorteia cliente semente
         seed_client = rng.choice(all_clients)
+        to_remove = [seed_client]
         
-        # Calcula distância do semente para todos os outros clientes
-        distances_to_seed = []
-        for client in all_clients:
-            if client != seed_client:
-                d = dist[seed_client][client]
-                distances_to_seed.append((d, client))
-        
-        # Ordena por distância crescente e tira os k mais próximos
-        distances_to_seed.sort(key=lambda x: x[0])
-        closest_k = [c for _, c in distances_to_seed[:min(k, len(distances_to_seed))]]
-        
-        # Remove o semente também (já que será destruído)
-        to_remove = [seed_client] + closest_k
-        to_remove = to_remove[:k]  # Garante que não exceda k
+        # Adiciona k vizinhos do semente (se existem na solução)
+        neighbors = cand_list.get_neighbors(seed_client)
+        for neighbor in neighbors:
+            if neighbor in all_clients and len(to_remove) < k:
+                to_remove.append(neighbor)
         
         # Efetua a remoção
         for client in to_remove:
