@@ -121,6 +121,120 @@ class WorstCostDestruction(DestructionOperator):
         return destroyed, removed_clients
 
 
+class ShawRuinDestruction(DestructionOperator):
+    """
+    Shaw Ruin: Remove clientes similares (vizinhança coesa).
+    
+    Similaridade baseada em:
+    - Distância Euclidiana
+    - Demanda (volume)
+    - Sequência na rota
+    """
+    
+    def __init__(self):
+        super().__init__("shaw_ruin")
+    
+    def destroy(self, sol: Solution, rng: np.random.Generator, k: int) -> Tuple[Solution, List[int]]:
+        dist = sol.problem.dist_matrix
+        demands = sol.problem.demands
+        destroyed = sol.clone()
+        removed_clients = []
+        
+        # Seleciona seed aleatório
+        all_clients = [c for route in sol.routes for c in route]
+        if not all_clients:
+            return destroyed, removed_clients
+        
+        seed = rng.choice(all_clients)
+        removed_clients.append(seed)
+        
+        # Remove seed
+        for r_idx, route in enumerate(destroyed.routes):
+            if seed in route:
+                pos = route.index(seed)
+                route.pop(pos)
+                destroyed.route_demands[r_idx] -= demands[seed]
+                break
+        
+        # Encontra clientes similares ao seed
+        similarity_scores = {}
+        for client in all_clients:
+            if client == seed or client in removed_clients:
+                continue
+            
+            # Similaridade: combinação de distância + demanda
+            dist_similarity = -dist[seed][client]
+            demand_diff = abs(demands[seed] - demands[client])
+            demand_similarity = -demand_diff
+            
+            # Score combinado (ponderado)
+            similarity = 0.7 * dist_similarity + 0.3 * demand_similarity
+            similarity_scores[client] = similarity
+        
+        # Remove k-1 clientes mais similares
+        if similarity_scores:
+            similar_clients = sorted(similarity_scores.keys(),
+                                    key=lambda c: similarity_scores[c],
+                                    reverse=True)[:k-1]
+            
+            for client in similar_clients:
+                for r_idx, route in enumerate(destroyed.routes):
+                    if client in route:
+                        pos = route.index(client)
+                        route.pop(pos)
+                        destroyed.route_demands[r_idx] -= demands[client]
+                        removed_clients.append(client)
+                        break
+        
+        return destroyed, removed_clients
+
+
+class RouteRemovalDestruction(DestructionOperator):
+    """
+    Route Removal: Remove rotas inteiras para reorganização.
+    
+    Estratégia: Seleciona rotas com maior custo ou desequilíbrio,
+    remove todos os clientes e permite reinserção estratégica.
+    """
+    
+    def __init__(self):
+        super().__init__("route_removal")
+    
+    def destroy(self, sol: Solution, rng: np.random.Generator, k: int) -> Tuple[Solution, List[int]]:
+        destroyed = sol.clone()
+        removed_clients = []
+        
+        # Número de rotas a remover
+        num_routes_to_remove = max(1, int(np.ceil(len(destroyed.routes) * 0.15)))
+        
+        # Estratégia: Remover rotas com maior custo
+        route_costs = []
+        for r_idx, route in enumerate(sol.routes):
+            route_cost = 0
+            for pos in range(len(route)):
+                prev_n = route[pos - 1] if pos > 0 else 0
+                next_n = route[pos + 1] if pos < len(route) - 1 else 0
+                curr_n = route[pos]
+                route_cost += sol.problem.dist_matrix[prev_n][curr_n]
+            route_costs.append((r_idx, route_cost))
+        
+        # Seleciona piores rotas (maior custo)
+        worst_routes = sorted(route_costs, key=lambda x: x[1], reverse=True)[:num_routes_to_remove]
+        
+        # Remove clientes dessas rotas
+        for r_idx, _ in worst_routes:
+            for client in destroyed.routes[r_idx]:
+                removed_clients.append(client)
+            destroyed.routes[r_idx] = []
+            destroyed.route_demands[r_idx] = 0
+        
+        # Limpa rotas vazias
+        destroyed.routes = [r for r in destroyed.routes if r]
+        destroyed.route_demands = [d for d in destroyed.route_demands if d > 0]
+        
+        return destroyed, removed_clients
+
+
 # ─── Operadores de Reparação ─────────────────────────────────────────────────
 
 class RepairOperator:
@@ -447,7 +561,12 @@ def run_alns(
     destroy_k = max(2, int(destroy_size * N))
     
     # Inicializa operadores
-    destruction_ops = [RandomDestruction(), WorstCostDestruction()]
+    destruction_ops = [
+        RandomDestruction(), 
+        WorstCostDestruction(),
+        ShawRuinDestruction(),
+        RouteRemovalDestruction()
+    ]
     repair_ops = [BestFitRepair(), GreedyRepair(), ForceInsertionRepair()]
     
     # Refino inicial
