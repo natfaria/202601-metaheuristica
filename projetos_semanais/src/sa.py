@@ -253,21 +253,9 @@ def _delta_swap(
     cap  = problem.capacity
 
     i = random.randrange(n1)
-    ci = route1[i]
+    j = random.randrange(n2)
     
-    # FASE 2: Usar candidate lists se disponível — reduz busca aleatória
-    if hasattr(problem, '_neighbor_lists') and problem._neighbor_lists:
-        neighbors = problem._neighbor_lists[ci]
-        # Encontrar clientes vizinhos de ci em route2
-        candidates_j = [idx for idx, node in enumerate(route2) if node in neighbors]
-        if candidates_j:
-            j = random.choice(candidates_j)
-        else:
-            j = random.randrange(n2)
-    else:
-        j = random.randrange(n2)
-    
-    c1 = ci
+    c1 = route1[i]
     c2 = route2[j]
 
     prev1 = route1[i - 1] if i > 0       else 0
@@ -325,7 +313,6 @@ def _apply_swap(
 def _delta_2opt(
     routes: Routes,
     problem: ProblemInstance,
-    eligible: List[int],
 ) -> Optional[Tuple[float, int, int, int]]:
     """
     Amostra um movimento 2-Opt intra-rota e calcula seu delta em O(1).
@@ -342,13 +329,18 @@ def _delta_2opt(
         ``(delta_cost, r_idx, i, j)`` ou ``None`` se nenhuma rota tiver
         pelo menos 2 clientes.
     """
-    # eligible é passado pelo loop principal (cacheado) para evitar recriar a lista a cada iteração
-    if not eligible:
+    # Rejeição estocástica: sorteia rota aleatória e rejeita se < 2 clientes
+    n_routes = len(routes)
+    if n_routes == 0:
         return None
 
-    r_idx = random.choice(eligible)
+    r_idx = random.randrange(n_routes)
     route = routes[r_idx]
     n = len(route)
+    
+    # Validação atômica em O(1): aborta ANTES de sortear i e j
+    if n < 2:
+        return None
     dist = problem.dist_matrix
 
     i = random.randrange(n - 1)
@@ -481,7 +473,6 @@ def _delta_or_opt(
     route_demands: Demands,
     problem: ProblemInstance,
     k: int,
-    eligible: List[int],
     seg_size: int = 2,
 ) -> Optional[Tuple[int, int, int, int, int, int, int, int]]:
     """
@@ -498,13 +489,12 @@ def _delta_or_opt(
     n_routes = len(routes)
     if n_routes < 2:
         return None
-    if not eligible:
-        return None
 
-    r1_idx = random.choice(eligible)
+    # Rejeição estocástica: sorteia rota r1 e rejeita se < seg_size clientes
+    r1_idx = random.randrange(n_routes)
     route1 = routes[r1_idx]
     n1     = len(route1)
-    # Requer pelo menos seg_size clientes (rota pode ficar vazia se n1 == seg_size)
+    # Validação atômica em O(1): aborta ANTES de sortear segmento
     if n1 < seg_size:
         return None
 
@@ -746,11 +736,6 @@ def run_simulated_annealing(
         _mf = max(15, int(175 / N ** 0.5))
     markov_length: int = int(_mf * (N ** 1.5))
 
-    # ── Estruturas auxiliares cacheadas (evitam recriação a cada iteração) ───
-    # eligible: índices das rotas com >= 2 clientes (para 2-Opt e Or-Opt)
-    
-    eligible: List[int] = [idx for idx, r in enumerate(routes) if len(r) >= 2]
-
     # ── Cronômetro e orçamento de tempo (DIMACS: 1 s por nó) ────────────────
     t_start: float = time.time()
     if time_limit is None:
@@ -776,7 +761,7 @@ def run_simulated_annealing(
             # ── Avaliação do delta — retorna (dc, do, de, ...args) ─────────
             # Ordem: mais frequente primeiro (2-OPT 40%, SHIFT 30%, SWAP 15%, ...)
             if move_id == _MOVE_2OPT:
-                result = _delta_2opt(routes, problem, eligible)
+                result = _delta_2opt(routes, problem)
                 if result is None:
                     continue
                 dc, do, de, r_idx, i, j = result
@@ -800,13 +785,13 @@ def run_simulated_annealing(
                 dc, do, de, r1_idx, cut_i, r2_idx, cut_j, suf_dem1, suf_dem2 = result
 
             elif move_id == _MOVE_OR_OPT_2:
-                result = _delta_or_opt(routes, route_demands, problem, k, eligible, seg_size=2)
+                result = _delta_or_opt(routes, route_demands, problem, k, seg_size=2)
                 if result is None:
                     continue
                 dc, do, de, r1_idx, i, r2_idx, j, dem_seg = result
 
             else:  # _MOVE_OR_OPT_3
-                result = _delta_or_opt(routes, route_demands, problem, k, eligible, seg_size=3)
+                result = _delta_or_opt(routes, route_demands, problem, k, seg_size=3)
                 if result is None:
                     continue
                 dc, do, de, r1_idx, i, r2_idx, j, dem_seg = result
@@ -840,15 +825,6 @@ def run_simulated_annealing(
             current_overload += do
             current_extra    += de
 
-            # ── Manutenção de eligible após move aceito ───────────────────
-            if move_id in (_MOVE_SHIFT, _MOVE_OR_OPT_2, _MOVE_OR_OPT_3):
-                if len(routes) < n_routes_before:  # rota removida → rebuild completo
-                    eligible = [idx for idx, r in enumerate(routes) if len(r) >= 2]
-                elif len(routes[r1_idx]) < 2 or len(routes[r2_idx]) < 2:
-                    eligible = [idx for idx, r in enumerate(routes) if len(r) >= 2]
-            elif move_id == _MOVE_2OPT_STAR:
-                if len(routes[r1_idx]) < 2 or len(routes[r2_idx]) < 2:
-                    eligible = [idx for idx, r in enumerate(routes) if len(r) >= 2]
 
             # ── Rastreamento atômico da melhor solução viável ─────────────
             if (
