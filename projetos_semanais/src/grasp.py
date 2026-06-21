@@ -66,12 +66,12 @@ from typing import Optional
 
 import numpy as np
 
-from .construction import calculate_savings
-from .local_search import run_2opt, run_shift
-from .parser import ProblemInstance
-from .solution import Solution
-from .utils import is_optimal_reached
-from .vns import _vnd
+from construction import calculate_savings
+from local_search import run_2opt, run_shift
+from parser import ProblemInstance
+from solution import Solution
+from utils import is_optimal_reached
+from vns import _vnd
 
 
 # ---------------------------------------------------------------------------

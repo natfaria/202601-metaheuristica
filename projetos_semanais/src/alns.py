@@ -25,10 +25,10 @@ from typing import Callable, List, Optional, Tuple
 
 import numpy as np
 
-from .local_search import run_2opt
-from .parser import ProblemInstance
-from .solution import Solution
-from .utils import is_optimal_reached
+from local_search import run_2opt
+from parser import ProblemInstance
+from solution import Solution
+from utils import is_optimal_reached
 
 
 # ─── Operadores de Destruição ────────────────────────────────────────────────
@@ -575,7 +575,7 @@ class ALNS:
             time_limit = float(problem.dimension)
         
         # Construção inicial (Clarke-Wright)
-        from .construction import clarke_wright
+        from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         
         return run_alns(sol_inicial, time_limit=time_limit, **kwargs)

@@ -4,8 +4,8 @@ Gera uma solução inicial viável a partir dos dados brutos do problema.
 """
 import time
 from typing import Callable, List, Optional, Tuple
-from .parser import ProblemInstance, read_vrp_instance
-from .solution import Solution
+from parser import ProblemInstance, read_vrp_instance
+from solution import Solution
 
 def calculate_savings(problem: ProblemInstance) -> List[Tuple[int, int, int]]:
     """
@@ -254,7 +254,7 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
     a solução permanece inviável por número de rotas, mantendo o custo
     original e marcada como não-viável via ``solution.is_feasible()``.
     """
-    from .objective import get_route_cost
+    from objective import get_route_cost
 
     while len(solution.routes) > problem.max_vehicles:
         best_cost_increase = float('inf')

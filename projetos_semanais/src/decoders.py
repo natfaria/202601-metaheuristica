@@ -43,8 +43,8 @@ from typing import List
 
 import numpy as np
 
-from .parser import ProblemInstance
-from .solution import Solution
+from parser import ProblemInstance
+from solution import Solution
 
 
 # ---------------------------------------------------------------------------
