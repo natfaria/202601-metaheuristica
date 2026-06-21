@@ -511,7 +511,6 @@ def run_alns(
             # Temperatura inicial: 10% do custo da solução inicial
             T_initial = 0.1 * best_sol.total_cost
         T = T_initial
-        T_final = 0.01  # Temperatura final para critério de parada
         cooling_rate = 0.996  # Taxa de resfriamento por iteração (T *= cooling_rate)
     
     t_start = time.time()
@@ -614,8 +613,5 @@ def run_alns(
         # ── Resfriamento da temperatura (Metropolis) ─────────────────────────
         if use_metropolis:
             T *= cooling_rate
-            # Early stopping: se temperatura atingir mínimo, para iterações
-            if T < T_final:
-                break
     
     return best_sol
