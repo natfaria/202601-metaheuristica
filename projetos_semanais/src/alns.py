@@ -658,4 +658,10 @@ def run_alns(
             destroy_op.weight = 0.9 * destroy_op.weight + 0.1 * 0.5
             repair_op.weight = 0.9 * repair_op.weight + 0.1 * 0.5
     
-    return best_sol
+    # ── Garantir viabilidade: consolidar se necessário ───────────────────────
+    result_sol = best_sol
+    if not result_sol.is_feasible() and problem.min_vehicles is not None:
+        from construction import ensure_feasible_routes
+        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
+
+    return result_sol

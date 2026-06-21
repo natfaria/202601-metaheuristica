@@ -301,6 +301,102 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
     return solution
 
 
+def ensure_feasible_routes(solution: Solution, problem: ProblemInstance) -> Solution:
+    """
+    Garante que a solução respeita o limite de veículos, aplicando agressivamente
+    consolidação com shift entre rotas se necessário.
+
+    Estratégia:
+    1. Tenta merge greedy (padrão)
+    2. Se falha, tenta reorganizar clientes entre rotas usando shift
+    3. Se ainda falhar, força criação de solution vazia e deixa inviável
+
+    Parameters
+    ----------
+    solution : Solution
+        Solução potencialmente com len(routes) > k.
+    problem : ProblemInstance
+        Instância do problema contendo capacidade e min_vehicles.
+
+    Returns
+    -------
+    Solution
+        Solução com len(routes) <= k quando possível. Se impossível, mantém
+        como está (marcada inviável) mas tenta ao máximo.
+    """
+    from objective import get_route_cost
+    
+    # Se já é viável, retorna
+    if solution.is_feasible():
+        return solution
+    
+    # Fase 1: Merge greedy
+    solution = consolidate_routes_to_k(solution, problem)
+    if solution.is_feasible():
+        return solution
+    
+    # Fase 2: Tenta deslocar clientes entre rotas para liberar espaço para merges
+    # Estratégia: move cliente de rota i para rota j se cabem em j e se liberta espaço em i
+    max_attempts = 1000
+    attempts = 0
+    
+    while len(solution.routes) > problem.min_vehicles and attempts < max_attempts:
+        attempts += 1
+        moved = False
+        
+        # Para cada cliente, tenta mover para outra rota
+        for r_src in range(len(solution.routes)):
+            if moved or len(solution.routes) <= problem.min_vehicles:
+                break
+            
+            route_src = solution.routes[r_src][:]
+            demand_src = solution.route_demands[r_src]
+            
+            for client_idx in range(len(route_src)):
+                client = route_src[client_idx]
+                client_demand = problem.demands[client]
+                
+                # Para cada rota destino, tenta mover cliente para lá
+                for r_dst in range(len(solution.routes)):
+                    if r_src == r_dst:
+                        continue
+                    if len(solution.routes) <= problem.min_vehicles:
+                        break
+                    
+                    route_dst = solution.routes[r_dst]
+                    demand_dst = solution.route_demands[r_dst]
+                    
+                    # Verifica se cabe
+                    if demand_dst + client_demand <= problem.capacity:
+                        # Move cliente
+                        solution.routes[r_src] = route_src[:client_idx] + route_src[client_idx+1:]
+                        solution.route_demands[r_src] -= client_demand
+                        
+                        solution.routes[r_dst] = route_dst + [client]
+                        solution.route_demands[r_dst] += client_demand
+                        
+                        # Se liberou rota (agora vazia), tenta merge
+                        if len(solution.routes[r_src]) == 0:
+                            solution.routes.pop(r_src)
+                            solution.route_demands.pop(r_src)
+                        
+                        moved = True
+                        break
+                
+                if moved:
+                    break
+        
+        # A cada k iterações, tenta merge agressivamente
+        if attempts % 50 == 0 or moved:
+            old_len = len(solution.routes)
+            solution = consolidate_routes_to_k(solution, problem)
+            
+            if solution.is_feasible():
+                return solution
+    
+    return solution
+
+
 def force_consolidate_to_k_with_2opt(solution: Solution, problem: ProblemInstance, max_iterations: int = 100) -> Solution:
     """
     Força consolidação de rotas para <= k usando 2-opt quando merge greedy falha.

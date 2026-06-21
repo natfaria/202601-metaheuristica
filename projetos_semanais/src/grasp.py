@@ -502,7 +502,13 @@ def run_grasp(
                 best = sol
                 full_vnd_since_best = 0
                 if optimal is not None and best_cost <= optimal:
-                    return best
+                    # ── Garantir viabilidade: consolidar se necessário ───────────────────────
+    result_sol = best
+    if not result_sol.is_feasible() and problem.min_vehicles is not None:
+        from construction import ensure_feasible_routes
+        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
+
+    return result_sol
             else:
                 full_vnd_since_best += 1
 
@@ -535,4 +541,10 @@ def run_grasp(
                 _randomized_clarke_wright(problem, savings_list, 0.2, rng)
             )
 
-    return best
+    # ── Garantir viabilidade: consolidar se necessário ───────────────────────
+    result_sol = best
+    if not result_sol.is_feasible() and problem.min_vehicles is not None:
+        from construction import ensure_feasible_routes
+        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
+
+    return result_sol

@@ -316,4 +316,10 @@ def run_ils(
             k                = 2
             stagnation_count = 0
 
-    return best_feasible_global if best_feasible_global is not None else best_global
+    # ── Garantir viabilidade: consolidar se necessário ───────────────────────
+    result_sol = best_feasible_global if best_feasible_global is not None else best_global
+    if not result_sol.is_feasible() and problem.min_vehicles is not None:
+        from construction import ensure_feasible_routes
+        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
+
+    return result_sol

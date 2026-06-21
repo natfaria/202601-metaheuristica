@@ -249,4 +249,10 @@ def run_vns(
             if k > k_max:
                 k = 1               # exauriu k_max: reinicia sem mudar best
 
-    return best_feasible if best_feasible is not None else best
+    # ── Garantir viabilidade: consolidar se necessário ───────────────────────
+    result_sol = best_feasible if best_feasible is not None else best
+    if not result_sol.is_feasible() and problem.min_vehicles is not None:
+        from construction import ensure_feasible_routes
+        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
+
+    return result_sol

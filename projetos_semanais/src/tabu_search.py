@@ -297,4 +297,10 @@ def run_tabu_search(
             tabu_list.discard(m)
             del tabu_iteration[m]
     
-    return best_sol
+    # ── Garantir viabilidade: consolidar se necessário ───────────────────────
+    result_sol = best_sol
+    if not result_sol.is_feasible() and problem.min_vehicles is not None:
+        from construction import ensure_feasible_routes
+        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
+
+    return result_sol

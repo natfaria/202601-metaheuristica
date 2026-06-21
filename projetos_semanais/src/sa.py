@@ -901,8 +901,8 @@ def run_simulated_annealing(
 
     # ── Garantir viabilidade: consolidar se necessário ───────────────────────
     if not result_sol.is_feasible() and problem.min_vehicles is not None:
-        from construction import force_consolidate_to_k_with_2opt
-        result_sol = force_consolidate_to_k_with_2opt(result_sol, problem, max_iterations=50)
+        from construction import ensure_feasible_routes
+        result_sol = ensure_feasible_routes(result_sol, problem, max_iterations=50)
 
     return result_sol
 
