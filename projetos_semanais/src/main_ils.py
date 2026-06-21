@@ -15,7 +15,7 @@ import time
 
 from construction import clarke_wright
 from local_search import polimento_final_timed
-from parser import read_vrp_instance
+from parser import read_vrp_with_sol
 from ils import run_ils
 from utils import salvar_solucao, CSVReportWriter, natural_sort
 
@@ -67,7 +67,7 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
                 N       = problem.dimension
                 limite  = float(N) * 3.0   # DIMACS: 1 s/nó × 3
                 # Reserva os últimos segundos para refino com or-opt estendido

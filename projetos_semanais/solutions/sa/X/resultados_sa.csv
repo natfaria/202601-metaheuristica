@@ -1,0 +1,3 @@
+Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Otimo;Gap
+X-n101-k25.vrp;101;206;28986;7265;101.003;False;N/A;N/A
+X-n106-k14.vrp;106;600;27277;26785;106.045;True;N/A;N/A

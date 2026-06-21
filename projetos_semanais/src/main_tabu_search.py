@@ -15,7 +15,7 @@ import time
 
 from construction import clarke_wright
 from local_search import polimento_final_timed
-from parser import read_vrp_instance
+from parser import read_vrp_with_sol
 from tabu_search import run_tabu_search
 from utils import salvar_solucao, CSVReportWriter, natural_sort
 
@@ -63,7 +63,7 @@ def run_all_instances(folder_path: str) -> None:
             nome_base    = os.path.splitext(nome_arquivo)[0]
 
             try:
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
                 N       = problem.dimension
                 # Multiplicador dinâmico: X (grandes) → 1x, A/B (pequenas) → 3x
                 time_mult = 1.0 if nome_base[0].upper() == "X" else 3.0

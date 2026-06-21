@@ -8,7 +8,7 @@ local 2-Opt → Shift → Swap → 2-Opt* → 2-Opt, retendo a melhor solução.
 import os
 import glob
 import time
-from parser import read_vrp_instance
+from parser import read_vrp_with_sol
 from construction import clarke_wright, multi_start_clarke_wright
 from local_search import run_2opt, run_shift, run_swap, run_2opt_star
 from utils import salvar_solucao, CSVReportWriter, natural_sort
@@ -126,7 +126,7 @@ def run_all_instances(folder_path: str):
             
             try:
                 # Otimização via Multi-Start C&W(λ)
-                problem = read_vrp_instance(filepath)
+                problem = read_vrp_with_sol(filepath)
                 sol, best_lam, tempo_total = multi_start_clarke_wright(problem, _run_pipeline)
                 custo_final = sol.total_cost
                 viavel = sol.is_feasible()
