@@ -303,27 +303,27 @@ def get_result_headers(algorithm_name: str) -> tuple:
     """
     # Algoritmos padrão (ACO, ALNS, SA, Tabu, ILS, GRASP, VNS, BRKGA)
     if algorithm_name in ["ACO", "ALNS", "SA", "Tabu", "ILS", "GRASP", "VNS", "BRKGA"]:
-        csv_header = f"Instancia;Dim;Cap;Custo_Inicial;Custo_{algorithm_name};Tempo;Viavel;Veiculos;Otimo;Gap"
+        csv_header = f"Instancia;Dim;Cap;Custo_Inicial;Custo_{algorithm_name};Tempo;Viavel;Veiculos;BKS;Gap"
         terminal_header = (
             f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
             f"{'Inicial':<7} | {algorithm_name:<7} | {'Tempo(s)':<8} | "
-            f"{'V':<1} | {'Veic':<3} | {'Ótimo':<6} | {'Gap'}"
+            f"{'V':<1} | {'Veic':<3} | {'BKS':<6} | {'Gap'}"
         )
     elif algorithm_name == "GA":
         # Genetic Algorithm (com Restarts)
-        csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Veiculos;Otimo;Gap"
+        csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Veiculos;BKS;Gap"
         terminal_header = (
             f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
             f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
-            f"{'V':<1} | {'Veic':<3} | {'Ótimo':<6} | {'Gap'}"
+            f"{'V':<1} | {'Veic':<3} | {'BKS':<6} | {'Gap'}"
         )
     elif algorithm_name == "Heuristics":
         # Heurísticas construtivas (com Best_Lambda)
-        csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Veiculos;Otimo;Gap"
+        csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Veiculos;BKS;Gap"
         terminal_header = (
             f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | "
             f"{'Best_λ':<6} | {'Final':<7} | {'Tempo(s)':<7} | "
-            f"{'V':<1} | {'Veic':<3} | {'Ótimo':<6} | {'Gap'}"
+            f"{'V':<1} | {'Veic':<3} | {'BKS':<6} | {'Gap'}"
         )
     else:
         raise ValueError(f"algorithm_name inválido: {algorithm_name}")
