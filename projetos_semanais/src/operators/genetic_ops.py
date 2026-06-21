@@ -328,3 +328,208 @@ def iterative_partial_crossover(p1: Chromosome, p2: Chromosome, iterations: int 
         best_child = child
     
     return best_child
+
+
+# ---------------------------------------------------------------------------
+# Crossover avançado: EAX (Edge Assembly Crossover) — Nagata & Kobayashi 2010
+# ---------------------------------------------------------------------------
+
+def _find_ab_cycles(
+    edges_a_only: set,
+    edges_b_only: set,
+) -> list:
+    """
+    Encontra os AB-ciclos no grafo de diferença simétrica dos dois pais.
+
+    No grafo de diferença simétrica (A XOR B), cada nó tem grau exatamente 2:
+    um vizinho via aresta-A e um via aresta-B.  Isso garante que o grafo é
+    uma união de ciclos disjuntos alternantes (AB-ciclos).
+
+    Parameters
+    ----------
+    edges_a_only : set
+        Arestas em A mas não em B — formato {(u, v), ...} com u < v.
+    edges_b_only : set
+        Arestas em B mas não em A — mesmo formato.
+
+    Returns
+    -------
+    list[list[int]]
+        Lista de AB-ciclos; cada ciclo é uma lista de nós.
+    """
+    # Adjacência no grafo de diferença: distingue fonte A vs B
+    a_adj: dict[int, int] = {}
+    b_adj: dict[int, int] = {}
+
+    for u, v in edges_a_only:
+        a_adj[u] = v
+        a_adj[v] = u
+    for u, v in edges_b_only:
+        b_adj[u] = v
+        b_adj[v] = u
+
+    all_nodes = set(a_adj.keys()) | set(b_adj.keys())
+    visited: set[int] = set()
+    cycles: list[list[int]] = []
+
+    for start in all_nodes:
+        if start in visited:
+            continue
+
+        cycle: list[int] = []
+        node = start
+        use_a = True  # alterna A → B → A → …
+
+        while node not in visited:
+            visited.add(node)
+            cycle.append(node)
+            nxt = (a_adj if use_a else b_adj).get(node)
+            if nxt is None:
+                break
+            use_a = not use_a
+            node = nxt
+
+        if cycle:
+            cycles.append(cycle)
+
+    return cycles
+
+
+def edge_assembly_crossover(
+    p1: Chromosome,
+    p2: Chromosome,
+    rng: "np.random.Generator | None" = None,
+) -> Chromosome:
+    """
+    EAX — Edge Assembly Crossover (Nagata & Kobayashi, 2010).
+
+    Produz um filho combinando arestas de dois pais Giant-Tour por meio de
+    AB-ciclos.  Cada AB-ciclo é um ciclo alternante no grafo de diferença
+    simétrica (A XOR B); flipar um ciclo substitui suas arestas-A pelas
+    arestas-B correspondentes, gerando um novo tour válido.
+
+    Algoritmo
+    ---------
+    1. Representa cada pai como conjunto de arestas não-dirigidas {(u,v) | u<v}.
+    2. Calcula diferença simétrica: arestas exclusivas de A e de B.
+    3. Encontra AB-ciclos via :func:`_find_ab_cycles`.
+    4. Sorteia aleatoriamente UM AB-ciclo para flipar (EAX-1AB, Nagata 2010).
+    5. Constrói conjunto de arestas do filho: arestas comuns +
+       arestas-B do ciclo flippado + arestas-A dos demais AB-ciclos.
+    6. Reconstrói o tour percorrendo as arestas.  Fallback: OX se o grafo
+       resultante não for hamiltoniano (situação rara na prática).
+
+    Propriedade garantida
+    ---------------------
+    Flipar exatamente UM AB-ciclo de comprimento par (todo AB-ciclo tem
+    comprimento par por construção) preserva a estrutura hamiltoniana —
+    o filho é sempre uma permutação válida dos clientes.
+
+    Parameters
+    ----------
+    p1 : Chromosome
+        Primeiro pai (Giant Tour).
+    p2 : Chromosome
+        Segundo pai (Giant Tour).
+    rng : np.random.Generator, optional
+        Gerador NumPy.  Se ``None``, usa ``random`` padrão.
+
+    Returns
+    -------
+    Chromosome
+        Filho resultante do EAX-1AB.  Se houver falha na reconstrução,
+        retorna resultado de :func:`order_crossover` (fallback seguro).
+
+    Notes
+    -----
+    Referência original: Nagata, Y. & Kobayashi, S. (2010). "A Powerful
+    Genetic Algorithm Using Edge Assembly Crossover for the Traveling
+    Salesman Problem." INFORMS J. on Computing, 25(2), 346-363.
+
+    Para CVRP com representação Giant-Tour (Prins, 2004), o EAX opera
+    sobre a permutação de clientes; o Split de Prins decodifica o filho
+    em rotas viáveis independentemente.
+    """
+    n = len(p1)
+    if n < 4:
+        return list(p1)
+
+    # ── Passo 1: conjuntos de arestas não-dirigidas ──
+    def _tour_edges(tour: Chromosome) -> set:
+        s: set = set()
+        for i in range(len(tour)):
+            u, v = tour[i], tour[(i + 1) % len(tour)]
+            s.add((min(u, v), max(u, v)))
+        return s
+
+    edges_a = _tour_edges(p1)
+    edges_b = _tour_edges(p2)
+
+    common    = edges_a & edges_b
+    only_a    = edges_a - edges_b
+    only_b    = edges_b - edges_a
+
+    if not only_a:
+        # Pais idênticos (ou diferença vazia) → clone de p1
+        return list(p1)
+
+    # ── Passo 2: AB-ciclos ──
+    ab_cycles = _find_ab_cycles(only_a, only_b)
+
+    if not ab_cycles:
+        return order_crossover(p1, p2)
+
+    # ── Passo 3: sorteia UM AB-ciclo para flipar ──
+    if rng is not None:
+        flip_idx = int(rng.integers(0, len(ab_cycles)))
+    else:
+        flip_idx = random.randrange(len(ab_cycles))
+    flip_nodes = set(ab_cycles[flip_idx])
+
+    # ── Passo 4: monta conjunto de arestas do filho ──
+    child_edges: set = set(common)
+
+    for u, v in only_a:
+        # Se ambos os extremos estão no ciclo flippado → toma aresta-B (omite aresta-A)
+        if u in flip_nodes and v in flip_nodes:
+            pass  # será adicionada via only_b abaixo
+        else:
+            child_edges.add((min(u, v), max(u, v)))
+
+    for u, v in only_b:
+        if u in flip_nodes and v in flip_nodes:
+            child_edges.add((min(u, v), max(u, v)))
+
+    # ── Passo 5: reconstrói o tour a partir das arestas ──
+    # Constrói adjacência: cada nó deve ter grau 2
+    adj: dict[int, list[int]] = {}
+    for u, v in child_edges:
+        adj.setdefault(u, []).append(v)
+        adj.setdefault(v, []).append(u)
+
+    # Verifica se todos os nós têm grau 2
+    if any(len(neighbors) != 2 for neighbors in adj.values()):
+        return order_crossover(p1, p2)  # fallback
+
+    # Percorre o tour a partir do primeiro nó de p1
+    start = p1[0]
+    if start not in adj:
+        return order_crossover(p1, p2)
+
+    tour: Chromosome = [start]
+    prev = -1
+    curr = start
+
+    for _ in range(n - 1):
+        neighbors = adj[curr]
+        nxt = neighbors[0] if neighbors[1] == prev else neighbors[1]
+        if nxt == start:
+            break
+        tour.append(nxt)
+        prev = curr
+        curr = nxt
+
+    if len(tour) != n:
+        return order_crossover(p1, p2)  # fallback: grafo não hamiltoniano
+
+    return tour

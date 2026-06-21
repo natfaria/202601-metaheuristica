@@ -17,6 +17,7 @@ from operators.genetic_ops import (
     order_crossover,
     generalized_precedence_crossover,
     iterative_partial_crossover,
+    edge_assembly_crossover,
     mutate_swap,
     mutate_inversion,
     tournament_select,
@@ -403,11 +404,13 @@ def run_genetic_algorithm(
             p1_idx = _tournament_select(population, fitnesses, tournament_size)
             p2_idx = _tournament_select(population, fitnesses, tournament_size)
 
-            # Selecionar crossover: OX (padrão), GPX (preserva precedência), IPX (iterativo)
+            # Selecionar crossover: OX (padrão), GPX, IPX, EAX
             if crossover_type.upper() == "GPX":
                 child = generalized_precedence_crossover(population[p1_idx], population[p2_idx])
             elif crossover_type.upper() == "IPX":
                 child = iterative_partial_crossover(population[p1_idx], population[p2_idx], iterations=3)
+            elif crossover_type.upper() == "EAX":
+                child = edge_assembly_crossover(population[p1_idx], population[p2_idx])
             else:  # OX é padrão
                 child = order_crossover(population[p1_idx], population[p2_idx])
             
