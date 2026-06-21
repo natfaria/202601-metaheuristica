@@ -430,8 +430,16 @@ def _delta_2opt_star(
 
     # ── Demanda dos sufixos via sum() direto ────────────────────────────────
     dem = problem.demands
-    suf_dem1 = sum([dem[v] for v in route1[cut_i + 1:]])
-    suf_dem2 = sum([dem[v] for v in route2[cut_j + 1:]])
+    #suf_dem1 = sum([dem[v] for v in route1[cut_i + 1:]])
+    #suf_dem2 = sum([dem[v] for v in route2[cut_j + 1:]])
+    
+    suf_dem1 = 0
+    for v in route1[cut_i + 1:]:
+        suf_dem1 += dem[v]
+
+    suf_dem2 = 0
+    for v in route2[cut_j + 1:]:
+        suf_dem2 += dem[v]
 
     new_d_r1 = route_demands[r1_idx] - suf_dem1 + suf_dem2
     new_d_r2 = route_demands[r2_idx] - suf_dem2 + suf_dem1
@@ -528,7 +536,12 @@ def _delta_or_opt(
 
     delta_cost = delta_remove + delta_insert
 
-    dem_seg = sum([problem.demands[route1[x]] for x in range(i, i + seg_size)])
+    #dem_seg = sum([problem.demands[route1[x]] for x in range(i, i + seg_size)])
+    if seg_size == 2:
+        dem_seg = problem.demands[route1[i]] + problem.demands[route1[i+1]]
+    else:
+        dem_seg = problem.demands[route1[i]] + problem.demands[route1[i+1]] + problem.demands[route1[i+2]]
+        
     old_ol  = (max(0, route_demands[r1_idx] - cap)
                + max(0, route_demands[r2_idx] - cap))
     new_ol  = (max(0, route_demands[r1_idx] - dem_seg - cap)
@@ -578,7 +591,7 @@ def run_simulated_annealing(
     solution: Solution,
     T_initial: Optional[float] = None,
     T_final: float = 0.1,
-    cooling_rate: float = 0.996,
+    cooling_rate: float = 0.99,
     alpha_min: float = 60.0,
     alpha_max: float = 200.0,
     beta_min: float = 200.0,
@@ -644,7 +657,7 @@ def run_simulated_annealing(
         Temperatura de parada.  Por omissão ``0.1``.
     cooling_rate : float, optional
         Taxa de resfriamento geométrico ``0 < cooling_rate < 1``.
-        Por omissão ``0.995``.
+        Por omissão ``0.99``.
     alpha_min : float, optional
         Coeficiente de penalidade mínimo (início do resfriamento, T alta).
         Valor baixo permite exploração de regiões infeasíveis.  Por omissão ``10.0``.
@@ -735,6 +748,7 @@ def run_simulated_annealing(
 
     # ── Estruturas auxiliares cacheadas (evitam recriação a cada iteração) ───
     # eligible: índices das rotas com >= 2 clientes (para 2-Opt e Or-Opt)
+    
     eligible: List[int] = [idx for idx, r in enumerate(routes) if len(r) >= 2]
 
     # ── Cronômetro e orçamento de tempo (DIMACS: 1 s por nó) ────────────────

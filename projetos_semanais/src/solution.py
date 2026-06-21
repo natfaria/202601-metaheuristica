@@ -103,6 +103,61 @@ class Solution:
             return 0
         return max(0, len(self.routes) - self.problem.max_vehicles)
 
+    def get_unvisited_clients(self) -> set:
+        """
+        Retorna conjunto de clientes não atendidos em nenhuma rota.
+
+        Usado para detectar falhas no repair e forçar reinserção.
+
+        Returns
+        -------
+        set
+            Clientes (índices 1 a N-1) não presentes em nenhuma rota.
+        """
+        visited = set()
+        for route in self.routes:
+            visited.update(route)
+        return set(range(1, self.problem.dimension)) - visited
+
+    def get_penalized_cost(self, penalty_factor: float = 1000.0) -> int:
+        """
+        Calcula custo total com penalidades para infeasibility.
+
+        Usa para avaliar soluções inviáveis durante a busca, penalizando:
+        - Sobre-capacidade em rotas (violação de capacity constraint)
+        - Excesso de veículos (violação de max_vehicles)
+        - Clientes não atendidos (violação crítica)
+
+        Formula:
+            cost = routing_cost + penalty_capacidade + penalty_veiculos + penalty_clientes_nao_atendidos
+
+        Parameters
+        ----------
+        penalty_factor : float
+            Multiplicador de penalidade (padrão 1000, aumentar para penalizações mais severas).
+
+        Returns
+        -------
+        int
+            Custo total com penalidades integradas.
+        """
+        routing_cost = self.total_cost
+        
+        # Penalidade 1: Sobre-capacidade
+        overcapacity_penalty = sum([max(0, d - self.problem.capacity) for d in self.route_demands])
+        
+        # Penalidade 2: Excesso de veículos
+        extra_vehicles_penalty = max(0, len(self.routes) - self.problem.max_vehicles) if self.problem.max_vehicles else 0
+        
+        # Penalidade 3: Clientes não atendidos (crítica!)
+        unvisited = self.get_unvisited_clients()
+        unvisited_penalty = len(unvisited) * self.problem.capacity  # Penalidade severa
+        
+        # Retorna custo com penalidades multiplicadas
+        total_penalty = (overcapacity_penalty + extra_vehicles_penalty * 100 + unvisited_penalty) * penalty_factor
+        
+        return routing_cost + total_penalty
+
     def clone(self) -> 'Solution':
         """
         Cria uma cópia rápida da solução para testes de movimentos de busca local.

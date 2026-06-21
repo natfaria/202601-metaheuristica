@@ -168,15 +168,120 @@ class BestFitRepair(RepairOperator):
             
             # Se não achou rota viável, cria nova rota (respeitando max_vehicles)
             if best_route_idx == -1:
-                # ✅ Verifica max_vehicles antes de criar nova rota
                 if len(repaired.routes) < problem.max_vehicles:
                     repaired.routes.append([client])
                     repaired.route_demands.append(problem.demands[client])
-                # else: cliente não consegue ser reinserido (fica em destruição permanente)
-                # Isso será tratado pelo polimento final mais adiante
+                # else: será tratado pelo force_insertion_fallback no final
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
+        
+        # ✅ NOVO: Garantir que nenhum cliente ficou fora (fallback)
+        unvisited = repaired.get_unvisited_clients()
+        if unvisited:
+            # Force-insere clientes não atendidos na rota com menor demanda
+            for client in unvisited:
+                best_route = min(range(len(repaired.routes)), 
+                               key=lambda r: repaired.route_demands[r])
+                repaired.routes[best_route].append(client)
+                repaired.route_demands[best_route] += problem.demands[client]
+        
+        return repaired
+
+
+class ForceInsertionRepair(RepairOperator):
+    """
+    Operador especializado para garantir viabilidade: força inserção de clientes
+    mesmo com sobre-capacidade se necessário.
+
+    Estratégia:
+    1. Tenta inserir em posição de menor custo em qualquer rota (respeitando capacidade)
+    2. Se nenhuma rota viável encontrada:
+       - Se há espaço de veículos: cria nova rota
+       - Se não há espaço: force insertion na rota com MENOR custo de inserção
+         (mesmo que viole capacidade)
+
+    Garante que NENHUM cliente fica não atendido.
+    """
+
+    def __init__(self):
+        super().__init__("force_insertion")
+
+    def repair(self, sol: Solution, removed_clients: List[int]) -> Solution:
+        """
+        Reinsere clientes garantindo 100% de cobertura (nenhum cliente fica fora).
+        """
+        dist = sol.problem.dist_matrix
+        repaired = sol.clone()
+        problem = sol.problem
+
+        for client in removed_clients:
+            best_route_idx = -1
+            best_pos = -1
+            best_insert_cost = float('inf')
+            
+            # Fase 1: Tenta inserir respeitando capacidade
+            for r_idx in range(len(repaired.routes)):
+                if repaired.route_demands[r_idx] + problem.demands[client] > problem.capacity:
+                    continue  # Pula rotas já sobre-capacidade
+                
+                route = repaired.routes[r_idx]
+                for pos in range(len(route) + 1):
+                    prev_n = route[pos - 1] if pos > 0 else 0
+                    next_n = route[pos] if pos < len(route) else 0
+                    
+                    insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                    
+                    if insert_cost < best_insert_cost:
+                        best_insert_cost = insert_cost
+                        best_route_idx = r_idx
+                        best_pos = pos
+
+            # Fase 2: Se não achou rota viável, busca melhor inserção mesmo com sobre-capacidade
+            if best_route_idx == -1:
+                # Tenta criar nova rota se há espaço
+                if len(repaired.routes) < problem.max_vehicles:
+                    repaired.routes.append([client])
+                    repaired.route_demands.append(problem.demands[client])
+                    continue
+                
+                # Se não há espaço de veículos: force insertion na rota com menor aumento de custo
+                min_cost_insert = float('inf')
+                min_cost_route_idx = 0
+                min_cost_pos = 0
+                
+                for r_idx in range(len(repaired.routes)):
+                    route = repaired.routes[r_idx]
+                    for pos in range(len(route) + 1):
+                        prev_n = route[pos - 1] if pos > 0 else 0
+                        next_n = route[pos] if pos < len(route) else 0
+                        
+                        insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                        
+                        if insert_cost < min_cost_insert:
+                            min_cost_insert = insert_cost
+                            min_cost_route_idx = r_idx
+                            min_cost_pos = pos
+                
+                # Force insertion na rota com menor custo (mesmo que viole capacidade)
+                best_route_idx = min_cost_route_idx
+                best_pos = min_cost_pos
+
+            # Fase 3: Executa inserção (com ou sem sobre-capacidade)
+            if best_route_idx >= 0:
+                repaired.routes[best_route_idx].insert(best_pos, client)
+                repaired.route_demands[best_route_idx] += problem.demands[client]
+        
+        # Verificação final: garante que nenhum cliente ficou fora
+        unvisited = repaired.get_unvisited_clients()
+        if unvisited:
+            # Fallback: greedy insertion forçada de clientes não atendidos
+            for client in unvisited:
+                # Insere na rota com menor demanda atual
+                best_route = min(range(len(repaired.routes)), 
+                               key=lambda r: repaired.route_demands[r])
+                repaired.routes[best_route].append(client)
+                repaired.route_demands[best_route] += problem.demands[client]
         
         return repaired
 
@@ -219,20 +324,63 @@ class GreedyRepair(RepairOperator):
                         best_route_idx = r_idx
                         best_pos = pos
             
-            # ✅ Verifica max_vehicles antes de criar nova rota
+            # Se não achou rota viável, cria nova rota
             if best_route_idx == -1:
                 if len(repaired.routes) < problem.max_vehicles:
                     repaired.routes.append([client])
                     repaired.route_demands.append(problem.demands[client])
-                # else: cliente não consegue ser reinserido
+                # else: será tratado pelo fallback no final
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
+        
+        # ✅ NOVO: Garantir que nenhum cliente ficou fora (fallback)
+        unvisited = repaired.get_unvisited_clients()
+        if unvisited:
+            # Force-insere clientes não atendidos na rota com menor demanda
+            for client in unvisited:
+                best_route = min(range(len(repaired.routes)), 
+                               key=lambda r: repaired.route_demands[r])
+                repaired.routes[best_route].append(client)
+                repaired.route_demands[best_route] += problem.demands[client]
         
         return repaired
 
 
 # ─── Critério de Aceitação: Metropolis (Integração com SA) ──────────────────
+
+def _metropolis_accept(delta_cost: int, temperature: float) -> bool:
+    """
+    Critério de Metropolis para aceitação de movimentos com Simulated Annealing.
+
+    Baseado no critério de aceitação do SA:
+    - Se delta_cost <= 0: aceita (melhoria ou indiferente).
+    - Se delta_cost > 0: aceita com probabilidade exp(-delta_cost / T).
+
+    Parameters
+    ----------
+    delta_cost : int
+        Diferença de custo: candidate_cost - incumbent_cost.
+        Se negativo, é melhoria; se positivo, é piora.
+    temperature : float
+        Temperatura atual (resfriamento geométrico).
+        T alto → tolera pioras; T baixo → guloso.
+
+    Returns
+    -------
+    bool
+        True para aceitar, False para rejeitar.
+    """
+    if delta_cost <= 0:
+        return True  # Sempre aceita melhoria
+    
+    if temperature < 1e-6:
+        return False  # Evita overflow
+    
+    # Metropolis: P = exp(-delta / T)
+    probability = math.exp(-delta_cost / temperature)
+    return random.random() < probability
+
 
 def _metropolis_accept(delta_cost: int, temperature: float) -> bool:
     """
@@ -349,7 +497,7 @@ def run_alns(
     
     # Inicializa operadores
     destruction_ops = [RandomDestruction(), WorstCostDestruction()]
-    repair_ops = [BestFitRepair(), GreedyRepair()]
+    repair_ops = [BestFitRepair(), GreedyRepair(), ForceInsertionRepair()]
     
     # Refino inicial
     best_sol = sol_inicial.clone()
@@ -392,21 +540,38 @@ def run_alns(
         candidate = repair_op.repair(destroyed, removed)
         candidate = run_2opt(candidate, max_passes=1)
         
-        candidate_cost = candidate.total_cost
+        # ✅ NOVO: Usar penalidade para soluções inviáveis
+        # Se inviável: calcula custo com penalidade
+        # Se viável: usa custo normal
+        if candidate.is_feasible():
+            candidate_cost = candidate.total_cost
+            is_candidate_feasible = True
+        else:
+            candidate_cost = candidate.get_penalized_cost(penalty_factor=1000.0)
+            is_candidate_feasible = False
+        
+        # De forma similar para incumbent
+        if incumbent.is_feasible():
+            incumbent_cost_for_comparison = incumbent.total_cost
+        else:
+            incumbent_cost_for_comparison = incumbent.get_penalized_cost(penalty_factor=1000.0)
         
         # ── Critério de aceitação: Metropolis (SA) ou Threshold ──────────────
         if use_metropolis:
             # Usa critério de Metropolis: aceita pioras com probabilidade T-dependente
-            delta_cost = candidate_cost - incumbent_cost
+            delta_cost = candidate_cost - incumbent_cost_for_comparison
             accept_move = _metropolis_accept(delta_cost, T)
         else:
             # Usa Threshold Accepting: aceita pioras até theta * custo
             time_frac = (time.time() - t_start) / time_limit
             theta = theta_max * (1.0 - time_frac)  # Vai de theta_max a 0
-            threshold = incumbent_cost * (1.0 + theta)
+            threshold = incumbent_cost_for_comparison * (1.0 + theta)
         
         accepted = False
-        if candidate_cost < best_sol.total_cost:
+        # Melhor solução encontrada (se viável E melhor, ou se viável E anterior era inviável)
+        best_cost_comparable = best_sol.get_penalized_cost() if not best_sol.is_feasible() else best_sol.total_cost
+        
+        if candidate_cost < best_cost_comparable:
             # Nova melhor solução
             best_sol = candidate.clone()
             incumbent = candidate.clone()
@@ -415,8 +580,8 @@ def run_alns(
             destroy_op.improvement_count += 1
             repair_op.improvement_count += 1
             
-            # Early stopping: ótimo atingido
-            if is_optimal_reached(best_sol.total_cost, problem):
+            # Early stopping: ótimo atingido (apenas se viável)
+            if is_candidate_feasible and is_optimal_reached(candidate.total_cost, problem):
                 break
         elif use_metropolis:
             # Usa critério de Metropolis para pioras (já calculado acima)
