@@ -11,13 +11,16 @@ Pipeline por instância
 """
 import glob
 import os
+import sys
 import time
 
-from .construction import clarke_wright, force_feasibility
-from .local_search import polimento_final_timed
-from .parser import read_vrp_with_sol
-from .alns import run_alns
-from .utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
+sys.path.insert(0, os.path.dirname(__file__))
+
+from construction import clarke_wright, force_feasibility
+from local_search import polimento_final_timed
+from parser import read_vrp_with_sol
+from alns import run_alns
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 
 def run_all_instances(folder_path: str) -> None:
