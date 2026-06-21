@@ -385,6 +385,10 @@ def _randomized_clarke_wright(
 
     solution.routes = [r for r in solution.routes if r]
     solution.route_demands = [d for d in solution.route_demands if d > 0]
+    
+    # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+    solution.invalidate_cost()
+    
     return solution
 
 

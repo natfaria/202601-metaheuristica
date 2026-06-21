@@ -109,8 +109,9 @@ def clarke_wright(problem: ProblemInstance) -> Solution:
     solution.routes = [r for r in solution.routes if len(r) > 0]
     solution.route_demands = [d for d in solution.route_demands if d > 0]
     
+    # CRÍTICO: Invalidar cache de custo pois modificamos routes e route_demands
+    solution.invalidate_cost()
 
-    
     return solution
 
 
@@ -220,6 +221,9 @@ def clarke_wright_lambda(problem: ProblemInstance, lam: float = 1.0, penalize_ro
     solution.routes = [r for r in solution.routes if len(r) > 0]
     solution.route_demands = [d for d in solution.route_demands if d > 0]
 
+    # CRÍTICO: Invalidar cache de custo pois modificamos routes e route_demands
+    solution.invalidate_cost()
+
     return solution
 
 
@@ -297,6 +301,9 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
         else:
             # Nenhum merge possível
             break
+
+    # CRÍTICO: Invalidar cache de custo pois modificamos routes e route_demands
+    solution.invalidate_cost()
 
     return solution
 

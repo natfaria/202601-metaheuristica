@@ -98,6 +98,13 @@ class RandomDestruction(DestructionOperator):
                     removed_clients.append(client)
                     break
         
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        destroyed.invalidate_cost()
+        
+        
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        destroyed.invalidate_cost()
+        
         return destroyed, removed_clients
 
 
@@ -135,6 +142,10 @@ class WorstCostDestruction(DestructionOperator):
                     removed_clients.append(client)
                     break
         
+        
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        destroyed.invalidate_cost()
+        
         return destroyed, removed_clients
 
 
@@ -163,6 +174,10 @@ class SpatialDestruction(DestructionOperator):
             all_clients.extend(route)
         
         if not all_clients:
+            
+            # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+            destroyed.invalidate_cost()
+            
             return destroyed, removed_clients
         
         # Build candidate lists (cache by problem id)
@@ -190,6 +205,10 @@ class SpatialDestruction(DestructionOperator):
                     destroyed.route_demands[r_idx] -= destroyed.problem.demands[client]
                     removed_clients.append(client)
                     break
+        
+        
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 
@@ -230,6 +249,10 @@ class WeightedSpatialDestruction(DestructionOperator):
                 client_to_route[client] = r_idx
         
         if not all_clients:
+            
+            # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+            destroyed.invalidate_cost()
+            
             return destroyed, removed_clients
         
         # Obtem candidate lists para comparação de distância
@@ -291,6 +314,10 @@ class WeightedSpatialDestruction(DestructionOperator):
                     destroyed.route_demands[r_idx] -= problem.demands[client]
                     removed_clients.append(client)
                     break
+        
+        
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 
@@ -365,6 +392,9 @@ class BestFitRepair(RepairOperator):
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
+        
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        repaired.invalidate_cost()
         
         return repaired
     
@@ -449,6 +479,9 @@ class BestFitRepair(RepairOperator):
                 repaired.route_demands[best_route_idx] += problem.demands[client]
                 last_modified_route = best_route_idx
         
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        repaired.invalidate_cost()
+        
         return repaired
 
 
@@ -500,6 +533,9 @@ class GreedyRepair(RepairOperator):
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
+        
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        repaired.invalidate_cost()
         
         return repaired
 
@@ -554,6 +590,9 @@ class SavingsRepair(RepairOperator):
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
         
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        repaired.invalidate_cost()
+        
         return repaired
 
 
@@ -579,6 +618,10 @@ class FrequencyDestruction(DestructionOperator):
         
         all_clients = [c for r in sol.routes for c in r]
         if not all_clients:
+            
+            # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+            destroyed.invalidate_cost()
+            
             return destroyed, removed_clients
         
         unstable_count = int(k * 0.7)
@@ -601,6 +644,10 @@ class FrequencyDestruction(DestructionOperator):
                     destroyed.route_demands[r_idx] -= destroyed.problem.demands[client]
                     removed_clients.append(client)
                     break
+        
+        
+        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
+        destroyed.invalidate_cost()
         
         return destroyed, removed_clients
 
