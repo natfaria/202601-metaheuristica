@@ -66,7 +66,7 @@ class Solution:
 
         Retorna ``True`` apenas se todas as rotas estiverem dentro da capacidade
         do veículo e o número de rotas não exceder o limite de veículos da
-        instância (quando informado em ``problem.min_vehicles``).
+        instância (quando informado em ``problem.max_vehicles``).
 
         Returns
         -------
@@ -76,19 +76,20 @@ class Solution:
         cap_ok = all(demand <= self.problem.capacity for demand in self.route_demands)
         if not cap_ok:
             return False
-        if self.problem.min_vehicles is None:
+        
+        if self.problem.max_vehicles is None:
             return True
-        return len(self.routes) <= self.problem.min_vehicles
+        return len(self.routes) <= self.problem.max_vehicles
 
     def extra_vehicles(self) -> int:
         """
         Retorna o número de rotas acima do limite de veículos da instância.
 
-        Se ``problem.min_vehicles`` não for informado, retorna 0.
+        Se ``problem.max_vehicles`` não for informado, retorna 0.
         """
-        if self.problem.min_vehicles is None:
+        if self.problem.max_vehicles is None:
             return 0
-        return max(0, len(self.routes) - self.problem.min_vehicles)
+        return max(0, len(self.routes) - self.problem.max_vehicles)
 
     def clone(self) -> 'Solution':
         """

@@ -44,7 +44,7 @@ class ProblemInstance:
     demands: List[int]
     dist_matrix: List[List[int]]
     optimal_value: Optional[int] = None
-    min_vehicles: Optional[int] = None
+    max_vehicles: Optional[int] = None
 
 def read_vrp_instance(filepath: str) -> ProblemInstance:
     """
@@ -78,7 +78,7 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
     dimension = 0
     capacity = 0
     optimal_value = None
-    min_vehicles = None
+    max_vehicles = None
     coords = []
     demands = []
 
@@ -106,7 +106,7 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
             # Extrair limite de veículos da linha COMMENT ("No of trucks: N")
             trucks_match = re.search(r"No of trucks:\s*(\d+)", line)
             if trucks_match:
-                min_vehicles = int(trucks_match.group(1))
+                max_vehicles = int(trucks_match.group(1))
         
         # Controle de seções
         elif line.startswith("NODE_COORD_SECTION"):
@@ -143,11 +143,11 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
             d = math.sqrt((x1 - x2)**2 + (y1 - y2)**2)
             dist_matrix[i][j] = math.floor(d + 0.5)
 
-    # Fallback: extrair min_vehicles do nome da instância (ex: A-n51-k7 -> 7)
-    if min_vehicles is None:
+    # Fallback: extrair max_vehicles do nome da instância (ex: A-n51-k7 -> 7)
+    if max_vehicles is None:
         k_match = re.search(r"-k(\d+)", os.path.basename(filepath), re.IGNORECASE)
         if k_match:
-            min_vehicles = int(k_match.group(1))
+            max_vehicles = int(k_match.group(1))
 
     return ProblemInstance(
         name=name,
@@ -157,12 +157,45 @@ def read_vrp_instance(filepath: str) -> ProblemInstance:
         demands=demands,
         dist_matrix=dist_matrix,
         optimal_value=optimal_value,
-        min_vehicles=min_vehicles,
+        max_vehicles=max_vehicles,
     )
+    
+    
+def read_sol_instance(filepath: str) -> Tuple[Optional[int], Optional[int]]:
+    if not os.path.exists(filepath):
+        return None, None
+    
+    num_routes = 0
+    optimal_cost = None
+    try:
+        with open(filepath, 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line.startswith("Route #"):
+                    num_routes += 1
+                elif line.startswith("Cost"):
+                    optimal_cost = int(line.split()[-1])
+    except Exception:
+        return None, None
+    
+    return num_routes if num_routes > 0 else None, optimal_cost
+
+def read_vrp_with_sol(filepath_vrp: str) -> ProblemInstance:
+    problem = read_vrp_instance(filepath_vrp)
+    filepath_sol = filepath_vrp.replace('.vrp', '.sol')
+    
+    num_routes, optimal_cost = read_sol_instance(filepath_sol)
+    
+    if num_routes is not None:
+        problem.max_vehicles = num_routes
+    if optimal_cost is not None:
+        problem.optimal_value = optimal_cost
+        
+    return problem
 
 if __name__ == "__main__":
     test_path = "instances/A/A-n32-k5.vrp"
     if os.path.exists(test_path):
-        problem = read_vrp_instance(test_path)
+        problem = read_vrp_with_sol(test_path)
         print(f"--- Instância {problem.name} ---")
         print(f"Ótimo Conhecido: {problem.optimal_value}")

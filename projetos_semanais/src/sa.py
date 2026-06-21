@@ -17,7 +17,7 @@ Função objetivo penalizada
 --------------------------
 ``f(s) = Custo_Total + α · Σ max(0, demand_r - Q) + β · max(0, |rotas| - k)``
 
-Onde ``k`` é o número máximo de veículos (extraído de ``problem.min_vehicles``).
+Onde ``k`` é o número máximo de veículos (extraído de ``problem.max_vehicles``).
 """
 from __future__ import annotations
 
@@ -684,8 +684,8 @@ def run_simulated_annealing(
 
     problem = solution.problem
     k: int = (
-        problem.min_vehicles
-        if problem.min_vehicles is not None
+        problem.max_vehicles
+        if problem.max_vehicles is not None
         else len(solution.routes)
     )
 

@@ -189,9 +189,9 @@ def clarke_wright_lambda(problem: ProblemInstance, lam: float = 1.0, penalize_ro
 
         # Se penalize_routes=True, apenas mergear se reduz número de rotas significativamente
         # ou se saving é muito grande
-        if penalize_routes and problem.min_vehicles is not None:
+        if penalize_routes and problem.max_vehicles is not None:
             rotas_ativas = len([r for r in solution.routes if len(r) > 0])
-            if rotas_ativas > problem.min_vehicles:
+            if rotas_ativas > problem.max_vehicles:
                 # Sempre mergear quando ainda há rotas em excesso
                 pass
             elif saving < 0:
@@ -225,7 +225,7 @@ def clarke_wright_lambda(problem: ProblemInstance, lam: float = 1.0, penalize_ro
 
 def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Solution:
     """
-    Consolida rotas para garantir que o número não exceda k (min_vehicles).
+    Consolida rotas para garantir que o número não exceda k (max_vehicles).
 
     Aplica merge greedy de pares de rotas, escolhendo sempre o merge com
     menor custo incremental. Se nenhum merge é possível (restrições de
@@ -236,7 +236,7 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
     solution : Solution
         Solução potencialmente com len(routes) > k.
     problem : ProblemInstance
-        Instância do problema contendo capacidade e min_vehicles.
+        Instância do problema contendo capacidade e max_vehicles.
 
     Returns
     -------
@@ -254,7 +254,7 @@ def consolidate_routes_to_k(solution: Solution, problem: ProblemInstance) -> Sol
     """
     from objective import get_route_cost
 
-    while len(solution.routes) > problem.min_vehicles:
+    while len(solution.routes) > problem.max_vehicles:
         best_cost_increase = float('inf')
         best_i, best_j = -1, -1
         best_merged_route = None

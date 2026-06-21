@@ -84,7 +84,7 @@ def _fitness(sol: Solution) -> float:
     qualidade permaneçam competitivas, mantendo diversidade na população.
     """
     problem = sol.problem
-    k = problem.min_vehicles or 0
+    k = problem.max_vehicles or 0
     cost = get_total_cost(sol.routes, problem)
     n_extra = max(0, len(sol.routes) - k)
     if n_extra > 0:

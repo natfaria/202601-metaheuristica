@@ -124,7 +124,7 @@ def _penalized_cost(sol: Solution) -> float:
     Retorna custo total com penalidade por rotas extras.
 
     Isso garante que o critério de aceitação do ILS penalize soluções com
-    ``len(routes) > problem.min_vehicles`` de forma consistente.
+    ``len(routes) > problem.max_vehicles`` de forma consistente.
     """
     extra = sol.extra_vehicles()
     if extra == 0:

@@ -57,7 +57,7 @@ def compute_fitness(solution: Solution, precomputed_cost: int = None) -> float:
 
     ``fitness = custo_total + 5000 * max(0, n_rotas - k)``
 
-    onde ``k = problem.min_vehicles``. Valores menores são melhores.
+    onde ``k = problem.max_vehicles``. Valores menores são melhores.
 
     Estratégia de avaliação de custo
     ---------------------------------
@@ -82,7 +82,7 @@ def compute_fitness(solution: Solution, precomputed_cost: int = None) -> float:
     float
         Valor de fitness penalizado.
     """
-    k = solution.problem.min_vehicles or 0
+    k = solution.problem.max_vehicles or 0
     if precomputed_cost is None:
         cost = get_total_cost(solution.routes, solution.problem)
     else:
@@ -253,8 +253,8 @@ def run_genetic_algorithm(
 
     # Avaliação inicial.
     # FIX 2: semeia best_sol com C&W polido por shift+2opt em vez do C&W cru.
-    # Motivação: quando o C&W gera min_vehicles+1 rotas, seu fitness inclui 5000
-    # de penalidade. Qualquer solução com min_vehicles rotas — mesmo cara — vence
+    # Motivação: quando o C&W gera max_vehicles+1 rotas, seu fitness inclui 5000
+    # de penalidade. Qualquer solução com max_vehicles rotas — mesmo cara — vence
     # na fitness, causando regressão. O shift pode naturalmente mesclar a rota
     # extra, levando best_sol para um estado sem penalidade antes do loop GA.
     # Indivíduo 0 (C&W): bypass do Split — injeta sol_inicial polida com shift+2opt
