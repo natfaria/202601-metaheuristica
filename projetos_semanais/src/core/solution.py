@@ -44,22 +44,41 @@ class Solution:
         
         # Demandas iniciais de cada rota
         self.route_demands: List[int] = [problem.demands[i] for i in range(1, problem.dimension)]
+        
+        # Cache lazy (seguro): recalcula apenas quando dirty
+        self._distance_cost = None
+        self._cost_dirty = True
 
     @property
     def total_cost(self) -> int:
         """
-        Custo total da solução.
+        Custo total da solução (CACHED).
 
         Penalização por excesso de veículos: +10000 por rota acima do limite.
+        
+        O(1) se o cache está válido, O(N×M) apenas quando modificações ocorrem.
 
         Returns
         -------
         int
             Somatório das distâncias + penalização por veículos extras.
         """
-        distance_cost = get_total_cost(self.routes, self.problem)
+        # Se cache está inválido, recalcula
+        if self._cost_dirty:
+            self._distance_cost = get_total_cost(self.routes, self.problem)
+            self._cost_dirty = False
+        
         extra_veh = self.extra_vehicles()
-        return distance_cost + (10000 * extra_veh)
+        return self._distance_cost + (10000 * extra_veh)
+    
+    def invalidate_cost(self):
+        """
+        Marca o cache de custo como inválido.
+        
+        Chamado automaticamente por operações que modificam routes/route_demands.
+        NÃO deve ser chamado manualmente em cada operador!
+        """
+        self._cost_dirty = True
     
     @property
     def penalized_cost(self) -> int:
@@ -104,16 +123,22 @@ class Solution:
         Cria uma cópia rápida da solução para testes de movimentos de busca local.
 
         Usa compreensão de lista (5-10x mais rápido que copy.deepcopy).
+        
+        ⚠️ IMPORTANTE: Clone marca cache como inválido (dirty=True).
+        Isto garante que modificações na cópia não afetam o cache da original.
 
         Returns
         -------
         Solution
-            Nova instância com ``routes`` e ``route_demands`` independentes.
+            Nova instância com ``routes`` e ``route_demands`` independentes,
+            e cache invalidado.
         """
         new_sol = Solution(self.problem)
         # OTIMIZADO: Compreensão de lista é 5-10x mais rápido que copy.deepcopy()
         new_sol.routes = [r[:] for r in self.routes]
         new_sol.route_demands = self.route_demands[:]
+        # CRÍTICO: Cache é invalidado em clone para garantir segurança
+        new_sol._cost_dirty = True
         return new_sol
 
 if __name__ == "__main__":
