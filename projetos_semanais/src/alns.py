@@ -436,7 +436,7 @@ def run_alns(
     rng = np.random.Generator(np.random.PCG64(seed))
     
     if time_limit is None:
-        time_limit = float(sol_inicial.problem.dimension)
+        time_limit = float(sol_inicial.problem.dimension *3)
     
     problem = sol_inicial.problem
     N = problem.dimension
@@ -572,7 +572,7 @@ class ALNS:
     def solve(self, problem: ProblemInstance, time_limit: float = None, **kwargs) -> Solution:
         """Resolve o problema usando ALNS."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         
         # Construção inicial (Clarke-Wright)
         from construction import clarke_wright

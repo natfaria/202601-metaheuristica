@@ -169,7 +169,7 @@ def run_brkga(
     """
     t_start = time.time()
     if time_limit is None:
-        time_limit = float(problem.dimension)  # DIMACS: 1 s por nó
+        time_limit = float(problem.dimension*3)  # DIMACS: 1 s por nó
 
     rng = np.random.default_rng(seed)
     n_clients = problem.dimension - 1
@@ -394,6 +394,6 @@ class BRKGA:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_brkga."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         return run_brkga(problem, time_limit=time_limit, **kwargs)
 

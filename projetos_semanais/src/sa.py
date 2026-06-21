@@ -739,7 +739,7 @@ def run_simulated_annealing(
     # ── Cronômetro e orçamento de tempo (DIMACS: 1 s por nó) ────────────────
     t_start: float = time.time()
     if time_limit is None:
-        time_limit = float(problem.dimension)
+        time_limit = float(problem.dimension *3)
 
     # ── Laço principal (cadeia de Markov por nível de temperatura) ──────────────
     found_optimal: bool = False
@@ -871,7 +871,7 @@ class SimulatedAnnealing:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_simulated_annealing."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_simulated_annealing(sol_inicial, time_limit=time_limit, **kwargs)

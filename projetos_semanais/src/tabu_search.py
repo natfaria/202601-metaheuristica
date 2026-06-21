@@ -243,7 +243,7 @@ def run_tabu_search(
     rng = np.random.Generator(np.random.PCG64(seed))
     
     if time_limit is None:
-        time_limit = float(sol_inicial.problem.dimension)
+        time_limit = float(sol_inicial.problem.dimension *3)
     
     # Refinamento inicial
     best_sol = sol_inicial.clone()
@@ -307,7 +307,7 @@ class TabuSearch:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_tabu_search."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_tabu_search(sol_inicial, time_limit=time_limit, **kwargs)

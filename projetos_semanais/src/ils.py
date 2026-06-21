@@ -222,7 +222,7 @@ def run_ils(
     rng     = np.random.default_rng(seed)
 
     if time_limit is None:
-        time_limit = float(problem.dimension)   # DIMACS: 1 s/nó
+        time_limit = float(problem.dimension *3)   # DIMACS: 1 s/nó
 
     # Número de iterações sem melhoria no incumbent antes de reiniciar
     stagnation_limit = max(10, problem.dimension // 5)
@@ -311,7 +311,7 @@ class ILS:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_ils."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_ils(sol_inicial, time_limit=time_limit, **kwargs)

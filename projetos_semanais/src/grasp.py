@@ -422,7 +422,7 @@ def run_grasp(
     rng = np.random.default_rng(seed)
 
     if time_limit is None:
-        time_limit = float(problem.dimension)
+        time_limit = float(problem.dimension *3)
 
     optimal = problem.optimal_value
     n = problem.dimension
@@ -551,6 +551,6 @@ class GRASP:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_grasp."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         return run_grasp(problem, time_limit=time_limit, **kwargs)
 

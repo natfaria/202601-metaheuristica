@@ -236,7 +236,7 @@ def run_aco(
         np.random.seed(seed)
     
     if time_limit is None:
-        time_limit = float(sol_inicial.problem.dimension)
+        time_limit = float(sol_inicial.problem.dimension *3)
     
     problem = sol_inicial.problem
     pheromone = PheromoneMat(problem.dimension, initial_value=1.0)
@@ -296,7 +296,7 @@ class ACO:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_aco."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_aco(sol_inicial, time_limit=time_limit, **kwargs)

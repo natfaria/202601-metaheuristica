@@ -473,7 +473,7 @@ class GA:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_genetic_algorithm."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         # GA retorna (sol, metrics) - extrair apenas a solução

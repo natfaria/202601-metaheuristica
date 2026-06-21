@@ -211,7 +211,7 @@ def run_vns(
     rng = np.random.default_rng(seed)
 
     if time_limit is None:
-        time_limit = float(problem.dimension)  # DIMACS: 1 s/nó
+        time_limit = float(problem.dimension *3)  # DIMACS: 1 s/nó
 
     k_max = max(1, min(5, problem.dimension // 20))
 
@@ -259,7 +259,7 @@ class VNS:
     def solve(self, problem, time_limit=None, **kwargs):
         """Resolve o problema usando run_vns."""
         if time_limit is None:
-            time_limit = float(problem.dimension)
+            time_limit = float(problem.dimension *3)
         from construction import clarke_wright
         sol_inicial = clarke_wright(problem)
         return run_vns(sol_inicial, time_limit=time_limit, **kwargs)
