@@ -18,7 +18,7 @@ from construction import clarke_wright
 from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from vns import run_vns
-from utils import salvar_solucao, CSVReportWriter, format_result_line
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -58,15 +58,7 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    arquivo_csv = os.path.join(pasta_projeto, f"resultados_vns_{grupo}.csv")
-
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_VNS;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'VNS':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
-    sep = "-" * len(cabecalho)
+    csv_header, cabecalho, sep = get_result_headers("VNS")
 
     print(f"\n{'=' * len(cabecalho)}")
     print(f"EXECUÇÃO VNS - GRUPO {grupo}")
@@ -119,8 +111,7 @@ def run_all_instances(folder_path: str) -> None:
                     final_cost=custo_vns,
                     elapsed_time=tempo_vns,
                     is_feasible=viavel,
-                    optimal_value=problem.optimal_value,
-                )
+                    optimal_value=problem.optimal_value,                    num_vehicles=len(sol_vns.routes),                )
 
                 print(linha_terminal)
                 writer.write_row(linha_csv)

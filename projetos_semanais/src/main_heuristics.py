@@ -11,7 +11,7 @@ import time
 from parser import read_vrp_instance
 from construction import clarke_wright, multi_start_clarke_wright
 from local_search import run_2opt, run_shift, run_swap, run_2opt_star
-from utils import salvar_solucao, CSVReportWriter, format_result_line
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 
 def _run_pipeline(sol):
@@ -104,10 +104,7 @@ def run_all_instances(folder_path: str):
     
     os.makedirs(pasta_projeto, exist_ok=True)
     
-    csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | {'Best_λ':<6} | "
-                 f"{'Final':<7} | {'Tempo':<7} | {'V':<1} | {'Ótimo':<5} | {'Gap'}")
-    sep = "-" * len(cabecalho)
+    csv_header, cabecalho, sep = get_result_headers("Heuristics")
 
     print("\n" + "="*len(cabecalho))
     print(f"EXECUÇÃO PROJETO HEURÍSTICAS - GRUPO {grupo}")
@@ -149,20 +146,20 @@ def run_all_instances(folder_path: str):
                 )
 
                 # Customiza para Heurísticas: insere coluna de best_lambda
-                # Original formato base: "Instancia;Dim;Cap;...;Tempo;Viavel;Otimo;Gap"
-                # Novo: "Instancia;Dim;Cap;Best_Lambda;...;Tempo;Viavel;Otimo;Gap"
+                # Original formato CSV: "Instancia;Dim;Cap;InitCost;FinalCost;Tempo;Viavel;Veiculos;Otimo;Gap"
+                # Novo: "Instancia;Dim;Cap;Best_Lambda;FinalCost;Tempo;Viavel;Veiculos;Otimo;Gap"
                 partes = linha_csv_base.split(';')
-                linha_csv = f"{partes[0]};{partes[1]};{partes[2]};{best_lam:.1f};{partes[3]};{partes[4]};{partes[5]};{partes[6]};{partes[7]}"
+                linha_csv = f"{partes[0]};{partes[1]};{partes[2]};{best_lam:.1f};{partes[4]};{partes[5]};{partes[6]};{partes[7]};{partes[8]};{partes[9]}"
                 
                 # 2. Escrever no CSV
                 writer.write_row(linha_csv)
                 
                 # 3. Montar a linha da tabela com lambda extra
-                v_status = partes[5]
-                otimo_str = partes[6]
-                gap_str = partes[7]
+                v_status = partes[6]
+                otimo_str = partes[8]
+                gap_str = partes[9]
                 linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {best_lam:<6.1f} | "
-                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
+                         f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}")
                 
                 print(linha)
                 

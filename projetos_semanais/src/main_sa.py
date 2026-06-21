@@ -18,7 +18,7 @@ from construction import clarke_wright
 from parser import read_vrp_instance
 from local_search import polimento_final_timed
 from sa import run_simulated_annealing
-from utils import salvar_solucao, CSVReportWriter, format_result_line
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -57,15 +57,7 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_sa.csv")
-
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_SA;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'SA':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
-    sep = "-" * len(cabecalho)
+    csv_header, cabecalho, sep = get_result_headers("SA")
 
     print(f"\n{'=' * len(cabecalho)}")
     print(f"EXECUÇÃO SA - GRUPO {grupo}")
@@ -121,8 +113,7 @@ def run_all_instances(folder_path: str) -> None:
                     final_cost=custo_sa,
                     elapsed_time=tempo_sa,
                     is_feasible=viavel,
-                    optimal_value=problem.optimal_value,
-                )
+                    optimal_value=problem.optimal_value,                    num_vehicles=len(sol_sa.routes),                )
 
                 writer.write_row(linha_csv)
                 print(linha_terminal)

@@ -17,7 +17,7 @@ from construction import clarke_wright
 from parser import read_vrp_instance
 from ga import run_genetic_algorithm
 from local_search import polimento_final_timed
-from utils import salvar_solucao, CSVReportWriter, format_result_line
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -58,13 +58,7 @@ def run_all_instances(folder_path: str) -> None:
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_ga.csv")
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
-    sep = "-" * len(cabecalho)
+    csv_header, cabecalho, sep = get_result_headers("GA")
 
     print(f"\n{'=' * len(cabecalho)}")
     print(f"EXECUÇÃO GA - GRUPO {grupo}")
@@ -153,16 +147,17 @@ def run_all_instances(folder_path: str) -> None:
                 )
 
                 # Customiza para GA: insere coluna de restarts na CSV
-                # Original: "Instancia;Dim;Cap;Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap"
+                # Original base: "Instancia;Dim;Cap;Custo_Inicial;Custo_GA;Tempo;Viavel;Veiculos;Otimo;Gap"
+                # Nova com Restarts: "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Veiculos;Otimo;Gap"
                 partes = linha_csv_base.split(';')
-                linha_csv_ga = f"{partes[0]};{partes[1]};{partes[2]};{partes[3]};{restarts};{partes[4]};{partes[5]};{partes[6]};{partes[7]};{partes[8]}"
+                linha_csv_ga = f"{partes[0]};{partes[1]};{partes[2]};{partes[3]};{restarts};{partes[4]};{partes[5]};{partes[6]};{partes[7]};{partes[8]};{partes[9]}"
                 
                 writer.write_row(linha_csv_ga)
 
                 # Linha da tabela (também inclui restarts)
                 v_status = "Y" if viavel else "N"
-                otimo_str = partes[7]
-                gap_str = partes[8]
+                otimo_str = partes[8]
+                gap_str = partes[9]
                 linha = (
                     f"{nome_arquivo:<15} | {problem.dimension:<3} | "
                     f"{problem.capacity:<4} | {custo_inicial:<7} | {restarts:<8} | {custo_ga:<7} | "

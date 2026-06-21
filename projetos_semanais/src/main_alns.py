@@ -17,7 +17,7 @@ from construction import clarke_wright
 from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from alns import run_alns
-from utils import salvar_solucao, CSVReportWriter, format_result_line
+from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -43,13 +43,7 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
 
-    csv_header = "Instancia;Dim;Cap;Custo_Inicial;Custo_ALNS;Tempo;Viavel;Otimo;Gap"
-    cabecalho = (
-        f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
-        f"{'Inicial':<7} | {'ALNS':<7} | {'Tempo(s)':<8} | "
-        f"{'V':<1} | {'Ótimo':<6} | {'Gap'}"
-    )
-    sep = "-" * len(cabecalho)
+    csv_header, cabecalho, sep = get_result_headers("ALNS")
 
     print(f"\n{'=' * len(cabecalho)}")
     print(f"EXECUÇÃO ALNS - GRUPO {grupo}")
@@ -108,6 +102,7 @@ def run_all_instances(folder_path: str) -> None:
                     elapsed_time=tempo,
                     is_feasible=viavel,
                     optimal_value=problem.optimal_value,
+                    num_vehicles=len(sol_alns.routes),
                 )
 
                 print(f"\r{linha_terminal}")

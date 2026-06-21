@@ -169,6 +169,7 @@ def format_result_line(
     elapsed_time: float,
     is_feasible: bool,
     optimal_value: int = None,
+    num_vehicles: int = None,
 ) -> tuple:
     """
     Formata uma linha de resultado para impressão em terminal e CSV.
@@ -195,8 +196,11 @@ def format_result_line(
     is_feasible : bool
         Se a solução final é viável (respeita capacidade e max_vehicles).
     optimal_value : int, optional
-        Valor ótimo conhecido da instância (do .vrp COMMENT).
+        Valor ótimo conhecido da instância (do .vrp COMMENT / BKS).
         Se None, gap será "N/A".
+    num_vehicles : int, optional
+        Número de veículos utilizados na solução (len(solution.routes)).
+        Se None, exibe "N/A".
 
     Returns
     -------
@@ -228,7 +232,8 @@ def format_result_line(
             final_cost=784,
             elapsed_time=15.25,
             is_feasible=True,
-            optimal_value=784
+            optimal_value=784,
+            num_vehicles=5
         )
         print(linha_term)
         writer.write_row(linha_csv)
@@ -245,18 +250,83 @@ def format_result_line(
             gap = "N/A"
         optimal_str = str(optimal_value)
 
+    # ── String para número de veículos ─────────────────────────────────────
+    vehicles_str = "NA" if num_vehicles is None else str(num_vehicles)
+
     # ── Formatação para Terminal (colunas fixas) ──────────────────────────
     linha_terminal = (
         f"{instance_name:<15} | {dimension:<3} | {capacity:<4} | "
         f"{initial_cost:<7} | {final_cost:<7} | {elapsed_time:<8.2f} | "
-        f"{'S' if is_feasible else 'N':<1} | {optimal_str:<6} | {gap}"
+        f"{'S' if is_feasible else 'N':<1} | {vehicles_str:<3} | {optimal_str:<6} | {gap}"
     )
 
     # ── Formatação para CSV (valores separados por ;) ────────────────────
     linha_csv = (
         f"{instance_name};{dimension};{capacity};"
         f"{initial_cost};{final_cost};{elapsed_time:.4f};"
-        f"{'S' if is_feasible else 'N'};{optimal_str};{gap}"
+        f"{'S' if is_feasible else 'N'};{vehicles_str};{optimal_str};{gap}"
     )
 
     return linha_terminal, linha_csv
+
+
+def get_result_headers(algorithm_name: str) -> tuple:
+    """
+    Retorna headers centralizados (CSV, terminal, separador) para cada algoritmo.
+
+    Centraliza a lógica de cabeçalhos, evitando duplicação nos main_*.py.
+    Similar a format_result_line(), é um utilitário global.
+
+    Parameters
+    ----------
+    algorithm_name : str
+        Nome do algoritmo. Opções:
+        - "ACO", "ALNS", "SA", "Tabu", "ILS", "GRASP", "VNS", "BRKGA" (padrão com Veículos)
+        - "GA" (com coluna Restarts)
+        - "Heuristics" (com coluna Best_Lambda)
+
+    Returns
+    -------
+    tuple
+        (csv_header, terminal_header, separator_line)
+        Prontos para uso em CSVReportWriter e print().
+
+    Examples
+    --------
+    ::
+
+        csv_header, cabecalho, sep = get_result_headers("ACO")
+        with CSVReportWriter(..., csv_header) as writer:
+            print(cabecalho)
+            print(sep)
+            # ... processar instâncias ...
+    """
+    # Algoritmos padrão (ACO, ALNS, SA, Tabu, ILS, GRASP, VNS, BRKGA)
+    if algorithm_name in ["ACO", "ALNS", "SA", "Tabu", "ILS", "GRASP", "VNS", "BRKGA"]:
+        csv_header = f"Instancia;Dim;Cap;Custo_Inicial;Custo_{algorithm_name};Tempo;Viavel;Veiculos;Otimo;Gap"
+        terminal_header = (
+            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+            f"{'Inicial':<7} | {algorithm_name:<7} | {'Tempo(s)':<8} | "
+            f"{'V':<1} | {'Veic':<3} | {'Ótimo':<6} | {'Gap'}"
+        )
+    elif algorithm_name == "GA":
+        # Genetic Algorithm (com Restarts)
+        csv_header = "Instancia;Dim;Cap;Custo_Inicial;Restarts;Custo_GA;Tempo;Viavel;Veiculos;Otimo;Gap"
+        terminal_header = (
+            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<4} | "
+            f"{'Inicial':<7} | {'Restarts':<8} | {'GA':<7} | {'Tempo(s)':<8} | "
+            f"{'V':<1} | {'Veic':<3} | {'Ótimo':<6} | {'Gap'}"
+        )
+    elif algorithm_name == "Heuristics":
+        # Heurísticas construtivas (com Best_Lambda)
+        csv_header = "Instancia;Dim;Cap;Best_Lambda;Custo_Final;Tempo;Viavel;Veiculos;Otimo;Gap"
+        terminal_header = (
+            f"{'Instância':<15} | {'Dim':<3} | {'Cap':<3} | "
+            f"{'Best_λ':<6} | {'Final':<7} | {'Tempo(s)':<7} | "
+            f"{'V':<1} | {'Veic':<3} | {'Ótimo':<6} | {'Gap'}"
+        )
+    else:
+        raise ValueError(f"algorithm_name inválido: {algorithm_name}")
+
+    separator = "-" * len(terminal_header)
+    return csv_header, terminal_header, separator
