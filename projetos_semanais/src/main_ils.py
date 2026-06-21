@@ -63,7 +63,7 @@ def run_all_instances(folder_path: str) -> None:
             try:
                 problem = read_vrp_with_sol(filepath)
                 N       = problem.dimension
-                limite  = float(N)   # DIMACS: 1 s/nó
+                limite  = float(N) *3   # DIMACS: 1 s/nó
                 # Reserva os últimos segundos para refino com or-opt estendido
                 refine_secs = max(3.0, N * 0.08)
 
