@@ -18,7 +18,7 @@ from construction import clarke_wright
 from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from vns import run_vns
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, format_result_line
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -110,27 +110,20 @@ def run_all_instances(folder_path: str) -> None:
                 if viavel:
                     salvar_solucao(sol_vns, nome_base, pasta_solucoes_grupo)
 
-                # Cálculo do Gap
-                if problem.optimal_value is not None:
-                    gap      = (custo_vns - problem.optimal_value) / problem.optimal_value * 100
-                    otimo_str = str(problem.optimal_value)
-                    gap_str  = f"{gap:.2f}%"
-                else:
-                    otimo_str = "N/A"
-                    gap_str  = "N/A"
+                # Formatação centralizada de resultado
+                linha_terminal, linha_csv = format_result_line(
+                    instance_name=nome_base,
+                    dimension=problem.dimension,
+                    capacity=problem.capacity,
+                    initial_cost=custo_inicial,
+                    final_cost=custo_vns,
+                    elapsed_time=tempo_vns,
+                    is_feasible=viavel,
+                    optimal_value=problem.optimal_value,
+                )
 
-                v_status = "Y" if viavel else "N"
-                linha = (
-                    f"{nome_arquivo:<15} | {problem.dimension:<3} | "
-                    f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_vns:<7} | "
-                    f"{tempo_vns:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
-                )
-                print(linha)
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{custo_inicial};{custo_vns};{tempo_vns:.3f};"
-                    f"{v_status};{otimo_str};{gap_str}"
-                )
+                print(linha_terminal)
+                writer.write_row(linha_csv)
 
             except Exception as exc:
                 msg = f"{nome_arquivo:<15} | ERRO: {exc}"

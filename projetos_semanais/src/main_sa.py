@@ -18,7 +18,7 @@ from construction import clarke_wright
 from parser import read_vrp_instance
 from local_search import polimento_final_timed
 from sa import run_simulated_annealing
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, format_result_line
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -108,38 +108,24 @@ def run_all_instances(folder_path: str) -> None:
                 custo_sa = sol_final.total_cost
                 viavel = sol_final.is_feasible()
 
-                # Cálculo do Gap
-                otimo = problem.optimal_value
-                if otimo and viavel:
-                    gap     = ((custo_sa - otimo) / otimo) * 100
-                    gap_str  = f"{gap:.1f}%"
-                    otimo_str = str(otimo)
-                elif otimo:
-                    gap_str   = "N/A(inf)"
-                    otimo_str = str(otimo)
-                else:
-                    gap_str   = "N/A"
-                    otimo_str = "N/A"
-
                 # Persiste solução viável
                 if viavel:
                     salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
 
-                # CSV
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{custo_inicial};{custo_sa};"
-                    f"{tempo_sa:.3f};{viavel};{otimo_str};{gap_str}"
+                # Formatação centralizada de resultado
+                linha_terminal, linha_csv = format_result_line(
+                    instance_name=nome_base,
+                    dimension=problem.dimension,
+                    capacity=problem.capacity,
+                    initial_cost=custo_inicial,
+                    final_cost=custo_sa,
+                    elapsed_time=tempo_sa,
+                    is_feasible=viavel,
+                    optimal_value=problem.optimal_value,
                 )
 
-                # Linha da tabela
-                v_status = "Y" if viavel else "N"
-                linha = (
-                    f"{nome_arquivo:<15} | {problem.dimension:<3} | "
-                    f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_sa:<7} | "
-                    f"{tempo_sa:<8.3f} | {v_status:<1} | {otimo_str:<6} | {gap_str}"
-                )
-                print(linha)
+                writer.write_row(linha_csv)
+                print(linha_terminal)
 
             except Exception as exc:
                 msg = f"{nome_arquivo:<15} | ERRO: {exc}"

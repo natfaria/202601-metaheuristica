@@ -158,3 +158,105 @@ def is_optimal_reached(cost: int, problem: 'ProblemInstance') -> bool:
     if problem.optimal_value is None:
         return False
     return cost <= problem.optimal_value
+
+
+def format_result_line(
+    instance_name: str,
+    dimension: int,
+    capacity: int,
+    initial_cost: int,
+    final_cost: int,
+    elapsed_time: float,
+    is_feasible: bool,
+    optimal_value: int = None,
+) -> tuple:
+    """
+    Formata uma linha de resultado para impressão em terminal e CSV.
+
+    Centraliza a lógica de cálculo de gap e formatação de resultados,
+    unificando o padrão de saída entre todos os algoritmos. Similar a
+    ``is_optimal_reached()`` e ``Solution.is_feasible()``, é um utilitário
+    global que garante consistência.
+
+    Parameters
+    ----------
+    instance_name : str
+        Nome da instância (ex: "A-n32-k5").
+    dimension : int
+        Dimensão do problema (N).
+    capacity : int
+        Capacidade dos veículos.
+    initial_cost : int
+        Custo da solução inicial (ex: C&W).
+    final_cost : int
+        Custo da solução final (após algoritmo).
+    elapsed_time : float
+        Tempo decorrido em segundos.
+    is_feasible : bool
+        Se a solução final é viável (respeita capacidade e max_vehicles).
+    optimal_value : int, optional
+        Valor ótimo conhecido da instância (do .vrp COMMENT).
+        Se None, gap será "N/A".
+
+    Returns
+    -------
+    tuple
+        (linha_terminal, linha_csv) formatadas e prontas para impressão.
+
+    Notes
+    -----
+    **Cálculo de Gap:**
+    - Se optimal_value é None: "N/A"
+    - Se viável e optimal_value conhecido:
+      - gap = (final_cost - optimal_value) / optimal_value * 100
+      - Formato: "X.XX%"
+    - Se não viável: "N/A" (não calcula gap para inviável)
+
+    **Linhas geradas:**
+    - Terminal: Alinhada em colunas fixas, formatação legível
+    - CSV: Separada por ponto-e-vírgula (;), fácil importação em Excel
+
+    Uso
+    ---
+    ::
+
+        linha_term, linha_csv = format_result_line(
+            instance_name="A-n32-k5",
+            dimension=32,
+            capacity=100,
+            initial_cost=1200,
+            final_cost=784,
+            elapsed_time=15.25,
+            is_feasible=True,
+            optimal_value=784
+        )
+        print(linha_term)
+        writer.write_row(linha_csv)
+    """
+    # ── Cálculo de Gap ────────────────────────────────────────────────────
+    if optimal_value is None or not is_feasible:
+        gap = "N/A"
+        optimal_str = "NA"
+    else:
+        if optimal_value > 0:
+            gap_percent = ((final_cost - optimal_value) / optimal_value) * 100
+            gap = f"{gap_percent:.2f}%"
+        else:
+            gap = "N/A"
+        optimal_str = str(optimal_value)
+
+    # ── Formatação para Terminal (colunas fixas) ──────────────────────────
+    linha_terminal = (
+        f"{instance_name:<15} | {dimension:<3} | {capacity:<4} | "
+        f"{initial_cost:<7} | {final_cost:<7} | {elapsed_time:<8.2f} | "
+        f"{'S' if is_feasible else 'N':<1} | {optimal_str:<6} | {gap}"
+    )
+
+    # ── Formatação para CSV (valores separados por ;) ────────────────────
+    linha_csv = (
+        f"{instance_name};{dimension};{capacity};"
+        f"{initial_cost};{final_cost};{elapsed_time:.4f};"
+        f"{'S' if is_feasible else 'N'};{optimal_str};{gap}"
+    )
+
+    return linha_terminal, linha_csv

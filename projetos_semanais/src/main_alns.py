@@ -17,7 +17,7 @@ from construction import clarke_wright
 from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from alns import run_alns
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, format_result_line
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -94,31 +94,24 @@ def run_all_instances(folder_path: str) -> None:
                     custo_alns = sol_alns.total_cost
                     viavel     = sol_alns.is_feasible()
 
-                # Gap
-                otimo = problem.optimal_value
-                if otimo is not None and otimo > 0:
-                    gap = f"{((custo_alns - otimo) / otimo) * 100:.2f}%"
-                else:
-                    gap = "N/A"
-
                 # Persistência da solução
                 if viavel:
                     salvar_solucao(sol_alns, nome_base, pasta_solucoes_grupo)
 
-                # Saída formatada
-                linha_terminal = (
-                    f"{nome_base:<15} | {N:<3} | {problem.capacity:<4} | "
-                    f"{custo_inicial:<7} | {custo_alns:<7} | {tempo:<8.2f} | "
-                    f"{'S' if viavel else 'N':<1} | {str(otimo):<6} | {gap}"
-                )
-                linha_csv = (
-                    f"{nome_base};{N};{problem.capacity};"
-                    f"{custo_inicial};{custo_alns};{tempo:.4f};"
-                    f"{'S' if viavel else 'N'};{otimo};{gap}\n"
+                # Formatação centralizada de resultado
+                linha_terminal, linha_csv = format_result_line(
+                    instance_name=nome_base,
+                    dimension=N,
+                    capacity=problem.capacity,
+                    initial_cost=custo_inicial,
+                    final_cost=custo_alns,
+                    elapsed_time=tempo,
+                    is_feasible=viavel,
+                    optimal_value=problem.optimal_value,
                 )
 
                 print(f"\r{linha_terminal}")
-                writer.write_row(linha_csv.rstrip())
+                writer.write_row(linha_csv)
 
             except Exception as e:
                 erro = f"{nome_arquivo:<15} | ERRO: {e}"

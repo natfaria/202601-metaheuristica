@@ -11,7 +11,7 @@ import time
 from parser import read_vrp_instance
 from construction import clarke_wright, multi_start_clarke_wright
 from local_search import run_2opt, run_shift, run_swap, run_2opt_star
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, format_result_line
 
 
 def _run_pipeline(sol):
@@ -132,32 +132,35 @@ def run_all_instances(folder_path: str):
                 custo_final = sol.total_cost
                 viavel = sol.is_feasible()
                 
-                # Cálculo do Gap (apenas para soluções viáveis)
-                otimo = problem.optimal_value
-                if otimo and viavel:
-                    gap = ((custo_final - otimo) / otimo) * 100
-                    gap_str = f"{gap:.1f}%"
-                    otimo_str = str(otimo)
-                elif otimo:
-                    gap_str = "N/A(inf)"
-                    otimo_str = str(otimo)
-                else:
-                    gap_str = "N/A"
-                    otimo_str = "N/A"
-
                 # 1. Guardar ficheiro .sol individual apenas se viável
                 if viavel:
                     salvar_solucao(sol, nome_base, pasta_solucoes_grupo)
+
+                # Formatação centralizada de resultado
+                _, linha_csv_base = format_result_line(
+                    instance_name=nome_arquivo,
+                    dimension=problem.dimension,
+                    capacity=problem.capacity,
+                    initial_cost=0,  # Não temos custo inicial em heurísticas
+                    final_cost=custo_final,
+                    elapsed_time=tempo_total,
+                    is_feasible=viavel,
+                    optimal_value=problem.optimal_value,
+                )
+
+                # Customiza para Heurísticas: insere coluna de best_lambda
+                # Original formato base: "Instancia;Dim;Cap;...;Tempo;Viavel;Otimo;Gap"
+                # Novo: "Instancia;Dim;Cap;Best_Lambda;...;Tempo;Viavel;Otimo;Gap"
+                partes = linha_csv_base.split(';')
+                linha_csv = f"{partes[0]};{partes[1]};{partes[2]};{best_lam:.1f};{partes[3]};{partes[4]};{partes[5]};{partes[6]};{partes[7]}"
                 
                 # 2. Escrever no CSV
-                v_status = "Y" if viavel else "N"
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{best_lam:.1f};{custo_final};"
-                    f"{tempo_total:.3f};{v_status};{otimo_str};{gap_str}"
-                )
+                writer.write_row(linha_csv)
                 
-                # 3. Montar a linha da tabela e imprimir
+                # 3. Montar a linha da tabela com lambda extra
+                v_status = partes[5]
+                otimo_str = partes[6]
+                gap_str = partes[7]
                 linha = (f"{nome_arquivo:<15} | {problem.dimension:<3} | {problem.capacity:<3} | {best_lam:<6.1f} | "
                          f"{custo_final:<7} | {tempo_total:<7.3f} | {v_status:<1} | {otimo_str:<5} | {gap_str}")
                 

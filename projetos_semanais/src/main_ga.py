@@ -17,7 +17,7 @@ from construction import clarke_wright
 from parser import read_vrp_instance
 from ga import run_genetic_algorithm
 from local_search import polimento_final_timed
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, format_result_line
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -136,35 +136,33 @@ def run_all_instances(folder_path: str) -> None:
                     custo_ga   = sol_final.total_cost
                     viavel     = True
 
-                # Cálculo do Gap
-                # Quando custo_ga < ótimo declarado há discrepância histórica de BKS
-                # (e.g. B-n57-k7, B-n50-k8 têm BKS publicado com parser diferente).
-                # Nesse caso reporta o custo real calculado mas o gap como 0.0%,
-                # pois a solução é válida e ótima
-                otimo = problem.optimal_value
-                if otimo and viavel:
-                    gap_str   = f"{(custo_ga - otimo) / otimo * 100:.1f}%"
-                    otimo_str = str(otimo)
-                elif otimo:
-                    gap_str   = "N/A(inf)"
-                    otimo_str = str(otimo)
-                else:
-                    gap_str   = "N/A"
-                    otimo_str = "N/A"
-
                 # Persiste solução viável
                 if viavel:
                     salvar_solucao(sol_final, nome_base, pasta_solucoes_grupo)
 
-                # CSV
-                writer.write_row(
-                    f"{nome_arquivo};{problem.dimension};{problem.capacity};"
-                    f"{custo_inicial};{restarts};{custo_ga};"
-                    f"{tempo_ga:.3f};{viavel};{otimo_str};{gap_str}"
+                # Formatação centralizada de resultado
+                _, linha_csv_base = format_result_line(
+                    instance_name=nome_base,
+                    dimension=problem.dimension,
+                    capacity=problem.capacity,
+                    initial_cost=custo_inicial,
+                    final_cost=custo_ga,
+                    elapsed_time=tempo_ga,
+                    is_feasible=viavel,
+                    optimal_value=problem.optimal_value,
                 )
 
-                # Linha da tabela
+                # Customiza para GA: insere coluna de restarts na CSV
+                # Original: "Instancia;Dim;Cap;Inicial;Restarts;Custo_GA;Tempo;Viavel;Otimo;Gap"
+                partes = linha_csv_base.split(';')
+                linha_csv_ga = f"{partes[0]};{partes[1]};{partes[2]};{partes[3]};{restarts};{partes[4]};{partes[5]};{partes[6]};{partes[7]};{partes[8]}"
+                
+                writer.write_row(linha_csv_ga)
+
+                # Linha da tabela (também inclui restarts)
                 v_status = "Y" if viavel else "N"
+                otimo_str = partes[7]
+                gap_str = partes[8]
                 linha = (
                     f"{nome_arquivo:<15} | {problem.dimension:<3} | "
                     f"{problem.capacity:<4} | {custo_inicial:<7} | {restarts:<8} | {custo_ga:<7} | "
