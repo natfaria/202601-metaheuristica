@@ -101,10 +101,6 @@ class RandomDestruction(DestructionOperator):
         # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
         destroyed.invalidate_cost()
         
-        
-        # CRÍTICO: Invalidar cache pois modificamos routes e route_demands
-        destroyed.invalidate_cost()
-        
         return destroyed, removed_clients
 
 

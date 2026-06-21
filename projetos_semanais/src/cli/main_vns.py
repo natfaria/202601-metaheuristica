@@ -125,7 +125,7 @@ def run_all_instances(folder_path: str) -> None:
                     gap_str  = "N/A"
 
                 v_status = "Y" if viavel else "N"
-                n_rotas = len(sol_final.routes)
+                n_rotas = len(sol_vns.routes)
                 linha = (
                     f"{nome_arquivo:<15} | {problem.dimension:<3} | "
                     f"{problem.capacity:<4} | {custo_inicial:<7} | {custo_vns:<7} | "
