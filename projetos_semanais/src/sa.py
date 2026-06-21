@@ -70,7 +70,7 @@ _MOVE_WEIGHTS: List[int] = (
 
 def _compute_overload(route_demands: Demands, capacity: int) -> int:
     """Retorna a soma total de capacidade extrapolada em todas as rotas."""
-    return sum(max(0, d - capacity) for d in route_demands)
+    return sum([max(0, d - capacity) for d in route_demands])
 
 
 def _compute_extra_vehicles(n_routes: int, k: int) -> int:
@@ -430,8 +430,8 @@ def _delta_2opt_star(
 
     # ── Demanda dos sufixos via sum() direto ────────────────────────────────
     dem = problem.demands
-    suf_dem1 = sum(dem[v] for v in route1[cut_i + 1:])
-    suf_dem2 = sum(dem[v] for v in route2[cut_j + 1:])
+    suf_dem1 = sum([dem[v] for v in route1[cut_i + 1:]])
+    suf_dem2 = sum([dem[v] for v in route2[cut_j + 1:]])
 
     new_d_r1 = route_demands[r1_idx] - suf_dem1 + suf_dem2
     new_d_r2 = route_demands[r2_idx] - suf_dem2 + suf_dem1
@@ -528,7 +528,7 @@ def _delta_or_opt(
 
     delta_cost = delta_remove + delta_insert
 
-    dem_seg = sum(problem.demands[route1[x]] for x in range(i, i + seg_size))
+    dem_seg = sum([problem.demands[route1[x]] for x in range(i, i + seg_size)])
     old_ol  = (max(0, route_demands[r1_idx] - cap)
                + max(0, route_demands[r2_idx] - cap))
     new_ol  = (max(0, route_demands[r1_idx] - dem_seg - cap)
