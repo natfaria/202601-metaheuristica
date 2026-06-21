@@ -18,9 +18,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from decoders import giant_tour_to_solution, solution_to_tour
-from parser import ProblemInstance
-from solution import Solution
+from .decoders import giant_tour_to_solution, solution_to_tour
+from .parser import ProblemInstance
+from .solution import Solution
 
 
 def double_bridge(

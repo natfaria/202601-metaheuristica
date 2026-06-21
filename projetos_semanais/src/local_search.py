@@ -12,8 +12,8 @@ import time
 
 import numpy as np
 
-from perturbation import double_bridge
-from solution import Solution
+from .perturbation import double_bridge
+from .solution import Solution
 
 
 def _evaluate_2opt_delta(route, i, j, dist_matrix):

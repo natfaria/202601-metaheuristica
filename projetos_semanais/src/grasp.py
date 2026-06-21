@@ -66,12 +66,12 @@ from typing import Optional
 
 import numpy as np
 
-from construction import calculate_savings
-from local_search import run_2opt, run_shift
-from parser import ProblemInstance
-from solution import Solution
-from utils import is_optimal_reached
-from vns import _vnd
+from .construction import calculate_savings
+from .local_search import run_2opt, run_shift
+from .parser import ProblemInstance
+from .solution import Solution
+from .utils import is_optimal_reached
+from .vns import _vnd
 
 
 # ---------------------------------------------------------------------------
@@ -542,3 +542,15 @@ def run_grasp(
             )
 
     return best
+
+
+
+class GRASP:
+    """Wrapper de classe para interface uniforme."""
+    
+    def solve(self, problem, time_limit=None, **kwargs):
+        """Resolve o problema usando run_grasp."""
+        if time_limit is None:
+            time_limit = float(problem.dimension)
+        return run_grasp(problem, time_limit=time_limit, **kwargs)
+

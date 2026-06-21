@@ -8,10 +8,10 @@ local 2-Opt → Shift → Swap → 2-Opt* → 2-Opt, retendo a melhor solução.
 import os
 import glob
 import time
-from parser import read_vrp_with_sol
-from construction import clarke_wright, multi_start_clarke_wright
-from local_search import run_2opt, run_shift, run_swap, run_2opt_star
-from utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
+from .parser import read_vrp_with_sol
+from .construction import clarke_wright, multi_start_clarke_wright
+from .local_search import run_2opt, run_shift, run_swap, run_2opt_star
+from .utils import salvar_solucao, CSVReportWriter, format_result_line, get_result_headers
 
 
 def _run_pipeline(sol):

@@ -4,8 +4,8 @@ Gera uma solução inicial viável a partir dos dados brutos do problema.
 """
 import time
 from typing import Callable, List, Optional, Tuple
-from parser import ProblemInstance, read_vrp_instance
-from solution import Solution
+from .parser import ProblemInstance, read_vrp_instance
+from .solution import Solution
 
 def calculate_savings(problem: ProblemInstance) -> List[Tuple[int, int, int]]:
     """
@@ -403,13 +403,14 @@ def multi_start_clarke_wright(
 
 def force_feasibility(solution: 'Solution') -> 'Solution':
     """
-    Força uma solução a ser viável consolidando rotas AGRESSIVAMENTE se necessário.
+    Tenta consolidar uma solução para respeitar max_vehicles mantendo viabilidade.
     
     Estratégia:
-    1. Consolida normalmente se possível
-    2. Se falhar, força consolidação mesmo com sobre-capacidade
-    3. Realoca clientes faltantes
-    4. Retorna solução respeitando max_vehicles (pode ter sobre-capacidade)
+    1. Consolida normalmente se possível (respeitando capacidade)
+    2. Se não conseguir atingir max_vehicles: deixa inviável, penalidade guia busca
+    3. Realoca clientes faltantes se houver
+    
+    NÃO força consolidação violando capacidade.
     
     Parameters
     ----------
@@ -419,15 +420,19 @@ def force_feasibility(solution: 'Solution') -> 'Solution':
     Returns
     -------
     Solution
-        Solução com len(routes) <= max_vehicles e todos os clientes.
+        Solução que tenta respeitar max_vehicles, mas NUNCA viola capacidade.
     """
     problem = solution.problem
     result = solution.clone()
     
-    # ✅ PASSO 1: Consolida agressivamente se excede max_vehicles
-    while len(result.routes) > problem.max_vehicles:
-        # Tenta consolidação normal primeiro
+    # ✅ PASSO 1: Consolida respeitando capacidade (até atingir max_vehicles ou parar)
+    attempts = 0
+    max_attempts = len(result.routes) * 2
+    
+    while len(result.routes) > problem.max_vehicles and attempts < max_attempts:
+        attempts += 1
         merged = False
+        
         for i in range(len(result.routes)):
             for j in range(i + 1, len(result.routes)):
                 if (result.route_demands[i] + result.route_demands[j] <= problem.capacity):
@@ -442,22 +447,9 @@ def force_feasibility(solution: 'Solution') -> 'Solution':
                 break
         
         if not merged:
-            # Merge forçado (com sobre-capacidade) - pega as duas menores rotas
-            min_i, min_j = 0, 1
-            if result.route_demands[1] < result.route_demands[0]:
-                min_i, min_j = 1, 0
-            
-            for i in range(len(result.routes)):
-                for j in range(i + 1, len(result.routes)):
-                    if (result.route_demands[i] + result.route_demands[j] < 
-                        result.route_demands[min_i] + result.route_demands[min_j]):
-                        min_i, min_j = i, j
-            
-            # Faz merge mesmo com sobre-capacidade
-            result.routes[min_i].extend(result.routes[min_j])
-            result.route_demands[min_i] += result.route_demands[min_j]
-            result.routes.pop(min_j)
-            result.route_demands.pop(min_j)
+            # Nenhum merge possível respeitando capacidade
+            # Solução permanece com len(routes) > max_vehicles (penalizada)
+            break
     
     # ✅ PASSO 2: Realoca clientes faltantes (se houver)
     visited = set()

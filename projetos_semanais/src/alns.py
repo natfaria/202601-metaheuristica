@@ -25,10 +25,10 @@ from typing import Callable, List, Optional, Tuple
 
 import numpy as np
 
-from local_search import run_2opt
-from parser import ProblemInstance
-from solution import Solution
-from utils import is_optimal_reached
+from .local_search import run_2opt
+from .parser import ProblemInstance
+from .solution import Solution
+from .utils import is_optimal_reached
 
 
 # ─── Operadores de Destruição ────────────────────────────────────────────────
@@ -134,7 +134,11 @@ class RepairOperator:
 
 
 class BestFitRepair(RepairOperator):
-    """Reinsere cada cliente na posição de menor custo (best-fit)."""
+    """Reinsere cada cliente na posição de menor custo (best-fit).
+    
+    NÃO força inserção violando capacidade. Clientes não atendidos 
+    resultam em penalidade via get_penalized_cost().
+    """
     
     def __init__(self):
         super().__init__("best_fit")
@@ -149,7 +153,7 @@ class BestFitRepair(RepairOperator):
             best_pos = -1
             best_insert_cost = float('inf')
             
-            # Best-fit: testa todas as rotas e posições
+            # Fase 1: Tenta inserir em rota existente respeitando capacidade
             for r_idx in range(len(repaired.routes)):
                 if repaired.route_demands[r_idx] + problem.demands[client] > problem.capacity:
                     continue
@@ -166,51 +170,38 @@ class BestFitRepair(RepairOperator):
                         best_route_idx = r_idx
                         best_pos = pos
             
-            # Se não achou rota viável, cria nova rota (respeitando max_vehicles)
+            # Fase 2: Se não achou rota viável, tenta criar nova (respeitando max_vehicles)
             if best_route_idx == -1:
                 if len(repaired.routes) < problem.max_vehicles:
                     repaired.routes.append([client])
                     repaired.route_demands.append(problem.demands[client])
-                # else: será tratado pelo force_insertion_fallback no final
+                # else: cliente fica unvisited (penalidade aplicada)
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
         
-        # ✅ NOVO: Garantir que nenhum cliente ficou fora (fallback)
-        unvisited = repaired.get_unvisited_clients()
-        if unvisited:
-            # Force-insere clientes não atendidos na rota com menor demanda
-            for client in unvisited:
-                best_route = min(range(len(repaired.routes)), 
-                               key=lambda r: repaired.route_demands[r])
-                repaired.routes[best_route].append(client)
-                repaired.route_demands[best_route] += problem.demands[client]
-        
+        # Clientes não atendidos (unvisited) resultam em penalidade
         return repaired
 
 
 class ForceInsertionRepair(RepairOperator):
     """
-    Operador especializado para garantir viabilidade: força inserção de clientes
-    mesmo com sobre-capacidade se necessário.
+    Operador especializado que tenta maximizar cobertura de clientes.
 
     Estratégia:
     1. Tenta inserir em posição de menor custo em qualquer rota (respeitando capacidade)
     2. Se nenhuma rota viável encontrada:
        - Se há espaço de veículos: cria nova rota
-       - Se não há espaço: force insertion na rota com MENOR custo de inserção
-         (mesmo que viole capacidade)
-
-    Garante que NENHUM cliente fica não atendido.
+       - Senão: cliente fica unvisited (penalidade via get_penalized_cost)
+    
+    NÃO força inserção violando capacidade.
     """
 
     def __init__(self):
         super().__init__("force_insertion")
 
     def repair(self, sol: Solution, removed_clients: List[int]) -> Solution:
-        """
-        Reinsere clientes garantindo 100% de cobertura (nenhum cliente fica fora).
-        """
+        """Reinsere clientes respeitando viabilidade."""
         dist = sol.problem.dist_matrix
         repaired = sol.clone()
         problem = sol.problem
@@ -220,7 +211,7 @@ class ForceInsertionRepair(RepairOperator):
             best_pos = -1
             best_insert_cost = float('inf')
             
-            # Fase 1: Tenta inserir respeitando capacidade
+            # Fase 1: Tenta inserir em rota existente respeitando capacidade
             for r_idx in range(len(repaired.routes)):
                 if repaired.route_demands[r_idx] + problem.demands[client] > problem.capacity:
                     continue  # Pula rotas já sobre-capacidade
@@ -237,51 +228,17 @@ class ForceInsertionRepair(RepairOperator):
                         best_route_idx = r_idx
                         best_pos = pos
 
-            # Fase 2: Se não achou rota viável, busca melhor inserção mesmo com sobre-capacidade
-            if best_route_idx == -1:
-                # Tenta criar nova rota se há espaço
-                if len(repaired.routes) < problem.max_vehicles:
-                    repaired.routes.append([client])
-                    repaired.route_demands.append(problem.demands[client])
-                    continue
-                
-                # Se não há espaço de veículos: force insertion na rota com menor aumento de custo
-                min_cost_insert = float('inf')
-                min_cost_route_idx = 0
-                min_cost_pos = 0
-                
-                for r_idx in range(len(repaired.routes)):
-                    route = repaired.routes[r_idx]
-                    for pos in range(len(route) + 1):
-                        prev_n = route[pos - 1] if pos > 0 else 0
-                        next_n = route[pos] if pos < len(route) else 0
-                        
-                        insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
-                        
-                        if insert_cost < min_cost_insert:
-                            min_cost_insert = insert_cost
-                            min_cost_route_idx = r_idx
-                            min_cost_pos = pos
-                
-                # Force insertion na rota com menor custo (mesmo que viole capacidade)
-                best_route_idx = min_cost_route_idx
-                best_pos = min_cost_pos
-
-            # Fase 3: Executa inserção (com ou sem sobre-capacidade)
+            # Fase 2: Se não achou rota viável, tenta criar nova rota
+            if best_route_idx == -1 and len(repaired.routes) < problem.max_vehicles:
+                repaired.routes.append([client])
+                repaired.route_demands.append(problem.demands[client])
+                continue
+            
+            # Fase 3: Executa inserção (se encontrou espaço viável)
             if best_route_idx >= 0:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
-        
-        # Verificação final: garante que nenhum cliente ficou fora
-        unvisited = repaired.get_unvisited_clients()
-        if unvisited:
-            # Fallback: greedy insertion forçada de clientes não atendidos
-            for client in unvisited:
-                # Insere na rota com menor demanda atual
-                best_route = min(range(len(repaired.routes)), 
-                               key=lambda r: repaired.route_demands[r])
-                repaired.routes[best_route].append(client)
-                repaired.route_demands[best_route] += problem.demands[client]
+            # else: cliente fica unvisited (penalidade aplicada)
         
         return repaired
 
@@ -324,25 +281,15 @@ class GreedyRepair(RepairOperator):
                         best_route_idx = r_idx
                         best_pos = pos
             
-            # Se não achou rota viável, cria nova rota
+            # Fase 2: Se não achou rota viável, tenta criar nova rota
             if best_route_idx == -1:
                 if len(repaired.routes) < problem.max_vehicles:
                     repaired.routes.append([client])
                     repaired.route_demands.append(problem.demands[client])
-                # else: será tratado pelo fallback no final
+                # else: cliente fica unvisited (penalidade aplicada)
             else:
                 repaired.routes[best_route_idx].insert(best_pos, client)
                 repaired.route_demands[best_route_idx] += problem.demands[client]
-        
-        # ✅ NOVO: Garantir que nenhum cliente ficou fora (fallback)
-        unvisited = repaired.get_unvisited_clients()
-        if unvisited:
-            # Force-insere clientes não atendidos na rota com menor demanda
-            for client in unvisited:
-                best_route = min(range(len(repaired.routes)), 
-                               key=lambda r: repaired.route_demands[r])
-                repaired.routes[best_route].append(client)
-                repaired.route_demands[best_route] += problem.demands[client]
         
         return repaired
 
@@ -615,3 +562,20 @@ def run_alns(
             T *= cooling_rate
     
     return best_sol
+
+
+# ─── Wrapper de Classe para Interface Uniforme ─────────────────────────────────
+
+class ALNS:
+    """Wrapper da função run_alns para interface uniforme com outros algoritmos."""
+    
+    def solve(self, problem: ProblemInstance, time_limit: float = None, **kwargs) -> Solution:
+        """Resolve o problema usando ALNS."""
+        if time_limit is None:
+            time_limit = float(problem.dimension)
+        
+        # Construção inicial (Clarke-Wright)
+        from .construction import clarke_wright
+        sol_inicial = clarke_wright(problem)
+        
+        return run_alns(sol_inicial, time_limit=time_limit, **kwargs)

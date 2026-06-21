@@ -71,10 +71,10 @@ from typing import Optional
 
 import numpy as np
 
-from local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
-from parser import ProblemInstance
-from perturbation import double_bridge
-from solution import Solution
+from .local_search import run_2opt, run_shift, run_or_opt, run_2opt_star
+from .parser import ProblemInstance
+from .perturbation import double_bridge
+from .solution import Solution
 
 
 # ─── Constantes de projeto ────────────────────────────────────────────────────
@@ -302,3 +302,17 @@ def run_ils(
             stagnation_count = 0
 
     return best_feasible_global if best_feasible_global is not None else best_global
+
+
+
+class ILS:
+    """Wrapper de classe para interface uniforme."""
+    
+    def solve(self, problem, time_limit=None, **kwargs):
+        """Resolve o problema usando run_ils."""
+        if time_limit is None:
+            time_limit = float(problem.dimension)
+        from .construction import clarke_wright
+        sol_inicial = clarke_wright(problem)
+        return run_ils(sol_inicial, time_limit=time_limit, **kwargs)
+

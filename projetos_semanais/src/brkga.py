@@ -44,18 +44,18 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from decoders import (
+from .decoders import (
     random_keys_to_tour,
     giant_tour_to_solution,
     solution_to_keys,
 )
-from genetic_ops import uniform_crossover
-from local_search import run_2opt, run_shift, run_2opt_star, run_swap, run_or_opt
-from objective import get_total_cost
-from parser import ProblemInstance
-from perturbation import double_bridge
-from solution import Solution
-from utils import is_optimal_reached
+from .genetic_ops import uniform_crossover
+from .local_search import run_2opt, run_shift, run_2opt_star, run_swap, run_or_opt
+from .objective import get_total_cost
+from .parser import ProblemInstance
+from .perturbation import double_bridge
+from .solution import Solution
+from .utils import is_optimal_reached
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -384,4 +384,16 @@ def run_brkga(
         best_sol = _decode(population[0], problem)
 
     return best_sol
+
+
+
+
+class BRKGA:
+    """Wrapper de classe para interface uniforme."""
+    
+    def solve(self, problem, time_limit=None, **kwargs):
+        """Resolve o problema usando run_brkga."""
+        if time_limit is None:
+            time_limit = float(problem.dimension)
+        return run_brkga(problem, time_limit=time_limit, **kwargs)
 

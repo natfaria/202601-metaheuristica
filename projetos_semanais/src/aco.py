@@ -17,10 +17,10 @@ from typing import List, Optional, Tuple
 
 import numpy as np
 
-from local_search import run_2opt
-from parser import ProblemInstance
-from solution import Solution
-from utils import is_optimal_reached
+from .local_search import run_2opt
+from .parser import ProblemInstance
+from .solution import Solution
+from .utils import is_optimal_reached
 
 
 # ─── Classe para gerenciar Feromônio ──────────────────────────────────────────
@@ -139,7 +139,8 @@ def _construct_solution_aco(
                         
                         # Score baseado em feromônio + heurística
                         phe = pheromone.get(prev_n, next_n)
-                        heuristic = 1.0 / (1.0 + delta_cost)  # Inverso do custo
+                        # Evitar divisão por zero: adicionar epsilon se delta_cost <= -1
+                        heuristic = 1.0 / max(1.0 + delta_cost, 0.1)
                         
                         score = (phe ** alpha) * (heuristic ** beta)
                         
@@ -286,3 +287,17 @@ def run_aco(
         pheromone.evaporate(evaporation_rate)
     
     return best_sol
+
+
+
+class ACO:
+    """Wrapper de classe para interface uniforme."""
+    
+    def solve(self, problem, time_limit=None, **kwargs):
+        """Resolve o problema usando run_aco."""
+        if time_limit is None:
+            time_limit = float(problem.dimension)
+        from .construction import clarke_wright
+        sol_inicial = clarke_wright(problem)
+        return run_aco(sol_inicial, time_limit=time_limit, **kwargs)
+

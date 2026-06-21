@@ -3,8 +3,8 @@ Módulo responsável por representar e gerenciar o estado de uma solução do CV
 """
 import copy
 from typing import List
-import parser
-from objective import get_total_cost
+from . import parser
+from .objective import get_total_cost
 
 class Solution:
     """

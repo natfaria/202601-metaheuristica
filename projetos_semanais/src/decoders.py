@@ -43,8 +43,8 @@ from typing import List
 
 import numpy as np
 
-from parser import ProblemInstance
-from solution import Solution
+from .parser import ProblemInstance
+from .solution import Solution
 
 
 # ---------------------------------------------------------------------------
@@ -149,10 +149,20 @@ def split_prins(tour: List[int], problem: ProblemInstance) -> Solution:
     while curr > 0:
         prev = P[curr]
         if prev == -1:
-            prev = 0  # fallback: agrupa tudo (raro; ocorre só se demanda unitária > Q)
+            # Fallback: se DP não encontrou solução viável, deixa clients unvisited
+            # (serão penalizados via get_penalized_cost, não violam capacidade)
+            # Inicia do cliente mais próximo do final
+            prev = 0
+        
         segment = tour[prev:curr]
-        routes.append(segment)
-        route_demands.append(sum([demands[c] for c in segment]))
+        segment_demand = sum([demands[c] for c in segment])
+        
+        # ✅ NOVO: Validar capacidade antes de adicionar segment
+        if segment_demand <= problem.capacity:
+            routes.append(segment)
+            route_demands.append(segment_demand)
+        # else: segment fica unvisited (penalidade aplicada em get_penalized_cost)
+        
         curr = prev
 
     routes.reverse()

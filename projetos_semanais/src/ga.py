@@ -11,20 +11,20 @@ import random
 from typing import List, Tuple
 
 import time as _time
-from decoders import giant_tour_to_solution, solution_to_tour
-from genetic_ops import (
+from .decoders import giant_tour_to_solution, solution_to_tour
+from .genetic_ops import (
     order_crossover,
     mutate_swap,
     mutate_inversion,
     tournament_select,
 )
 import numpy as np
-from local_search import run_2opt, run_shift, run_2opt_star, run_or_opt, run_swap
-from perturbation import double_bridge
-from objective import get_route_cost, get_total_cost
-from parser import ProblemInstance
-from solution import Solution
-from utils import is_optimal_reached
+from .local_search import run_2opt, run_shift, run_2opt_star, run_or_opt, run_swap
+from .perturbation import double_bridge
+from .objective import get_route_cost, get_total_cost
+from .parser import ProblemInstance
+from .solution import Solution
+from .utils import is_optimal_reached
 
 # ---------------------------------------------------------------------------
 # Tipos auxiliares
@@ -465,3 +465,29 @@ def run_genetic_algorithm(
         best_fit = compute_fitness(best_sol)
 
     return best_sol, best_fit, gen + 1, restart_count
+
+
+class GA:
+    """Wrapper de classe para interface uniforme."""
+    
+    def solve(self, problem, time_limit=None, **kwargs):
+        """Resolve o problema usando run_genetic_algorithm."""
+        if time_limit is None:
+            time_limit = float(problem.dimension)
+        from .construction import clarke_wright
+        sol_inicial = clarke_wright(problem)
+        # GA retorna (sol, metrics) - extrair apenas a solução
+        result = run_genetic_algorithm(
+            problem=problem,
+            sol_inicial=sol_inicial,
+            pop_size=50,
+            generations=100,
+            mutation_rate=0.3,
+            stagnation_limit=20,
+            seed=42,
+            max_time=time_limit,
+            **kwargs
+        )
+        # run_genetic_algorithm retorna tupla (sol, metric1, metric2, metric3)
+        return result[0] if isinstance(result, tuple) else result
+
