@@ -403,48 +403,79 @@ def multi_start_clarke_wright(
 
 def force_feasibility(solution: 'Solution') -> 'Solution':
     """
-    Força uma solução a ser viável realocando clientes não visitados.
+    Força uma solução a ser viável consolidando rotas AGRESSIVAMENTE se necessário.
     
-    Quando ALNS ou outro operador deixa clientes fora (pq atingiu max_vehicles),
-    esta função:
-    1. Identifica clientes não visitados
-    2. Tenta realocá-los greedily
-    3. Se impossível, consolida rotas para liberar espaço
-    4. Retorna solução VIÁVEL (ou com melhor aproximação possível)
+    Estratégia:
+    1. Consolida normalmente se possível
+    2. Se falhar, força consolidação mesmo com sobre-capacidade
+    3. Realoca clientes faltantes
+    4. Retorna solução respeitando max_vehicles (pode ter sobre-capacidade)
     
     Parameters
     ----------
     solution : Solution
-        Solução potencialmente inviável (clientes faltando).
+        Solução potencialmente inviável.
     
     Returns
     -------
     Solution
-        Solução com todos os clientes visitados (garantidamente viável).
+        Solução com len(routes) <= max_vehicles e todos os clientes.
     """
     problem = solution.problem
+    result = solution.clone()
+    
+    # ✅ PASSO 1: Consolida agressivamente se excede max_vehicles
+    while len(result.routes) > problem.max_vehicles:
+        # Tenta consolidação normal primeiro
+        merged = False
+        for i in range(len(result.routes)):
+            for j in range(i + 1, len(result.routes)):
+                if (result.route_demands[i] + result.route_demands[j] <= problem.capacity):
+                    # Merge possível respeitando capacidade
+                    result.routes[i].extend(result.routes[j])
+                    result.route_demands[i] += result.route_demands[j]
+                    result.routes.pop(j)
+                    result.route_demands.pop(j)
+                    merged = True
+                    break
+            if merged:
+                break
+        
+        if not merged:
+            # Merge forçado (com sobre-capacidade) - pega as duas menores rotas
+            min_i, min_j = 0, 1
+            if result.route_demands[1] < result.route_demands[0]:
+                min_i, min_j = 1, 0
+            
+            for i in range(len(result.routes)):
+                for j in range(i + 1, len(result.routes)):
+                    if (result.route_demands[i] + result.route_demands[j] < 
+                        result.route_demands[min_i] + result.route_demands[min_j]):
+                        min_i, min_j = i, j
+            
+            # Faz merge mesmo com sobre-capacidade
+            result.routes[min_i].extend(result.routes[min_j])
+            result.route_demands[min_i] += result.route_demands[min_j]
+            result.routes.pop(min_j)
+            result.route_demands.pop(min_j)
+    
+    # ✅ PASSO 2: Realoca clientes faltantes (se houver)
     visited = set()
-    for route in solution.routes:
+    for route in result.routes:
         visited.update(route)
     
     unvisited = set(range(1, problem.dimension)) - visited
     
-    if not unvisited:
-        return solution  # ✅ Já viável
-    
-    # Tenta realocar greedy
-    dist = problem.dist_matrix
-    repaired = solution.clone()
-    
-    for client in unvisited:
-        best_route_idx = -1
-        best_pos = -1
-        best_cost = float('inf')
-        
-        # Tenta inserir em todas as rotas
-        for r_idx in range(len(repaired.routes)):
-            if repaired.route_demands[r_idx] + problem.demands[client] <= problem.capacity:
-                route = repaired.routes[r_idx]
+    if unvisited:
+        dist = problem.dist_matrix
+        for client in unvisited:
+            best_route_idx = 0
+            best_pos = 0
+            best_cost = float('inf')
+            
+            # Tenta inserir em todas as rotas (mesmo com sobre-capacidade)
+            for r_idx in range(len(result.routes)):
+                route = result.routes[r_idx]
                 for pos in range(len(route) + 1):
                     prev_n = route[pos - 1] if pos > 0 else 0
                     next_n = route[pos] if pos < len(route) else 0
@@ -454,36 +485,12 @@ def force_feasibility(solution: 'Solution') -> 'Solution':
                         best_cost = insert_cost
                         best_route_idx = r_idx
                         best_pos = pos
-        
-        # Se inseriu em alguma rota, faz
-        if best_route_idx != -1:
-            repaired.routes[best_route_idx].insert(best_pos, client)
-            repaired.route_demands[best_route_idx] += problem.demands[client]
-        # Senão, cria nova rota (garante viabilidade)
-        elif len(repaired.routes) < problem.max_vehicles:
-            repaired.routes.append([client])
-            repaired.route_demands.append(problem.demands[client])
-        # Se não pode criar rota, força inserção mesmo com sobre-capacidade (último recurso)
-        else:
-            # Insere na rota com menor sobrecarga adicional
-            min_overload_idx = -1
-            min_overload = float('inf')
-            for r_idx in range(len(repaired.routes)):
-                route = repaired.routes[r_idx]
-                for pos in range(len(route) + 1):
-                    prev_n = route[pos - 1] if pos > 0 else 0
-                    next_n = route[pos] if pos < len(route) else 0
-                    insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
-                    
-                    if insert_cost < min_overload:
-                        min_overload = insert_cost
-                        min_overload_idx = r_idx
             
-            if min_overload_idx != -1:
-                repaired.routes[min_overload_idx].append(client)
-                repaired.route_demands[min_overload_idx] += problem.demands[client]
+            # Insere no melhor lugar encontrado
+            result.routes[best_route_idx].insert(best_pos, client)
+            result.route_demands[best_route_idx] += problem.demands[client]
     
-    return repaired
+    return result
 
 
 if __name__ == "__main__":
