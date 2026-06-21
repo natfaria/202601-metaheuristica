@@ -419,15 +419,13 @@ def _ask_folder() -> "str | list[str]":
             print(f"  Opção inválida. Digite um número de 0 a {all_idx}.")
 
 
-# ── Menu principal ───────────────────────────────────────────────────────────
+# ── Menu de Projetos Semanais (Metaheurísticas) ──────────────────────────────
 
-_MENU = """\
+_METAHEURISTICS_MENU = """\
 
 ╔══════════════════════════════════════════════════════════╗
-║               Metaheurísticas (2026/1)                   ║
+║          Projetos Semanais - Metaheurísticas             ║
 ╠══════════════════════════════════════════════════════════╣
-║  T.  Rodar TODOS os projetos (sequência completa)        ║
-║                                                          ║
 ║  1.  Heurísticas Construtivas + Busca Local              ║
 ║  2.  SA - Simulated Annealing                            ║
 ║  3.  GA - Algoritmos Genéticos                           ║
@@ -439,12 +437,14 @@ _MENU = """\
 ║  9.  ACO - Ant Colony Optimization                       ║
 ║  10. ALNS - Adaptive Large Neighborhood Search           ║
 ║                                                          ║
-║  11. Projeto Final                                       ║
-║  Q.  Sair                                                ║
+║  T.  Rodar TODAS as metaheurísticas                      ║
+║  R.  Gerar Relatório Final                               ║
+║                                                          ║
+║  V.  Voltar ao menu principal                            ║
+║  Q.  Sair do programa                                    ║
 ╚══════════════════════════════════════════════════════════╝"""
 
-_HANDLERS = {
-    "t": lambda folder: run_all_projects(),  # não usa folder
+_MH_HANDLERS = {
     "1": run_heuristic,
     "2": run_sa,
     "3": run_ga,
@@ -455,22 +455,37 @@ _HANDLERS = {
     "8": run_tabu_search,
     "9": run_aco,
     "10": run_alns,
-    "11": run_final,
+}
+
+_MH_NAMES = {
+    "1": "Heurísticas Construtivas + Busca Local",
+    "2": "SA - Simulated Annealing",
+    "3": "GA - Algoritmos Genéticos",
+    "4": "BRKGA - Biased Random-Key Genetic Algorithm",
+    "5": "VNS - Variable Neighborhood Search (GVNS)",
+    "6": "GRASP - Greedy Randomized Adaptive Search Procedure",
+    "7": "ILS - Iterated Local Search",
+    "8": "TS - Tabu Search",
+    "9": "ACO - Ant Colony Optimization",
+    "10": "ALNS - Adaptive Large Neighborhood Search",
 }
 
 
-def main() -> None:
-    """Loop principal do menu de orquestração."""
+def run_metaheuristics_menu() -> None:
+    """Loop do menu de projetos semanais (metaheurísticas)."""
     while True:
-        print(_MENU)
-        choice = input("Escolha um projeto: ").strip().lower()
+        print(_METAHEURISTICS_MENU)
+        choice = input("Escolha uma opção: ").strip().lower()
 
-        if choice in ("q", "0-exit", "sair", "0"):
-            print("Encerrando. Até logo!")
+        if choice in ("v", "0", "voltar"):
             break
 
+        elif choice in ("q", "sair", "exit"):
+            print("\n  Até logo!")
+            sys.exit(0)
+
         elif choice == "t":
-            # Executa todos os projetos sem pedir pasta
+            # Executa todas as metaheurísticas
             try:
                 run_all_projects()
             except KeyboardInterrupt:
@@ -479,11 +494,73 @@ def main() -> None:
                 print(f"\n  Erro durante execução batch: {exc}")
             continue
 
-        if choice not in _HANDLERS:
-            print(f"  Opção inválida. Digite 1-10, 11 ou Q para sair.")
+        elif choice == "r":
+            # Gera relatório final
+            try:
+                consolidar_relatorio()
+            except Exception as exc:
+                print(f"\n  Erro ao gerar relatório: {exc}")
             continue
-        elif choice == "11":
-            # Projeto Final tem sub-menu próprio — não usa pasta de instâncias
+
+        elif choice in _MH_HANDLERS:
+            # Executa metaheurística individual
+            folder = _ask_folder()
+            try:
+                if isinstance(folder, list):
+                    for subfolder in folder:
+                        print(f"\n{'─'*58}")
+                        print(f"  {_MH_NAMES.get(choice, 'Metaheurística')}")
+                        print(f"  Instâncias: {os.path.basename(subfolder)}")
+                        print(f"{'─'*58}")
+                        _MH_HANDLERS[choice](subfolder)
+                else:
+                    _MH_HANDLERS[choice](folder)
+            except KeyboardInterrupt:
+                print("\n  Execução interrompida pelo usuário.")
+            except Exception as exc:
+                print(f"\n  Erro durante a execução: {exc}")
+            continue
+
+        else:
+            print(f"  Opção inválida. Digite 1-10, T, R, V ou Q.")
+
+
+# ── Menu principal ───────────────────────────────────────────────────────────
+
+_MAIN_MENU = """\
+
+╔══════════════════════════════════════════════════════════╗
+║                    Menu Principal (2026/1)               ║
+╠══════════════════════════════════════════════════════════╣
+║  1.  Projetos Semanais (Metaheurísticas)                 ║
+║  2.  Projeto Final (CAP / UNIFESP)                       ║
+║                                                          ║
+║  Q.  Sair                                                ║
+╚══════════════════════════════════════════════════════════╝"""
+
+
+def main() -> None:
+    """Loop principal do menu de orquestração."""
+    while True:
+        print(_MAIN_MENU)
+        choice = input("Escolha uma opção: ").strip().lower()
+
+        if choice in ("q", "sair", "exit"):
+            print("Encerrando. Até logo!")
+            break
+
+        elif choice == "1":
+            # Abre menu de projetos semanais
+            try:
+                run_metaheuristics_menu()
+            except KeyboardInterrupt:
+                print("\n  Execução interrompida pelo usuário.")
+            except Exception as exc:
+                print(f"\n  Erro: {exc}")
+            continue
+
+        elif choice == "2":
+            # Abre menu do projeto final
             try:
                 run_final()
             except KeyboardInterrupt:
@@ -491,22 +568,9 @@ def main() -> None:
             except Exception as exc:
                 print(f"\n  Erro: {exc}")
             continue
-        else:
-            folder = _ask_folder()
 
-        try:
-            if isinstance(folder, list):
-                for subfolder in folder:
-                    print(f"\n{'─'*58}")
-                    print(f"  Executando: {os.path.basename(subfolder)}")
-                    print(f"{'─'*58}")
-                    _HANDLERS[choice](subfolder)
-            else:
-                _HANDLERS[choice](folder)
-        except KeyboardInterrupt:
-            print("\n  Execução interrompida pelo usuário.")
-        except Exception as exc:
-            print(f"\n  Erro durante a execução: {exc}")
+        else:
+            print(f"  Opção inválida. Digite 1, 2 ou Q para sair.")
 
 # ============================================================================
 # 🦴 CONSOLIDADOR CAVEMAN - TABELA FINAL

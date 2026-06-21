@@ -17,7 +17,7 @@ from construction import clarke_wright
 from parser import read_vrp_instance
 from ga import run_genetic_algorithm
 from local_search import polimento_final_timed
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, natural_sort
 
 def run_all_instances(folder_path: str) -> None:
     """
@@ -44,7 +44,7 @@ def run_all_instances(folder_path: str) -> None:
         O basename da pasta é usado como identificador do grupo.
     """
     padrao   = os.path.join(folder_path, "*.vrp")
-    arquivos = sorted(glob.glob(padrao))
+    arquivos = natural_sort(glob.glob(padrao))
 
     if not arquivos:
         print(f"Erro: Nenhuma instância encontrada em {folder_path}")
@@ -56,8 +56,10 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
     
-    # ⭐ 3x tempo de execução
-    time_multiplier = 3.0
+    # ⭐ Multiplicador de tempo dinâmico por tipo de instância
+    # Instâncias X (grandes): 1x (tempo linear com N)
+    # Instâncias A/B (pequenas): 3x (mais generoso para exploração)
+    time_multiplier = 1.0 if grupo.upper() == "X" else 3.0
 
     arquivo_csv         = os.path.join(pasta_solucoes_grupo, "resultados_ga.csv")
 
@@ -103,7 +105,12 @@ def run_all_instances(folder_path: str) -> None:
                 # Evita que o GA termine cedo por contador de gerações antes de esgotar o budget.
                 dyn_generations  = 999_999
                 dyn_stagnation   = int(3 * N)
-                print(f" -> {nome_arquivo}: N={N}, limite={dyn_time_limit:.0f}s ...", end="\r")
+                
+                # Tipo de crossover: OX (padrão), GPX (precedência), IPX (iterativo)
+                # Usar: GA_CROSSOVER=GPX python main_ga.py
+                crossover_choice = os.environ.get("GA_CROSSOVER", "OX").upper()
+                
+                print(f" -> {nome_arquivo}: N={N}, limite={dyn_time_limit:.0f}s, crossover={crossover_choice} ...", end="\r")
                 
                 sol_ga, _, _, restarts   = run_genetic_algorithm(
                     problem, 
@@ -114,6 +121,7 @@ def run_all_instances(folder_path: str) -> None:
                     stagnation_limit=dyn_stagnation,
                     tournament_size=2,
                     max_time=dyn_time_limit - refine_secs,
+                    crossover_type=crossover_choice,
                 )
                 tempo_ga = time.time() - t_start
 

@@ -17,7 +17,7 @@ from construction import clarke_wright
 from local_search import polimento_final_timed
 from parser import read_vrp_instance
 from brkga import run_brkga
-from utils import salvar_solucao, CSVReportWriter
+from utils import salvar_solucao, CSVReportWriter, natural_sort
 
 
 def run_all_instances(folder_path: str) -> None:
@@ -45,7 +45,7 @@ def run_all_instances(folder_path: str) -> None:
         O basename da pasta é usado como identificador do grupo.
     """
     padrao   = os.path.join(folder_path, "*.vrp")
-    arquivos = sorted(glob.glob(padrao))
+    arquivos = natural_sort(glob.glob(padrao))
 
     if not arquivos:
         print(f"Erro: Nenhuma instância encontrada em {folder_path}")
@@ -57,8 +57,10 @@ def run_all_instances(folder_path: str) -> None:
     pasta_solucoes_grupo = os.path.join(pasta_projeto, grupo)
     os.makedirs(pasta_solucoes_grupo, exist_ok=True)
     
-    # ⭐ 3x tempo de execução
-    time_multiplier = 3.0
+    # ⭐ Multiplicador de tempo dinâmico por tipo de instância
+    # Instâncias X (grandes): 1x (tempo linear com N)
+    # Instâncias A/B (pequenas): 3x (mais generoso para exploração)
+    time_multiplier = 1.0 if grupo.upper() == "X" else 3.0
 
     arquivo_csv       = os.path.join(pasta_solucoes_grupo, "resultados_brkga.csv")
 
