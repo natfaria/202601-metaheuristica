@@ -16,6 +16,7 @@ env/
 
 # Ambiente Virtual específico do projeto
 metaheuristica2026/
+2026mh
 
 # Bibliotecas instaladas via pip
 bin/
