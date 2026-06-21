@@ -123,13 +123,12 @@ def _build_neighbor_lists(problem, k=None):
     """
     Pré-computa e cacheia as k listas de vizinhos mais próximos por nó.
 
-    Usado para restringir o shift a candidatos relevantes: em vez de testar
-    todas as rotas de destino, testa apenas rotas que contêm algum vizinho
-    do cliente sendo movido. Reduz complexidade de O(N²) para O(N×k).
+    Evita recalcular a cada execução. Usado para restringir shift a candidatos
+    relevantes: em vez de testar todas as rotas de destino, testa apenas rotas
+    que contêm algum vizinho do cliente sendo movido. Reduz complexidade de
+    O(N²) para O(N×k).
 
-    k é adaptativo: 10 para N>60, 7 para N≤60 (captura mais vizinhos em
-    instâncias grandes sem custo relevante para instâncias pequenas).
-
+    k é adaptativo: 10 para N>60, 7 para N≤60.
     O resultado é cacheado no objeto problem para evitar recálculo.
     """
     if hasattr(problem, '_neighbor_lists'):
@@ -139,10 +138,8 @@ def _build_neighbor_lists(problem, k=None):
     if k is None:
         k = 10 if n > 60 else 7
     k = min(k, n - 2)
-    nl = []
-    for i in range(n):
-        others = sorted([j for j in range(1, n) if j != i], key=lambda j: dist[i][j])
-        nl.append(others[:k])
+    # Otimizado: list comprehension em vez de loop
+    nl = [[j for j in sorted(range(1, n), key=lambda j: dist[i][j]) if j != i][:k] for i in range(n)]
     problem._neighbor_lists = nl
     return nl
 
@@ -285,7 +282,8 @@ def run_or_opt(solution: Solution, max_seg: int = 3) -> Solution:
 
                     c_first = route1[i]
                     c_last  = route1[i + seg_size - 1]
-                    dem_seg = sum(demands[c] for c in route1[i:i + seg_size])
+                    # Otimizado: list comprehension em vez de generator expression
+                    dem_seg = sum([demands[c] for c in route1[i:i + seg_size]])
 
                     prev_i = route1[i - 1]          if i > 0              else 0
                     next_i = route1[i + seg_size]   if i + seg_size < n1  else 0

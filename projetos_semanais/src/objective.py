@@ -53,4 +53,4 @@ def get_total_cost(routes: List[List[int]], problem: ProblemInstance) -> int:
     int
         Somatório dos custos individuais de todas as rotas.
     """
-    return sum(get_route_cost(r, problem) for r in routes)
+    return sum([get_route_cost(r, problem) for r in routes])

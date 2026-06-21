@@ -73,13 +73,25 @@ class Solution:
         bool
             ``True`` se a solução for viável; ``False`` caso contrário.
         """
+        
+        # Checar capacidade é obrigatório; se falhar, a solução é inviável independentemente do número de veículos
         cap_ok = all(demand <= self.problem.capacity for demand in self.route_demands)
         if not cap_ok:
             return False
+
         
+        # Checar se todas as rotas estão atendendo clientes distintos e se o número de rotas não excede o limite
+        clientes_atendidos = set()
+        for route in self.routes:
+            for cliente in route:
+                clientes_atendidos.add(cliente)
+        if clientes_atendidos != set(range(1, self.problem.dimension)):
+            return False
+        
+        # Checar limite de veículos, se especificado. Se não houver limite, a solução é viável
         if self.problem.max_vehicles is None:
             return True
-        return len(self.routes) <= self.problem.max_vehicles
+        return len(self.routes) <= self.problem.max_vehicles # Se houver limite, a solução é viável apenas se o número de rotas for menor ou igual a esse limite
 
     def extra_vehicles(self) -> int:
         """

@@ -61,10 +61,8 @@ class RandomDestruction(DestructionOperator):
         destroyed = sol.clone()
         removed_clients = []
         
-        # Coleta todos os clientes
-        all_clients = []
-        for route in destroyed.routes:
-            all_clients.extend(route)
+        # Coleta todos os clientes (list comprehension otimizado)
+        all_clients = [c for route in destroyed.routes for c in route]
         
         # Remove k aleatoriamente
         to_remove = rng.choice(all_clients, size=min(k, len(all_clients)), replace=False)
@@ -362,9 +360,11 @@ def run_alns(
     # ── Inicialização de Metropolis (SA) ──────────────────────────────────────
     if use_metropolis:
         if T_initial is None:
-            # Temperatura inicial: ~10x o custo da solução inicial
-            T_initial = 10.0 * best_sol.total_cost
+            # Temperatura inicial: 10% do custo da solução inicial
+            T_initial = 0.1 * best_sol.total_cost
         T = T_initial
+        T_final = 0.01  # Temperatura final para critério de parada
+        cooling_rate = 0.996  # Taxa de resfriamento por iteração (T *= cooling_rate)
     
     t_start = time.time()
     iteration = 0
@@ -449,5 +449,8 @@ def run_alns(
         # ── Resfriamento da temperatura (Metropolis) ─────────────────────────
         if use_metropolis:
             T *= cooling_rate
+            # Early stopping: se temperatura atingir mínimo, para iterações
+            if T < T_final:
+                break
     
     return best_sol

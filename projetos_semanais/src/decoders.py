@@ -75,7 +75,7 @@ def route_toll(problem: ProblemInstance) -> float:
     if hasattr(problem, "_cached_route_toll"):
         return problem._cached_route_toll
     n = problem.dimension
-    avg = sum(problem.dist_matrix[0][c] for c in range(1, n)) / (n - 1)
+    avg = sum([problem.dist_matrix[0][c] for c in range(1, n)]) / (n - 1)
     problem._cached_route_toll = avg * 0.5
     return problem._cached_route_toll
 
@@ -152,7 +152,7 @@ def split_prins(tour: List[int], problem: ProblemInstance) -> Solution:
             prev = 0  # fallback: agrupa tudo (raro; ocorre só se demanda unitária > Q)
         segment = tour[prev:curr]
         routes.append(segment)
-        route_demands.append(sum(demands[c] for c in segment))
+        route_demands.append(sum([demands[c] for c in segment]))
         curr = prev
 
     routes.reverse()

@@ -433,7 +433,7 @@ def run_grasp(
     # β baseado no saving médio: mais robusto que s_max para instâncias
     # com clientes periféricos que inflacionariam o bias de forma excessiva
     if savings_list:
-        s_mean = sum(s for s, _, _ in savings_list) / len(savings_list)
+        s_mean = sum([s for s, _, _ in savings_list]) / len(savings_list)
         beta = _BETA_FRACTION * s_mean
     else:
         beta = 0.0
