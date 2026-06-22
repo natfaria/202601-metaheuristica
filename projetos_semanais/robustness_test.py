@@ -101,8 +101,8 @@ ALL_INSTANCES = {
 def get_stratified_instances(num_a=14, num_b=11):
     """
     Retorna amostra estratificada por tamanho de instância.
+    Garante exatamente num_a instâncias de A e num_b de B.
     """
-    # Dividir em pequenas, médias e grandes
     a_instances = ALL_INSTANCES["A"]
     b_instances = ALL_INSTANCES["B"]
     
@@ -114,24 +114,45 @@ def get_stratified_instances(num_a=14, num_b=11):
     b_medium = [x for x in b_instances if 45 <= x[1] < 65]  # 45 <= n < 65
     b_large = [x for x in b_instances if x[1] >= 65]  # n >= 65
     
-    # Distribuir num_a entre os 3 grupos (aproximadamente)
-    a_per_group = num_a // 3
-    a_rest = num_a % 3
+    # Função auxiliar para distribuir de forma equilibrada
+    def distribute_stratified(small, medium, large, total_needed):
+        """Distribui total_needed entre 3 categorias, priorizando equilíbrio."""
+        per_group = total_needed // 3
+        extra = total_needed % 3
+        
+        # Aloca base + extras (priorizando pequenas e médias)
+        small_need = min(len(small), per_group + (1 if extra > 0 else 0))
+        medium_need = min(len(medium), per_group + (1 if extra > 1 else 0))
+        large_need = per_group
+        
+        selected = small[:small_need] + medium[:medium_need]
+        
+        # Se faltou em alguma categoria, complementa das outras
+        current_total = small_need + medium_need
+        if current_total < per_group + medium_need:
+            large_need = total_needed - small_need - medium_need
+        
+        large_selected = large[:large_need]
+        selected.extend(large_selected)
+        
+        # Se ainda faltou (porque grandes é pequeno), pega das médias/pequenas
+        if len(selected) < total_needed:
+            deficit = total_needed - len(selected)
+            # Tenta pegar do que sobrou em medium e small
+            if len(medium) > medium_need:
+                extra_medium = medium[medium_need:medium_need + deficit]
+                selected.extend(extra_medium)
+                deficit -= len(extra_medium)
+            if deficit > 0 and len(small) > small_need:
+                extra_small = small[small_need:small_need + deficit]
+                selected.extend(extra_small)
+        
+        return selected[:total_needed]
     
-    # Distribuir num_b entre os 3 grupos (aproximadamente)
-    b_per_group = num_b // 3
-    b_rest = num_b % 3
+    a_selected = distribute_stratified(a_small, a_medium, a_large, num_a)
+    b_selected = distribute_stratified(b_small, b_medium, b_large, num_b)
     
-    selected = (
-        a_small[:a_per_group + (1 if a_rest > 0 else 0)] +
-        a_medium[:a_per_group + (1 if a_rest > 1 else 0)] +
-        a_large[:a_per_group] +
-        b_small[:b_per_group + (1 if b_rest > 0 else 0)] +
-        b_medium[:b_per_group + (1 if b_rest > 1 else 0)] +
-        b_large[:b_per_group]
-    )
-    
-    return selected
+    return a_selected + b_selected
 
 # Configuração padrão
 INSTANCES = get_stratified_instances(14, 11)  # 25 instâncias total
