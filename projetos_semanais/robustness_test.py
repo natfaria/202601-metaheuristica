@@ -239,8 +239,8 @@ def run_single_task(task: tuple) -> tuple:
         if bks is None:
             bks = 0.0
         
-        # Define time_limit baseado na dimensão
-        time_limit = min(float(n), 30.0)
+        # Define time_limit como N (número de clientes)
+        time_limit = float(n)
         
         # Executa algoritmo
         t_start = time.time()
