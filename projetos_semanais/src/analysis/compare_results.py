@@ -5,8 +5,15 @@ Identifies which instances have NOT reached the known optimum.
 """
 
 import os
+import sys
 import csv
 from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+# Get script directory for resolving relative paths
+script_dir = os.path.dirname(os.path.abspath(__file__))
+base_dir = os.path.dirname(os.path.dirname(script_dir))  # Up to projetos_semanais
 
 # Dictionary to store results
 best_by_instance = {}
@@ -14,12 +21,12 @@ all_results = defaultdict(dict)
 
 # CSV files to process
 csv_files = {
-    'BRKGA': 'solutions/brkga/tmp/resultados_brkga.csv',
-    'GA': 'solutions/ga/tmp/resultados_ga.csv',
-    'GRASP': 'solutions/grasp/tmp/resultados_grasp.csv',
-    'ILS': 'solutions/ils/tmp/resultados_ils.csv',
-    'SA': 'solutions/sa/tmp/resultados_sa.csv',
-    'VNS': 'solutions/vns/tmp/resultados_vns.csv',
+    'BRKGA': os.path.join(base_dir, 'solutions/brkga/tmp/resultados_brkga.csv'),
+    'GA': os.path.join(base_dir, 'solutions/ga/tmp/resultados_ga.csv'),
+    'GRASP': os.path.join(base_dir, 'solutions/grasp/tmp/resultados_grasp.csv'),
+    'ILS': os.path.join(base_dir, 'solutions/ils/tmp/resultados_ils.csv'),
+    'SA': os.path.join(base_dir, 'solutions/sa/tmp/resultados_sa.csv'),
+    'VNS': os.path.join(base_dir, 'solutions/vns/tmp/resultados_vns.csv'),
 }
 
 print("Reading result files...\n")
