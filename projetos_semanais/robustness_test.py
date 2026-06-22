@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Teste de Robustez Paralelizado - 10 Rodadas x 10 Instâncias x 9 Algoritmos
+Teste de Robustez Paralelizado - Configurable (instâncias x rodadas x algoritmos)
 
 Objetivo: Avaliar a robustez e consistência de cada algoritmo sob múltiplas
-execuções nas instâncias de teste, com paralelização por algoritmo.
+execuções nas instâncias de teste, com paralelização completa.
 
-Saída: CSV com colunas (rodada, instância, n, k, bks, valor_FO, tempo_s)
-       para cada algoritmo em projetos_semanais/reports/<algoritmo>.csv
+Saída: CSV com colunas (run, algorithm, instance, n, k, bks, fo, time_s, feasible)
+       para cada algoritmo em projetos_semanais/reports/<num_instances>_runs/<algoritmo>.csv
 
-Paralelização: Cada algoritmo roda em um processo separado (ProcessPoolExecutor).
+Paralelização: Cada tarefa (algoritmo × rodada × instância) roda em um processo separado.
 """
 from __future__ import annotations
 
@@ -38,22 +38,104 @@ from src.construction import clarke_wright
 
 # ─── Configuração ────────────────────────────────────────────────────────────
 
-INSTANCES = {
+# TODAS as instâncias disponíveis (A: 27 instâncias, B: 23 instâncias)
+ALL_INSTANCES = {
     "A": [
         ("A-n32-k5", 32, 5),
+        ("A-n33-k5", 33, 5),
+        ("A-n33-k6", 33, 6),
+        ("A-n34-k5", 34, 5),
+        ("A-n36-k5", 36, 5),
+        ("A-n37-k5", 37, 5),
+        ("A-n37-k6", 37, 6),
+        ("A-n38-k5", 38, 5),
+        ("A-n39-k5", 39, 5),
+        ("A-n39-k6", 39, 6),
+        ("A-n44-k6", 44, 6),
         ("A-n45-k6", 45, 6),
+        ("A-n45-k7", 45, 7),
+        ("A-n46-k7", 46, 7),
+        ("A-n48-k7", 48, 7),
+        ("A-n53-k7", 53, 7),
+        ("A-n54-k7", 54, 7),
+        ("A-n55-k9", 55, 9),
+        ("A-n60-k9", 60, 9),
+        ("A-n61-k9", 61, 9),
         ("A-n62-k8", 62, 8),
+        ("A-n63-k10", 63, 10),
+        ("A-n63-k9", 63, 9),
+        ("A-n64-k9", 64, 9),
+        ("A-n65-k9", 65, 9),
         ("A-n69-k9", 69, 9),
         ("A-n80-k10", 80, 10),
     ],
     "B": [
         ("B-n31-k5", 31, 5),
+        ("B-n34-k5", 34, 5),
+        ("B-n35-k5", 35, 5),
+        ("B-n38-k6", 38, 6),
+        ("B-n39-k5", 39, 5),
+        ("B-n41-k6", 41, 6),
+        ("B-n43-k6", 43, 6),
+        ("B-n44-k7", 44, 7),
+        ("B-n45-k5", 45, 5),
+        ("B-n45-k6", 45, 6),
+        ("B-n50-k7", 50, 7),
         ("B-n50-k8", 50, 8),
+        ("B-n51-k7", 51, 7),
+        ("B-n52-k7", 52, 7),
+        ("B-n56-k7", 56, 7),
+        ("B-n57-k7", 57, 7),
         ("B-n57-k9", 57, 9),
+        ("B-n63-k10", 63, 10),
+        ("B-n64-k9", 64, 9),
+        ("B-n66-k9", 66, 9),
+        ("B-n67-k10", 67, 10),
         ("B-n68-k9", 68, 9),
         ("B-n78-k10", 78, 10),
     ],
 }
+
+# SELEÇÃO ESTRATIFICADA: 25 instâncias (14 de A, 11 de B)
+# Distribuídas por tamanho para melhor cobertura estatística
+def get_stratified_instances(num_a=14, num_b=11):
+    """
+    Retorna amostra estratificada por tamanho de instância.
+    """
+    # Dividir em pequenas, médias e grandes
+    a_instances = ALL_INSTANCES["A"]
+    b_instances = ALL_INSTANCES["B"]
+    
+    a_small = [x for x in a_instances if x[1] < 45]  # n < 45
+    a_medium = [x for x in a_instances if 45 <= x[1] < 65]  # 45 <= n < 65
+    a_large = [x for x in a_instances if x[1] >= 65]  # n >= 65
+    
+    b_small = [x for x in b_instances if x[1] < 45]  # n < 45
+    b_medium = [x for x in b_instances if 45 <= x[1] < 65]  # 45 <= n < 65
+    b_large = [x for x in b_instances if x[1] >= 65]  # n >= 65
+    
+    # Distribuir num_a entre os 3 grupos (aproximadamente)
+    a_per_group = num_a // 3
+    a_rest = num_a % 3
+    
+    # Distribuir num_b entre os 3 grupos (aproximadamente)
+    b_per_group = num_b // 3
+    b_rest = num_b % 3
+    
+    selected = (
+        a_small[:a_per_group + (1 if a_rest > 0 else 0)] +
+        a_medium[:a_per_group + (1 if a_rest > 1 else 0)] +
+        a_large[:a_per_group] +
+        b_small[:b_per_group + (1 if b_rest > 0 else 0)] +
+        b_medium[:b_per_group + (1 if b_rest > 1 else 0)] +
+        b_large[:b_per_group]
+    )
+    
+    return selected
+
+# Configuração padrão
+INSTANCES = get_stratified_instances(14, 11)  # 25 instâncias total
+NUM_INSTANCES = len(INSTANCES)
 
 ALGORITHMS = {
     "GA": GA,
@@ -67,103 +149,66 @@ ALGORITHMS = {
     "Tabu": TabuSearch,
 }
 
-NUM_RUNS = 10
-REPORTS_DIR = Path(__file__).parent / "reports"
+NUM_RUNS = 30
+REPORTS_DIR = Path(__file__).parent / "reports" / f"{NUM_INSTANCES}_runs"
 
 
 # ─── Funções Auxiliares ──────────────────────────────────────────────────────
 
+def read_bks_from_sol(filepath: str) -> float | None:
+    """Extrai BKS do arquivo .sol (Cost XXXX na última linha)."""
+    try:
+        with open(filepath, "r") as f:
+            for line in f:
+                if line.startswith("Cost"):
+                    parts = line.split()
+                    if len(parts) >= 2:
+                        return float(parts[1])
+    except Exception:
+        pass
+    return None
+
+
 def read_bks_from_vrp(filepath: str) -> float | None:
-    """Extrai BKS do COMMENT do arquivo VRP."""
+    """Extrai BKS do COMMENT do arquivo VRP (Optimal value: XXXX)."""
     try:
         with open(filepath, "r") as f:
             for line in f:
                 if "Optimal value:" in line or "optimal value:" in line:
                     parts = line.split(":")
                     if len(parts) >= 2:
-                        return float(parts[-1].strip())
+                        value_str = parts[-1].strip().rstrip(")")
+                        return float(value_str)
     except Exception:
         pass
     return None
 
 
+def get_bks(instance_dir: Path, instance_name: str) -> float | None:
+    """
+    Obtém BKS primeiro tentando arquivo .sol, depois .vrp.
+    """
+    # Tenta .sol primeiro (mais confiável)
+    sol_file = instance_dir / f"{instance_name}.sol"
+    if sol_file.exists():
+        bks = read_bks_from_sol(str(sol_file))
+        if bks is not None:
+            return bks
+    
+    # Fallback: .vrp
+    vrp_file = instance_dir / f"{instance_name}.vrp"
+    if vrp_file.exists():
+        bks = read_bks_from_vrp(str(vrp_file))
+        if bks is not None:
+            return bks
+    
+    return None
+
+
+
 def ensure_reports_dir():
     """Cria a pasta reports/ se não existir."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def run_algorithm_all_instances(algo_config: tuple) -> tuple:
-    """
-    Roda um algoritmo em todas as instâncias por NUM_RUNS rodadas.
-    Executado em um processo separado.
-    
-    Parameters
-    ----------
-    algo_config : tuple
-        (algo_name, algo_class)
-    
-    Returns
-    -------
-    tuple
-        (algo_name, lista_de_resultados)
-    """
-    algo_name, algo_class = algo_config
-    
-    # Concatena todas as instâncias
-    all_instances = []
-    for group in ["A", "B"]:
-        for name, n, k in INSTANCES[group]:
-            all_instances.append((name, n, k, group))
-    
-    algo_results = []
-    
-    print(f"[{algo_name:12s}] Iniciando {NUM_RUNS} rodadas x {len(all_instances)} instâncias")
-    
-    # Para cada rodada
-    for run_idx in range(NUM_RUNS):
-        # Para cada instância
-        for instance_name, n, k, group in all_instances:
-            try:
-                filepath = Path(__file__).parent / "instances" / group / f"{instance_name}.vrp"
-                
-                # Lê instância e BKS
-                problem = read_vrp_instance(str(filepath))
-                bks = read_bks_from_vrp(str(filepath))
-                
-                if bks is None:
-                    bks = 0.0
-                
-                # Define time_limit baseado na dimensão
-                time_limit = min(float(n), 30.0)
-                
-                # Executa algoritmo
-                t_start = time.time()
-                algo = algo_class()
-                solution = algo.solve(problem, time_limit=time_limit)
-                elapsed = time.time() - t_start
-                
-                # Extrai resultado
-                is_feasible = solution.is_feasible() and len(solution.get_unvisited_clients()) == 0
-                fo_value = solution.total_cost if is_feasible else solution.get_penalized_cost()
-                
-                # Armazena resultado
-                result_row = {
-                    "run": run_idx,
-                    "instance": instance_name,
-                    "n": n,
-                    "k": k,
-                    "bks": bks,
-                    "fo": fo_value,
-                    "time_s": elapsed,
-                    "feasible": 1 if is_feasible else 0,
-                }
-                algo_results.append(result_row)
-                
-            except Exception as e:
-                print(f"[{algo_name:12s}] Run {run_idx+1:2d} | {instance_name:15s} | ERROR: {str(e)[:40]}")
-    
-    print(f"[{algo_name:12s}] ✅ Concluído: {len(algo_results)} resultados")
-    return algo_name, algo_results
 
 
 def run_single_task(task: tuple) -> tuple:
@@ -183,12 +228,14 @@ def run_single_task(task: tuple) -> tuple:
     algo_name, algo_class, instance_name, n, k, group, run_idx = task
     
     try:
-        filepath = Path(__file__).parent / "instances" / group / f"{instance_name}.vrp"
+        instance_dir = Path(__file__).parent / "instances" / group
         
-        # Lê instância e BKS
+        # Lê instância
+        filepath = instance_dir / f"{instance_name}.vrp"
         problem = read_vrp_instance(str(filepath))
-        bks = read_bks_from_vrp(str(filepath))
         
+        # Obtém BKS
+        bks = get_bks(instance_dir, instance_name)
         if bks is None:
             bks = 0.0
         
@@ -205,9 +252,10 @@ def run_single_task(task: tuple) -> tuple:
         is_feasible = solution.is_feasible() and len(solution.get_unvisited_clients()) == 0
         fo_value = solution.total_cost if is_feasible else solution.get_penalized_cost()
         
-        # Armazena resultado
+        # Armazena resultado (com algorithm na segunda coluna)
         result_row = {
             "run": run_idx,
+            "algorithm": algo_name,
             "instance": instance_name,
             "n": n,
             "k": k,
@@ -227,33 +275,50 @@ def run_robustness_test():
     """Executa o teste de robustez com máxima paralelização e salvamento incremental."""
     ensure_reports_dir()
     
-    print("\n" + "="*100)
-    print("TESTE DE ROBUSTEZ PARALELIZADO - 10 Rodadas x 10 Instâncias x 9 Algoritmos")
-    print("="*100)
-    print(f"Total: {NUM_RUNS} rodadas × 10 instâncias × {len(ALGORITHMS)} algoritmos = 900 tarefas")
-    print(f"Modo: Paralelização por tarefa + Salvamento Incremental (CSV atualizado em tempo real)")
-    print(f"Saída: {REPORTS_DIR}/\n")
-    
-    # Concatena todas as instâncias
+    # Converte INSTANCES em lista de tuplas (name, n, k, group)
     all_instances = []
     for group in ["A", "B"]:
-        for name, n, k in INSTANCES[group]:
+        group_key = "A" if group == "A" else "B"
+        for instance_tuple in INSTANCES:
+            if isinstance(instance_tuple, tuple) and len(instance_tuple) >= 1:
+                name = instance_tuple[0]
+                n = instance_tuple[1]
+                k = instance_tuple[2]
+                # Determina grupo pela primeira letra
+                if name.startswith(group):
+                    all_instances.append((name, n, k, group))
+    
+    # Se INSTANCES é flat, reorganizar
+    if len(all_instances) == 0:
+        for instance_tuple in INSTANCES:
+            name, n, k = instance_tuple
+            group = "A" if name.startswith("A") else "B"
             all_instances.append((name, n, k, group))
     
-    # Cria lista de todas as tarefas (algoritmo, rodada, instância)
+    print("\n" + "="*100)
+    print(f"TESTE DE ROBUSTEZ PARALELIZADO - {NUM_RUNS} Rodadas x {NUM_INSTANCES} Instâncias x {len(ALGORITHMS)} Algoritmos")
+    print("="*100)
+    print(f"Total: {NUM_RUNS} rodadas × {NUM_INSTANCES} instâncias × {len(ALGORITHMS)} algoritmos = {NUM_RUNS * NUM_INSTANCES * len(ALGORITHMS)} tarefas")
+    print(f"Modo: Paralelização máxima + Salvamento Incremental (CSV atualizado em tempo real)")
+    print(f"Saída: {REPORTS_DIR}/\n")
+    
+    # Cria lista de todas as tarefas
     tasks = []
     for algo_name, algo_class in ALGORITHMS.items():
         for run_idx in range(NUM_RUNS):
             for instance_name, n, k, group in all_instances:
                 tasks.append((algo_name, algo_class, instance_name, n, k, group, run_idx))
     
-    print(f"Submetendo {len(tasks)} tarefas ao pool de processos...")
+    print(f"Submetendo {len(tasks)} tarefas ao pool de processos...\n")
     
     # Armazena resultados
     results = {algo: [] for algo in ALGORITHMS.keys()}
     completed = 0
     
-    # Executa com ProcessPoolExecutor (max_workers = número de CPUs)
+    # CSV fieldnames (com algorithm ao lado de run)
+    csv_fieldnames = ["run", "algorithm", "instance", "n", "k", "bks", "fo", "time_s", "feasible"]
+    
+    # Executa com ProcessPoolExecutor
     with ProcessPoolExecutor() as executor:
         futures = {executor.submit(run_single_task, task): task for task in tasks}
         
@@ -268,15 +333,15 @@ def run_robustness_test():
                 # Salva incrementalmente: atualiza CSV do algoritmo
                 csv_path = REPORTS_DIR / f"{algo_name}.csv"
                 with open(csv_path, "w", newline="") as f:
-                    writer = csv.DictWriter(f, fieldnames=["run", "instance", "n", "k", "bks", "fo", "time_s", "feasible"])
+                    writer = csv.DictWriter(f, fieldnames=csv_fieldnames)
                     writer.writeheader()
                     writer.writerows(sorted(results[algo_name], key=lambda r: (r["instance"], r["run"])))
                 
                 status = "✓" if result_row["feasible"] == 1 else "✗"
                 gap = ((result_row["fo"] - result_row["bks"]) / result_row["bks"] * 100) if result_row["bks"] > 0 else 0
-                print(f"[{completed:3d}/{len(tasks)}] {algo_name:12s} | Run {run_idx+1:2d} | {instance_name:15s} | FO={result_row['fo']:8.0f} | Gap={gap:6.2f}% | {status}")
+                print(f"[{completed:4d}/{len(tasks)}] {algo_name:12s} | Run {run_idx+1:2d} | {instance_name:15s} | FO={result_row['fo']:8.0f} | Gap={gap:6.2f}% | {status}")
             else:
-                print(f"[{completed:3d}/{len(tasks)}] {algo_name:12s} | Run {run_idx+1:2d} | {instance_name:15s} | ERROR")
+                print(f"[{completed:4d}/{len(tasks)}] {algo_name:12s} | Run {run_idx+1:2d} | {instance_name:15s} | ERROR")
     
     print(f"\n✅ Todas as {completed} tarefas concluídas!\n")
     

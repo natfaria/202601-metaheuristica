@@ -27,6 +27,71 @@ from solution import Solution
 from utils import is_optimal_reached
 
 
+def _ensure_full_coverage(sol: Solution) -> Solution:
+    """
+    Garante que TODOS os clientes de 1 a N-1 estão visitados.
+    Se algum cliente não estiver em nenhuma rota, insere em melhor posição.
+    
+    Estratégia:
+    1. Tenta inserir respeitando capacidade em rotas existentes
+    2. Se não couber, cria nova rota se houver limite de veículos
+    3. Se já atingiu max_vehicles, força inserção em rota com menor violação
+       (mas NUNCA viola capacidade por consolidação indevida)
+    """
+    problem = sol.problem
+    dist = problem.dist_matrix
+    
+    unvisited = sol.get_unvisited_clients()
+    if not unvisited:
+        return sol  # Todos visitados, ok
+    
+    # Tenta inserir cada cliente unvisited em melhor posição
+    for client in unvisited:
+        best_route_idx = -1
+        best_pos = -1
+        best_insert_cost = float('inf')
+        
+        # Fase 1: Tenta inserir respeitando capacidade
+        for r_idx in range(len(sol.routes)):
+            if sol.route_demands[r_idx] + problem.demands[client] > problem.capacity:
+                continue
+            
+            route = sol.routes[r_idx]
+            for pos in range(len(route) + 1):
+                prev_n = route[pos - 1] if pos > 0 else 0
+                next_n = route[pos] if pos < len(route) else 0
+                insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                
+                if insert_cost < best_insert_cost:
+                    best_insert_cost = insert_cost
+                    best_route_idx = r_idx
+                    best_pos = pos
+        
+        # Fase 2: Se não encontrou dentro de capacidade, cria nova rota se possível
+        if best_route_idx == -1:
+            if len(sol.routes) < problem.max_vehicles:
+                sol.routes.append([client])
+                sol.route_demands.append(problem.demands[client])
+            else:
+                # Já atingiu max_vehicles: deve forçar inserção
+                # Escolhe rota com MENOR violação de capacidade
+                best_route_idx = 0
+                best_violation = sol.route_demands[0] + problem.demands[client] - problem.capacity
+                for r_idx in range(1, len(sol.routes)):
+                    violation = sol.route_demands[r_idx] + problem.demands[client] - problem.capacity
+                    if violation < best_violation:
+                        best_violation = violation
+                        best_route_idx = r_idx
+                
+                sol.routes[best_route_idx].append(client)
+                sol.route_demands[best_route_idx] += problem.demands[client]
+        else:
+            sol.routes[best_route_idx].insert(best_pos, client)
+            sol.route_demands[best_route_idx] += problem.demands[client]
+    
+    return sol
+
+
 # ─── Classe para gerenciar Feromônio ──────────────────────────────────────────
 
 class PheromoneMat:
@@ -191,6 +256,68 @@ def _deposit_pheromone(sol: Solution, pheromone: PheromoneMat, amount: float) ->
 
 # ─── Motor Principal ──────────────────────────────────────────────────────────
 
+def _ensure_full_coverage(sol: Solution) -> Solution:
+    """
+    Garante que TODOS os clientes de 1 a N-1 estão visitados.
+    Se algum cliente não estiver em nenhuma rota, insere em melhor posição.
+    """
+    problem = sol.problem
+    dist = problem.dist_matrix
+    
+    unvisited = sol.get_unvisited_clients()
+    if not unvisited:
+        return sol  # Todos visitados, ok
+    
+    # Tenta inserir cada cliente unvisited em melhor posição
+    for client in unvisited:
+        best_route_idx = -1
+        best_pos = -1
+        best_insert_cost = float('inf')
+        
+        # Fase 1: Tenta inserir respeitando capacidade
+        for r_idx in range(len(sol.routes)):
+            if sol.route_demands[r_idx] + problem.demands[client] > problem.capacity:
+                continue
+            
+            route = sol.routes[r_idx]
+            for pos in range(len(route) + 1):
+                prev_n = route[pos - 1] if pos > 0 else 0
+                next_n = route[pos] if pos < len(route) else 0
+                insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                
+                if insert_cost < best_insert_cost:
+                    best_insert_cost = insert_cost
+                    best_route_idx = r_idx
+                    best_pos = pos
+        
+        # Fase 2: Se não encontrou, cria nova rota (OBRIGATÓRIO)
+        if best_route_idx == -1:
+            if len(sol.routes) < problem.max_vehicles:
+                sol.routes.append([client])
+                sol.route_demands.append(problem.demands[client])
+            else:
+                # Deve forcefully inserir mesmo violando capacidade (penalidade)
+                # ou encontrar a rota com MENOR violação
+                best_route_idx = 0
+                best_violation = problem.capacity + problem.demands[client]
+                for r_idx in range(len(sol.routes)):
+                    violation = sol.route_demands[r_idx] + problem.demands[client] - problem.capacity
+                    if violation < best_violation:
+                        best_violation = violation
+                        best_route_idx = r_idx
+                
+                # Insere na rota com menor violação
+                route = sol.routes[best_route_idx]
+                best_pos = len(route)  # Coloca no final
+                sol.routes[best_route_idx].append(client)
+                sol.route_demands[best_route_idx] += problem.demands[client]
+        else:
+            sol.routes[best_route_idx].insert(best_pos, client)
+            sol.route_demands[best_route_idx] += problem.demands[client]
+    
+    return sol
+
+
 def run_aco(
     sol_inicial: Solution,
     time_limit: Optional[float] = None,
@@ -290,6 +417,8 @@ def run_aco(
         # Evaporação global
         pheromone.evaporate(evaporation_rate)
     
+    # Garantir cobertura total antes de retornar
+    best_sol = _ensure_full_coverage(best_sol)
     return best_sol
 
 

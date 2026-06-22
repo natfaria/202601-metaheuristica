@@ -1,10 +1,9 @@
 Posição,Algoritmo,Gap Médio (%)
-1,ILS,0.57
-2,VNS,0.69
-3,GRASP,0.91
-4,GA,0.98
-5,SA,1.29
-6,BRKGA,1.31
-7,ALNS,1.59
-8,Tabu,3.21
-9,ACO,3.55
+1,ILS,0.58
+2,VNS,0.71
+3,GA,0.91
+4,BRKGA,1.16
+5,SA,1.25
+6,ALNS,1.8
+7,Tabu,3.21
+8,ACO,3.55

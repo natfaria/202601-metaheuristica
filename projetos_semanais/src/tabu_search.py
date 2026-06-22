@@ -26,6 +26,69 @@ from solution import Solution
 from utils import is_optimal_reached
 
 
+# ─── Função de Garantia de Cobertura ─────────────────────────────────────────
+
+def _ensure_full_coverage_tabu(sol: Solution) -> Solution:
+    """
+    Garante que TODOS os clientes estão visitados.
+    
+    Estratégia:
+    1. Tenta inserir respeitando capacidade em rotas existentes
+    2. Se não couber, cria nova rota se houver limite de veículos
+    3. Se já atingiu max_vehicles, força inserção em rota com menor violação
+       (mas NUNCA viola capacidade por consolidação indevida)
+    """
+    problem = sol.problem
+    dist = sol.problem.dist_matrix
+    
+    unvisited = sol.get_unvisited_clients()
+    if not unvisited:
+        return sol
+    
+    for client in unvisited:
+        best_route_idx = -1
+        best_pos = -1
+        best_insert_cost = float('inf')
+        
+        # Tenta inserir respeitando capacidade
+        for r_idx in range(len(sol.routes)):
+            if sol.route_demands[r_idx] + problem.demands[client] > problem.capacity:
+                continue
+            
+            route = sol.routes[r_idx]
+            for pos in range(len(route) + 1):
+                prev_n = route[pos - 1] if pos > 0 else 0
+                next_n = route[pos] if pos < len(route) else 0
+                insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                
+                if insert_cost < best_insert_cost:
+                    best_insert_cost = insert_cost
+                    best_route_idx = r_idx
+                    best_pos = pos
+        
+        # Se não encontrou, força em rota com menor violação
+        if best_route_idx == -1:
+            if len(sol.routes) < problem.max_vehicles:
+                sol.routes.append([client])
+                sol.route_demands.append(problem.demands[client])
+            else:
+                best_violation = sol.route_demands[0] + problem.demands[client] - problem.capacity
+                best_route_idx = 0
+                for r_idx in range(1, len(sol.routes)):
+                    violation = sol.route_demands[r_idx] + problem.demands[client] - problem.capacity
+                    if violation < best_violation:
+                        best_violation = violation
+                        best_route_idx = r_idx
+                
+                sol.routes[best_route_idx].append(client)
+                sol.route_demands[best_route_idx] += problem.demands[client]
+        else:
+            sol.routes[best_route_idx].insert(best_pos, client)
+            sol.route_demands[best_route_idx] += problem.demands[client]
+    
+    return sol
+
+
 # ─── Estrutura de Movimento Tabu ─────────────────────────────────────────────
 class TabuMove:
     """
@@ -140,6 +203,61 @@ def _shift_client_best_fit(sol: Solution, client_idx: int, src_route_idx: int,
     return new_sol, move
 
 
+def _ensure_full_coverage_tabu(sol: Solution) -> Solution:
+    """
+    Garante que TODOS os clientes estão visitados.
+    Se algum cliente não estiver, insere na rota com menor violação de capacidade.
+    """
+    problem = sol.problem
+    dist = sol.problem.dist_matrix
+    
+    unvisited = sol.get_unvisited_clients()
+    if not unvisited:
+        return sol
+    
+    for client in unvisited:
+        best_route_idx = -1
+        best_pos = -1
+        best_insert_cost = float('inf')
+        
+        # Tenta inserir respeitando capacidade
+        for r_idx in range(len(sol.routes)):
+            if sol.route_demands[r_idx] + problem.demands[client] > problem.capacity:
+                continue
+            
+            route = sol.routes[r_idx]
+            for pos in range(len(route) + 1):
+                prev_n = route[pos - 1] if pos > 0 else 0
+                next_n = route[pos] if pos < len(route) else 0
+                insert_cost = dist[prev_n][client] + dist[client][next_n] - dist[prev_n][next_n]
+                
+                if insert_cost < best_insert_cost:
+                    best_insert_cost = insert_cost
+                    best_route_idx = r_idx
+                    best_pos = pos
+        
+        # Se não encontrou, força em rota com menor violação
+        if best_route_idx == -1:
+            if len(sol.routes) < problem.max_vehicles:
+                sol.routes.append([client])
+                sol.route_demands.append(problem.demands[client])
+            else:
+                best_violation = float('inf')
+                for r_idx in range(len(sol.routes)):
+                    violation = sol.route_demands[r_idx] + problem.demands[client] - problem.capacity
+                    if violation < best_violation:
+                        best_violation = violation
+                        best_route_idx = r_idx
+                
+                sol.routes[best_route_idx].append(client)
+                sol.route_demands[best_route_idx] += problem.demands[client]
+        else:
+            sol.routes[best_route_idx].insert(best_pos, client)
+            sol.route_demands[best_route_idx] += problem.demands[client]
+    
+    return sol
+
+
 def _best_neighbor_best_fit(sol: Solution, tabu_list: Set[TabuMove],
                             best_sol: Solution) -> Tuple[Solution, TabuMove]:
     """
@@ -190,9 +308,12 @@ def _best_neighbor_best_fit(sol: Solution, tabu_list: Set[TabuMove],
                 aspiration = cost < best_sol.total_cost
                 
                 if (not is_tabu or aspiration) and cost < best_candidate_cost:
-                    best_candidate_sol = new_sol
-                    best_candidate_cost = cost
-                    best_candidate_move = move
+                    # Garante cobertura antes de aceitar
+                    new_sol = _ensure_full_coverage_tabu(new_sol)
+                    if new_sol.total_cost < best_candidate_cost:
+                        best_candidate_sol = new_sol
+                        best_candidate_cost = new_sol.total_cost
+                        best_candidate_move = move
     
     # Se não encontrou movimento não-tabu, retorna o melhor tabu (aspiration)
     if best_candidate_sol is None:
@@ -301,6 +422,8 @@ def run_tabu_search(
             tabu_list.discard(m)
             del tabu_iteration[m]
     
+    # Garante cobertura total antes de retornar
+    best_sol = _ensure_full_coverage_tabu(best_sol)
     return best_sol
 
 
