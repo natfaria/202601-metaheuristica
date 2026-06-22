@@ -56,7 +56,7 @@ projetos_semanais/
 │   ├── parser.py          # Parser de instâncias
 │   ├── solution.py        # Classe de solução
 │   ├── objective.py       # Funções objetivo
-│   ├── moves.py           # Operadores de vizinhança
+│   ├── local_search.py    # Operadores de vizinhança
 │   ├── main_*.py          # Runners individuais
 │   ├── cli/               # Interface de linha de comando
 │   ├── algorithms/        # Modelos de algoritmos
@@ -68,6 +68,30 @@ projetos_semanais/
 ├── requirements.txt       # Dependências Python
 └── README.md             # Este arquivo
 ```
+
+## Arquitetura de Código (Resumo)
+
+O projeto segue uma arquitetura em camadas, com separacao entre modelo de dados, operadores e motores de algoritmo:
+
+- Camada de dados e custo:
+  - `src/parser.py`: classe `ProblemInstance` e leitura de `.vrp/.sol`
+  - `src/solution.py`: classe `Solution` (rotas, demandas, viabilidade)
+  - `src/objective.py`: custo de rota e custo total
+- Camada de operadores:
+  - `src/construction.py`: construcao inicial (Clarke & Wright e variantes)
+  - `src/local_search.py`: `run_2opt`, `run_shift`, `run_or_opt`, `run_swap`, `run_2opt_star`
+  - `src/perturbation.py`: `double_bridge`
+  - `src/decoders.py`: conversoes giant-tour e split
+- Camada de metaheuristicas:
+  - `src/ga.py`, `src/brkga.py`, `src/sa.py`, `src/vns.py`, `src/ils.py`, `src/alns.py`, `src/aco.py`, `src/grasp.py`, `src/tabu_search.py`
+  - Em geral, cada modulo expoe uma classe com metodo `solve(problem, time_limit, **kwargs)` para interface uniforme de benchmark.
+- Camada de execucao e relatorios:
+  - `src/main_*.py`: runners por algoritmo
+  - `robustness_test.py` e `robustness_config.py`: execucao em larga escala e cenarios de robustez
+  - `src/utils.py`: escrita de CSV e formatacao de resultados
+
+Documento tecnico completo da estrutura:
+- `docs/ESTRUTURA_PROJETO_ARQUIVOS_CLASSES_METODOS.md`
 
 ## 🚀 Como Executar
 
