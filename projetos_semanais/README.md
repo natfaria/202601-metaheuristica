@@ -205,7 +205,7 @@ ALNS,750/750,890.2,12.1,850.0,950.3,6.12
 
 ## 💡 Dicas de Uso
 
-### Para Rápido Teste
+### Para Teste Rápido 
 ```bash
 cd projetos_semanais
 python robustness_config.py  # Escolha [4] RÁPIDA (~3-4h)
