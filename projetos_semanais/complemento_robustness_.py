@@ -321,26 +321,42 @@ def run_single_task(task: tuple) -> tuple:
 def run_robustness_test():
     """Executa o teste de robustez com máxima paralelização e salvamento incremental."""
     ensure_reports_dir()
+
+    # Catálogo completo para resolver n/k/grupo a partir do nome da instância.
+    # Isso permite usar INSTANCES em múltiplos formatos, como:
+    # (name, n, k), (name, file.vrp), (name, n, k, group).
+    instance_catalog = {}
+    for group, instances in ALL_INSTANCES.items():
+        for name, n, k in instances:
+            instance_catalog[name] = (n, k, group)
     
-    # Converte INSTANCES em lista de tuplas (name, n, k, group)
+    # Converte INSTANCES em lista padronizada (name, n, k, group)
     all_instances = []
-    for group in ["A", "B"]:
-        group_key = "A" if group == "A" else "B"
-        for instance_tuple in INSTANCES:
-            if isinstance(instance_tuple, tuple) and len(instance_tuple) >= 1:
-                name = instance_tuple[0]
-                n = instance_tuple[1]
-                k = instance_tuple[2]
-                # Determina grupo pela primeira letra
-                if name.startswith(group):
-                    all_instances.append((name, n, k, group))
-    
-    # Se INSTANCES é flat, reorganizar
-    if len(all_instances) == 0:
-        for instance_tuple in INSTANCES:
-            name, n, k = instance_tuple
+    for instance_tuple in INSTANCES:
+        if not isinstance(instance_tuple, tuple) or len(instance_tuple) == 0:
+            continue
+
+        name = instance_tuple[0]
+
+        if len(instance_tuple) >= 4 and isinstance(instance_tuple[1], (int, float)) and isinstance(instance_tuple[2], (int, float)):
+            # Formato: (name, n, k, group)
+            n = int(instance_tuple[1])
+            k = int(instance_tuple[2])
+            group = str(instance_tuple[3])
+        elif len(instance_tuple) >= 3 and isinstance(instance_tuple[1], (int, float)) and isinstance(instance_tuple[2], (int, float)):
+            # Formato: (name, n, k)
+            n = int(instance_tuple[1])
+            k = int(instance_tuple[2])
             group = "A" if name.startswith("A") else "B"
-            all_instances.append((name, n, k, group))
+        elif len(instance_tuple) >= 2 and isinstance(instance_tuple[1], str):
+            # Formato: (name, file.vrp) -> resolve n/k/grupo pelo catálogo
+            if name not in instance_catalog:
+                raise ValueError(f"Instância '{name}' não encontrada em ALL_INSTANCES para resolver n/k.")
+            n, k, group = instance_catalog[name]
+        else:
+            raise ValueError(f"Formato de instância inválido: {instance_tuple}")
+
+        all_instances.append((name, n, k, group))
     
     print("\n" + "="*100)
     print(f"TESTE DE ROBUSTEZ PARALELIZADO - {NUM_RUNS} Rodadas x {NUM_INSTANCES} Instâncias x {len(ALGORITHMS)} Algoritmos")
