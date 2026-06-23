@@ -1,0 +1,7 @@
+Posição,Algoritmo,Gap Médio (%)
+1,ILS,0.26
+2,VNS,0.32
+3,GA,0.47
+4,SA,0.54
+5,BRKGA,0.61
+6,ALNS,0.9
