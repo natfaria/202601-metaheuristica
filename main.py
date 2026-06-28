@@ -295,9 +295,10 @@ def run_final(_folder=None) -> None:
     """
     Projeto Final: CAP — Classroom Assignment Problem (UNIFESP).
 
-    Exibe sub-menu com duas opções:
+    Exibe sub-menu com três opções:
       1. Rodar o pipeline de dados (raw → interim → processed)
-      2. Rodar o motor de otimização (carrega processed, inicializa decoder)
+      2. Testar a construção inicial (heurística construtiva, sem SA)
+      3. Rodar o motor de otimização completo (construção + Simulated Annealing)
     """
     import importlib.util
 
@@ -322,8 +323,10 @@ def run_final(_folder=None) -> None:
 ╠══════════════════════════════════════════════════════════╣
 ║  1.  Rodar Pipeline de Dados                             ║
 ║      (raw → interim → processed + distâncias)            ║
-║  2.  Rodar Motor de Otimização                           ║
-║      (carrega processed, inicializa decoder)             ║
+║  2.  Testar Construção Inicial                           ║
+║      (apenas heurística construtiva, sem SA)             ║
+║  3.  Rodar Motor de Otimização                           ║
+║      (carrega processed, inicializa decoder + SA)        ║
 ║  V.  Voltar ao menu principal                            ║
 ║  Q.  Sair do programa                                    ║
 ╚══════════════════════════════════════════════════════════╝"""
@@ -351,6 +354,16 @@ def run_final(_folder=None) -> None:
 
         elif sub == "2":
             print("\n" + "="*60)
+            print("  TESTE DE CONSTRUÇÃO INICIAL — CAP")
+            print("="*60)
+            try:
+                motor = _import("main")
+                motor.test_construction()
+            except Exception as exc:
+                print(f"\n  ❌ Erro no teste: {exc}")
+
+        elif sub == "3":
+            print("\n" + "="*60)
             print("  MOTOR DE OTIMIZAÇÃO — CAP")
             print("="*60)
             try:
@@ -360,7 +373,7 @@ def run_final(_folder=None) -> None:
                 print(f"\n  ❌ Erro no motor: {exc}")
 
         else:
-            print("  Opção inválida. Digite 1, 2, V ou Q.")
+            print("  Opção inválida. Digite 1, 2, 3, V ou Q.")
 
 
 # ── Seleção de pasta de instâncias ──────────────────────────────────────────
