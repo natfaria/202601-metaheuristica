@@ -16,6 +16,8 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
     """
     Move o evento de id `evento_id` para uma nova sala viável no mesmo timeslot.
     Retorna True se o movimento foi realizado, False caso contrário.
+    
+    Não move eventos que já estão alocados na sua sala_obrigatoria (HC3).
     """
     
     # Checagem defensiva: garantir que salas é dict
@@ -28,13 +30,18 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
     except StopIteration:
         return False
     
-    # Não mover eventos que já têm sala pinada fixa (HC6)
-    if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+    # Não mover eventos que já têm sala obrigatória fixa (HC3 — sala fixa por restrição)
+    if getattr(ev, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
         return False
 
     # Verificar se evento está alocado
     aloc = decoder.alocacao_atual.get(ev.id_evento)
     if aloc is None:
+        return False
+    
+    # Se evento já está na sua sala_obrigatoria, não move
+    id_sala_atual, id_temporal = aloc
+    if str(id_sala_atual) == str(ev.sala_obrigatoria):
         return False
     
     id_sala, id_temporal = aloc
@@ -43,8 +50,8 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
     for sala in candidatas:
         # Checa restrições hard via eh_sala_compativel (Single Source of Truth)
         if eh_sala_compativel(ev, sala):
-            decoder.desalocar_evento(ev.id_evento, ev.professor, ev.id_agrupador)
-            decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, ev.id_agrupador)
+            decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
+            decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
             return True
     return False
 
@@ -55,6 +62,7 @@ def room_swap(decoder, eventos, salas, evento_id1, evento_id2):
     Troca as salas de dois eventos no mesmo timeslot.
     
     NÃO permite trocar eventos com sala_obrigatoria (HC3 — sala fixa por restrição).
+    NÃO permite trocar eventos que já estão alocados na sua sala_obrigatoria.
     
     Valida após a troca com eh_sala_compativel() que respeita grupo_especifico.
     
@@ -88,6 +96,10 @@ def room_swap(decoder, eventos, salas, evento_id1, evento_id2):
     if getattr(ev1, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
         return False
     if getattr(ev2, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
+        return False
+    
+    # Não trocar eventos que já estão na sua sala_obrigatoria
+    if str(sala1) == str(ev1.sala_obrigatoria) or str(sala2) == str(ev2.sala_obrigatoria):
         return False
     
     # Validar que a troca respeita eh_sala_compativel para ambos eventos
@@ -238,5 +250,104 @@ def desalocar_grad_from_talim(decoder, eventos, salas, rng=None):
                 return True
             except StopIteration:
                 continue
+    
+    return False
+
+
+def mixed_group_swap(decoder, eventos, salas, rng=None):
+    """
+    Operador de swap misto entre grupos especializados diferentes.
+    
+    Busca dois eventos de grupos_especifico DIFERENTES que:
+    - Estejam alocados (não None)
+    - NÃO tenham sala_obrigatoria (ou não estejam lá)
+    - Possam ser trocados de salas mantendo compatibilidade (eh_sala_compativel)
+    
+    Causa perturbações maiores no espaço de solução ao cruzar domínios especializados.
+    
+    Retorna True se movimento realizado, False caso contrário.
+    """
+    rng = rng or random
+    
+    # Filtrar eventos alocados que podem ser movidos
+    alocados_moveveis = []
+    for ev in eventos:
+        aloc = decoder.alocacao_atual.get(ev.id_evento)
+        if aloc is None:
+            continue
+        
+        # Não mover eventos com sala obrigatória
+        if getattr(ev, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
+            continue
+        
+        # Não mover eventos já na sua sala obrigatória
+        id_sala_atual, _ = aloc
+        if str(id_sala_atual) == str(ev.sala_obrigatoria):
+            continue
+        
+        # Ter um grupo especializado definido
+        grupo = getattr(ev, 'grupo_especifico', '').strip()
+        if not grupo or grupo in ('', 'nan', '---'):
+            continue
+        
+        alocados_moveveis.append(ev)
+    
+    if len(alocados_moveveis) < 2:
+        return False
+    
+    # Encontrar dois eventos de grupos diferentes
+    max_tentativas = min(10, len(alocados_moveveis))
+    for _ in range(max_tentativas):
+        ev1 = rng.choice(alocados_moveveis)
+        ev2 = rng.choice(alocados_moveveis)
+        
+        # Diferentes eventos
+        if ev1.id_evento == ev2.id_evento:
+            continue
+        
+        # Diferentes grupos
+        grupo1 = getattr(ev1, 'grupo_especifico', '').strip()
+        grupo2 = getattr(ev2, 'grupo_especifico', '').strip()
+        if grupo1 == grupo2:
+            continue
+        
+        # Ambos alocados
+        aloc1 = decoder.alocacao_atual.get(ev1.id_evento)
+        aloc2 = decoder.alocacao_atual.get(ev2.id_evento)
+        if aloc1 is None or aloc2 is None:
+            continue
+        
+        sala1, id_temporal1 = aloc1
+        sala2, id_temporal2 = aloc2
+        
+        # Podem ter timeslots diferentes (diferente de room_swap!)
+        sala1_obj = salas.get(sala1)
+        sala2_obj = salas.get(sala2)
+        if sala1_obj is None or sala2_obj is None:
+            continue
+        
+        # Validar compatibilidade CRUZADA:
+        # ev1 consegue ir para sala2?
+        # ev2 consegue ir para sala1?
+        if not eh_sala_compativel(ev1, sala2_obj) or not eh_sala_compativel(ev2, sala1_obj):
+            continue
+        
+        # Checar se sala1 já tem algo alocado em id_temporal2
+        # e se sala2 já tem algo alocado em id_temporal1
+        ocupante_sala1_t2 = decoder.matriz_alocacao[sala1][id_temporal2]
+        ocupante_sala2_t1 = decoder.matriz_alocacao[sala2][id_temporal1]
+        
+        # Não fazer troca se causaria dupla ocupação
+        if ocupante_sala1_t2 is not None or ocupante_sala2_t1 is not None:
+            continue
+        
+        # TROCA REALIZADA:
+        # ev1: sala1, id_temporal1 → sala2, id_temporal2
+        # ev2: sala2, id_temporal2 → sala1, id_temporal1
+        decoder.desalocar_evento(ev1.id_evento, ev1.professor, str(ev1.id_agrupador))
+        decoder.desalocar_evento(ev2.id_evento, ev2.professor, str(ev2.id_agrupador))
+        decoder.alocar_evento(ev1.id_evento, sala2, id_temporal2, ev1.professor, str(ev1.id_agrupador))
+        decoder.alocar_evento(ev2.id_evento, sala1, id_temporal1, ev2.professor, str(ev2.id_agrupador))
+        return True
     
     return False
