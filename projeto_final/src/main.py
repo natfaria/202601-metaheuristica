@@ -160,10 +160,22 @@ def main():
 
     relatorio = construir_solucao_inicial(solucao, eventos, salas)
     solucao.nao_alocados_detalhes = relatorio['nao_alocados']
+    
+    # Guarda conflitos para relatório final
+    conflitos_sala_obr = relatorio.get('conflitos_sala_obrigatoria', [])
 
     print(f"\n    ▶ Eventos alocados   : {relatorio['alocados']} / {len(eventos)}")
     print(f"    ▶ Não alocados       : {len(relatorio['nao_alocados'])}")
     print(f"    ▶ Grupos parciais    : {len(relatorio['grupos_parciais'])}")
+    
+    if conflitos_sala_obr:
+        print(f"\n    ⚠ CONFLITOS DE SALA OBRIGATÓRIA: {len(conflitos_sala_obr)}")
+        for i, conflito in enumerate(conflitos_sala_obr, 1):
+            ev_novo = conflito['evento_novo']
+            ev_desaloc = conflito['evento_desalocado']
+            print(f"      [{i}] {ev_novo['disciplina']} ({ev_novo['turma']}) | Prof: {ev_novo['professor']}")
+            print(f"          Desalocou: {ev_desaloc['disciplina']} ({ev_desaloc['turma']}) | Prof: {ev_desaloc['professor']}")
+            print(f"          Timeslot: {ev_novo['dia']} {ev_novo['horario']} | Sala obrigatória: {ev_novo['sala_obr']}")
     
     input("\nPressione Enter para avaliar a função objetivo da solução inicial...") if silencio != 's' else None
     # ------------------------------------------------------------------
@@ -361,6 +373,7 @@ def main():
         solucao_otimizada, custo_otimizado, tempo_total, eventos, salas, 
         l_pq_init, l_talim_init, l_nao_init,
         l_pq_opt, l_talim_opt, l_nao_opt,
+        conflitos_sala_obr=conflitos_sala_obr,
         temp_inicial=temp_inicial,
         fitness_val=fitness_val,
         alpha=0.95,  # ou alpha_s se variável

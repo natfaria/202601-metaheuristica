@@ -150,6 +150,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
     eventos_alocados: set  = set()
     nao_alocados:     list = []
     grupos_parciais:  list = []
+    conflitos_sala_obrigatoria: list = []  # Novo: rastreamento de conflitos
 
     # -----------------------------------------------------------------------
     # FASE 1 — Pre-alocacao de eventos com sala_obrigatoria (HC3)
@@ -203,6 +204,29 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
             ocupante_id = decoder.matriz_alocacao[sala_obr][id_temporal]
             try:
                 ocupante = next(e for e in eventos if e.id_evento == ocupante_id)
+                
+                # Registrar conflito de sala_obrigatoria
+                conflitos_sala_obrigatoria.append({
+                    'evento_novo': {
+                        'id': ev.id_evento,
+                        'disciplina': ev.disciplina,
+                        'turma': ev.turma,
+                        'professor': ev.professor,
+                        'dia': ev.dia,
+                        'horario': ev.horario,
+                        'sala_obr': sala_obr,
+                    },
+                    'evento_desalocado': {
+                        'id': ocupante.id_evento,
+                        'disciplina': ocupante.disciplina,
+                        'turma': ocupante.turma,
+                        'professor': ocupante.professor,
+                        'dia': ocupante.dia,
+                        'horario': ocupante.horario,
+                        'sala_obr': getattr(ocupante, 'sala_obrigatoria', None),
+                    }
+                })
+                
                 # Desalocar ocupante (mesmo que seja obrigatório — erro de fabricação dos dados)
                 decoder.desalocar_evento(ocupante.id_evento, ocupante.professor, str(ocupante.id_agrupador))
                 # Alocar evento com sala obrigatória
@@ -537,4 +561,5 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
         'alocados':        total_alocados,
         'nao_alocados':    nao_alocados,
         'grupos_parciais': grupos_parciais,
+        'conflitos_sala_obrigatoria': conflitos_sala_obrigatoria,
     }

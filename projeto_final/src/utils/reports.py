@@ -30,9 +30,9 @@ def gerar_linhas(decoder, evs, sls):
             recurso = getattr(e, 'recurso_exigido', '')
             
             # Calcula violações usando as funções centralizadas de constraints
-            # Mapeamento: HC2(tipo) HC3(pinagem) HC4(capacidade) HC5(recursos) HC6(TALIM)
-            violacao_hc2 = validar_hc2(e, s)  # Tipo sala
-            violacao_hc3 = validar_hc3(e, s)  # Pinagem
+            # Mapeamento: HC2(sala_obrigatoria) HC3(tipo_sala) HC4(capacidade) HC5(recursos) HC6(TALIM)
+            violacao_hc2 = validar_hc2(e, s)  # Sala obrigatória
+            violacao_hc3 = validar_hc3(e, s)  # Tipo sala
             violacao_hc4 = validar_hc4(e, s)  # Capacidade
             violacao_hc5 = validar_hc5(e, s)  # Recursos
             violacao_hc6 = validar_hc6(e, s)  # TALIM pós
@@ -79,6 +79,7 @@ def relatorio_final(
     solucao, custo, tempo_total, eventos, salas,
     l_pq_init=None, l_talim_init=None, l_nao_init=None,
     l_pq_opt=None, l_talim_opt=None, l_nao_opt=None,
+    conflitos_sala_obr=None,
     temp_inicial=None, fitness_val=None, alpha=None, max_iter=None, temp_final=None, seed=None,
     BASE_DIR=None, OUT_DIR_OPT=None
 ):
@@ -119,11 +120,11 @@ def relatorio_final(
                 if e.id_evento == l['id_evento'] and getattr(e, 'sala_pinada', None):
                     sala_pinada = str(e.sala_pinada)
                     break
-            # Mapeamento: HC2(tipo) HC3(pinagem) HC4(capacidade) HC5(recursos) HC6(TALIM)
+            # Mapeamento: HC2(sala_obrigatoria) HC3(tipo_sala) HC4(capacidade) HC5(recursos) HC6(TALIM)
             if l.get('violacao_hc2'):
-                v.append('HC2 (tipo de sala)')
+                v.append('HC2 (sala obrigatória)')
             if l.get('violacao_hc3'):
-                v.append('HC3 (pinagem)')
+                v.append('HC3 (tipo de sala)')
             if l.get('violacao_hc4'):
                 v.append('HC4 (capacidade)')
             if l.get('violacao_hc5'):
@@ -163,11 +164,11 @@ def relatorio_final(
     violacoes_header = (
         '\nViolacoes de restricao (solucao otimizada):\n'
         '  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pin: <sala_pinada>\n'
-        '    HC3 (capacidade): Capacidade da sala menor que o número de vagas.\n'
-        '    HC4 (recursos): Sala não possui os recursos exigidos pelo evento.\n'
-        '    HC5 (tipo de sala): Tipo de sala incompatível com o recurso exigido.\n'
-        '    HC6 (sala pinada): Evento possui sala_pinada e foi alocado em outra sala.\n'
-        '    HC7 (TALIM pos): Sala TALIM recebeu evento de graduação.\n'
+        '    HC2 (sala obrigatoria): Evento com sala_obrigatoria alocado em sala diferente.\n'
+        '    HC3 (tipo de sala): Tipo de sala incompatível com o recurso exigido.\n'
+        '    HC4 (capacidade): Capacidade da sala menor que o número de vagas.\n'
+        '    HC5 (recursos): Sala não possui os recursos exigidos pelo evento.\n'
+        '    HC6 (TALIM pos): Sala TALIM recebeu evento de graduação.\n'
         '    Pin: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.\n'
     )
     if violacoes_opt:
@@ -177,6 +178,25 @@ def relatorio_final(
         )
     else:
         violacoes_txt = '\nNenhuma violacao de restricao detectada na solucao otimizada.'
+
+    # Conflitos de sala obrigatória (DEBUG)
+    conflitos_txt = ''
+    if conflitos_sala_obr and len(conflitos_sala_obr) > 0:
+        conflitos_header = (
+            '\nConflitos de Sala Obrigatória (DEBUG):\n'
+            '  Eventos que precisaram desalocar outros para alocar na sala obrigatória:\n'
+        )
+        conflitos_linhas = []
+        for i, conflito in enumerate(conflitos_sala_obr, 1):
+            ev_novo = conflito['evento_novo']
+            ev_desaloc = conflito['evento_desalocado']
+            conflitos_linhas.append(
+                f"  [{i}] ALOCADO: {ev_novo['disciplina']} ({ev_novo['turma']}) | Prof: {ev_novo['professor']} | Timeslot: {ev_novo['dia']} {ev_novo['horario']}\n"
+                f"       DESALOCADO: {ev_desaloc['disciplina']} ({ev_desaloc['turma']}) | Prof: {ev_desaloc['professor']} | Sala obr. conflito: {ev_novo['sala_obr']}"
+            )
+        conflitos_txt = conflitos_header + '\n'.join(conflitos_linhas)
+    else:
+        conflitos_txt = '\nNenhum conflito de sala obrigatória detectado na construção inicial.'
 
     # Parâmetros do SA
     def _safe(val, fmt=None):
@@ -221,6 +241,7 @@ def relatorio_final(
         f"{'':<22} | {'Inicial':^12} | {'Otimizada':^12}\n"
         f"Eventos não alocados | {str(_safe(nao_alocados_init)):^12} | {str(_safe(nao_alocados_opt)):^12}\n"
         f"{violacoes_txt}\n"
+        f"{conflitos_txt}\n"
     )
 
     # Diagnóstico de eventos pinados (sala_pinada)

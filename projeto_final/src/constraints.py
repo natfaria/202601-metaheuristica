@@ -7,11 +7,11 @@ Usado por objective.py e utils/reports.py para evitar duplicação.
 Hard Constraints (HC) — Reordenadas por severidade:
     HC0 — Evento não alocado (CRÍTICO: 100_000)
     HC1 — Sala ocupada por no máximo um evento por timeslot (GRAVE: 50_000)
-    HC2 — Tipo de sala compatível com o recurso (MÉDIO: 5_000)
-    HC3 — Eventos pinados alocados na sala obrigatória (MÉDIO: 4_000)
+    HC2 — Sala obrigatória: evento alocado na sala correta (GRAVE: 25_000)
+    HC3 — Tipo de sala compatível com o recurso (MÉDIO: 5_000)
     HC4 — Capacidade da sala suficiente (BAIXO: 1_000)
     HC5 — Recursos da sala atendem ao recurso exigido (BAIXO: 500)
-    HC6 — TALIM aceita apenas disciplinas de pós-graduação (MÍNIMO: 100)
+    HC6 — TALIM aceita apenas disciplinas de pós-graduação (HARD: 100)
 
 Soft Constraints (SC):
     SC1 — Preferência por alocação histórica
@@ -29,11 +29,11 @@ from collections import defaultdict
 
 PESO_HC0      = 100_000  # HC0: Evento não alocado (CRÍTICO)
 PESO_HC_HC1   = 50_000   # HC1: Sala dupla/ocupada (GRAVE)
-PESO_HC_HC2   = 5_000    # HC2: Tipo sala (lab/teórica) (MÉDIO)
-PESO_HC_HC3   = 4_000    # HC3: Pinagem (sala obrigatória) (MÉDIO)
+PESO_HC_HC2   = 25_000   # HC2: Sala obrigatória (evento na sala correta) (GRAVE)
+PESO_HC_HC3   = 5_000    # HC3: Tipo sala (lab/teórica) (MÉDIO)
 PESO_HC_HC4   = 1_000    # HC4: Capacidade (BAIXO)
 PESO_HC_HC5   = 500      # HC5: Recursos exigidos (BAIXO-MÉDIO)
-PESO_HC_HC6   = 100      # HC6: TALIM pós-graduação (MÍNIMO)
+PESO_HC_HC6   = 100      # HC6: TALIM pós-graduação (HARD)
 
 # Constantes de penalidade — SOFT CONSTRAINTS (compartilhadas com objective.py)
 PESO_SC1 = 5    # alocacao historica desrespeitada
@@ -159,22 +159,27 @@ def validar_hc1(decoder):
     return violacoes
 
 
-def validar_hc2(evento, sala):
-    """HC2 - Tipo de sala compatível (laboratorio vs teórica vs específica)."""
+def validar_hc2_sala_obrigatoria(evento, sala):
+    """HC2 - Evento com sala_obrigatoria alocado na sala correta.
+    
+    Retorna 1 se sala_obrigatoria foi violada, 0 caso contrário.
+    HC2 é HARD CONSTRAINT com peso GRAVE (25_000) - violação crítica.
+    """
+    if evento.sala_obrigatoria and str(sala.id_sala) != str(evento.sala_obrigatoria):
+        return 1
+    return 0
+
+
+def validar_hc3_tipo_sala(evento, sala):
+    """HC3 - Tipo de sala compatível (laboratorio vs teórica vs específica)."""
     if eh_sala_compativel(evento, sala):
         return 0
     return 1
 
 
-def validar_hc3(evento, sala):
-    """HC3 - Evento com sala_obrigatoria alocado na sala correta.
-    
-    Retorna 1 se sala_obrigatoria foi violada, 0 caso contrário.
-    HC3 é HARD CONSTRAINT - violação é crítica.
-    """
-    if evento.sala_obrigatoria and str(sala.id_sala) != str(evento.sala_obrigatoria):
-        return 1
-    return 0
+# Aliases para compatibilidade retroativa
+validar_hc2 = validar_hc3_tipo_sala  # Antigo HC2, agora HC3
+validar_hc3 = validar_hc2_sala_obrigatoria  # Antigo HC3, agora HC2
 
 
 def validar_hc4(evento, sala):

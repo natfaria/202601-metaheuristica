@@ -147,10 +147,10 @@ def calcular_custo(decoder, eventos: list, salas: dict,
         if sala is None or ev is None:
             continue
 
-        # HC2 — Tipo de sala (MÉDIO)
+        # HC2 — Sala obrigatória: evento na sala correta (GRAVE: 25_000)
         violacoes_hard += PESO_HC_HC2 * validar_hc2(ev, sala)
 
-        # HC3 — Evento pinado na sala obrigatória (MÉDIO)
+        # HC3 — Tipo de sala compatível (MÉDIO: 5_000)
         violacoes_hard += PESO_HC_HC3 * validar_hc3(ev, sala)
 
         # HC4 — Capacidade (BAIXO)
