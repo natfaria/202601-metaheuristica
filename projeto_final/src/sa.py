@@ -88,7 +88,7 @@ def simulated_annealing(
     max_iter=1000,
     temp_inicial=1000.0,
     temp_final=0.1,
-    alpha=0.995,
+    alpha=0.99995,
     seed=None,
     verbose=True
 ):

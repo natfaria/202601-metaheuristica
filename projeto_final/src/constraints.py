@@ -180,9 +180,9 @@ def validar_hc3_tipo_sala(evento, sala):
     return 1
 
 
-# Aliases para compatibilidade retroativa
-validar_hc2 = validar_hc3_tipo_sala  # Antigo HC2, agora HC3
-validar_hc3 = validar_hc2_sala_obrigatoria  # Antigo HC3, agora HC2
+# Aliases para compatibilidade retroativa - CORRETOS
+validar_hc2 = validar_hc2_sala_obrigatoria  # HC2: Sala obrigatória
+validar_hc3 = validar_hc3_tipo_sala        # HC3: Tipo de sala
 
 
 def validar_hc4(evento, sala):

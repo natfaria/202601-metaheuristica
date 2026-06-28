@@ -256,14 +256,14 @@ def desalocar_grad_from_talim(decoder, eventos, salas, rng=None):
 
 def mixed_group_swap(decoder, eventos, salas, rng=None):
     """
-    Operador de swap misto entre grupos especializados diferentes.
+    Operador de swap entre grupos especializados diferentes (MESMO TIMESLOT).
     
     Busca dois eventos de grupos_especifico DIFERENTES que:
-    - Estejam alocados (não None)
+    - Estejam alocados no MESMO timeslot
     - NÃO tenham sala_obrigatoria (ou não estejam lá)
     - Possam ser trocados de salas mantendo compatibilidade (eh_sala_compativel)
     
-    Causa perturbações maiores no espaço de solução ao cruzar domínios especializados.
+    Causa perturbações maiores ao cruzar domínios especializados.
     
     Retorna True se movimento realizado, False caso contrário.
     """
@@ -295,8 +295,8 @@ def mixed_group_swap(decoder, eventos, salas, rng=None):
     if len(alocados_moveveis) < 2:
         return False
     
-    # Encontrar dois eventos de grupos diferentes
-    max_tentativas = min(10, len(alocados_moveveis))
+    # Encontrar dois eventos de grupos DIFERENTES no MESMO TIMESLOT
+    max_tentativas = min(20, len(alocados_moveveis))
     for _ in range(max_tentativas):
         ev1 = rng.choice(alocados_moveveis)
         ev2 = rng.choice(alocados_moveveis)
@@ -320,33 +320,28 @@ def mixed_group_swap(decoder, eventos, salas, rng=None):
         sala1, id_temporal1 = aloc1
         sala2, id_temporal2 = aloc2
         
-        # Podem ter timeslots diferentes (diferente de room_swap!)
+        # MESMO TIMESLOT (crítico!)
+        if id_temporal1 != id_temporal2:
+            continue
+        
+        # Salas diferentes
+        if sala1 == sala2:
+            continue
+        
+        # Validar objetos de sala
         sala1_obj = salas.get(sala1)
         sala2_obj = salas.get(sala2)
         if sala1_obj is None or sala2_obj is None:
             continue
         
-        # Validar compatibilidade CRUZADA:
-        # ev1 consegue ir para sala2?
-        # ev2 consegue ir para sala1?
+        # Validar compatibilidade CRUZADA (ev1→sala2, ev2→sala1)
         if not eh_sala_compativel(ev1, sala2_obj) or not eh_sala_compativel(ev2, sala1_obj):
             continue
         
-        # Checar se sala1 já tem algo alocado em id_temporal2
-        # e se sala2 já tem algo alocado em id_temporal1
-        ocupante_sala1_t2 = decoder.matriz_alocacao[sala1][id_temporal2]
-        ocupante_sala2_t1 = decoder.matriz_alocacao[sala2][id_temporal1]
-        
-        # Não fazer troca se causaria dupla ocupação
-        if ocupante_sala1_t2 is not None or ocupante_sala2_t1 is not None:
-            continue
-        
-        # TROCA REALIZADA:
-        # ev1: sala1, id_temporal1 → sala2, id_temporal2
-        # ev2: sala2, id_temporal2 → sala1, id_temporal1
+        # TROCA REALIZADA (ambos no mesmo timeslot)
         decoder.desalocar_evento(ev1.id_evento, ev1.professor, str(ev1.id_agrupador))
         decoder.desalocar_evento(ev2.id_evento, ev2.professor, str(ev2.id_agrupador))
-        decoder.alocar_evento(ev1.id_evento, sala2, id_temporal2, ev1.professor, str(ev1.id_agrupador))
+        decoder.alocar_evento(ev1.id_evento, sala2, id_temporal1, ev1.professor, str(ev1.id_agrupador))
         decoder.alocar_evento(ev2.id_evento, sala1, id_temporal1, ev2.professor, str(ev2.id_agrupador))
         return True
     
