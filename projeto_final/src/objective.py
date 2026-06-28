@@ -5,13 +5,14 @@ devolve a contagem de violacoes hard (penalidade infinita) e o custo soft
 (minimizado). A estrutura segue a decomposicao HC1-HC6 e SC1-SC4 descrita na
 documentacao do projeto.
 
-Restricoes Hard (HC):    HC0 — Evento não alocado (o mais grave; deve ser evitado sempre que possível).    HC1 — Cada evento alocado em exatamente uma sala por timeslot.
-    HC2 — Professor sem conflito de timeslot.
-    HC3 — Capacidade da sala suficiente para as vagas do evento.
-    HC4 — Recursos da sala atendem ao recurso exigido pelo evento.
-    HC5 — Tipo de sala compativel com o recurso exigido.
-    HC6 — Eventos pinados alocados na sala obrigatoria.
-    HC7 — TALIM aceita apenas disciplinas de pos-graduacao.
+Restricoes Hard (HC) — Ordenadas por severidade:
+    HC0 — Evento não alocado (CRÍTICO: 100_000).
+    HC1 — Cada evento em no máximo uma sala por timeslot (GRAVE: 50_000).
+    HC2 — Tipo de sala compatível com o recurso (MÉDIO: 5_000).
+    HC3 — Evento pinado na sala obrigatória (MÉDIO: 4_000).
+    HC4 — Capacidade da sala suficiente (BAIXO: 1_000).
+    HC5 — Recursos da sala atendem ao exigido (BAIXO: 500).
+    HC6 — TALIM apenas pós-graduação (MÍNIMO: 100).
 
 Restricoes Soft (SC):
     SC1 — Preferencia por alocacao historica do evento.
@@ -31,20 +32,18 @@ calcular_custo
 from collections import defaultdict
 from projeto_final.src.constraints import (
     validar_hc1, validar_hc2, validar_hc3, validar_hc4, validar_hc5,
-    validar_hc6, validar_hc7,
+    validar_hc6,
     calcular_sc1, calcular_sc2, calcular_sc3, calcular_sc4, calcular_sc6,
-    PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5, PESO_SC6
+    PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5, PESO_SC6,
+    # Hierarquia: HC0 (100K) > HC1 (50K) > HC2 (5K) > HC3 (4K) > HC4 (1K) > HC5 (500) > HC6 (100)
+    PESO_HC0, PESO_HC_HC1, PESO_HC_HC2, PESO_HC_HC3, 
+    PESO_HC_HC4, PESO_HC_HC5, PESO_HC_HC6
 )
 
 # ---------------------------------------------------------------------------
-# Constantes de penalidade
+# Constantes de penalidade (compatibilidade)
 # ---------------------------------------------------------------------------
 FALLBACK_DIST = 1000   # distancia usada quando par nao esta no dicionario
-PESO_HC0      = 10      # penalidade relativa por evento não alocado (HC0)
-PESO_HC       = 10_000  # multiplicador por violacao hard na funcao agregada
-
-# Pesos das soft constraints importados de constraints.py:
-# PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4
 
 
 # ---------------------------------------------------------------------------
@@ -86,33 +85,33 @@ def preparar_slots(horarios: list) -> tuple:
 def calcular_custo(decoder, eventos: list, salas: dict,
                    dist: dict, criterio: dict,
                    slots_por_dia: dict, periodo_por_slot: dict) -> tuple:
-    """Avalia uma solucao candidata e retorna violacoes e custo soft.
+    """Avalia uma solucao candidata e retorna violacoes ponderadas e custo soft.
+
+    HIERARQUIA DE HARD CONSTRAINTS (severidade decrescente: HC0 >> HC6):
+    0. HC0 — Evento não alocado (CRÍTICO: 100_000)
+    1. HC1 — Sala ≤1 evento/slot (GRAVE: 50_000)
+    2. HC2 — Tipo sala compatível (MÉDIO: 5_000)
+    3. HC3 — Evento pinado na sala fixa (MÉDIO: 4_000)
+    4. HC4 — Capacidade suficiente (BAIXO: 1_000)
+    5. HC5 — Recursos exigidos (BAIXO: 500)
+    6. HC6 — TALIM pós (MÍNIMO: 100)
 
     Parameters
     ----------
     decoder : TimetableDecoder
-        Instancia com ``matriz_alocacao``, ``matriz_professores``,
-        ``matriz_prof_sala``, ``alocacao_atual`` e ``pinados`` preenchidos.
     eventos : list of Evento
-        Lista completa de eventos da instancia.
     salas : dict[str, Sala]
-        Inventario de salas indexado por ``id_sala``.
     dist : dict[tuple[str, str], int]
-        Matriz de distancias pre-computada por ``carregar_distancias()``.
     criterio : dict[str, dict]
-        Metadados de topologia por sala: pavimento, is_talim, dist_elev.
-        Retornado por ``carregar_criterio_elevador()``.
     slots_por_dia : dict[str, list[str]]
-        Slots ordenados por dia, de ``preparar_slots()``.
     periodo_por_slot : dict[str, str]
-        Periodo de cada slot, de ``preparar_slots()``.
 
     Returns
     -------
     violacoes_hard : int
-        Numero total de violacoes de restricoes hard (HC1-HC7).
+        Soma ponderada de todas as violações hard (HC0-HC7).
     custo_soft : int
-        Soma ponderada de violacoes soft (SC1-SC5).
+        Soma ponderada de violações soft (SC1-SC6).
     """
     violacoes_hard = 0
     custo_soft     = 0
@@ -121,21 +120,24 @@ def calcular_custo(decoder, eventos: list, salas: dict,
     ev_por_id = {e.id_evento: e for e in eventos}
 
     # ------------------------------------------------------------------
-    # HC1 — Sala ocupada por no maximo um evento por timeslot
-    # ------------------------------------------------------------------
-    violacoes_hard += validar_hc1(decoder)
-
-    # ------------------------------------------------------------------
-    # HC2 — Conflito docente (dois agrupadores distintos no mesmo slot)
-    # ------------------------------------------------------------------
-    violacoes_hard += validar_hc2(decoder)
-
-    # ------------------------------------------------------------------
-    # HC3, HC4, HC5, HC6, HC7 + SC1, SC2, SC3, SC4 — por evento alocado
+    # HC0 — Eventos não alocados (CRÍTICO)
     # ------------------------------------------------------------------
     for id_evento, alocacao in decoder.alocacao_atual.items():
         if alocacao is None:
-            violacoes_hard += PESO_HC0  # Evento não alocado deve ser penalizado como HC0
+            violacoes_hard += PESO_HC0
+
+    # ------------------------------------------------------------------
+    # HC1 — Sala ocupada por no máximo um evento por timeslot (GRAVE)
+    # ------------------------------------------------------------------
+    violacoes_hard += PESO_HC_HC1 * validar_hc1(decoder)
+
+    # ------------------------------------------------------------------
+    # HC2-HC6 + SC1-SC6 — por evento alocado
+    # Aplicar pesos diferenciados para cada HC
+    # ------------------------------------------------------------------
+    for id_evento, alocacao in decoder.alocacao_atual.items():
+        if alocacao is None:
+            # Já contado em HC0
             continue
 
         id_sala, _ = alocacao
@@ -145,23 +147,20 @@ def calcular_custo(decoder, eventos: list, salas: dict,
         if sala is None or ev is None:
             continue
 
-        # Verifica se a sala é pinada para o evento
-        is_pinada = ev.sala_pinada and str(sala.id_sala) == str(ev.sala_pinada)
+        # HC2 — Tipo de sala (MÉDIO)
+        violacoes_hard += PESO_HC_HC2 * validar_hc2(ev, sala)
 
-        # HC3 — Capacidade
-        violacoes_hard += validar_hc3(ev, sala)
+        # HC3 — Evento pinado na sala obrigatória (MÉDIO)
+        violacoes_hard += PESO_HC_HC3 * validar_hc3(ev, sala)
 
-        # HC4 — Recursos exigidos (ignora se pinada)
-        violacoes_hard += validar_hc4(ev, sala, is_pinada=is_pinada)
+        # HC4 — Capacidade (BAIXO)
+        violacoes_hard += PESO_HC_HC4 * validar_hc4(ev, sala)
 
-        # HC5 — Tipo de sala compatível (ignora se pinada)
-        violacoes_hard += validar_hc5(ev, sala, is_pinada=is_pinada)
+        # HC5 — Recursos exigidos (BAIXO)
+        violacoes_hard += PESO_HC_HC5 * validar_hc5(ev, sala)
 
-        # HC6 — Sala pinada (obrigatória)
-        violacoes_hard += validar_hc6(ev, id_sala, decoder)
-
-        # HC7 — TALIM recebe apenas disciplinas de pós
-        violacoes_hard += validar_hc7(ev, sala)
+        # HC6 — TALIM apenas pós (MÍNIMO)
+        violacoes_hard += PESO_HC_HC6 * validar_hc6(ev, sala)
 
         # SC1 — Preferência histórica
         custo_soft += calcular_sc1(ev, id_sala, salas)

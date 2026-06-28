@@ -305,6 +305,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
         alocados_no_slot = 0
         for ev in evs_ordenados_lef:
             # IMPORTANTE: Eventos com sala_pinada DEVEM ser alocados APENAS naquela sala.
+            # HC3 (capacidade) é IGNORADA para pinados: HC6 >> HC3
             # Se não conseguir, fica não alocado (não tenta em outra sala).
             if ev.sala_pinada is not None:
                 sala_pin = ev.sala_pinada
@@ -313,7 +314,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                         'id_evento':  ev.id_evento,
                         'disciplina': ev.disciplina,
                         'motivo':     f"Sala pinada não existe no inventário (Fase 2)",
-                        'codigo_hc':  "HC6",
+                        'codigo_hc':  "HC3",
                         'dia':        ev.dia,
                         'horario':    ev.horario,
                         'vagas':      ev.vagas,
@@ -321,17 +322,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                     continue
                 
                 sala = salas[sala_pin]
-                if sala.capacidade == 0 or sala.capacidade < ev.vagas:
-                    nao_alocados.append({
-                        'id_evento':  ev.id_evento,
-                        'disciplina': ev.disciplina,
-                        'motivo':     "Sala pinada não tem capacidade suficiente",
-                        'codigo_hc':  "HC3+HC6",
-                        'dia':        ev.dia,
-                        'horario':    ev.horario,
-                        'vagas':      ev.vagas,
-                    })
-                    continue
+                # NOTE: Capacidade (HC4) é ignorada para pinados - pinagem é inviolável
                 
                 slot_livre = id_temporal in decoder.matriz_alocacao[sala_pin] and decoder.matriz_alocacao[sala_pin][id_temporal] is None
                 prof_livre = True
@@ -354,12 +345,12 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                     if not slot_livre:
                         motivos.append("HC1 — sala pinada ocupada neste timeslot (Fase 2)")
                     if not prof_livre:
-                        motivos.append("HC2 — conflito de professor no timeslot (Fase 2)")
+                        motivos.append("Conflito de professor no timeslot (Fase 2)")
                     nao_alocados.append({
                         'id_evento':  ev.id_evento,
                         'disciplina': ev.disciplina,
                         'motivo':     " | ".join(motivos),
-                        'codigo_hc':  "HC1/HC2+HC6",
+                        'codigo_hc':  "HC1+HC3",
                         'dia':        ev.dia,
                         'horario':    ev.horario,
                         'vagas':      ev.vagas,

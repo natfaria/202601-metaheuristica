@@ -4,14 +4,14 @@
 Módulo de SRP (Single Responsibility Principle): APENAS análise de violações.
 Usado por objective.py e utils/reports.py para evitar duplicação.
 
-Hard Constraints (HC):
-    HC1 — Sala ocupada por no máximo um evento por timeslot
-    HC2 — Professor sem conflito de timeslot
-    HC3 — Capacidade da sala suficiente
-    HC4 — Recursos da sala atendem ao exigido
-    HC5 — Tipo de sala compatível com o recurso
-    HC6 — Eventos pinados alocados na sala obrigatória
-    HC7 — TALIM aceita apenas disciplinas de pós-graduação
+Hard Constraints (HC) — Reordenadas por severidade:
+    HC0 — Evento não alocado (CRÍTICO: 100_000)
+    HC1 — Sala ocupada por no máximo um evento por timeslot (GRAVE: 50_000)
+    HC2 — Tipo de sala compatível com o recurso (MÉDIO: 5_000)
+    HC3 — Eventos pinados alocados na sala obrigatória (MÉDIO: 4_000)
+    HC4 — Capacidade da sala suficiente (BAIXO: 1_000)
+    HC5 — Recursos da sala atendem ao recurso exigido (BAIXO: 500)
+    HC6 — TALIM aceita apenas disciplinas de pós-graduação (MÍNIMO: 100)
 
 Soft Constraints (SC):
     SC1 — Preferência por alocação histórica
@@ -23,7 +23,19 @@ Soft Constraints (SC):
 
 from collections import defaultdict
 
-# Constantes de penalidade (compartilhadas com objective.py)
+# ===========================================================================
+# CONSTANTES DE PENALIDADE — HARD CONSTRAINTS (Severidade: HC0 >> HC6)
+# ===========================================================================
+
+PESO_HC0      = 100_000  # HC0: Evento não alocado (CRÍTICO)
+PESO_HC_HC1   = 50_000   # HC1: Sala dupla/ocupada (GRAVE)
+PESO_HC_HC2   = 5_000    # HC2: Tipo sala (lab/teórica) (MÉDIO)
+PESO_HC_HC3   = 4_000    # HC3: Pinagem (sala obrigatória) (MÉDIO)
+PESO_HC_HC4   = 1_000    # HC4: Capacidade (BAIXO)
+PESO_HC_HC5   = 500      # HC5: Recursos exigidos (BAIXO-MÉDIO)
+PESO_HC_HC6   = 100      # HC6: TALIM pós-graduação (MÍNIMO)
+
+# Constantes de penalidade — SOFT CONSTRAINTS (compartilhadas com objective.py)
 PESO_SC1 = 5    # alocacao historica desrespeitada
 PESO_SC2 = 3    # superlotacao
 PESO_SC3 = 1    # sala grande demais
@@ -107,6 +119,9 @@ def eh_sala_compativel(evento, sala):
 
 def validar_hc1(decoder):
     """HC1 - Sala ocupada por no máximo um evento por timeslot.
+    Verifica se há sobreposições na matriz de alocação.
+    """
+    """HC1 - Sala ocupada por no máximo um evento por timeslot.
     
     Estruturalmente garantido pelo decoder, mas verificável em soluções
     externas (ex: crossover). Retorna número de violações.
@@ -127,40 +142,30 @@ def validar_hc1(decoder):
     return violacoes
 
 
-def validar_hc2(decoder):
-    """HC2 - Professor sem conflito de timeslot.
-    
-    Verifica se dois agrupadores distintos do mesmo professor estão
-    alocados no mesmo timeslot. Retorna número total de conflitos.
-    
-    Parameters
-    ----------
-    decoder : TimetableDecoder
-        Instância com matriz_professores preenchida.
-    
-    Returns
-    -------
-    int
-        Número de conflitos (pares de agrupadores em conflito).
-    """
-    violacoes = 0
-    for prof, slots in decoder.matriz_professores.items():
-        vistos = defaultdict(set)
-        for id_temporal, id_agrup in slots.items():
-            if id_agrup is not None:
-                vistos[id_temporal].add(id_agrup)
-        for id_temporal, agrupadores in vistos.items():
-            if len(agrupadores) > 1:
-                violacoes += len(agrupadores) - 1
-    return violacoes
+def validar_hc2(evento, sala):
+    """HC2 - Tipo de sala compatível (laboratorio vs teórica vs específica)."""
+    if eh_sala_compativel(evento, sala):
+        return 0
+    return 1
 
 
 def validar_hc3(evento, sala):
-    """HC3 - Capacidade suficiente"""
+    """HC3 - Evento pinado alocado na sala obrigatória.
+    Retorna 1 se sala_pinada não foi respeitada, 0 c.c.
+    """
+    if evento.sala_pinada and str(sala.id_sala) != str(evento.sala_pinada):
+        return 1
+    return 0
+
+
+def validar_hc4(evento, sala):
+    """HC4 - Capacidade suficiente.
+    Retorna 1 se capacidade < vagas, 0 c.c.
+    """
     return 1 if (sala.capacidade == 0 or sala.capacidade < evento.vagas) else 0
 
 
-def validar_hc4(evento, sala, is_pinada=False):
+def validar_hc5(evento, sala, is_pinada=False):
     """HC4 - Recursos exigidos disponíveis.
     
     Ignora a verificação se o evento está pinado (sala pinada tem precedência).
@@ -179,7 +184,7 @@ def validar_hc4(evento, sala, is_pinada=False):
     return 0
 
 
-def validar_hc5(evento, sala, is_pinada=False):
+def validar_hc6(evento, sala):
     """HC5 - Tipo de sala compatível com recurso exigido (Redução de Domínio).
     
     Verifica se a sala atende o tipo/especialidade requerida pelo recurso.
@@ -229,7 +234,10 @@ def validar_hc6(evento, sala_alocada, decoder):
         return 1
     return 0
 
-def validar_hc7(evento, sala):
+# HC6 já foi renomeado acima (era HC7)
+
+
+def validar_talim_apenas_pos(evento, sala):
     """HC7 - TALIM recebe apenas pós"""
     if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
         return 1
