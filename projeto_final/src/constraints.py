@@ -165,14 +165,11 @@ def validar_hc4(evento, sala):
     return 1 if (sala.capacidade == 0 or sala.capacidade < evento.vagas) else 0
 
 
-def validar_hc5(evento, sala, is_pinada=False):
-    """HC4 - Recursos exigidos disponíveis.
+def validar_hc5(evento, sala):
+    """HC5 - Recursos exigidos disponíveis (BAIXO).
     
-    Ignora a verificação se o evento está pinado (sala pinada tem precedência).
+    Verifica se os recursos da sala atendem ao requisito do evento.
     """
-    if is_pinada:
-        return 0
-    
     if evento.recurso_exigido in ('nenhum', '', None, 'teorica'):
         return 0
     
@@ -185,60 +182,7 @@ def validar_hc5(evento, sala, is_pinada=False):
 
 
 def validar_hc6(evento, sala):
-    """HC5 - Tipo de sala compatível com recurso exigido (Redução de Domínio).
-    
-    Verifica se a sala atende o tipo/especialidade requerida pelo recurso.
-    Ignora a verificação se o evento está pinado (sala pinada tem precedência).
-    
-    Estratégia:
-    - Recursos específicos (física, química, biologia, eletronica) mapeiam para
-      conjuntos exatos de salas (redução de domínio).
-    - 'computadores' requer Lab Informatica (andar 4).
-    - 'bancada' fallback genérico (aceita qualquer lab especializado).
-    - 'teorica' requer Sala Teórica.
-    - 'nenhum' aceita qualquer sala.
-    """
-    if is_pinada:
-        return 0
-    
-    recurso = evento.recurso_exigido or ''
-    
-    # Recursos específicos: verificar contra mapa exato
-    if recurso in RECURSO_LABS_MAP:
-        salas_permitidas = RECURSO_LABS_MAP[recurso]
-        
-        # 'nenhum' permite qualquer sala
-        if salas_permitidas is None:
-            return 0
-        
-        # Verificar se sala está na lista de permitidas
-        if str(sala.id_sala) not in salas_permitidas:
-            return 1
-        return 0
-    
-    # Fallback retrocompatível para recursos não mapeados
-    if recurso == 'computadores' and sala.tipo != 'Laboratorio de Informatica':
-        return 1
-    if recurso == 'bancada' and sala.tipo != 'Laboratorio':
-        return 1
-    if recurso == 'teorica' and sala.tipo != 'Sala Teórica':
-        return 1
-    
-    return 0
-
-
-def validar_hc6(evento, sala_alocada, decoder):
-    """HC6 - Sala pinada respeitada"""
-    sala_pin = decoder.pinados.get(evento.id_evento)
-    if sala_pin is not None and sala_alocada != sala_pin:
-        return 1
-    return 0
-
-# HC6 já foi renomeado acima (era HC7)
-
-
-def validar_talim_apenas_pos(evento, sala):
-    """HC7 - TALIM recebe apenas pós"""
+    """HC6 - TALIM aceita apenas disciplinas de pós-graduação (MÍNIMO)."""
     if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
         return 1
     return 0

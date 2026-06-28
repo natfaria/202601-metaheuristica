@@ -1,7 +1,7 @@
 import csv
 import os
 from projeto_final.src.constraints import (
-    validar_hc3, validar_hc4, validar_hc5, validar_hc6, validar_hc7
+    validar_hc2, validar_hc3, validar_hc4, validar_hc5, validar_hc6
 )
 
 def gerar_linhas(decoder, evs, sls):
@@ -29,15 +29,13 @@ def gerar_linhas(decoder, evs, sls):
                 continue
             recurso = getattr(e, 'recurso_exigido', '')
             
-            # Verifica se a sala é pinada
-            is_pinada = getattr(e, 'sala_pinada', None) and str(id_sala) == str(e.sala_pinada)
-            
             # Calcula violações usando as funções centralizadas de constraints
-            violacao_hc3 = validar_hc3(e, s)
-            violacao_hc4 = validar_hc4(e, s, is_pinada=is_pinada)
-            violacao_hc5 = validar_hc5(e, s, is_pinada=is_pinada)
-            violacao_hc6 = validar_hc6(e, id_sala, decoder)
-            violacao_hc7 = validar_hc7(e, s)
+            # Mapeamento: HC2(tipo) HC3(pinagem) HC4(capacidade) HC5(recursos) HC6(TALIM)
+            violacao_hc2 = validar_hc2(e, s)  # Tipo sala
+            violacao_hc3 = validar_hc3(e, s)  # Pinagem
+            violacao_hc4 = validar_hc4(e, s)  # Capacidade
+            violacao_hc5 = validar_hc5(e, s)  # Recursos
+            violacao_hc6 = validar_hc6(e, s)  # TALIM pós
 
             # Determinar tipo de sala requisitado baseado no recurso exigido
             tipo_sala_req = 'Qualquer'
@@ -54,11 +52,11 @@ def gerar_linhas(decoder, evs, sls):
                 'nivel_curso': getattr(e, 'nivel_curso', ''),
                 'id_sala': id_sala, 'nome_sala': s.nome, 'tipo_sala': getattr(s, 'tipo', ''), 'tipo_sala_requisitado': tipo_sala_req, 'capacidade_sala': s.capacidade, 'andar': s.andar,
                 'recurso_exigido': recurso, 'folga_cap': s.capacidade - e.vagas if s.capacidade > 0 else '',
+                'violacao_hc2': violacao_hc2,
                 'violacao_hc3': violacao_hc3,
                 'violacao_hc4': violacao_hc4,
                 'violacao_hc5': violacao_hc5,
                 'violacao_hc6': violacao_hc6,
-                'violacao_hc7': violacao_hc7,
             }
             if getattr(s, 'unidade', '') == 'TALIM': l_talim.append(linha)
             else: l_pq.append(linha)
