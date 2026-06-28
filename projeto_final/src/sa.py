@@ -107,7 +107,6 @@ def simulated_annealing(
         melhor_decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
     )
     melhor_custo = vh + cs
-    print(f"[DEBUG SA] Custo inicial calculado: vh={vh:,}, cs={cs:,}, total={melhor_custo:,}")
     atual_decoder = copy.deepcopy(decoder)
     atual_custo = melhor_custo
     temp = temp_inicial

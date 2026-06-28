@@ -34,7 +34,7 @@ CABECALHO_NAO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor'
 SA_PARAMS = {
     'max_iter': 1_000_000,
     'temp_final': 0.005,
-    'alpha': 0.995,              # Fator de resfriamento (cooling schedule)
+    'alpha': 0.9985,              # Fator de resfriamento (cooling schedule)
     'n_perturbacoes': 300,        # Amostras para calcular T0
     'p0': 0.85,                   # Taxa de aceitação inicial desejada
     'seed': 42,
@@ -403,9 +403,6 @@ def main():
         solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
         label="Após Inserção Forçada"
     )
-    nao_aloc_final = sum(1 for e in eventos if solucao.alocacao_atual.get(e.id_evento) is None)
-    print(f"    [DEBUG] Eventos não alocados após força: {nao_aloc_final}")
-    print(f"    [DEBUG] Custo vh={vh:,}, cs={cs:,}, total fitness_pos_forca={fitness_pos_forca:,}")
     
     # ------------------------------------------------------------------
     # [5] TEMPERATURA INICIAL
@@ -419,8 +416,7 @@ def main():
     print(f"    [DEBUG] Parâmetros SA: α={SA_PARAMS['alpha']}, T0={temp_inicial:.2f}, Tf={SA_PARAMS['temp_final']}, max_iter={SA_PARAMS['max_iter']}")
 
     total_alocados = sum(1 for e in eventos if solucao.alocacao_atual.get(e.id_evento) is not None)
-    print(f"[DEBUG] Eventos alocados antes do SA: {total_alocados} / {len(eventos)}")
-    print(f"[DEBUG] Fitness inicial que será passado para SA: {fitness_pos_forca:,}")
+    print(f"\n[DEBUG] Eventos alocados antes do SA: {total_alocados} / {len(eventos)}")
 
     # ------------------------------------------------------------------
     # [6] OTIMIZAÇÃO COM SA
@@ -439,7 +435,6 @@ def main():
         seed=SA_PARAMS['seed'], 
         verbose=True
     )
-    print(f"[DEBUG] Custo retornado pelo SA: {custo_otimizado:,}")
     
     total_alocados_otim = sum(1 for e in eventos if solucao_otimizada.alocacao_atual.get(e.id_evento) is not None)
     print(f"[DEBUG] Eventos alocados após SA: {total_alocados_otim} / {len(eventos)}")
@@ -476,13 +471,16 @@ def main():
     print("   Use para plotar: custo, melhor_custo, temperatura, aceitacoes por iteração")
 
     # Relatório final (usando parâmetros centralizados)
+    # Nota: fitness_init é o custo ANTES da força de alocação (2,024,927)
+    # grades_init é baseado também ANTES da força (com 20 não-alocados)
+    # Então são consistentes
     relatorio_final(
         solucao_otimizada, custo_otimizado, 0, eventos, salas, 
         grades_init['pq'][0], grades_init['talim'][0], grades_init['nao'][0],
         grades_opt['pq'][0], grades_opt['talim'][0], grades_opt['nao'][0],
         conflitos_sala_obr=conflitos_sala_obr,
         temp_inicial=temp_inicial,
-        fitness_val=fitness_pos_forca,
+        fitness_val=fitness_init,  # CORRETO: usar fitness ANTES da força, não depois
         alpha=SA_PARAMS['alpha'],
         max_iter=SA_PARAMS['max_iter'],
         temp_final=SA_PARAMS['temp_final'],
