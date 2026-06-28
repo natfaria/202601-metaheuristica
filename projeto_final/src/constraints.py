@@ -30,10 +30,10 @@ from collections import defaultdict
 PESO_HC0      = 100_000  # HC0: Evento não alocado (CRÍTICO)
 PESO_HC_HC1   = 50_000   # HC1: Sala dupla/ocupada (GRAVE)
 PESO_HC_HC2   = 25_000   # HC2: Sala obrigatória (evento na sala correta) (GRAVE)
+PESO_HC_HC6   = 20_000   # HC6: TALIM pós-graduação (SERIOUS - talim é restrição rígida)
 PESO_HC_HC3   = 5_000    # HC3: Tipo sala (lab/teórica) (MÉDIO)
 PESO_HC_HC4   = 1_000    # HC4: Capacidade (BAIXO)
 PESO_HC_HC5   = 500      # HC5: Recursos exigidos (BAIXO-MÉDIO)
-PESO_HC_HC6   = 100      # HC6: TALIM pós-graduação (HARD)
 
 # Constantes de penalidade — SOFT CONSTRAINTS (compartilhadas com objective.py)
 PESO_SC1 = 5    # alocacao historica desrespeitada
@@ -108,9 +108,12 @@ def eh_sala_compativel(evento, sala):
     if sala.capacidade < evento.vagas:  # Insuficiente para evento
         return False
     
-    # HC7: TALIM apenas pós
-    if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
-        return False
+    # HC6: TALIM apenas pós - TALIM NUNCA ACEITA GRADUAÇÃO
+    if sala.unidade == 'TALIM':
+        nivel = getattr(evento, 'nivel_curso', '').lower()
+        # Se evento não tem nivel_curso ou é graduação, REJEITAR
+        if not nivel or nivel != 'pos':
+            return False
     
     # HC5: Validar compatibilidade de recurso via GRUPO_SALAS_MAP (prioritário)
     if evento.grupo_especifico and evento.grupo_especifico in GRUPO_SALAS_MAP:
@@ -203,6 +206,24 @@ def validar_hc5(evento, sala):
     if evento.recurso_exigido == 'bancada' and 'bancada' not in recursos_sala:
         return 1
     return 0
+
+
+def esta_em_sala_obrigatoria_correta(evento, id_sala_alocada, salas):
+    """Verifica se evento está em sua sala_obrigatoria correta (se houver).
+    
+    Usado para isentar eventos de penalidades HC4/HC5 quando em sala obrigatória.
+    
+    Returns
+    -------
+    bool
+        True se evento tem sala_obrigatoria E está alocado nela,
+        ou True se evento não tem sala_obrigatoria (sem restrição),
+        False se evento tem sala_obrigatoria MAS está em outra sala.
+    """
+    sala_obr = getattr(evento, 'sala_obrigatoria', None)
+    if sala_obr in (None, '', 'nan', '---'):
+        return True  # Sem restrição de sala obrigatória
+    return str(id_sala_alocada) == str(sala_obr)
 
 
 def validar_hc6(evento, sala):

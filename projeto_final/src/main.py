@@ -19,10 +19,9 @@ from loader import DataLoader
 from decoder import TimetableDecoder
 from construction import construir_solucao_inicial
 from objective import preparar_slots, calcular_custo
-from constraints import PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5
+from constraints import PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5, eh_sala_compativel
 from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
-
-from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
+from visual_exporter import exportar_visualizacao_por_sala, exportar_visualizacao_por_professor
 
 # Chamada do relatório final
 from utils.reports import relatorio_final, gerar_linhas, salvar
@@ -70,7 +69,7 @@ def test_construction():
     print("[TESTE] AVALIAÇÃO DA FUNÇÃO OBJETIVO (Solução Inicial)")
     print("="*80)
     vh_puro, cs_puro = calcular_custo(solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
-    print(f"    Custo hard constraints  : {vh_puro:>6} (penalidade = {vh_puro*10_000})")
+    print(f"    Custo hard constraints  : {vh_puro:>6}")
     print(f"    Custo soft constraints  : {cs_puro:>6}")
     print(f"    Fitness total           : {(vh_puro * 10_000 + cs_puro):>6}")
 
@@ -96,6 +95,90 @@ def test_construction():
     print("="*80 + "\n")
 
 
+def test_visualization():
+    """Exporta visualizações de grade horária por sala e professor."""
+    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    processed_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
+    loader = DataLoader(processed_dir)
+    eventos = loader.carregar_eventos()
+    salas = loader.carregar_salas()
+    if not isinstance(salas, dict):
+        raise TypeError(f"O objeto 'salas' deve ser um dicionário, mas veio {type(salas)}.")
+    horarios = loader.carregar_horarios()
+    slots_por_dia, periodo_por_slot = preparar_slots(horarios)
+    
+    OUT_DIR_OPT = os.path.join(BASE_DIR, 'solutions', 'optimized')
+    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init')
+    os.makedirs(OUT_DIR_OPT, exist_ok=True)
+    
+    print("\n" + "="*80)
+    print("📊 GERADOR DE VISUALIZAÇÕES DE GRADE HORÁRIA")
+    print("="*80)
+    print("[1] Visualizar solução otimizada (SA)")
+    print("[2] Visualizar solução inicial (construção)")
+    print("[0] Voltar ao menu principal")
+    print("="*80)
+    
+    opcao = input("Escolha uma opção: ").strip()
+    
+    if opcao == "0":
+        return
+    
+    if opcao not in ["1", "2"]:
+        print("❌ Opção inválida.")
+        return
+    
+    # Carregar solução
+    if opcao == "1":
+        # Solução otimizada
+        try:
+            import pickle
+            path_decoder = os.path.join(OUT_DIR_OPT, 'decoder_otimizado.pkl')
+            if not os.path.exists(path_decoder):
+                print("⚠ Solução otimizada não encontrada. Execute primeiro a opção 2 do menu principal.")
+                return
+            with open(path_decoder, 'rb') as f:
+                decoder = pickle.load(f)
+            tipo_sol = "Otimizada (SA)"
+            prefix = "visualizacao_SA"
+        except Exception as e:
+            print(f"❌ Erro ao carregar solução otimizada: {e}")
+            return
+    else:
+        # Solução inicial
+        try:
+            import pickle
+            path_decoder = os.path.join(OUT_DIR_INIT, 'decoder_inicial.pkl')
+            if not os.path.exists(path_decoder):
+                print("⚠ Solução inicial não encontrada. Execute primeiro a opção 1 do menu principal.")
+                return
+            with open(path_decoder, 'rb') as f:
+                decoder = pickle.load(f)
+            tipo_sol = "Inicial (Construção)"
+            prefix = "visualizacao_inicial"
+        except Exception as e:
+            print(f"❌ Erro ao carregar solução inicial: {e}")
+            return
+    
+    print(f"\n📈 Gerando visualizações para solução {tipo_sol}...")
+    
+    # Exportar por sala
+    print("  ◾ Gerando visualização por sala...")
+    path_sala_pq = os.path.join(OUT_DIR_OPT, f'{prefix}_por_sala_PQ.txt')
+    path_sala_talim = os.path.join(OUT_DIR_OPT, f'{prefix}_por_sala_TALIM.txt')
+    exportar_visualizacao_por_sala(decoder, eventos, salas, periodo_por_slot, slots_por_dia, path_sala_pq, path_sala_talim)
+    print(f"     ✔ Parque Tecnológico: {os.path.relpath(path_sala_pq, BASE_DIR)}")
+    print(f"     ✔ TALIM: {os.path.relpath(path_sala_talim, BASE_DIR)}")
+    
+    # Exportar por professor
+    print("  ◾ Gerando visualização por professor...")
+    path_prof = os.path.join(OUT_DIR_OPT, f'{prefix}_por_professor.txt')
+    exportar_visualizacao_por_professor(decoder, eventos, salas, periodo_por_slot, slots_por_dia, path_prof)
+    print(f"     ✔ {os.path.relpath(path_prof, BASE_DIR)}")
+    
+    print("\n✅ Visualizações geradas com sucesso!\n")
+
+
 def menu_principal():
     """Menu interativo para escolher entre testes e motor completo."""
     while True:
@@ -104,6 +187,7 @@ def menu_principal():
         print("="*80)
         print("[1] 🧪 Testar construção inicial (sem meta-heurística)")
         print("[2] 🚀 Rodar motor completo (Construção + Simulated Annealing)")
+        print("[4] 📊 Gerar visualizações de grade horária")
         print("[0] 🚪 Sair")
         print("="*80)
         
@@ -113,6 +197,8 @@ def menu_principal():
             test_construction()
         elif opcao == "2":
             main()
+        elif opcao == "4":
+            test_visualization()
         elif opcao == "0":
             print("\n👋 Encerrando...")
             break
@@ -185,7 +271,7 @@ def main():
     print("[2] AVALIAÇÃO DA FUNÇÃO OBJETIVO (INICIAL - SOLUÇÃO PURA)")
     print("="*60)
     vh_puro, cs_puro = calcular_custo(solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
-    print(f"    Custo inicial puro (HC)   : {vh_puro:>6} (penalidade = {vh_puro*10_000})")
+    print(f"    Custo inicial puro (HC)   : {vh_puro:>6}")
     print(f"    Custo soft total puro     : {cs_puro:>6}")
     print(f"    Fitness total puro        : {(vh_puro * 10_000 + cs_puro):>6}")
 
@@ -200,6 +286,12 @@ def main():
     salvar(path_talim, l_talim_init, CABECALHO)
     print(f"\n    ✔ Parque Tecnológico : {len(l_pq_init):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
     print(f"    ✔ TALIM              : {len(l_talim_init):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
+    
+    # Salva decoder inicial para visualização
+    import pickle
+    path_decoder_inicial = os.path.join(OUT_DIR_INIT, 'decoder_inicial.pkl')
+    with open(path_decoder_inicial, 'wb') as f:
+        pickle.dump(solucao, f)
 
     # ------------------------------------------------------------------
     # [4] INSERÇÃO FORÇADA DE NÃO ALOCADOS (RELAXANDO CAPACIDADE)
@@ -234,21 +326,51 @@ def main():
         salas_vazias = [s for s in salas.values() if solucao.matriz_alocacao[s.id_sala][id_temporal] is None]
 
         if salas_vazias:
-            # Ordena para tentar fazer o menor estrago possível (pega a capacidade mais próxima)
-            salas_vazias.sort(key=lambda s: abs(s.capacidade - ev.vagas))
-            sala_escolhida = salas_vazias[0]
-
-            # Força a alocação DENTRO da matriz, ignorando as restrições da sala
-            solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            # FILTRA apenas salas COMPATÍVEIS com o evento (HC0-HC2, HC6 - restrições críticas)
+            salas_compatibles = [s for s in salas_vazias if eh_sala_compativel(ev, s)]
             
-            forcados.append({
-                'id_evento': ev.id_evento, 'disciplina': ev.disciplina,
-                'professor': ev.professor, 'turma': ev.turma, 'vagas': ev.vagas, 
-                'dia': ev.dia, 'horario': ev.horario, 'id_sala': sala_escolhida.id_sala, 
-                'nome_sala': sala_escolhida.nome, 'tipo_sala': sala_escolhida.tipo, 
-                'capacidade_sala': sala_escolhida.capacidade, 
-                'motivo': f'Forçado em sala menor/diferente (Vagas: {ev.vagas} > Cap: {sala_escolhida.capacidade})'
-            })
+            if salas_compatibles:
+                # Ordena para tentar fazer o menor estrago possível (pega a capacidade mais próxima)
+                salas_compatibles.sort(key=lambda s: abs(s.capacidade - ev.vagas))
+                sala_escolhida = salas_compatibles[0]
+
+                # Força a alocação DENTRO da matriz, respeitando restrições hard
+                solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+                
+                forcados.append({
+                    'id_evento': ev.id_evento, 'disciplina': ev.disciplina,
+                    'professor': ev.professor, 'turma': ev.turma, 'vagas': ev.vagas, 
+                    'dia': ev.dia, 'horario': ev.horario, 'id_sala': sala_escolhida.id_sala, 
+                    'nome_sala': sala_escolhida.nome, 'tipo_sala': sala_escolhida.tipo, 
+                    'capacidade_sala': sala_escolhida.capacidade, 
+                    'motivo': f'Forçado em sala compatível'
+                })
+            else:
+                # FALLBACK: Suavizar HC3 (tipo) e HC4 (capacidade), mas respeitar HC0-HC2 e HC6
+                salas_com_suavizacao = [
+                    s for s in salas_vazias 
+                    if s.capacidade > 0 and  # HC4: tem alguma capacidade
+                    (s.unidade != 'TALIM' or getattr(ev, 'nivel_curso', '') == 'pos')  # HC6: TALIM pós-only
+                ]
+                
+                if salas_com_suavizacao:
+                    # Ordena por capacidade (preferindo mais próxima das vagas)
+                    salas_com_suavizacao.sort(key=lambda s: abs(s.capacidade - ev.vagas))
+                    sala_escolhida = salas_com_suavizacao[0]
+                    
+                    solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+                    
+                    forcados.append({
+                        'id_evento': ev.id_evento, 'disciplina': ev.disciplina,
+                        'professor': ev.professor, 'turma': ev.turma, 'vagas': ev.vagas, 
+                        'dia': ev.dia, 'horario': ev.horario, 'id_sala': sala_escolhida.id_sala, 
+                        'nome_sala': sala_escolhida.nome, 'tipo_sala': sala_escolhida.tipo, 
+                        'capacidade_sala': sala_escolhida.capacidade, 
+                        'motivo': f'Forçado (suavizadas HC3/HC4) - Vagas:{ev.vagas} > Cap:{sala_escolhida.capacidade}'
+                    })
+                else:
+                    # Nenhuma sala compatível vazia (ex: grad sem sala de PQ, pos sem TALIM)
+                    print(f"    ⚠ Nenhuma sala compatível vazia para {ev.disciplina} ({id_temporal}). Deixando não alocado.")
         else:
             # Só cai aqui se o Campus estiver 100% LOTADO naquele horário (Zero salas físicas disponíveis)
             print(f"    ❌ IMPOSSÍVEL FORÇAR: Nenhuma sala fisicamente vazia para {ev.disciplina} ({id_temporal})")
@@ -274,8 +396,8 @@ def main():
 
     # Reavalia a solução após a inserção forçada e atualiza o fitness inicial
     vh, cs = calcular_custo(solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
-    fitness_val = vh * 10_000 + cs
-    print(f"\n    Custo inicial pós-força (HC)   : {vh:>6} (penalidade = {vh*10_000})")
+    fitness_val = vh + cs
+    print(f"\n    Custo inicial pós-força (HC)   : {vh:>6}")
     print(f"    Custo soft total pós-força   : {cs:>6}")
     print(f"    Fitness total pós-força      : {fitness_val:>6}")
 
@@ -331,7 +453,7 @@ def main():
     solucao_otimizada, custo_otimizado = simulated_annealing(
         decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
         slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
-        max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.005, alpha=0.995, seed=42, verbose=True
+        max_iter=1_000_000, temp_inicial=temp_inicial, temp_final=0.005, alpha=0.995, seed=None, verbose=True
     )
     # PASSO 3: Printar quantos eventos estão alocados em 'solucao_otimizada' após o SA
     total_alocados_otimizada = sum(1 for e in eventos if solucao_otimizada.alocacao_atual.get(e.id_evento) is not None)
@@ -360,6 +482,11 @@ def main():
     print(f"    ✔ TALIM              : {len(l_talim_opt):>3} eventos  →  {os.path.relpath(path_talim_opt, BASE_DIR)}")
     if l_nao_opt:
         print(f"    ⚠ Não alocados       : {len(l_nao_opt):>3} eventos  →  {os.path.relpath(path_nao_opt, BASE_DIR)}")
+    
+    # Salva decoder otimizado para visualização
+    path_decoder_otimizado = os.path.join(OUT_DIR_OPT, 'decoder_otimizado.pkl')
+    with open(path_decoder_otimizado, 'wb') as f:
+        pickle.dump(solucao_otimizada, f)
 
     print("\n" + "="*60)
     print("MOTOR CONCLUÍDO — Soluções inicial e otimizada guardadas com sucesso.")

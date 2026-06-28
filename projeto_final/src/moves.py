@@ -165,3 +165,78 @@ def force_insert(decoder, eventos, salas, evento_id, rng=None):
                 except StopIteration:
                     continue
     return False
+
+
+def desalocar_grad_from_talim(decoder, eventos, salas, rng=None):
+    """Desaloca eventos de GRADUAÇÃO do TALIM se houver algum (HC6 enforcement).
+    
+    Esta vizinhança força o cumprimento de HC6 (TALIM pós-grad only).
+    Se há evento de grad em TALIM, desaloca e tenta alocar em PQ.
+    
+    Retorna True se movimento realizado, False caso não haja violação ou falhe.
+    """
+    rng = rng or random
+    
+    # Encontra eventos de grad em TALIM
+    talim_sala = next((s for s in salas.values() if s.unidade == 'TALIM'), None)
+    if talim_sala is None:
+        return False
+    
+    grad_em_talim = []
+    for id_evento, alocacao in decoder.alocacao_atual.items():
+        if alocacao is None:
+            continue
+        id_sala, id_temporal = alocacao
+        if id_sala == talim_sala.id_sala:
+            # Evento em TALIM - verificar nível
+            try:
+                ev = next(e for e in eventos if e.id_evento == id_evento)
+                if getattr(ev, 'nivel_curso', '') == 'grad':
+                    grad_em_talim.append((id_evento, ev, id_temporal))
+            except StopIteration:
+                pass
+    
+    if not grad_em_talim:
+        return False  # Sem violação HC6
+    
+    # Pega um grad aleatório do TALIM
+    id_evento, ev, id_temporal = rng.choice(grad_em_talim)
+    
+    # Tenta alocar em sala de PQ compatível
+    salas_pq = [s for s in salas.values() 
+                if s.unidade != 'TALIM' and 
+                s.capacidade > 0 and 
+                s.capacidade >= ev.vagas and
+                eh_sala_compativel(ev, s)]
+    
+    if not salas_pq:
+        # Nenhuma sala compatível em PQ - deixar não alocado
+        decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
+        return True
+    
+    # Aloca em sala de PQ (pode desalocar ocupante se necessário)
+    rng.shuffle(salas_pq)
+    for sala_pq in salas_pq:
+        ocupante_id = decoder.matriz_alocacao[sala_pq.id_sala][id_temporal]
+        
+        if ocupante_id is None:
+            # Sala vazia
+            decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
+            decoder.alocar_evento(ev.id_evento, sala_pq.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            return True
+        else:
+            # Sala ocupada - tentar desalocar ocupante
+            try:
+                ocupante = next(e for e in eventos if e.id_evento == ocupante_id)
+                if getattr(ocupante, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
+                    # Ocupante tem sala obrigatória - não desalocar
+                    continue
+                # Desaloca ocupante e aloca grad
+                decoder.desalocar_evento(ocupante_id, ocupante.professor, str(ocupante.id_agrupador))
+                decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
+                decoder.alocar_evento(ev.id_evento, sala_pq.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+                return True
+            except StopIteration:
+                continue
+    
+    return False

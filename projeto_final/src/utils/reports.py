@@ -139,10 +139,21 @@ def relatorio_final(
     # Se não forem passadas as linhas iniciais, gera a partir da solução (backwards compatibility)
     if l_pq_init is None or l_talim_init is None or l_nao_init is None:
         l_pq_init, l_talim_init, l_nao_init = gerar_linhas(solucao, eventos, salas)
+        print(f"[DEBUG relatorio_final] Regenerated l_pq_init from solucao: {len(l_pq_init)}")
     
     # Se não forem passadas as linhas otimizadas, usa as iniciais como padrão
     if l_pq_opt is None or l_talim_opt is None or l_nao_opt is None:
         l_pq_opt, l_talim_opt, l_nao_opt = l_pq_init, l_talim_init, l_nao_init
+        print(f"[DEBUG relatorio_final] Using l_pq_init as l_pq_opt: {len(l_pq_opt)}")
+    
+    print(f"[DEBUG relatorio_final] l_pq_init: {len(l_pq_init)}, l_talim_init: {len(l_talim_init)}, l_nao_init: {len(l_nao_init)} (total: {len(l_pq_init)+len(l_talim_init)+len(l_nao_init)})")
+    print(f"[DEBUG relatorio_final] l_pq_opt: {len(l_pq_opt)}, l_talim_opt: {len(l_talim_opt)}, l_nao_opt: {len(l_nao_opt)} (total: {len(l_pq_opt)+len(l_talim_opt)+len(l_nao_opt)})")
+    
+    # Debug: Print qual é o nivel_curso dos eventos em l_talim
+    if l_talim_opt and len(l_talim_opt) > 0:
+        print(f"[DEBUG relatorio_final] Eventos em l_talim_opt: {len(l_talim_opt)}")
+        for i, linha in enumerate(l_talim_opt[:5]):  # Primeiras 5
+            print(f"  [{i}] ev={linha['id_evento']} nivel={linha.get('nivel_curso', 'N/A')} disc={linha['disciplina'][:30]}")
     
     parque_grad_init = _contar_alocacao_parque(l_pq_init, 'grad')
     parque_pos_init = _contar_alocacao_parque(l_pq_init, 'pos')

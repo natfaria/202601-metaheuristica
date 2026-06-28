@@ -32,10 +32,10 @@ calcular_custo
 from collections import defaultdict
 from constraints import (
     validar_hc1, validar_hc2, validar_hc3, validar_hc4, validar_hc5,
-    validar_hc6,
+    validar_hc6, esta_em_sala_obrigatoria_correta,
     calcular_sc1, calcular_sc2, calcular_sc3, calcular_sc4, calcular_sc6,
     PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5, PESO_SC6,
-    # Hierarquia: HC0 (100K) > HC1 (50K) > HC2 (5K) > HC3 (4K) > HC4 (1K) > HC5 (500) > HC6 (100)
+    # Hierarquia: HC0 (100K) > HC1 (50K) > HC2 (25K) > HC6 (20K) > HC3 (5K) > HC4 (1K) > HC5 (500)
     PESO_HC0, PESO_HC_HC1, PESO_HC_HC2, PESO_HC_HC3, 
     PESO_HC_HC4, PESO_HC_HC5, PESO_HC_HC6
 )
@@ -150,16 +150,20 @@ def calcular_custo(decoder, eventos: list, salas: dict,
         # HC2 — Sala obrigatória: evento na sala correta (GRAVE: 25_000)
         violacoes_hard += PESO_HC_HC2 * validar_hc2(ev, sala)
 
-        # HC3 — Tipo de sala compatível (MÉDIO: 5_000)
-        violacoes_hard += PESO_HC_HC3 * validar_hc3(ev, sala)
+        # Se evento está em sua sala_obrigatória correta, isentar de HC3/HC4/HC5
+        em_sala_obrigatoria = esta_em_sala_obrigatoria_correta(ev, id_sala, salas)
+        
+        if not em_sala_obrigatoria:
+            # HC3 — Tipo de sala compatível (MÉDIO: 5_000)
+            violacoes_hard += PESO_HC_HC3 * validar_hc3(ev, sala)
 
-        # HC4 — Capacidade (BAIXO)
-        violacoes_hard += PESO_HC_HC4 * validar_hc4(ev, sala)
+            # HC4 — Capacidade (BAIXO: 1_000)
+            violacoes_hard += PESO_HC_HC4 * validar_hc4(ev, sala)
 
-        # HC5 — Recursos exigidos (BAIXO)
-        violacoes_hard += PESO_HC_HC5 * validar_hc5(ev, sala)
+            # HC5 — Recursos exigidos (BAIXO: 500)
+            violacoes_hard += PESO_HC_HC5 * validar_hc5(ev, sala)
 
-        # HC6 — TALIM apenas pós (MÍNIMO)
+        # HC6 — TALIM apenas pós (SEMPRE VERIFICADO, 20_000)
         violacoes_hard += PESO_HC_HC6 * validar_hc6(ev, sala)
 
         # SC1 — Preferência histórica
