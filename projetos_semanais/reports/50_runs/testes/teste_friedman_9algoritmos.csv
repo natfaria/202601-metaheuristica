@@ -1,7 +1,7 @@
 Métrica,Valor
-Estatística χ²,nan
-P-valor,nan
-Significativo (α=0.05),NÃO ✗
+Estatística χ²,205.3209
+P-valor,0.00000000
+Significativo (α=0.05),SIM ✓✓
 Graus de Liberdade,8
-Num. Instâncias (Blocos),50
+Num. Instâncias (Blocos),35
 Num. Algoritmos,9
