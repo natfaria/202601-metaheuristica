@@ -335,7 +335,7 @@ def normalizar_codigo_uc(valor):
     return str(valor).split('.')[0].strip()
 
 def inferir_recurso(disciplina, alocacao_historica=""):
-    """Infere o recurso exigido por um evento academico.
+    """Infere o recurso exigido por um evento academico com suporte a tags específicas.
 
     Parameters
     ----------
@@ -350,35 +350,40 @@ def inferir_recurso(disciplina, alocacao_historica=""):
         Tag de recurso usada pelo decoder e por restricoes de alocacao.
         Valores possíveis:
         - 'computadores': Requer Laboratorio de Informatica (andar 4).
-        - 'bancada': Requer Laboratorio especializado (bio, quím, fís).
-        - 'teorica': Requer Sala Teorica (para eventos teóricos de disciplinas divididas).
+        - 'fisica': Lab especializado de Física (salas 214, 216).
+        - 'quimica': Lab especializado de Química (salas 314, 315, 316).
+        - 'biologia': Lab especializado de Biologia (salas 313, 317, 318).
+        - 'bancada': Fallback genérico para laboratório especializado (compatível com anterior).
+        - 'teorica': Requer Sala Teórica (para eventos teóricos de disciplinas divididas).
         - 'nenhum': Aceita qualquer tipo de sala.
 
     Notes
     -----
-    A inferencia combina heuristicas lexicais sobre a disciplina e anotacoes
-    administrativas para aproximar o tipo de ambiente necessario.
+    A estratégia segue uma ordem de prioridade:
+    1. Histórico aponta para lab específico (ex: sala 313 → 'biologia')
+    2. Disciplina tem keywords específicas (ex: 'Bioquímica' → 'biologia')
+    3. Fallback para 'bancada' genérico (retrocompatibilidade)
+    4. Default: 'nenhum'
     
     O valor 'teorica' é gerado automaticamente no pipeline para eventos teóricos
     de disciplinas com partes prática + teórica (ex: Laboratório de Bioquímica),
     garantindo que a alocação ocorra apenas em salas teóricas e não em laboratórios.
-    Disciplinas desse tipo geram dois eventos no mesmo horário: um com recurso
-    'bancada' (prática, pinado) e outro com recurso 'teorica' (teórico, livre,
-    capacidade reduzida à metade)."""
+    """
     disc_lower = str(disciplina).lower()
     aloc_lower = str(alocacao_historica).lower()
 
     # Sinal primário: histórico aponta especificamente para Lab. de Informática (salas 4xx, andar 4).
-    # Outros "lab" (312, 313, 314 etc.) são labs de engenharia/ciências, não de TI.
+    # Outros "lab" (212-218, 312-318) são labs especializados de engenharia/ciências, não de TI.
     import re as _re
     is_lab_informatica = bool(_re.search(r'\b4\d{2}\b', aloc_lower))
 
-    # 'lab' no nome da disciplina → disciplina de laboratório presencial (bio, quím, fís)
+    # 'lab' no nome da disciplina → disciplina de laboratório presencial
     is_lab_disc = 'lab' in disc_lower
 
     # Sem histórico: pode inferir por keywords de disciplina
     sem_historico = aloc_lower.strip() in ('', 'nan', '-', 'none')
 
+    # --- PRIORIDADE 1: Informatica (computadores) ---
     # HC5 computadores: histórico em Lab.Informatica  OU  sem histórico e nome é claramente TI
     if is_lab_informatica:
         return 'computadores'
@@ -387,14 +392,81 @@ def inferir_recurso(disciplina, alocacao_historica=""):
     ]):
         return 'computadores'
 
-    # HC5 bancada: nome da disciplina contém 'lab' E indica ciências úmidas (bio/quím/fís)
-    if is_lab_disc and any(x in disc_lower for x in [
-        'química', 'quimica', 'biologia', 'bio', 'microb', 'bioqu',
-        'física', 'fisica', 'materiais',
-    ]):
+    # --- PRIORIDADE 2: Tags Específicas (Redução de Domínio) ---
+    # Verificar se histórico aponta para um lab específico conhecido
+    lab_especifico = None
+    if not sem_historico:
+        # Mapa de salas para tags específicas
+        sala_tag_map = {
+            '214': 'fisica', '216': 'fisica',  # Andar 2
+            '312': 'eletronica',               # Andar 3
+            '313': 'biologia', '317': 'biologia', '318': 'biologia',
+            '314': 'quimica', '315': 'quimica', '316': 'quimica',
+        }
+        # Extrai número de sala do histórico (ex: "LAB 317" → "317")
+        match_sala = _re.search(r'\b(\d{3})\b', aloc_lower)
+        if match_sala:
+            sala_extraida = match_sala.group(1)
+            lab_especifico = sala_tag_map.get(sala_extraida)
+        if lab_especifico:
+            return lab_especifico
+
+    # --- PRIORIDADE 3: Keywords de Tags Específicas ---
+    # Se não há histórico, tentar inferir por keywords
+    if sem_historico and is_lab_disc:
+        # Fisica
+        if any(x in disc_lower for x in ['física', 'fisica', 'fenomen']):
+            return 'fisica'
+        # Química
+        if any(x in disc_lower for x in ['química', 'quimica', 'bioqu']):
+            return 'quimica'
+        # Biologia
+        if any(x in disc_lower for x in ['biologia', 'bio', 'microb', 'fisiologia']):
+            return 'biologia'
+
+    # --- PRIORIDADE 4: Fallback Genérico (Retrocompatibilidade) ---
+    # HC5 bancada: nome da disciplina contém 'lab' E indica laboratório presencial
+    if is_lab_disc:
         return 'bancada'
 
+    # --- DEFAULT: Nenhum requisito especial ---
     return 'nenhum'
+
+
+def inferir_grupo_especifico(disciplina):
+    """Infere o grupo especializado de uma disciplina para SC6.
+
+    Parameters
+    ----------
+    disciplina : Any
+        Nome da unidade curricular ou atividade academica.
+
+    Returns
+    -------
+    str
+        Tag de grupo especializado:
+        - 'ecomp': Engenharia de Computação (SC6 prefere labs 401, 402, 406)
+        - '': vazio (sem preferência especial)
+
+    Notes
+    -----
+    ECOMP inclui disciplinas de Sistemas Embarcados, Compiladores, Controle
+    Aplicado e Comunicação Digital, que devem preferencialmente ser alocadas
+    em labs 401, 402, 406 (em vez de genéricos 403-407).
+    """
+    disc_lower = str(disciplina).lower()
+
+    # Keywords de ECOMP
+    ecomp_keywords = [
+        'embarcados', 'compiladores', 'compilador',
+        'controle aplicado', 'controle', 'controle de processos',
+        'comunicação digital', 'comunicacao digital', 'comunicação',
+    ]
+
+    if any(kw in disc_lower for kw in ecomp_keywords):
+        return 'ecomp'
+
+    return ''
 
 def detectar_tipo_sala_por_codigo(id_sala):
     """Classifica sala como Teorica ou Laboratorio baseado no codigo.

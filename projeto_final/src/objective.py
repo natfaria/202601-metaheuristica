@@ -32,8 +32,8 @@ from collections import defaultdict
 from projeto_final.src.constraints import (
     validar_hc1, validar_hc2, validar_hc3, validar_hc4, validar_hc5,
     validar_hc6, validar_hc7,
-    calcular_sc1, calcular_sc2, calcular_sc3, calcular_sc4,
-    PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5
+    calcular_sc1, calcular_sc2, calcular_sc3, calcular_sc4, calcular_sc6,
+    PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5, PESO_SC6
 )
 
 # ---------------------------------------------------------------------------
@@ -174,6 +174,9 @@ def calcular_custo(decoder, eventos: list, salas: dict,
 
         # SC4 — Unidade diferente da histórica
         custo_soft += calcular_sc4(ev, id_sala, salas)
+
+        # SC6 — Preferência de salas preferenciais para ECOMP
+        custo_soft += calcular_sc6(ev, id_sala)
 
     # ------------------------------------------------------------------
     # SC5 — Deslocamento docente
@@ -443,6 +446,17 @@ def delta_fitness_mover(decoder, ev, nova_sala: str, salas: dict,
         old_sc4 = PESO_SC4 if (s_ant and s_ant.unidade != hist_sala.unidade) else 0
         new_sc4 = PESO_SC4 if s_nov.unidade != hist_sala.unidade else 0
         delta += new_sc4 - old_sc4
+
+    # --- ΔSC6 (preferência de salas preferenciais para ECOMP) ---
+    # SC6 só penaliza se evento tem grupo_especifico == 'ecomp'
+    # SC6 = 0 se sala é uma dos labs preferenciais [401, 402, 406]
+    # SC6 = PESO_SC6 caso contrário (fallback para 403-407, com penalidade)
+    grupo = getattr(ev, 'grupo_especifico', '')
+    if grupo == 'ecomp':
+        labs_preferenciais = ['401', '402', '406']
+        old_sc6 = PESO_SC6 if (sala_antiga is not None and str(sala_antiga) not in labs_preferenciais) else 0
+        new_sc6 = PESO_SC6 if str(nova_sala) not in labs_preferenciais else 0
+        delta += new_sc6 - old_sc6
 
     # --- ΔSC5 (deslocamento docente) —  O(1), so arestas do professor afetado ---
     delta += PESO_SC5 * _delta_deslocamento_prof(

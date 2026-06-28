@@ -11,6 +11,7 @@ from projeto_final.src.data_pipeline.cleaning import (
     classificar_periodo,
     decompor_disciplina,
     inferir_recurso,
+    inferir_grupo_especifico,
     extrair_sala_lab_do_historico,
     buscar_lab_por_keyword,
 )
@@ -410,6 +411,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': recurso_final,
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_final,
+                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -443,6 +445,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'bancada',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': '317',
+                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1
                 
@@ -461,6 +464,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'teorica',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': '',
+                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -500,6 +504,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'teorica',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_geral,
+                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -537,6 +542,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'bancada',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_geral,
+                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -568,6 +574,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': recurso_final,
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), ''),
+                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1
     

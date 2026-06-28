@@ -29,6 +29,20 @@ PESO_SC2 = 3    # superlotacao
 PESO_SC3 = 1    # sala grande demais
 PESO_SC4 = 2    # unidade diferente do historico
 PESO_SC5 = 1    # deslocamento docente
+PESO_SC6 = 2    # grupo especializado fora de salas preferenciais
+
+# Mapeamento de recursos exigidos para salas compativeis
+# Estratégia de Redução de Domínio: cada recurso mapeia a um conjunto específico de salas
+RECURSO_LABS_MAP = {
+    'computadores': ['401', '402', '403', '404', '405', '406', '407'],  # Labs informatica (andar 4)
+    'fisica': ['214', '216'],  # Labs fisica (andar 2)
+    'quimica': ['314', '315', '316'],  # Labs quimica (andar 3)
+    'biologia': ['313', '317', '318'],  # Labs biologia (andar 3)
+    'eletronica': ['312'],  # Lab eletronica (andar 3)
+    'bancada': ['212', '213', '214', '215', '216', '217', '218', '312', '313', '314', '315', '316', '317', '318'],  # Fallback genérico (todos labs especializados)
+    'teorica': ['201', '202', '203', '204', '205', '206', '207', '208', '209', '210', '301', '302', '303', '304', '305', '306', '307', '308', '309', '310'],  # Salas teóricas
+    'nenhum': None,  # Qualquer sala (sem restrição)
+}
 
 
 # ===========================================================================
@@ -110,20 +124,45 @@ def validar_hc4(evento, sala, is_pinada=False):
 
 
 def validar_hc5(evento, sala, is_pinada=False):
-    """HC5 - Tipo de sala compatível.
+    """HC5 - Tipo de sala compatível com recurso exigido (Redução de Domínio).
     
+    Verifica se a sala atende o tipo/especialidade requerida pelo recurso.
     Ignora a verificação se o evento está pinado (sala pinada tem precedência).
+    
+    Estratégia:
+    - Recursos específicos (física, química, biologia, eletronica) mapeiam para
+      conjuntos exatos de salas (redução de domínio).
+    - 'computadores' requer Lab Informatica (andar 4).
+    - 'bancada' fallback genérico (aceita qualquer lab especializado).
+    - 'teorica' requer Sala Teórica.
+    - 'nenhum' aceita qualquer sala.
     """
     if is_pinada:
         return 0
     
     recurso = evento.recurso_exigido or ''
+    
+    # Recursos específicos: verificar contra mapa exato
+    if recurso in RECURSO_LABS_MAP:
+        salas_permitidas = RECURSO_LABS_MAP[recurso]
+        
+        # 'nenhum' permite qualquer sala
+        if salas_permitidas is None:
+            return 0
+        
+        # Verificar se sala está na lista de permitidas
+        if str(sala.id_sala) not in salas_permitidas:
+            return 1
+        return 0
+    
+    # Fallback retrocompatível para recursos não mapeados
     if recurso == 'computadores' and sala.tipo != 'Laboratorio de Informatica':
         return 1
     if recurso == 'bancada' and sala.tipo != 'Laboratorio':
         return 1
     if recurso == 'teorica' and sala.tipo != 'Sala Teórica':
         return 1
+    
     return 0
 
 
@@ -224,5 +263,41 @@ def calcular_sc4(evento, id_sala_alocada, salas):
     if hist_sala is not None and sala_alocada is not None:
         if hist_sala.unidade != sala_alocada.unidade:
             return PESO_SC4
+    
+    return 0
+
+
+def calcular_sc6(evento, id_sala_alocada):
+    """SC6 - Preferência de salas preferenciais para grupos especializados.
+    
+    Soft constraint: penaliza alocação de eventos ECOMP fora dos labs preferenciais.
+    
+    Regra:
+    - Se evento.grupo_especifico == 'ecomp' E id_sala_alocada NÃO está em [401, 402, 406],
+      retorna PESO_SC6 (penalidade).
+    - Caso contrário, retorna 0 (sem penalidade).
+    
+    SC6 permite fallback para labs genéricos (403-407) se os preferenciais estiverem cheios,
+    mas penaliza essa situação para que o otimizador prefira manter ECOMP em [401, 402, 406].
+    
+    Parameters
+    ----------
+    evento : Evento
+        Evento a avaliar. Use evento.grupo_especifico para verificar se é 'ecomp'.
+    id_sala_alocada : str
+        Identificador da sala onde o evento está alocado.
+    
+    Returns
+    -------
+    int
+        PESO_SC6 se penalidade aplicável, 0 caso contrário.
+    """
+    grupo = getattr(evento, 'grupo_especifico', '')
+    
+    if grupo == 'ecomp':
+        # Labs preferenciais de ECOMP
+        labs_preferenciais = ['401', '402', '406']
+        if str(id_sala_alocada) not in labs_preferenciais:
+            return PESO_SC6
     
     return 0

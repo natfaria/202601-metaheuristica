@@ -108,25 +108,25 @@ ID_AGRUPADOR;TERMO;CÓD. UC;UNIDADE CURRICULAR;CREDITOS;TURMA;NIVEL_CURSO;VAGAS;
 58;3;4348;Fenômenos do Contínuo;4;NB;;65;Thaciana;qua;19:00;SL 303;nenhum;
 58;3;4348;Fenômenos do Contínuo;4;NB;;65;Thaciana;sex;21:00;SL 303;nenhum;
 59;3;4538;Fenômenos Mecânicos Experimental;2;IA;;15;Espirito;ter;13:30;SL 205;nenhum;
-59;3;4538;Fenômenos Mecânicos Experimental;2;IA;;15;Espirito;ter;13:30;LAB 214;nenhum;
+59;3;4538;Fenômenos Mecânicos Experimental;2;IA;;15;Espirito;ter;13:30;LAB 214;fisica;
 60;3;4538;Fenômenos Mecânicos Experimental;2;IB;;15;Espirito;ter;15:30;SL 205;nenhum;
-60;3;4538;Fenômenos Mecânicos Experimental;2;IB;;15;Espirito;ter;15:30;LAB 214;nenhum;
+60;3;4538;Fenômenos Mecânicos Experimental;2;IB;;15;Espirito;ter;15:30;LAB 214;fisica;
 61;3;4538;Fenômenos Mecânicos Experimental;2;IC;;15;Nirton;qui;08:00;SL 207;nenhum;
-61;3;4538;Fenômenos Mecânicos Experimental;2;IC;;15;Nirton;qui;08:00;LAB 214;nenhum;
+61;3;4538;Fenômenos Mecânicos Experimental;2;IC;;15;Nirton;qui;08:00;LAB 214;fisica;
 62;3;4538;Fenômenos Mecânicos Experimental;2;ID;;15;Nirton;qui;10:00;SL 207;nenhum;
-62;3;4538;Fenômenos Mecânicos Experimental;2;ID;;15;Nirton;qui;10:00;LAB 214;nenhum;
+62;3;4538;Fenômenos Mecânicos Experimental;2;ID;;15;Nirton;qui;10:00;LAB 214;fisica;
 63;3;4538;Fenômenos Mecânicos Experimental;2;NA;;15;Antonelli;ter;19:00;SL 209;nenhum;
-63;3;4538;Fenômenos Mecânicos Experimental;2;NA;;15;Antonelli;ter;19:00;LAB 214;nenhum;
+63;3;4538;Fenômenos Mecânicos Experimental;2;NA;;15;Antonelli;ter;19:00;LAB 214;fisica;
 64;3;4538;Fenômenos Mecânicos Experimental;2;NB;;15;Antonelli;ter;21:00;SL 209;nenhum;
-64;3;4538;Fenômenos Mecânicos Experimental;2;NB;;15;Antonelli;ter;21:00;LAB 214;nenhum;
+64;3;4538;Fenômenos Mecânicos Experimental;2;NB;;15;Antonelli;ter;21:00;LAB 214;fisica;
 65;3;4772;Química Inorgânica;4;I;;25;Raquel;qua;13:30;SL 305;nenhum;
-65;3;4772;Química Inorgânica;4;I;;25;Raquel;qua;13:30;LAB 314 (QUA) e SL 302;nenhum;
+65;3;4772;Química Inorgânica;4;I;;25;Raquel;qua;13:30;LAB 314 (QUA) e SL 302;quimica;
 65;3;4772;Química Inorgânica;4;I;;25;Raquel;sex;15:30;SL 305;nenhum;
-65;3;4772;Química Inorgânica;4;I;;25;Raquel;sex;15:30;LAB 314 (SEX);nenhum;
+65;3;4772;Química Inorgânica;4;I;;25;Raquel;sex;15:30;LAB 314 (SEX);quimica;
 66;3;4772;Química Inorgânica;4;N;;25;Raquel;qua;19:00;SL 305;nenhum;
-66;3;4772;Química Inorgânica;4;N;;25;Raquel;qua;19:00;LAB 314;nenhum;
+66;3;4772;Química Inorgânica;4;N;;25;Raquel;qua;19:00;LAB 314;quimica;
 66;3;4772;Química Inorgânica;4;N;;25;Raquel;sex;21:00;SL 305;nenhum;
-66;3;4772;Química Inorgânica;4;N;;25;Raquel;sex;21:00;LAB 314;nenhum;
+66;3;4772;Química Inorgânica;4;N;;25;Raquel;sex;21:00;LAB 314;quimica;
 67;3;4350;Química Orgânica;4;I;;65;Joao;ter;13:30;SL 306;nenhum;
 67;3;4350;Química Orgânica;4;I;;65;Joao;qui;15:30;SL 306;nenhum;
 68;3;4350;Química Orgânica;4;N;;65;Joao;ter;19:00;SL 304;nenhum;
@@ -148,33 +148,33 @@ ID_AGRUPADOR;TERMO;CÓD. UC;UNIDADE CURRICULAR;CREDITOS;TURMA;NIVEL_CURSO;VAGAS;
 77;3;5741;Biologia Molecular da Célula;4;N;;65;Claudia;ter;21:00;SL302;nenhum;
 77;3;5741;Biologia Molecular da Célula;4;N;;65;Claudia;sex;19:00;SL302;nenhum;
 78;3;5845;Laboratório de Bioquímica;4;I;;25;Martin;ter;08:00;SL305(TER);bancada;317
-78;3;5845;Laboratório de Bioquímica;4;I;;25;Martin;ter;08:00;LAB 317(TER);bancada;317
+78;3;5845;Laboratório de Bioquímica;4;I;;25;Martin;ter;08:00;LAB 317(TER);biologia;317
 78;3;5845;Laboratório de Bioquímica;4;I;;25;Martin;ter;10:00;SL305(TER);bancada;317
-78;3;5845;Laboratório de Bioquímica;4;I;;25;Martin;ter;10:00;LAB 317(TER);bancada;317
+78;3;5845;Laboratório de Bioquímica;4;I;;25;Martin;ter;10:00;LAB 317(TER);biologia;317
 79;3;5845;Laboratório de Bioquímica;4;N;;25;Martin;qui;19:00;SL305(QUI);bancada;317
-79;3;5845;Laboratório de Bioquímica;4;N;;25;Martin;qui;19:00;LAB 317(QUI);bancada;317
+79;3;5845;Laboratório de Bioquímica;4;N;;25;Martin;qui;19:00;LAB 317(QUI);biologia;317
 79;3;5845;Laboratório de Bioquímica;4;N;;25;Martin;qui;21:00;SL305(QUI);bancada;317
-79;3;5845;Laboratório de Bioquímica;4;N;;25;Martin;qui;21:00;LAB 317(QUI);bancada;317
+79;3;5845;Laboratório de Bioquímica;4;N;;25;Martin;qui;21:00;LAB 317(QUI);biologia;317
 80;3;5121;Microbiologia Aplicada e Industrial;4;I;;50;Elisa;qua;13:30;SL309(QUA-SEX);nenhum;
-80;3;5121;Microbiologia Aplicada e Industrial;4;I;;50;Elisa;qua;13:30;LAB 317(QUA-SEX);nenhum;
+80;3;5121;Microbiologia Aplicada e Industrial;4;I;;50;Elisa;qua;13:30;LAB 317(QUA-SEX);biologia;
 80;3;5121;Microbiologia Aplicada e Industrial;4;I;;50;Elisa;sex;15:30;SL309(QUA-SEX);nenhum;
-80;3;5121;Microbiologia Aplicada e Industrial;4;I;;50;Elisa;sex;15:30;LAB 317(QUA-SEX);nenhum;
+80;3;5121;Microbiologia Aplicada e Industrial;4;I;;50;Elisa;sex;15:30;LAB 317(QUA-SEX);biologia;
 81;3;5121;Microbiologia Aplicada e Industrial;4;N;;50;Elisa;qua;19:00;SL309(QUA-SEX);nenhum;
-81;3;5121;Microbiologia Aplicada e Industrial;4;N;;50;Elisa;qua;19:00;LAB 317(QUA-SEX);nenhum;
+81;3;5121;Microbiologia Aplicada e Industrial;4;N;;50;Elisa;qua;19:00;LAB 317(QUA-SEX);biologia;
 81;3;5121;Microbiologia Aplicada e Industrial;4;N;;50;Elisa;sex;21:00;SL309(QUA-SEX);nenhum;
-81;3;5121;Microbiologia Aplicada e Industrial;4;N;;50;Elisa;sex;21:00;LAB 317(QUA-SEX);nenhum;
+81;3;5121;Microbiologia Aplicada e Industrial;4;N;;50;Elisa;sex;21:00;LAB 317(QUA-SEX);biologia;
 82;3;8215;Fisiologia Humana I;4;IA;;40;Tatiana;seg;13:30;SL305(SEG-QUA);nenhum;
-82;3;8215;Fisiologia Humana I;4;IA;;40;Tatiana;seg;13:30;LAB 318 (SEG-QUA);nenhum;
+82;3;8215;Fisiologia Humana I;4;IA;;40;Tatiana;seg;13:30;LAB 318 (SEG-QUA);biologia;
 82;3;8215;Fisiologia Humana I;4;IA;;40;Tatiana;qua;15:30;SL305(SEG-QUA);nenhum;
-82;3;8215;Fisiologia Humana I;4;IA;;40;Tatiana;qua;15:30;LAB 318 (SEG-QUA);nenhum;
+82;3;8215;Fisiologia Humana I;4;IA;;40;Tatiana;qua;15:30;LAB 318 (SEG-QUA);biologia;
 83;3;8215;Fisiologia Humana I;4;IB;;40;Flavio;seg;13:30;SL309(SEG-QUA);nenhum;
-83;3;8215;Fisiologia Humana I;4;IB;;40;Flavio;seg;13:30;LAB 318 (SEG-QUA);nenhum;
+83;3;8215;Fisiologia Humana I;4;IB;;40;Flavio;seg;13:30;LAB 318 (SEG-QUA);biologia;
 83;3;8215;Fisiologia Humana I;4;IB;;40;Flavio;qua;15:30;SL309(SEG-QUA);nenhum;
-83;3;8215;Fisiologia Humana I;4;IB;;40;Flavio;qua;15:30;LAB 318 (SEG-QUA);nenhum;
+83;3;8215;Fisiologia Humana I;4;IB;;40;Flavio;qua;15:30;LAB 318 (SEG-QUA);biologia;
 84;3;8215;Fisiologia Humana I;4;N;;40;Flavio;seg;19:00;SL305(SEG-QUA);nenhum;
-84;3;8215;Fisiologia Humana I;4;N;;40;Flavio;seg;19:00;LAB 318 (SEG-QUA);nenhum;
+84;3;8215;Fisiologia Humana I;4;N;;40;Flavio;seg;19:00;LAB 318 (SEG-QUA);biologia;
 84;3;8215;Fisiologia Humana I;4;N;;40;Flavio;qua;21:00;SL305(SEG-QUA);nenhum;
-84;3;8215;Fisiologia Humana I;4;N;;40;Flavio;qua;21:00;LAB 318 (SEG-QUA);nenhum;
+84;3;8215;Fisiologia Humana I;4;N;;40;Flavio;qua;21:00;LAB 318 (SEG-QUA);biologia;
 85;3;5414;Algoritmos em Bioinformática;4;IA;;50;Shida;qua;08:00;LAB 403 (QUA-SEX);computadores;
 85;3;5414;Algoritmos em Bioinformática;4;IA;;50;Shida;sex;10:00;LAB 403 (QUA-SEX);computadores;
 86;3;5414;Algoritmos em Bioinformática;4;IB;;50;Shida;seg;08:00;LAB 403 (SEG-QUA);computadores;
@@ -218,17 +218,17 @@ ID_AGRUPADOR;TERMO;CÓD. UC;UNIDADE CURRICULAR;CREDITOS;TURMA;NIVEL_CURSO;VAGAS;
 108;5;5145;Resistência dos Materiais;4;N;;65;Katia;ter;21:00;SL208;nenhum;
 108;5;5145;Resistência dos Materiais;4;N;;65;Katia;sex;19:00;SL208;nenhum;
 109;5;5137;Fenômenos Eletromagnéticos Experimental;2;IC;;18;Kelly;seg;08:00;SL 209;nenhum;
-109;5;5137;Fenômenos Eletromagnéticos Experimental;2;IC;;18;Kelly;seg;08:00;LAB 216;nenhum;
+109;5;5137;Fenômenos Eletromagnéticos Experimental;2;IC;;18;Kelly;seg;08:00;LAB 216;fisica;
 110;5;5137;Fenômenos Eletromagnéticos Experimental;2;ID;;18;Kelly;qui;10:00;SL 209;nenhum;
-110;5;5137;Fenômenos Eletromagnéticos Experimental;2;ID;;18;Kelly;qui;10:00;LAB 216;nenhum;
+110;5;5137;Fenômenos Eletromagnéticos Experimental;2;ID;;18;Kelly;qui;10:00;LAB 216;fisica;
 111;5;5137;Fenômenos Eletromagnéticos Experimental;2;IA;;18;Rossano;seg;15:30;SL 205;nenhum;
-111;5;5137;Fenômenos Eletromagnéticos Experimental;2;IA;;18;Rossano;seg;15:30;LAB 216;nenhum;
+111;5;5137;Fenômenos Eletromagnéticos Experimental;2;IA;;18;Rossano;seg;15:30;LAB 216;fisica;
 112;5;5137;Fenômenos Eletromagnéticos Experimental;2;IB;;18;Rossano;qui;13:30;SL 209;nenhum;
-112;5;5137;Fenômenos Eletromagnéticos Experimental;2;IB;;18;Rossano;qui;13:30;LAB 216;nenhum;
+112;5;5137;Fenômenos Eletromagnéticos Experimental;2;IB;;18;Rossano;qui;13:30;LAB 216;fisica;
 113;5;5137;Fenômenos Eletromagnéticos Experimental;2;NA;;18;Rossano;seg;21:00;SL 209;nenhum;
-113;5;5137;Fenômenos Eletromagnéticos Experimental;2;NA;;18;Rossano;seg;21:00;LAB 216;nenhum;
+113;5;5137;Fenômenos Eletromagnéticos Experimental;2;NA;;18;Rossano;seg;21:00;LAB 216;fisica;
 114;5;5137;Fenômenos Eletromagnéticos Experimental;2;NB;;18;Rossano;qui;19:00;SL 209;nenhum;
-114;5;5137;Fenômenos Eletromagnéticos Experimental;2;NB;;18;Rossano;qui;19:00;LAB 216;nenhum;
+114;5;5137;Fenômenos Eletromagnéticos Experimental;2;NB;;18;Rossano;qui;19:00;LAB 216;fisica;
 115;5;3490;Inteligência Artificial;4;I;;50;Berton;ter;13:30;SL 308 (TER);nenhum;
 115;5;3490;Inteligência Artificial;4;I;;50;Berton;qui;15:30;LAB 407 (QUI);computadores;
 116;5;3490;Inteligência Artificial;4;N;;50;Didier;ter;19:00;SL 308 (TER);nenhum;
@@ -364,31 +364,31 @@ ID_AGRUPADOR;TERMO;CÓD. UC;UNIDADE CURRICULAR;CREDITOS;TURMA;NIVEL_CURSO;VAGAS;
 189;7;4165;Imagens Biomédicas;0;I;;75;Matheus;sex;13:30;LAB 403;computadores;
 189;7;4165;Imagens Biomédicas;0;I;;75;Matheus;sex;15:30;LAB 403;computadores;
 190;7;5763;Transdução de Grandezas Biomédicas;0;I;;75;Saraiva;seg;13:30;SL303(SEG-QUA);nenhum;
-190;7;5763;Transdução de Grandezas Biomédicas;0;I;;75;Saraiva;seg;13:30;LAB 312(SEG-QUA);nenhum;
+190;7;5763;Transdução de Grandezas Biomédicas;0;I;;75;Saraiva;seg;13:30;LAB 312(SEG-QUA);eletronica;
 190;7;5763;Transdução de Grandezas Biomédicas;0;I;;75;Saraiva;qua;13:30;SL303(SEG-QUA);nenhum;
-190;7;5763;Transdução de Grandezas Biomédicas;0;I;;75;Saraiva;qua;13:30;LAB 312(SEG-QUA);nenhum;
+190;7;5763;Transdução de Grandezas Biomédicas;0;I;;75;Saraiva;qua;13:30;LAB 312(SEG-QUA);eletronica;
 191;7;5763;Transdução de Grandezas Biomédicas;0;N;;75;Fabiano;seg;19:00;SL303(SEG-QUI);nenhum;
-191;7;5763;Transdução de Grandezas Biomédicas;0;N;;75;Fabiano;seg;19:00;LAB 312 (SEG-QUI);nenhum;
+191;7;5763;Transdução de Grandezas Biomédicas;0;N;;75;Fabiano;seg;19:00;LAB 312 (SEG-QUI);eletronica;
 191;7;5763;Transdução de Grandezas Biomédicas;0;N;;75;Fabiano;qui;21:00;SL303(SEG-QUI);nenhum;
-191;7;5763;Transdução de Grandezas Biomédicas;0;N;;75;Fabiano;qui;21:00;LAB 312 (SEG-QUI);nenhum;
+191;7;5763;Transdução de Grandezas Biomédicas;0;N;;75;Fabiano;qui;21:00;LAB 312 (SEG-QUI);eletronica;
 192;7;8217;Instrumentos Eletromédicos;0;I;;75;Karina;seg;15:30;SL303(SEG-QUA);nenhum;
-192;7;8217;Instrumentos Eletromédicos;0;I;;75;Karina;seg;15:30;LAB 313(SEG-QUA);nenhum;
+192;7;8217;Instrumentos Eletromédicos;0;I;;75;Karina;seg;15:30;LAB 313(SEG-QUA);biologia;
 192;7;8217;Instrumentos Eletromédicos;0;I;;75;Karina;qua;15:30;SL303(SEG-QUA);nenhum;
-192;7;8217;Instrumentos Eletromédicos;0;I;;75;Karina;qua;15:30;LAB 313(SEG-QUA);nenhum;
-193;7;6089;Laboratório de Circuitos Elétricos;0;I;;25;Aoki;ter;13:30;LAB 312;nenhum;312
-194;7;6089;Laboratório de Circuitos Elétricos;0;N;;25;Aoki;ter;19:00;LAB 312;nenhum;312
+192;7;8217;Instrumentos Eletromédicos;0;I;;75;Karina;qua;15:30;LAB 313(SEG-QUA);biologia;
+193;7;6089;Laboratório de Circuitos Elétricos;0;I;;25;Aoki;ter;13:30;LAB 312;eletronica;312
+194;7;6089;Laboratório de Circuitos Elétricos;0;N;;25;Aoki;ter;19:00;LAB 312;eletronica;312
 195;7;4164;Metaheurística;0;I;;30;Chaves;seg;15:30;SL 309 (SEG);nenhum;
 195;7;4164;Metaheurística;0;I;;30;Chaves;qua;13:30;SL 304 (QUA);nenhum;
 196;7;9880;Interação Humano-Computador e Experiência do Usu;0;I;;50;Silva;qua;13:30;LAB 407 (QUA);computadores;
 196;7;9880;Interação Humano-Computador e Experiência do Usu;0;I;;50;Silva;sex;15:30;SL 307 (SEX);nenhum;
-198;1;7684;Laboratório de Matemática;2;IA;;55;Renato;ter;10:00;SL 201;nenhum;
-199;1;7684;Laboratório de Matemática;2;IB;;55;Erwin;ter;10:00;SL 204;nenhum;
-200;1;7684;Laboratório de Matemática;2;IC;;55;ClaudiaAline;ter;10:00;SL 208;nenhum;
-201;1;7684;Laboratório de Matemática;2;ID;;55;Thadeu;ter;10:00;SL 210;nenhum;
+198;1;7684;Laboratório de Matemática;2;IA;;55;Renato;ter;10:00;SL 201;bancada;
+199;1;7684;Laboratório de Matemática;2;IB;;55;Erwin;ter;10:00;SL 204;bancada;
+200;1;7684;Laboratório de Matemática;2;IC;;55;ClaudiaAline;ter;10:00;SL 208;bancada;
+201;1;7684;Laboratório de Matemática;2;ID;;55;Thadeu;ter;10:00;SL 210;bancada;
 204;3;5169;Introdução à Nanotecnologia;2;I;;25;Elias;sex;08:00;SL 309;nenhum;
-204;3;5169;Introdução à Nanotecnologia;2;I;;25;Elias;sex;08:00;LAB 314;nenhum;
+204;3;5169;Introdução à Nanotecnologia;2;I;;25;Elias;sex;08:00;LAB 314;quimica;
 205;3;5169;Introdução à Nanotecnologia;2;N;;25;Elias;qua;21:00;SL 309;nenhum;
-205;3;5169;Introdução à Nanotecnologia;2;N;;25;Elias;qua;21:00;LAB 314;nenhum;
+205;3;5169;Introdução à Nanotecnologia;2;N;;25;Elias;qua;21:00;LAB 314;quimica;
 206;3;6076;Cultura dos Jogos Digitais;2;N;;75;Pereira;seg;19:00;SL 306;nenhum;
 206;3;6076;Cultura dos Jogos Digitais;2;N;;75;Pereira;seg;19:00;LAB 407;computadores;
 207;3;6076;Cultura dos Jogos Digitais;2;I;;75;Pereira;qua;10:00;SL 304;nenhum;

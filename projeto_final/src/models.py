@@ -107,6 +107,16 @@ class Evento:
     par (disciplina, professor) com sala histórica única do tipo ``Laboratorio``
     ou ``Laboratorio de Informatica``.
     """
+    grupo_especifico: str = ""
+    """Tag de grupo especializado para soft constraint SC6.
+
+    Valores possíveis:
+    - ``'ecomp'``: Engenharia de Computação (prefere labs 401, 402, 406)
+    - ``''`` (vazio): sem preferência especial
+
+    Usado em SC6 para penalizar alocação de disciplinas ECOMP fora dos
+    labs preferenciais, permitindo fallback para outros labs 4xx se necessário.
+    """
 
 @dataclass
 class Horario:
