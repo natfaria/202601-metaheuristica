@@ -11,6 +11,8 @@ from projeto_final.src.data_pipeline.cleaning import (
     classificar_periodo,
     decompor_disciplina,
     inferir_recurso,
+    extrair_sala_lab_do_historico,
+    buscar_lab_por_keyword,
 )
 
 __all__ = []
@@ -117,6 +119,15 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
     historica nao-nula apontam consistentemente para a mesma sala, e essa sala
     e do tipo 'Laboratorio' ou 'Laboratorio de Informatica' (nao Teorica).
 
+    A deteccao expandida tambem procura por labs especificos e genéricos usando:
+    1. Extracao de 'LAB XXX' do campo alocacao_historica (todos os labs 212-407)
+    2. Busca por keywords de disciplina (DISCIPLINA_PARA_LAB_ESPECIFICO)
+    
+    Labs podem ser:
+    - Especializados: 312-318, 214, 216 (exigem recurso específico: bancada, nenhum)
+    - ECOMP: 401, 402, 406 (prioridade de Engenharia de Computação)
+    - Genéricos: 403, 404, 405, 407 (informatica, qualquer disciplina com 'computadores')
+
     Parameters
     ----------
     df : pd.DataFrame
@@ -128,7 +139,7 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
     Returns
     -------
     dict
-        Mapeamento {(disciplina, professor): id_sala} para pares pinados.
+        Mapeamento {(disciplina, professor, alocacao_historica): id_sala} para pares pinados.
     """
     def _sala_hist(hist):
         id_sala, _ = extrair_id_e_andar(str(hist))
@@ -138,6 +149,8 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
     df_work['sala_hist'] = df_work['ALOCACAO_HISTORICA'].apply(_sala_hist)
 
     pinning_map = {}
+    
+    # Método 1: Pinagem por consistência histórica
     for (disc, prof), grupo in df_work.groupby(['UNIDADE CURRICULAR', 'DOCENTE']):
         salas_nao_nulas = [s for s in grupo['sala_hist'] if s is not None]
         if not salas_nao_nulas:
@@ -149,20 +162,37 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
             if tipo in ('Laboratorio', 'Laboratorio de Informatica'):
                 pinning_map[(disc, prof)] = sala
 
-    # Forçar pinning de Bioquímica para LAB 317 e Circuitos Elétricos para LAB 312
+    # Método 2: Pinagem expandida por extração de LAB e keywords
+    # Labs que podem ser pinados com prioridade decrescente:
+    # - Labs especializados: 312-318, 214, 216 (obrigatoriedade de recurso)
+    # - Labs ECOMP: 401, 402, 406 (prioridade de Engenharia de Computação)
+    # - Labs informatica genéricos: 403, 404, 405, 407 (fallback, qualquer disciplina com 'computadores')
+    LABS_PINAVEIS = ['312', '313', '314', '317', '318', '214', '216',  # Especializados
+                     '401', '402', '403', '404', '405', '406', '407']   # Computacionais
+    
     for idx, row in df.iterrows():
         disc = row['UNIDADE CURRICULAR']
         prof = row['DOCENTE']
         sala_hist = str(row['ALOCACAO_HISTORICA'])
         
-        # Bioquímica: SEMPRE pinada em LAB 317, independente da alocação histórica
-        # (garante que eventos de Bioquímica nunca saiam do lab correto)
-        if 'Bioquímica' in disc:
-            pinning_map[(disc, prof, sala_hist)] = '317'
+        lab_pinado = None
         
-        # Circuitos Elétricos: SEMPRE pinado em LAB 312, independente da alocação histórica
-        if 'Circuitos Elétricos' in disc:
-            pinning_map[(disc, prof, sala_hist)] = '312'
+        # Estratégia 1: Extrair 'LAB XXX' do campo histórico
+        # Todos os labs 312-318, 214, 216, 401-407 podem ser pinados
+        lab_extraido = extrair_sala_lab_do_historico(sala_hist)
+        if lab_extraido and lab_extraido in LABS_PINAVEIS:
+            lab_pinado = lab_extraido
+        
+        # Estratégia 2: Buscar por keywords de disciplina (fallback ou confirmação)
+        # Principalmente para labs especializados com keywords associadas
+        if not lab_pinado:
+            lab_por_keyword = buscar_lab_por_keyword(disc)
+            if lab_por_keyword:
+                lab_pinado = lab_por_keyword
+        
+        # Registrar pinagem se encontrada
+        if lab_pinado:
+            pinning_map[(disc, prof, sala_hist)] = lab_pinado
     
     return pinning_map
 

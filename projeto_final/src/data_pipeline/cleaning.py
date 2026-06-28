@@ -42,6 +42,31 @@ _NORMALIZACAO_DIA = {
     'qui.': 'qui', 'sex.': 'sex',
 }
 
+# Mapeamento de disciplinas para laboratórios específicos (pinagem obrigatória)
+# Chave: keyword de disciplina (em minúsculas para busca)
+# Valor: código da sala (sala_pinada)
+DISCIPLINA_PARA_LAB_ESPECIFICO = {
+    # Andar 4: Labs Computacionais ECOMP (Prioridade 1)
+    'compiladores': '401',                      # Lab. de Sist. Comp.: Compiladores
+    'comunicação digital': '401',              # Lab. de Sist. Comp.: Comunicação Digital
+    'sistemas embarcados': '402',              # Sistemas Embarcados
+    'lab. de controle': '406',                 # Lab. de Controle Aplicado
+    'controle aplicado': '406',                # Variante: Controle Aplicado
+    
+    # Andar 3: Labs Especializados
+    'bioquímica': '317',                       # Laboratório de Bioquímica / Engenharia Bioquímica
+    'circuitos elétricos': '312',             # Laboratório de Circuitos Elétricos / Circuitos Elétricos II
+    'transducao': '312',                       # Transdução de Grandezas Biomédicas (pode usar 312)
+    'instrumentos eletromédicos': '313',      # Instrumentos Eletromédicos
+    'eletromagnetismo': '314',                # Fenômenos Eletromagnéticos Experimental
+    'fenômenos eletromagnéticos': '314',      # Variante completa
+    'fisiologia humana': '318',                # Fisiologia Humana I
+    
+    # Andar 2: Labs Especializados de Física
+    'fenômenos mecânicos': '214',             # Fenômenos Mecânicos Experimental
+    'fenômenos do contínuo': '216',           # Fenômenos do Contínuo Experimental
+}
+
 
 def normalizar_timeslot(dia_raw, horario_raw):
     """Canonicaliza dia e horario e valida contra a grade institucional.
@@ -461,3 +486,51 @@ def decompor_disciplina(texto_uc):
     if match:
         return match.group(1), match.group(2).strip(), match.group(3) if match.group(3) else "---"
     return "---", texto, "---"
+
+
+def extrair_sala_lab_do_historico(alocacao_historica: str) -> str:
+    """Extrai código da sala de um string como 'LAB 317(TER)' ou 'LAB 401 (QUI)'.
+    
+    Procura por padrão 'LAB XXX' no texto histórico e retorna o código.
+    Útil para detectar labs específicos já alocados historicamente.
+    
+    Parameters
+    ----------
+    alocacao_historica : str
+        String de alocação histórica (ex: "LAB 317(TER)", "LAB 401 (QUI)")
+    
+    Returns
+    -------
+    str
+        Código da sala (ex: "317", "401") ou string vazia se não encontrar
+    """
+    import re
+    match = re.search(r'LAB\s*(\d{3})', str(alocacao_historica).upper())
+    if match:
+        return match.group(1)
+    return ''
+
+
+def buscar_lab_por_keyword(disciplina: str) -> str:
+    """Procura por lab específico usando palavras-chave da disciplina.
+    
+    Utiliza DISCIPLINA_PARA_LAB_ESPECIFICO para mapear nomes de disciplinas
+    aos seus labs específicos obrigatórios.
+    
+    Parameters
+    ----------
+    disciplina : str
+        Nome da disciplina
+    
+    Returns
+    -------
+    str
+        Código do lab (ex: "317", "401") ou string vazia se sem correspondência
+    """
+    disc_lower = str(disciplina).lower()
+    
+    for keyword, lab_id in DISCIPLINA_PARA_LAB_ESPECIFICO.items():
+        if keyword.lower() in disc_lower:
+            return lab_id  # Retorna primeira match (por ordem no dicionário)
+    
+    return ''
