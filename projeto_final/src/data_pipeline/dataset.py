@@ -140,7 +140,7 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
             dia_raw = str(row.get(f'Dia {i}', '')).strip().lower()
             hor_raw = str(row.get(f'Hor.{i}', '')).strip()
 
-            slot = normalizar_timeslot(dia_raw, hor_raw)
+            slot = normalizar_timeslot(dia_raw, hor_raw, turma)
             if slot is None:
                 # Slot inválido ou fora da grade institucional: descarta com aviso
                 if dia_raw and dia_raw not in ('nan', '') and hor_raw and hor_raw not in ('nan', ''):

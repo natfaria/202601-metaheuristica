@@ -68,13 +68,14 @@ DISCIPLINA_PARA_LAB_ESPECIFICO = {
 }
 
 
-def normalizar_timeslot(dia_raw, horario_raw):
+def normalizar_timeslot(dia_raw, horario_raw, turma_raw=''):
     """Canonicaliza dia e horario e valida contra a grade institucional.
 
     Corrige variações tipográficas frequentes nos dados da secretaria:
     - Acento em dia: 'sáb' -> 'sab'
     - Separador incorreto no horário: '08;00' -> '08:00'
     - Letra 'h' como separador: '13h30' -> '13:30'
+    - Horário 18:00 com turma noturna (NA, NB, NC...) → converte para 19:00
 
     Parameters
     ----------
@@ -82,6 +83,8 @@ def normalizar_timeslot(dia_raw, horario_raw):
         Dia da semana como vem do CSV bruto.
     horario_raw : str
         Horário como vem do CSV bruto.
+    turma_raw : str, optional
+        Turma para detectar 18:00 → 19:00 conversion. Default: ''.
 
     Returns
     -------
@@ -105,6 +108,13 @@ def normalizar_timeslot(dia_raw, horario_raw):
     # Normaliza o horário: troca ';' ou 'h' por ':' e remove espaços
     hor = re.sub(r'[;h]', ':', hor)
     hor = re.sub(r'\s+', '', hor)
+
+    # Ajuste especial: 18:00 com turma noturna (NA, NB, NC...) → converte para 19:00
+    # (próximo slot do turno noturno que começa em 19:00)
+    if hor == '18:00':
+        turma_str = str(turma_raw).strip().upper()
+        if turma_str and turma_str[0] == 'N':
+            hor = '19:00'
 
     if hor not in HORARIOS_VALIDOS:
         return None
