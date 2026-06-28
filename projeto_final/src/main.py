@@ -109,7 +109,9 @@ def test_visualization():
     
     OUT_DIR_OPT = os.path.join(BASE_DIR, 'solutions', 'optimized')
     OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init')
+    OUT_DIR_VIS = os.path.join(BASE_DIR, 'solutions', 'visualizations')
     os.makedirs(OUT_DIR_OPT, exist_ok=True)
+    os.makedirs(OUT_DIR_VIS, exist_ok=True)
     
     print("\n" + "="*80)
     print("📊 GERADOR DE VISUALIZAÇÕES DE GRADE HORÁRIA")
@@ -164,16 +166,16 @@ def test_visualization():
     
     # Exportar por sala
     print("  ◾ Gerando visualização por sala...")
-    path_sala_pq = os.path.join(OUT_DIR_OPT, f'{prefix}_por_sala_PQ.txt')
-    path_sala_talim = os.path.join(OUT_DIR_OPT, f'{prefix}_por_sala_TALIM.txt')
-    exportar_visualizacao_por_sala(decoder, eventos, salas, periodo_por_slot, slots_por_dia, path_sala_pq, path_sala_talim)
+    path_sala_pq = os.path.join(OUT_DIR_VIS, f'{prefix}_por_sala_PQ.txt')
+    path_sala_talim = os.path.join(OUT_DIR_VIS, f'{prefix}_por_sala_TALIM.txt')
+    exportar_visualizacao_por_sala(decoder, eventos, salas, slots_por_dia, periodo_por_slot, path_sala_pq, path_sala_talim)
     print(f"     ✔ Parque Tecnológico: {os.path.relpath(path_sala_pq, BASE_DIR)}")
     print(f"     ✔ TALIM: {os.path.relpath(path_sala_talim, BASE_DIR)}")
     
     # Exportar por professor
     print("  ◾ Gerando visualização por professor...")
-    path_prof = os.path.join(OUT_DIR_OPT, f'{prefix}_por_professor.txt')
-    exportar_visualizacao_por_professor(decoder, eventos, salas, periodo_por_slot, slots_por_dia, path_prof)
+    path_prof = os.path.join(OUT_DIR_VIS, f'{prefix}_por_professor.txt')
+    exportar_visualizacao_por_professor(decoder, eventos, salas, slots_por_dia, periodo_por_slot, path_prof)
     print(f"     ✔ {os.path.relpath(path_prof, BASE_DIR)}")
     
     print("\n✅ Visualizações geradas com sucesso!\n")
@@ -187,8 +189,9 @@ def menu_principal():
         print("="*80)
         print("[1] 🧪 Testar construção inicial (sem meta-heurística)")
         print("[2] 🚀 Rodar motor completo (Construção + Simulated Annealing)")
-        print("[4] 📊 Gerar visualizações de grade horária")
-        print("[0] 🚪 Sair")
+        print("[3] 📊 Gerar visualizações de grade horária")
+        print("[V] 🔙 Voltar")
+        print("[Q] 🚪 Sair")
         print("="*80)
         
         opcao = input("Escolha uma opção: ").strip()
@@ -197,13 +200,15 @@ def menu_principal():
             test_construction()
         elif opcao == "2":
             main()
-        elif opcao == "4":
+        elif opcao == "3":
             test_visualization()
-        elif opcao == "0":
+        elif opcao.upper() == "Q":
             print("\n👋 Encerrando...")
             break
+        elif opcao.upper() == "V":
+            return
         else:
-            print("❌ Opção inválida. Tente novamente.")
+            print("❌ Opção inválida. Tente novamente.\n")
 
 
 def main():
