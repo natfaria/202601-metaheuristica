@@ -53,6 +53,11 @@ def room_swap(decoder, eventos, salas, evento_id1, evento_id2):
         
     """
     Troca as salas de dois eventos no mesmo timeslot.
+    
+    NÃO permite trocar eventos com sala_obrigatoria (HC3 — sala fixa por restrição).
+    
+    Valida após a troca com eh_sala_compativel() que respeita grupo_especifico.
+    
     Retorna True se o movimento foi realizado, False caso contrário.
     """
     
@@ -79,10 +84,19 @@ def room_swap(decoder, eventos, salas, evento_id1, evento_id2):
     if id_temporal1 != id_temporal2 or sala1 == sala2:
         return False
     
-    # Não mover eventos com sala pinada
-    if getattr(ev1, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+    # Não trocar eventos com sala obrigatória (HC3 — sala fixa por restrição)
+    if getattr(ev1, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
         return False
-    if getattr(ev2, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+    if getattr(ev2, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
+        return False
+    
+    # Validar que a troca respeita eh_sala_compativel para ambos eventos
+    sala1_obj = salas.get(sala1)
+    sala2_obj = salas.get(sala2)
+    if sala1_obj is None or sala2_obj is None:
+        return False
+    
+    if not eh_sala_compativel(ev1, sala2_obj) or not eh_sala_compativel(ev2, sala1_obj):
         return False
     
     # Se ambos viáveis, trocar as salas
@@ -99,8 +113,13 @@ def room_swap(decoder, eventos, salas, evento_id1, evento_id2):
 def force_insert(decoder, eventos, salas, evento_id, rng=None):
     """
     Tenta pegar um evento não alocado e forçar a entrada dele numa sala compatível.
+    
+    NÃO permite forçar eventos com sala_obrigatoria (HC3 — sala fixa por restrição).
+    
     Se a sala estiver ocupada, 'chuta' o ocupante atual para a lista de não alocados,
     permitindo que o SA reavalie a grade e tente alocá-lo numa sala menor depois.
+    
+    Valida com eh_sala_compativel() que respeita grupo_especifico.
     """
     import random
     rng = rng or random
@@ -109,8 +128,8 @@ def force_insert(decoder, eventos, salas, evento_id, rng=None):
     except StopIteration:
         return False
     
-    # Não inserir eventos que têm sala pinada fixa (HC6)
-    if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+    # Não inserir eventos que têm sala obrigatória (HC3 — sala fixa por restrição)
+    if getattr(ev, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
         return False
 
     # 1. Verifica se realmente está não alocado
@@ -124,6 +143,7 @@ def force_insert(decoder, eventos, salas, evento_id, rng=None):
     
     for sala in candidatas:
         # 2. A sala suporta fisicamente este evento? (HC3, HC4, HC5, HC6, HC7)
+        # eh_sala_compativel valida grupo_especifico automaticamente
         if eh_sala_compativel(ev, sala):
             ocupante_id = decoder.matriz_alocacao[sala.id_sala][id_temporal]
             
@@ -132,10 +152,10 @@ def force_insert(decoder, eventos, salas, evento_id, rng=None):
                 decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
                 return True
             else:
-                # Ocupada! Não deslocar ocupantes pinados.
+                # Ocupada! Não deslocar ocupantes com sala obrigatória.
                 try:
                     ocupante = next(e for e in eventos if e.id_evento == ocupante_id)
-                    if getattr(ocupante, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+                    if getattr(ocupante, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
                         continue
                     # Desaloca quem estava lá
                     decoder.desalocar_evento(ocupante_id, ocupante.professor, str(ocupante.id_agrupador))
