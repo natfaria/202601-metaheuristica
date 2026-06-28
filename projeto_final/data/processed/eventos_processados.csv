@@ -324,10 +324,8 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 334;248;8240;PRÁTICA EM PROJETOS EXTENSIONISTAS I;Marli;N;25;grad;sex;19:00;nenhum;SL 309;;;teorica
 335;248;8240;PRÁTICA EM PROJETOS EXTENSIONISTAS I;Marli;N;25;grad;ter;21:00;nenhum;SL 309;;;teorica
 336;219;10427;Princípios e Técnicas de Encefalografia em Neurociên;Adenauer;I;40;grad;sex;15:30;nenhum;SL304 (TER;;;teorica
-337;219;10427;Princípios e Técnicas de Encefalografia em Neurociên;Adenauer;I;40;grad;sex;15:30;nenhum;SEX);;;teorica
 338;219;10427;Princípios e Técnicas de Encefalografia em Neurociên;Adenauer;I;40;grad;sex;15:30;computadores;LAB 404(SEX);;;informatica
 339;219;10427;Princípios e Técnicas de Encefalografia em Neurociên;Adenauer;I;40;grad;ter;13:30;nenhum;SL304 (TER;;;teorica
-340;219;10427;Princípios e Técnicas de Encefalografia em Neurociên;Adenauer;I;40;grad;ter;13:30;nenhum;SEX);;;teorica
 341;51;2609;Probabilidade e Estatística;Luzia;IA;65;grad;qui;13:30;nenhum;SL 301(QUI);;;teorica
 342;51;2609;Probabilidade e Estatística;Luzia;IA;65;grad;seg;15:30;nenhum;SL304 e LAB407 (SEG);;;teorica
 343;52;2609;Probabilidade e Estatística;Luzia;IB;65;grad;qua;15:30;nenhum;SL 204(QUA);;;teorica

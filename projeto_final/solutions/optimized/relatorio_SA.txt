@@ -1,6 +1,6 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:   4495288.65503635
+T inicial:   4495350.25469826
 T final:          0.001
 alpha:             0.95
 max iter:       1000000
@@ -9,12 +9,12 @@ seed:                42
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  | 9,500,026,535.00 |  976,451.00 
+Custo                  |  976,275.00  |  976,275.00 
 
 Alocação Parque Tecnológico
 --------------------------
                        |   Inicial    |  Otimizada  
-Graduação              |     427      |     447     
+Graduação              |     425      |     445     
 Pós-graduação          |      0       |      0      
 
 Alocação TALIM
@@ -48,7 +48,7 @@ Violacoes de restricao (solucao otimizada):
   Ev 152 - Fenômenos Eletromagnéticos Experimental | Sala 216 - Fí­Sica Ii | Viol.: HC5 (recursos) | Pin: 
   Ev 249 - Laboratório de Bioquímica | Sala 317 - 3° Andar - Bio I | Viol.: HC5 (recursos) | Pin: 
   Ev 156 - Fenômenos Mecânicos Experimental | Sala 214 - Fí­Sica I | Viol.: HC5 (recursos) | Pin: 
-  Ev 279 - Lógica de Programação | Sala 217 - Metalografia E Ceramografia | Viol.: HC2 (sala obrigatória), HC4 (capacidade) | Pin: 
+  Ev 279 - Lógica de Programação | Sala 307 - Sala Teórica | Viol.: HC2 (sala obrigatória) | Pin: 
   Ev 256 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Viol.: HC2 (sala obrigatória), HC4 (capacidade) | Pin: 
   Ev 442 - Tópicos em Tecnologia da Computação IV (Comunica | Sala 401 - Engenharia De Computação I: Sistemas Computacionais | Viol.: HC2 (sala obrigatória), HC4 (capacidade) | Pin: 
   Ev 444 - Validação e Verificação de Software | Sala 209 - Sala Teórica | Viol.: HC2 (sala obrigatória) | Pin: 
@@ -87,8 +87,8 @@ Violacoes de restricao (solucao otimizada):
   Ev 439 - Tópicos em Tecnologia da Computação III (Bioinformá | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Viol.: HC2 (sala obrigatória), HC4 (capacidade) | Pin: 
   Ev 237 - Introdução à Nanotecnologia | Sala 314 - Quí­Mica Geral Ii | Viol.: HC5 (recursos) | Pin: 
   Ev 207 - Imagens Biomédicas | Sala 307 - Sala Teórica | Viol.: HC2 (sala obrigatória), HC4 (capacidade) | Pin: 
-  Ev 208 - Imagens Biomédicas | Sala 201 - Sala Teórica | Viol.: HC2 (sala obrigatória) | Pin: 
   Ev 59 - Circuitos Digitais | Sala 212 - Materiais Cerâmicos | Viol.: HC2 (sala obrigatória), HC4 (capacidade), HC5 (recursos) | Pin: 
+  Ev 208 - Imagens Biomédicas | Sala 307 - Sala Teórica | Viol.: HC2 (sala obrigatória), HC4 (capacidade) | Pin: 
   Ev 388 - Química Inorgânica | Sala 314 - Quí­Mica Geral Ii | Viol.: HC5 (recursos) | Pin: 
   Ev 317 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC2 (sala obrigatória), HC4 (capacidade), HC5 (recursos) | Pin: 
   Ev 457 - Álgebra Linear Computacional | Sala 207 - Sala Teórica | Viol.: HC2 (sala obrigatória) | Pin: 
