@@ -295,10 +295,10 @@ def run_final(_folder=None) -> None:
     """
     Projeto Final: CAP — Classroom Assignment Problem (UNIFESP).
 
-    Exibe sub-menu com três opções:
-      1. Rodar o pipeline de dados (raw → interim → processed)
-      2. Testar a construção inicial (heurística construtiva, sem SA)
-      3. Rodar o motor de otimização completo (construção + Simulated Annealing)
+    Executa o menu interativo do projeto final com as opções de:
+      1. Testar construção inicial (heurística construtiva, sem SA)
+      2. Rodar motor completo (Construção + Simulated Annealing)
+      4. Gerar visualizações de grade horária
     """
     import importlib.util
 
@@ -316,64 +316,18 @@ def run_final(_folder=None) -> None:
         spec.loader.exec_module(mod)
         return mod
 
-    _SUBMENU = """\
-
-╔══════════════════════════════════════════════════════════╗
-║      Projeto Final — CAP / UNIFESP (2026/1)              ║
-╠══════════════════════════════════════════════════════════╣
-║  1.  Rodar Pipeline de Dados                             ║
-║      (raw → interim → processed + distâncias)            ║
-║  2.  Testar Construção Inicial                           ║
-║      (apenas heurística construtiva, sem SA)             ║
-║  3.  Rodar Motor de Otimização                           ║
-║      (carrega processed, inicializa decoder + SA)        ║
-║  V.  Voltar ao menu principal                            ║
-║  Q.  Sair do programa                                    ║
-╚══════════════════════════════════════════════════════════╝"""
-
-    while True:
-        print(_SUBMENU)
-        sub = input("Escolha uma opção: ").strip().lower()
-
-        if sub in ("v", "0", "voltar"):
-            break
-
-        elif sub in ("q", "sair", "exit"):
-            print("\n  Até logo!")
-            sys.exit(0)
-
-        elif sub == "1":
-            print("\n" + "="*60)
-            print("  PIPELINE DE DADOS — CAP")
-            print("="*60)
-            try:
-                build_data = _import("build_data")
-                build_data.main()
-            except Exception as exc:
-                print(f"\n  ❌ Erro no pipeline: {exc}")
-
-        elif sub == "2":
-            print("\n" + "="*60)
-            print("  TESTE DE CONSTRUÇÃO INICIAL — CAP")
-            print("="*60)
-            try:
-                motor = _import("main")
-                motor.test_construction()
-            except Exception as exc:
-                print(f"\n  ❌ Erro no teste: {exc}")
-
-        elif sub == "3":
-            print("\n" + "="*60)
-            print("  MOTOR DE OTIMIZAÇÃO — CAP")
-            print("="*60)
-            try:
-                motor = _import("main")
-                motor.main()
-            except Exception as exc:
-                print(f"\n  ❌ Erro no motor: {exc}")
-
-        else:
-            print("  Opção inválida. Digite 1, 2, 3, V ou Q.")
+    # Muda o diretório de trabalho para projeto_final para que caminhos relativos funcionem
+    _original_cwd = os.getcwd()
+    os.chdir(_FINAL_ROOT)
+    
+    try:
+        motor = _import("main")
+        motor.menu_principal()
+    except Exception as exc:
+        print(f"\n  ❌ Erro ao executar menu: {exc}")
+    finally:
+        # Restaura o diretório original
+        os.chdir(_original_cwd)
 
 
 # ── Seleção de pasta de instâncias ──────────────────────────────────────────
