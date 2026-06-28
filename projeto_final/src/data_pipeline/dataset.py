@@ -16,7 +16,7 @@ processar_agendamentos_para_interim
 import pandas as pd
 import re
 
-from projeto_final.src.data_pipeline.cleaning import (
+from data_pipeline.cleaning import (
     normalizar_codigo_uc,
     normalizar_timeslot,
     corrigir_turma,

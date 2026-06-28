@@ -30,7 +30,7 @@ calcular_custo
 """
 
 from collections import defaultdict
-from projeto_final.src.constraints import (
+from constraints import (
     validar_hc1, validar_hc2, validar_hc3, validar_hc4, validar_hc5,
     validar_hc6,
     calcular_sc1, calcular_sc2, calcular_sc3, calcular_sc4, calcular_sc6,

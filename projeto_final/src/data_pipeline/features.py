@@ -3,7 +3,7 @@ import pandas as pd
 import os
 import re
 
-from projeto_final.src.data_pipeline.cleaning import (
+from data_pipeline.cleaning import (
     extrair_id_e_andar,
     limpar_nome_sala,
     mapear_recursos,
@@ -368,6 +368,63 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
         Quantidades de eventos, disciplinas unicas e professores unicos
         materializados pelo pipeline.
     """
+    
+    # Mapa de salas obrigatórias para grupos específicos
+    SALAS_OBRIGATORIAS_MAP = {
+        '313': 'biologia', '317': 'biologia', '318': 'biologia',
+        '214': 'fisica', '216': 'fisica',
+        '314': 'quimica', '315': 'quimica', '316': 'quimica',
+        '212': 'materiais', '213': 'materiais', '215': 'materiais', '217': 'materiais', '218': 'materiais',
+        '312': 'eletronica',
+        '401': 'computacao', '402': 'computacao', '406': 'computacao',
+    }
+    
+    # Mapa reverso: recurso → salas obrigatórias (para quando não há sala_pinada)
+    RECURSO_SALAS_OBRIGATORIAS = {
+        'biologia': ['313', '317', '318'],
+        'fisica': ['214', '216'],
+        'quimica': ['314', '315', '316'],
+        'materiais': ['212', '213', '215', '217', '218'],
+        'eletronica': ['312'],
+        'computacao': ['401', '402', '406'],
+    }
+    
+    def determinar_sala_obrigatoria(recurso_exigido, sala_pinada, disciplina_full):
+        """Determina a sala obrigatória e o grupo específico baseado no recurso e sala pinada."""
+        # Se tem sala_pinada válida em salas obrigatórias
+        if sala_pinada and sala_pinada in SALAS_OBRIGATORIAS_MAP:
+            grupo = SALAS_OBRIGATORIAS_MAP[sala_pinada]
+            return sala_pinada, grupo
+        
+        # Mapeamento direto por recurso
+        if recurso_exigido == 'biologia':
+            return '317', 'biologia'  # Padrão: 317 para biologia
+        elif recurso_exigido == 'fisica':
+            return '214', 'fisica'  # Padrão: 214 para física
+        elif recurso_exigido == 'quimica':
+            return '314', 'quimica'  # Padrão: 314 para química
+        elif recurso_exigido == 'materiais':
+            return '212', 'materiais'  # Padrão: 212 para materiais
+        elif recurso_exigido == 'eletronica':
+            return '312', 'eletronica'
+        elif recurso_exigido == 'computacao' or (recurso_exigido == 'computadores' and sala_pinada in ['401', '402', '406']):
+            # Computação: priorizar 401, 402, 406 (não 403-405, 407 que são informatica genérica)
+            return '401', 'computacao' if not sala_pinada else sala_pinada, 'computacao'
+        elif recurso_exigido == 'bancada':
+            # Eventos com bancada genérica
+            if sala_pinada and sala_pinada in SALAS_OBRIGATORIAS_MAP:
+                return sala_pinada, SALAS_OBRIGATORIAS_MAP[sala_pinada]
+            return '317', 'biologia'  # Default
+        elif recurso_exigido == 'computadores':
+            # Computadores sem sala específica = informática genérica (403-407)
+            return '', 'informatica'
+        elif recurso_exigido in ['nenhum', 'teorica']:
+            # Teóricos e genéricos
+            return '', 'teorica'
+        
+        # Outros casos genéricos
+        return '', 'teorica'
+    
     df = pd.read_csv(path_interim, sep=';', dtype=str, na_filter=False)
 
     # Exclui atividades sem sala obrigatoria: TCC de apresentacao (exceto TCC I-EC),
@@ -442,6 +499,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 
                 # Aplicar validação de regras de pinagem
                 sala_pinada_final = validar_e_ajustar_sala_pinada(sala_pinada_final, recurso_final)
+                # Determinar sala obrigatória e grupo específico
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria(recurso_final, sala_pinada_final, disciplina_full)
                     
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
@@ -457,7 +516,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': recurso_final,
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_final,
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -477,6 +537,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 vagas_evento = int(row['VAGAS'])
                 
                 # Evento prático (bancada) - pinado em 317
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria('bancada', '317', disciplina_full)
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
                     'id_agrupador': row['ID_AGRUPADOR'],
@@ -491,11 +552,13 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'bancada',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': '317',
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
                 
                 # Evento teórico - sem pinagem
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria('teorica', '', disciplina_full)
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
                     'id_agrupador': row['ID_AGRUPADOR'],
@@ -510,7 +573,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'teorica',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': '',
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -534,6 +598,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 
                 # Teórico sem pinagem - será alocado em sala teórica comum
                 sala_pinada_geral = ''
+                # Determinar sala obrigatória e grupo específico
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria('teorica', sala_pinada_geral, disciplina_full)
                 
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
@@ -549,7 +615,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'teorica',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_geral,
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -571,6 +638,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 
                 # Aplicar validação de regras de pinagem
                 sala_pinada_geral = validar_e_ajustar_sala_pinada(sala_pinada_geral, 'bancada')
+                # Determinar sala obrigatória baseada no recurso detectado
+                recurso_pratico = row['recurso_base'] if row['recurso_base'] in ['fisica', 'quimica', 'biologia', 'eletronica'] else 'bancada'
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria(recurso_pratico, sala_pinada_geral, disciplina_full)
                 
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
@@ -586,7 +656,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'bancada',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_geral,
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -614,6 +685,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 
                 # Aplicar validação de regras de pinagem
                 sala_pinada_geral = validar_e_ajustar_sala_pinada(sala_pinada_geral, 'teorica')
+                # Teóricos não têm obrigatoriedade de sala
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria('teorica', sala_pinada_geral, disciplina_full)
                 
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
@@ -629,7 +702,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'teorica',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_geral,
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)
@@ -670,6 +744,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'bancada',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_geral,
+                    'sala_obrigatoria': 1,
                     'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1
@@ -692,9 +767,12 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 # Aplicar validação de regras de pinagem
                 # IMPORTANTE: Teóricos (recurso='nenhum' ou 'teorica') NUNCA são pinados
                 sala_pinada_ajustada = ''
+                
                 if recurso_final not in ['nenhum', 'teorica']:
                     sala_pinada_ajustada = pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), '')
                 sala_pinada_ajustada = validar_e_ajustar_sala_pinada(sala_pinada_ajustada, recurso_final)
+                # Determinar sala obrigatória e grupo específico
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria(recurso_final, sala_pinada_ajustada, disciplina_full)
                 
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
@@ -710,7 +788,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': recurso_final,
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_ajustada,
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
     

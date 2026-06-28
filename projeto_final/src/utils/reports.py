@@ -1,6 +1,6 @@
 import csv
 import os
-from projeto_final.src.constraints import (
+from constraints import (
     validar_hc2, validar_hc3, validar_hc4, validar_hc5, validar_hc6
 )
 

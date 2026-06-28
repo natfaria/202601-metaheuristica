@@ -13,7 +13,7 @@ DataLoader
 import pandas as pd
 import os
 from models import Sala, Evento, Horario
-from projeto_final.src.data_pipeline.cleaning import classificar_periodo
+from data_pipeline.cleaning import classificar_periodo
 
 class DataLoader:
     """Carrega a instancia processada a partir de um diretorio de dados.
@@ -81,12 +81,27 @@ class DataLoader:
                 vagas_evento = 0  # Se for '---', 'nan', vazio ou coluna ausente, assume 0
 
             horario_val = str(row.get('horario', ''))
-            sala_pinada_raw = str(row.get('sala_pinada', ''))
-            if sala_pinada_raw not in ('', 'nan', 'None', '---'):
-                # Remove '.0' residual: pandas le coluna mista como float (ex: '405.0' -> '405')
-                sala_pinada = sala_pinada_raw.split('.')[0]
+            
+            # Carregar sala_obrigatoria (novo campo do CSV)
+            sala_obrigatoria_raw = str(row.get('sala_obrigatoria', ''))
+            if sala_obrigatoria_raw not in ('', 'nan', 'None', '---', '0', '0.0'):
+                sala_obrigatoria = sala_obrigatoria_raw.split('.')[0]  # Remove '.0' residual
             else:
-                sala_pinada = None
+                sala_obrigatoria = None
+            
+            # Carregar grupo_especifico (novo campo do CSV)
+            grupo_especifico = str(row.get('grupo_especifico', '')).strip()
+            # Validar valores conhecidos
+            valid_grupos = {'teorica', 'informatica', 'computacao', 'biologia', 'fisica', 'quimica', 'eletronica', 'materiais', ''}
+            if grupo_especifico not in valid_grupos:
+                grupo_especifico = ''  # Default se inválido
+            
+            # Compatibilidade retroativa: se sala_pinada existe mas sala_obrigatoria não foi definida
+            if sala_obrigatoria is None:
+                sala_pinada_raw = str(row.get('sala_pinada', ''))
+                if sala_pinada_raw not in ('', 'nan', 'None', '---'):
+                    sala_obrigatoria = sala_pinada_raw.split('.')[0]
+            
             eventos.append(Evento(
                 id_evento=int(row['id_evento']),
                 id_agrupador=str(row['id_agrupador']),
@@ -101,7 +116,8 @@ class DataLoader:
                 horario=horario_val,
                 periodo=classificar_periodo(horario_val),
                 alocacao_historica=str(row.get('alocacao_historica', '')),
-                sala_pinada=sala_pinada
+                sala_obrigatoria=sala_obrigatoria,
+                grupo_especifico=grupo_especifico
             ))
         return eventos
 

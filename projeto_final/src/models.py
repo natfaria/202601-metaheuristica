@@ -99,23 +99,40 @@ class Evento:
     horario: str
     periodo: str
     alocacao_historica: str
-    sala_pinada: str | None = None
-    """Sala obrigatória para eventos com pinning histórico (HC6).
+    sala_obrigatoria: str | None = None
+    """Sala obrigatória para eventos com restrição de sala específica (HC3).
 
-    ``None`` indica que o evento pode ser alocado em qualquer sala elegível.
-    Derivado automaticamente pelo pipeline via ``features._detectar_salas_pinadas``:
-    par (disciplina, professor) com sala histórica única do tipo ``Laboratorio``
-    ou ``Laboratorio de Informatica``.
+    Contém o ID numérico da sala quando o evento DEVE ser alocado em uma sala específica:
+    - Labs especializados: '313', '317', '318' (biologia), '214', '216' (física), etc.
+    - Computação específica: '401', '402', '406' (NOT '403'-'405', '407' que são genéricos)
+    
+    ``None`` ou vazio ('') indica flexibilidade: evento pode usar qualquer sala compatível.
+    
+    Derivado pelo pipeline (features.py determinar_sala_obrigatoria) baseado em:
+    - sala_pinada histórica que mapeia para salas específicas
+    - recurso_exigido que requer salas especializadas
     """
+    sala_pinada: str | None = None
+    """DEPRECATED: Use sala_obrigatoria. Mantido para compatibilidade retroativa."""
+    
     grupo_especifico: str = ""
-    """Tag de grupo especializado para soft constraint SC6.
+    """Classificação do grupo de recurso/disciplina para compatibilidade e heurísticas.
 
-    Valores possíveis:
-    - ``'ecomp'``: Engenharia de Computação (prefere labs 401, 402, 406)
-    - ``''`` (vazio): sem preferência especial
-
-    Usado em SC6 para penalizar alocação de disciplinas ECOMP fora dos
-    labs preferenciais, permitindo fallback para outros labs 4xx se necessário.
+    Valores possíveis (derivados de sala_obrigatoria e recurso_exigido):
+    - ``'teorica'``: Eventos teóricos, sem sala obrigatória (flexível)
+    - ``'informatica'``: Computadores em labs genéricos (403-405, 407) - flexível
+    - ``'computacao'``: Computadores em labs específicos (401, 402, 406) - preferencial
+    - ``'biologia'``: Labs biologia (313, 317, 318) - obrigatório
+    - ``'fisica'``: Labs física (214, 216) - obrigatório
+    - ``'quimica'``: Labs química (314, 315, 316) - obrigatório
+    - ``'eletronica'``: Lab eletrônica (312) - obrigatório
+    - ``'materiais'``: Labs materiais (212-218) - obrigatório (raro)
+    - ``''`` (vazio): Genérico sem preferência especial
+    
+    Usado para:
+    - HC2/HC5: Reduzir domínio de salas compatíveis
+    - SC7: Penalizar alocação fora de salas preferenciais
+    - Heurísticas em construction.py e moves.py
     """
 
 @dataclass

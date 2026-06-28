@@ -52,8 +52,21 @@ RECURSO_LABS_MAP = {
     'biologia': ['313', '317', '318'],  # Labs biologia (andar 3)
     'eletronica': ['312'],  # Lab eletronica (andar 3)
     'bancada': ['212', '213', '214', '215', '216', '217', '218', '312', '313', '314', '315', '316', '317', '318'],  # Fallback genérico (todos labs especializados)
-    'teorica': ['201', '202', '203', '204', '205', '206', '207', '208', '209', '210', '301', '302', '303', '304', '305', '306', '307', '308', '309', '310'],  # Salas teóricas
+    'teorica': None,  # Eventos teóricos podem ir em QUALQUER sala (sem restrição)
     'nenhum': None,  # Qualquer sala (sem restrição)
+}
+
+# Mapeamento de grupo_especifico para salas preferenciais
+# Usado para HC2/HC5 (validação) e SC7 (penalidades)
+GRUPO_SALAS_MAP = {
+    'teorica': None,  # Qualquer sala
+    'informatica': ['403', '404', '405', '407'],  # Labs genéricos info (4º andar)
+    'computacao': ['401', '402', '406'],  # Labs específicos computação (4º andar - preferidos)
+    'biologia': ['313', '317', '318'],  # Labs biologia (3º andar)
+    'fisica': ['214', '216'],  # Labs física (2º andar)
+    'quimica': ['314', '315', '316'],  # Labs química (3º andar)
+    'eletronica': ['312'],  # Lab eletrônica (3º andar)
+    'materiais': ['212', '213', '215', '217', '218'],  # Labs materiais (2º andar)
 }
 
 
@@ -64,18 +77,19 @@ RECURSO_LABS_MAP = {
 def eh_sala_compativel(evento, sala):
     """Verifica se evento pode ser alocado em sala (compatibilidade hard).
     
-    Centraliza validação HC3 (capacidade), HC4 (recurso), HC5 (domínio de recurso).
+    Centraliza validação HC2 (tipo), HC3 (capacidade), HC5 (recurso/grupo).
     Usado por construction.py, moves.py e objetivo.py.
     
     Estratégia:
-    - HC3: sala.capacidade >= evento.vagas (ou capacidade > 0 para labs pinados)
-    - HC5: recurso mapeado via RECURSO_LABS_MAP (domínio reduzido)
-    - HC7: TALIM apenas disciplinas pós
+    - HC3: sala_obrigatoria obrigatória se definida
+    - Capacidade: sala.capacidade >= evento.vagas
+    - HC5: recurso mapeado via RECURSO_LABS_MAP E grupo via GRUPO_SALAS_MAP
+    - TALIM: apenas pós-graduação
     
     Parameters
     ----------
     evento : Evento
-        Evento com recurso_exigido definido
+        Evento com recurso_exigido, grupo_especifico e sala_obrigatoria
     sala : Sala
         Sala com id_sala, capacidade, unidade, tipo
     
@@ -84,7 +98,11 @@ def eh_sala_compativel(evento, sala):
     bool
         True se sala é viável para evento, False caso contrário
     """
-    # HC3: capacidade mínima
+    # HC3: Se evento tem sala_obrigatoria, DEVE ser essa sala (hard constraint)
+    if evento.sala_obrigatoria and str(sala.id_sala) != str(evento.sala_obrigatoria):
+        return False
+    
+    # Capacidade mínima
     if sala.capacidade == 0:  # Sala bloqueada
         return False
     if sala.capacidade < evento.vagas:  # Insuficiente para evento
@@ -94,22 +112,21 @@ def eh_sala_compativel(evento, sala):
     if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
         return False
     
-    # HC5: domínio reduzido via RECURSO_LABS_MAP (Single Source of Truth)
-    recurso = evento.recurso_exigido or ''
+    # HC5: Validar compatibilidade de recurso via GRUPO_SALAS_MAP (prioritário)
+    if evento.grupo_especifico and evento.grupo_especifico in GRUPO_SALAS_MAP:
+        salas_grupo = GRUPO_SALAS_MAP[evento.grupo_especifico]
+        # Se grupo_especifico define domínio específico, validar
+        if salas_grupo is not None and str(sala.id_sala) not in salas_grupo:
+            return False
     
+    # HC5: Fallback para RECURSO_LABS_MAP (compatibilidade de recurso)
+    recurso = evento.recurso_exigido or ''
     if recurso in RECURSO_LABS_MAP:
         salas_permitidas = RECURSO_LABS_MAP[recurso]
-        
-        # 'nenhum' permite qualquer sala
-        if salas_permitidas is None:
-            return True
-        
-        # Verificar se sala está na lista permitida
-        if str(sala.id_sala) not in salas_permitidas:
+        # 'nenhum' e 'teorica' permitem qualquer sala
+        if salas_permitidas is not None and str(sala.id_sala) not in salas_permitidas:
             return False
-        return True
     
-    # Fallback retrocompatível (não deveria acontecer com RECURSO_LABS_MAP correto)
     return True
 
 
@@ -150,10 +167,12 @@ def validar_hc2(evento, sala):
 
 
 def validar_hc3(evento, sala):
-    """HC3 - Evento pinado alocado na sala obrigatória.
-    Retorna 1 se sala_pinada não foi respeitada, 0 c.c.
+    """HC3 - Evento com sala_obrigatoria alocado na sala correta.
+    
+    Retorna 1 se sala_obrigatoria foi violada, 0 caso contrário.
+    HC3 é HARD CONSTRAINT - violação é crítica.
     """
-    if evento.sala_pinada and str(sala.id_sala) != str(evento.sala_pinada):
+    if evento.sala_obrigatoria and str(sala.id_sala) != str(evento.sala_obrigatoria):
         return 1
     return 0
 
@@ -278,20 +297,26 @@ def calcular_sc4(evento, id_sala_alocada, salas):
 def calcular_sc6(evento, id_sala_alocada):
     """SC6 - Preferência de salas preferenciais para grupos especializados.
     
-    Soft constraint: penaliza alocação de eventos ECOMP fora dos labs preferenciais.
+    Soft constraint: penaliza alocação de eventos fora de suas salas preferenciais
+    quando grupo_especifico define um conjunto restrito.
     
     Regra:
-    - Se evento.grupo_especifico == 'ecomp' E id_sala_alocada NÃO está em [401, 402, 406],
-      retorna PESO_SC6 (penalidade).
-    - Caso contrário, retorna 0 (sem penalidade).
+    - Se evento.grupo_especifico está em GRUPO_SALAS_MAP com salas específicas,
+      e id_sala_alocada NÃO está nesse conjunto, retorna PESO_SC6.
+    - Permite fallback (ex: computacao em 401-406 vs informatica em 403-407)
+      mas penaliza desvio de preferência.
     
-    SC6 permite fallback para labs genéricos (403-407) se os preferenciais estiverem cheios,
-    mas penaliza essa situação para que o otimizador prefira manter ECOMP em [401, 402, 406].
+    Grupos com preferência forte (penalizam desvio):
+    - 'computacao': prefere [401, 402, 406] mas permite [403-405, 407]
+    - 'biologia', 'fisica', 'quimica', 'eletronica': restrito e obrigatório
+    
+    Grupos sem penalidade (flexíveis):
+    - 'teorica', 'informatica': qualquer sala compatível
     
     Parameters
     ----------
     evento : Evento
-        Evento a avaliar. Use evento.grupo_especifico para verificar se é 'ecomp'.
+        Evento a avaliar com grupo_especifico definido.
     id_sala_alocada : str
         Identificador da sala onde o evento está alocado.
     
@@ -302,10 +327,25 @@ def calcular_sc6(evento, id_sala_alocada):
     """
     grupo = getattr(evento, 'grupo_especifico', '')
     
-    if grupo == 'ecomp':
-        # Labs preferenciais de ECOMP
-        labs_preferenciais = ['401', '402', '406']
-        if str(id_sala_alocada) not in labs_preferenciais:
-            return PESO_SC6
+    # Grupos que têm preferência forte e devem penalizar desvio
+    grupos_preferenciais = {
+        'computacao': ['401', '402', '406'],  # Não penaliza informatica (403-405, 407)
+        'biologia': ['313', '317', '318'],
+        'fisica': ['214', '216'],
+        'quimica': ['314', '315', '316'],
+        'eletronica': ['312'],
+    }
+    
+    if grupo in grupos_preferenciais:
+        salas_preferidas = grupos_preferenciais[grupo]
+        if str(id_sala_alocada) not in salas_preferidas:
+            # Permitir fallback apenas para computacao (info genérica)
+            if grupo == 'computacao':
+                labs_fallback = ['403', '404', '405', '407']
+                if str(id_sala_alocada) not in labs_fallback:
+                    return PESO_SC6
+            else:
+                # Outros grupos: violação é mais grave
+                return PESO_SC6
     
     return 0
