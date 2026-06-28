@@ -22,8 +22,103 @@ from objective import preparar_slots, calcular_custo
 from constraints import PESO_SC1, PESO_SC2, PESO_SC3, PESO_SC4, PESO_SC5
 from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
 
+from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
+
 # Chamada do relatório final
 from utils.reports import relatorio_final, gerar_linhas, salvar
+
+
+def test_construction():
+    """Testa apenas a solução inicial sem rodar SA."""
+    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init')
+    os.makedirs(OUT_DIR_INIT, exist_ok=True)
+
+    processed_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
+    loader = DataLoader(processed_dir)
+    eventos = loader.carregar_eventos()
+    salas = loader.carregar_salas()
+    if not isinstance(salas, dict):
+        raise TypeError(f"O objeto 'salas' deve ser um dicionário, mas veio {type(salas)}. Verifique a origem dos dados.")
+    dist = loader.carregar_distancias()
+    criterio = loader.carregar_criterio_elevador()
+    horarios = loader.carregar_horarios()
+    slots_por_dia, periodo_por_slot = preparar_slots(horarios)
+    
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
+    CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
+
+    # ==================================================================
+    # CONSTRUÇÃO INICIAL
+    # ==================================================================
+    
+    solucao = TimetableDecoder(salas, horarios, eventos)
+    
+    print("\n" + "="*80)
+    print("[TESTE] GERANDO SOLUÇÃO INICIAL (Heurística Construtiva)")
+    print("="*80)
+
+    relatorio = construir_solucao_inicial(solucao, eventos, salas)
+    solucao.nao_alocados_detalhes = relatorio['nao_alocados']
+
+    print(f"\n    ▶ Eventos alocados   : {relatorio['alocados']} / {len(eventos)}")
+    print(f"    ▶ Não alocados       : {len(relatorio['nao_alocados'])}")
+    print(f"    ▶ Grupos parciais    : {len(relatorio['grupos_parciais'])}")
+    
+    # AVALIAÇÃO DA SOLUÇÃO
+    print("\n" + "="*80)
+    print("[TESTE] AVALIAÇÃO DA FUNÇÃO OBJETIVO (Solução Inicial)")
+    print("="*80)
+    vh_puro, cs_puro = calcular_custo(solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
+    print(f"    Custo hard constraints  : {vh_puro:>6} (penalidade = {vh_puro*10_000})")
+    print(f"    Custo soft constraints  : {cs_puro:>6}")
+    print(f"    Fitness total           : {(vh_puro * 10_000 + cs_puro):>6}")
+
+    # SALVANDO GRADES
+    print("\n[TESTE] SALVANDO GRADES...")
+    l_pq, l_talim, l_nao = gerar_linhas(solucao, eventos, salas)
+    path_pq    = os.path.join(OUT_DIR_INIT, 'solucao_teste_pq.csv')
+    path_talim = os.path.join(OUT_DIR_INIT, 'solucao_teste_talim.csv')
+    salvar(path_pq, l_pq, CABECALHO)
+    salvar(path_talim, l_talim, CABECALHO)
+    print(f"    ✔ Parque Tecnológico : {len(l_pq):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
+    print(f"    ✔ TALIM              : {len(l_talim):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
+
+    if l_nao:
+        path_nao = os.path.join(OUT_DIR_INIT, 'solucao_teste_nao_alocados.csv')
+        salvar(path_nao, l_nao, CABECALHO_NAO)
+        print(f"    ⚠ Não alocados       : {len(l_nao):>3} eventos  →  {os.path.relpath(path_nao, BASE_DIR)}")
+    else:
+        print(f"    ✔ Não alocados       : 0 eventos (100% alocação!)")
+    
+    print("\n" + "="*80)
+    print("✅ TESTE DE CONSTRUÇÃO CONCLUÍDO")
+    print("="*80 + "\n")
+
+
+def menu_principal():
+    """Menu interativo para escolher entre testes e motor completo."""
+    while True:
+        print("\n" + "="*80)
+        print("🎯 MENU PRINCIPAL - MOTOR DE TIMETABLING")
+        print("="*80)
+        print("[1] 🧪 Testar construção inicial (sem meta-heurística)")
+        print("[2] 🚀 Rodar motor completo (Construção + Simulated Annealing)")
+        print("[0] 🚪 Sair")
+        print("="*80)
+        
+        opcao = input("Escolha uma opção: ").strip()
+        
+        if opcao == "1":
+            test_construction()
+        elif opcao == "2":
+            main()
+        elif opcao == "0":
+            print("\n👋 Encerrando...")
+            break
+        else:
+            print("❌ Opção inválida. Tente novamente.")
+
 
 def main():
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -276,4 +371,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    menu_principal()
