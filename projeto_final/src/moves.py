@@ -124,7 +124,7 @@ def force_insert(decoder, eventos, salas, evento_id, rng=None):
     
     for sala in candidatas:
         # 2. A sala suporta fisicamente este evento? (HC3, HC4, HC5, HC6, HC7)
-        if _sala_compativel(ev, sala):
+        if eh_sala_compativel(ev, sala):
             ocupante_id = decoder.matriz_alocacao[sala.id_sala][id_temporal]
             
             if ocupante_id is None:
