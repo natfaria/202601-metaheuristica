@@ -616,3 +616,51 @@ def buscar_lab_por_keyword(disciplina: str) -> str:
             return lab_id  # Retorna primeira match (por ordem no dicionário)
     
     return ''
+
+
+def extrair_teor_e_lab_do_historico(alocacao_historica: str) -> tuple[str, str]:
+    """Extrai ambas as salas (teórica e lab) de um string de alocação histórica.
+    
+    Exemplo:
+    - "SL305(SEG-QUA) / LAB 318 (SEG-QUA)" → ("305", "318")
+    - "SL303(SEG-QUA)/ LAB 313(SEG-QUA)" → ("303", "313")
+    - "LAB 317" → ("", "317")
+    - "SL305" → ("305", "")
+    
+    Parameters
+    ----------
+    alocacao_historica : str
+        String de alocação histórica com possíveis múltiplas salas
+    
+    Returns
+    -------
+    tuple[str, str]
+        Par (id_sala_teorica, id_sala_lab)
+    """
+    import re
+    
+    alocacao_str = str(alocacao_historica).upper()
+    
+    # Procura por "LAB XXX" para extrair o lab
+    lab_match = re.search(r'LAB\s*(\d{3})', alocacao_str)
+    id_lab = lab_match.group(1) if lab_match else ''
+    
+    # Procura por "SL XXX" ou "SL-XXX" para extrair a sala teórica
+    sl_match = re.search(r'SL[- ]?(\d{3})', alocacao_str)
+    id_teorica = sl_match.group(1) if sl_match else ''
+    
+    # Se não encontrou "SL" mas tem outras salas (ex: "305"), trata como teórica
+    if not id_teorica and not id_lab:
+        # Tenta encontrar qualquer código de 3 dígitos (primeiro é teórico, segundo é lab)
+        todas_salas = re.findall(r'\b([1-4]\d{2})\b', alocacao_str)
+        if len(todas_salas) >= 2:
+            id_teorica = todas_salas[0]
+            id_lab = todas_salas[1]
+        elif len(todas_salas) == 1:
+            # Só tem uma sala, determine se é teórica ou lab pela localização
+            if 'LAB' in alocacao_str:
+                id_lab = todas_salas[0]
+            else:
+                id_teorica = todas_salas[0]
+    
+    return id_teorica, id_lab

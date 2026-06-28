@@ -1,1 +1,9 @@
-﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;periodo;nivel_curso;id_sala;nome_sala;tipo_sala;tipo_sala_requisitado;capacidade_sala;andar;recurso_exigido;folga_cap;violacao_hc3;violacao_hc4;violacao_hc5;violacao_hc6;violacao_hc7
+﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;periodo;nivel_curso;id_sala;nome_sala;tipo_sala;tipo_sala_requisitado;capacidade_sala;andar;recurso_exigido;folga_cap;violacao_hc2;violacao_hc3;violacao_hc4;violacao_hc5;violacao_hc6
+281;19;Lógica de Programação;Quiles;IC;50;ter;13:30;Tarde;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;1;1;0;0;0;1
+446;226;Validação e Verificação de Software;Otavio;I;50;ter;15:30;Tarde;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;1;1;0;0;0;1
+287;22;Lógica de Programação;Ana;nan;50;ter;19:00;Noite;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;1;1;0;0;0;1
+364;122;Projeto Orientado a Objetos;Fabio;N;50;ter;21:00;Noite;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;1;1;0;0;0;1
+280;19;Lógica de Programação;Quiles;IC;50;qui;15:30;Tarde;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;1;1;0;0;0;1
+286;22;Lógica de Programação;Ana;nan;50;qui;21:00;Noite;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;1;1;0;0;0;1
+210;189;Imagens Biomédicas;Matheus;I;75;sex;15:30;Tarde;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;-24;1;0;1;0;1
+459;143;Álgebra Linear Computacional;Leduino;N;50;sex;19:00;Noite;grad;103;Sala Teórica;Sala Teórica;Laboratório de Informática;51;1;computadores;1;1;0;0;0;1

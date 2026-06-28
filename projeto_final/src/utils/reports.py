@@ -114,21 +114,17 @@ def relatorio_final(
                 if e.id_evento == l['id_evento'] and getattr(e, 'sala_pinada', None):
                     sala_pinada = str(e.sala_pinada)
                     break
-            # Só ignora HC3 se for pinado E a sala alocada for igual à sala pinada
+            # Mapeamento: HC2(tipo) HC3(pinagem) HC4(capacidade) HC5(recursos) HC6(TALIM)
+            if l.get('violacao_hc2'):
+                v.append('HC2 (tipo de sala)')
             if l.get('violacao_hc3'):
-                if sala_pinada:
-                    if str(l.get('id_sala')) != sala_pinada:
-                        v.append('HC3 (capacidade)')
-                else:
-                    v.append('HC3 (capacidade)')
+                v.append('HC3 (pinagem)')
             if l.get('violacao_hc4'):
-                v.append('HC4 (recursos)')
+                v.append('HC4 (capacidade)')
             if l.get('violacao_hc5'):
-                v.append('HC5 (tipo de sala)')
+                v.append('HC5 (recursos)')
             if l.get('violacao_hc6'):
-                v.append('HC6 (sala pinada)')
-            if l.get('violacao_hc7'):
-                v.append('HC7 (TALIM pos)')
+                v.append('HC6 (TALIM pós)')
             if v:
                 violacoes.append((l['id_evento'], l['disciplina'], v, l.get('id_sala'), l.get('nome_sala')))
         return violacoes
