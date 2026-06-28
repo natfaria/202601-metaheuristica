@@ -178,17 +178,11 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 176;57;4348;Fenômenos do Contínuo;Thaciana;NA;65;grad;ter;21:00;nenhum;SL 303;;;teorica
 177;58;4348;Fenômenos do Contínuo;Thaciana;NB;65;grad;qua;19:00;nenhum;SL 303;;;teorica
 178;58;4348;Fenômenos do Contínuo;Thaciana;NB;65;grad;sex;21:00;nenhum;SL 303;;;teorica
-179;82;8215;Fisiologia Humana I;Tatiana;IA;40;grad;qua;15:30;teorica;SL305(SEG-QUA);;;teorica
-180;82;8215;Fisiologia Humana I;Tatiana;IA;40;grad;qua;15:30;bancada;LAB 318 (SEG-QUA);318;318;biologia
-181;82;8215;Fisiologia Humana I;Tatiana;IA;40;grad;seg;13:30;teorica;SL305(SEG-QUA);;;teorica
 182;82;8215;Fisiologia Humana I;Tatiana;IA;40;grad;seg;13:30;bancada;LAB 318 (SEG-QUA);318;318;biologia
-183;83;8215;Fisiologia Humana I;Flavio;IB;40;grad;qua;15:30;teorica;SL309(SEG-QUA);;;teorica
-184;83;8215;Fisiologia Humana I;Flavio;IB;40;grad;qua;15:30;bancada;LAB 318 (SEG-QUA);318;318;biologia
+179;82;8215;Fisiologia Humana I;Tatiana;IA;40;grad;qua;15:30;teorica;SL305(SEG-QUA);;;teorica
 185;83;8215;Fisiologia Humana I;Flavio;IB;40;grad;seg;13:30;teorica;SL309(SEG-QUA);;;teorica
-186;83;8215;Fisiologia Humana I;Flavio;IB;40;grad;seg;13:30;bancada;LAB 318 (SEG-QUA);318;318;biologia
+184;83;8215;Fisiologia Humana I;Flavio;IB;40;grad;qua;15:30;bancada;LAB 318 (SEG-QUA);318;318;biologia
 187;84;8215;Fisiologia Humana I;Flavio;N;40;grad;qua;21:00;teorica;SL305(SEG-QUA);;;teorica
-188;84;8215;Fisiologia Humana I;Flavio;N;40;grad;qua;21:00;bancada;LAB 318 (SEG-QUA);318;318;biologia
-189;84;8215;Fisiologia Humana I;Flavio;N;40;grad;seg;19:00;teorica;SL305(SEG-QUA);;;teorica
 190;84;8215;Fisiologia Humana I;Flavio;N;40;grad;seg;19:00;bancada;LAB 318 (SEG-QUA);318;318;biologia
 191;162;9794;Fundamentos de Administração;Iraci;I;75;grad;qua;13:30;nenhum;SL208;;;teorica
 192;163;9794;Fundamentos de Administração;Iraci;N;75;grad;ter;19:00;nenhum;SL208;;;teorica
@@ -247,14 +241,10 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 245;170;6098;Lab. de Sist. Comp.: Compiladores;Galvão;N;25;grad;seg;19:00;computadores;LAB 401 (SEG);401;401;computacao
 246;177;8271;Lab. de Sist. Comp.: Comunicação Digital;Marcorin;I;25;grad;qua;15:30;computadores;LAB 401 (QUA);401;401;computacao
 247;177;8271;Lab. de Sist. Comp.: Comunicação Digital;Marcorin;I;25;grad;seg;15:30;computadores;LAB 401 (SEG);401;401;computacao
-248;78;5845;Laboratório de Bioquímica;Martin;I;25;grad;ter;08:00;teorica;SL305(TER);;;teorica
 249;78;5845;Laboratório de Bioquímica;Martin;I;25;grad;ter;08:00;bancada;LAB 317(TER);317;317;biologia
 250;78;5845;Laboratório de Bioquímica;Martin;I;25;grad;ter;10:00;teorica;SL305(TER);;;teorica
-251;78;5845;Laboratório de Bioquímica;Martin;I;25;grad;ter;10:00;bancada;LAB 317(TER);317;317;biologia
 252;79;5845;Laboratório de Bioquímica;Martin;N;25;grad;qui;19:00;teorica;SL305(QUI);;;teorica
 253;79;5845;Laboratório de Bioquímica;Martin;N;25;grad;qui;19:00;bancada;LAB 317(QUI);317;317;biologia
-254;79;5845;Laboratório de Bioquímica;Martin;N;25;grad;qui;21:00;teorica;SL305(QUI);;;teorica
-255;79;5845;Laboratório de Bioquímica;Martin;N;25;grad;qui;21:00;bancada;LAB 317(QUI);317;317;biologia
 256;193;6089;Laboratório de Circuitos Elétricos;Aoki;I;25;grad;ter;13:30;eletronica;LAB 312;312;312;eletronica
 257;194;6089;Laboratório de Circuitos Elétricos;Aoki;N;25;grad;ter;19:00;eletronica;LAB 312;312;312;eletronica
 258;198;7684;Laboratório de Matemática;Renato;IA;55;grad;ter;10:00;bancada;SL 201;;317;biologia

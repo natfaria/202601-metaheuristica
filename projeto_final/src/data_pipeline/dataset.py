@@ -25,6 +25,53 @@ from data_pipeline.cleaning import (
     extrair_capacidade_sala,
 )
 
+# Mapa de dias para índices (para comparação de ranges)
+DIAS_INDEX = {
+    'seg': 0,
+    'ter': 1,
+    'qua': 2,
+    'qui': 3,
+    'sex': 4,
+    'sab': 5
+}
+
+def dia_esta_no_range(dia_atual, pattern):
+    """Verifica se um dia está dentro de um padrão de range como (SEG-QUA).
+    
+    Parameters
+    ----------
+    dia_atual : str
+        Dia atual (seg, ter, qua, qui, sex, sab)
+    pattern : str
+        String com potencial padrão de range, ex: "(SEG-QUA)"
+        
+    Returns
+    -------
+    bool
+        True se o dia_atual está dentro do range especificado no pattern
+    """
+    # Tenta extrair range pattern como (DIA-DIA)
+    match = re.search(r'\((\w{3})-(\w{3})\)', pattern, re.IGNORECASE)
+    if not match:
+        return False
+    
+    dia1 = match.group(1).lower()
+    dia2 = match.group(2).lower()
+    
+    if dia1 not in DIAS_INDEX or dia2 not in DIAS_INDEX:
+        return False
+    
+    idx1 = DIAS_INDEX[dia1]
+    idx2 = DIAS_INDEX[dia2]
+    dia_idx = DIAS_INDEX.get(dia_atual.lower())
+    
+    if dia_idx is None:
+        return False
+    
+    # Verifica se está dentro do range (inclusive)
+    return idx1 <= dia_idx <= idx2
+
+
 def processar_salas_para_interim(path_raw, path_interim):
     """Gera o dataset intermediario de salas a partir do CSV bruto.
 
@@ -168,6 +215,7 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
                         p, re.IGNORECASE
                     )
                     match_dia_only = re.search(r'\((seg|ter|qua|qui|sex|sab)\)', p, re.IGNORECASE)
+                    match_range = re.search(r'\((\w{3})-(\w{3})\)', p, re.IGNORECASE)
 
                     if match_dia_hora:
                         part_dia = match_dia_hora.group(1).lower()
@@ -175,6 +223,10 @@ def processar_agendamentos_para_interim(path_raw, path_interim):
                         mm = (match_dia_hora.group(3) or '00').zfill(2)
                         part_hor = f"{hh}:{mm}"
                         if part_dia == dia and part_hor == hor:
+                            salas_para_o_dia.append(p)
+                    elif match_range:
+                        # Padrão de range "(DIA-DIA)" — sala disponível nesse intervalo de dias.
+                        if dia_esta_no_range(dia, p):
                             salas_para_o_dia.append(p)
                     elif match_dia_only:
                         # Padrão simples "(dia)" — apenas o dia especificado.
