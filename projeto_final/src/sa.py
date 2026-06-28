@@ -23,8 +23,8 @@ def calcular_temperatura_inicial_ben_ameur(
     vh, cs = calcular_custo(
         base_decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
     )
-    peso_hard = 10  # Para dar peso maior a violacoes hard
-    custo_inicial = vh * peso_hard + cs
+    # vh já é ponderado com pesos individuais (HC0=100K, HC1=50K, etc)
+    custo_inicial = vh + cs
 
     deltas = []
     ev_ids = [e.id_evento for e in eventos]
@@ -50,7 +50,7 @@ def calcular_temperatura_inicial_ben_ameur(
             vh_novo, cs_novo = calcular_custo(
                 vizinho, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
             )
-            novo_custo = vh_novo * peso_hard + cs_novo
+            novo_custo = vh_novo + cs_novo
             delta = novo_custo - custo_inicial
             if delta > 0:
                 deltas.append(delta)
@@ -107,6 +107,7 @@ def simulated_annealing(
         melhor_decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
     )
     melhor_custo = vh + cs
+    print(f"[DEBUG SA] Custo inicial calculado: vh={vh:,}, cs={cs:,}, total={melhor_custo:,}")
     atual_decoder = copy.deepcopy(decoder)
     atual_custo = melhor_custo
     temp = temp_inicial
