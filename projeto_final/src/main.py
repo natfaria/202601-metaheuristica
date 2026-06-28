@@ -26,6 +26,71 @@ from visual_exporter import exportar_visualizacao_por_sala, exportar_visualizaca
 # Chamada do relatório final
 from utils.reports import relatorio_final, gerar_linhas, salvar
 
+# Constantes globais (DRY - não repetir)
+CABECALHO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc2', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6']
+CABECALHO_NAO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
+
+# Parâmetros padrão do SA
+SA_PARAMS = {
+    'max_iter': 1_000_000,
+    'temp_final': 0.005,
+    'alpha': 0.995,
+    'n_perturbacoes': 300,
+    'p0': 0.85,
+    'seed': 42,
+}
+
+
+def carregar_dados_base(processed_dir):
+    """Carrega dados base (DRY - centralizado)."""
+    loader = DataLoader(processed_dir)
+    return {
+        'eventos': loader.carregar_eventos(),
+        'salas': loader.carregar_salas(),
+        'horarios': loader.carregar_horarios(),
+        'dist': loader.carregar_distancias(),
+        'criterio': loader.carregar_criterio_elevador(),
+    }
+
+
+def preparar_ambiente():
+    """Prepara slots e retorna estruturas (DRY)."""
+    processed_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
+    dados = carregar_dados_base(processed_dir)
+    slots_por_dia, periodo_por_slot = preparar_slots(dados['horarios'])
+    return dados, slots_por_dia, periodo_por_slot
+
+
+def salvar_grades(decoder, eventos, salas, saida, nome_prefix, cabecalhos):
+    """Salva grades (alocados e não-alocados) de forma centralizada (DRY)."""
+    l_pq, l_talim, l_nao = gerar_linhas(decoder, eventos, salas)
+    
+    path_pq = os.path.join(saida, f'{nome_prefix}_pq.csv')
+    path_talim = os.path.join(saida, f'{nome_prefix}_talim.csv')
+    path_nao = os.path.join(saida, f'{nome_prefix}_nao_alocados.csv')
+    
+    salvar(path_pq, l_pq, cabecalhos['alocados'])
+    salvar(path_talim, l_talim, cabecalhos['alocados'])
+    salvar(path_nao, l_nao, cabecalhos['nao_alocados'])
+    
+    return {
+        'pq': (l_pq, path_pq),
+        'talim': (l_talim, path_talim),
+        'nao': (l_nao, path_nao),
+    }
+
+
+def avaliar_e_relatar_custo(decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot, label=""):
+    """Avalia custo e retorna valores (DRY)."""
+    vh, cs = calcular_custo(decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
+    fitness = vh + cs
+    if label:
+        print(f"\n{label}")
+        print(f"  HC violadas : {vh:>8,}")
+        print(f"  SC penalidades : {cs:>8,}")
+        print(f"  Fitness     : {fitness:>8,}")
+    return vh, cs, fitness
+
 
 def test_construction():
     """Testa apenas a solução inicial sem rodar SA."""
@@ -218,32 +283,211 @@ def main():
     os.makedirs(OUT_DIR_INIT, exist_ok=True)
     os.makedirs(OUT_DIR_OPT, exist_ok=True)
 
-    processed_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
-    loader = DataLoader(processed_dir)
-    eventos = loader.carregar_eventos()
-    salas = loader.carregar_salas()
+    # Carregar dados uma única vez (DRY)
+    dados, slots_por_dia, periodo_por_slot = preparar_ambiente()
+    eventos, salas, dist, criterio = dados['eventos'], dados['salas'], dados['dist'], dados['criterio']
+    
     if not isinstance(salas, dict):
         raise TypeError(f"O objeto 'salas' deve ser um dicionário, mas veio {type(salas)}. Verifique a origem dos dados.")
-    dist = loader.carregar_distancias()
-    criterio = loader.carregar_criterio_elevador()
-    horarios = loader.carregar_horarios()
-    slots_por_dia, periodo_por_slot = preparar_slots(horarios)
     
-    silencio = "s" # Para pular mensagens de parâmetros sugeridos   
+    silencio = "s"  # Para pular mensagens interativas
+    cabecalhos = {
+        'alocados': CABECALHO_ALOCADOS,
+        'nao_alocados': CABECALHO_NAO_ALOCADOS,
+    }
     
-    # ==================================================================
-    # FUNÇÕES AUXILIARES DE ESCRITA DE CSV (Definidas antes de salvar)
-    # ==================================================================
-    
-    
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc2', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6']
-    CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
-
     # ------------------------------------------------------------------
     # [1] SOLUÇÃO INICIAL
     # ------------------------------------------------------------------
+    solucao = TimetableDecoder(salas, dados['horarios'], eventos)
     
-    solucao = TimetableDecoder(salas, horarios, eventos)
+    print("\n" + "="*60)
+    print("[1] GERANDO SOLUÇÃO INICIAL (Heurística Construtiva)")
+    print("="*60)
+
+    relatorio = construir_solucao_inicial(solucao, eventos, salas)
+    solucao.nao_alocados_detalhes = relatorio['nao_alocados']
+    conflitos_sala_obr = relatorio.get('conflitos_sala_obrigatoria', [])
+
+    print(f"\n    ▶ Eventos alocados   : {relatorio['alocados']} / {len(eventos)}")
+    print(f"    ▶ Não alocados       : {len(relatorio['nao_alocados'])}")
+    print(f"    ▶ Grupos parciais    : {len(relatorio['grupos_parciais'])}")
+    
+    # ------------------------------------------------------------------
+    # [2] AVALIAÇÃO INICIAL
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[2] AVALIAÇÃO INICIAL")
+    print("="*60)
+    vh, cs, fitness_init = avaliar_e_relatar_custo(
+        solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+        label="Solução Inicial (HC Pura)"
+    )
+    
+    # Salvar grades iniciais
+    print("\n[3] SALVANDO GRADES INICIAIS...")
+    grades_init = salvar_grades(solucao, eventos, salas, OUT_DIR_INIT, 'solucao_inicial', cabecalhos)
+    for tipo, (linhas, path) in grades_init.items():
+        label = '✔' if linhas or tipo == 'nao' else '⚠'
+        print(f"    {label} {tipo.upper():<5} : {len(linhas):>3} eventos  →  {os.path.relpath(path, BASE_DIR)}")
+    
+    # Salvar decoder inicial
+    import pickle
+    path_decoder_inicial = os.path.join(OUT_DIR_INIT, 'decoder_inicial.pkl')
+    with open(path_decoder_inicial, 'wb') as f:
+        pickle.dump(solucao, f)
+    
+    # ------------------------------------------------------------------
+    # [4] INSERÇÃO FORÇADA
+    # ------------------------------------------------------------------
+    print("\n[4] INSERÇÃO FORÇADA DE NÃO ALOCADOS...")
+    
+    forcados = []
+    nao_alocados_ids = [e.id_evento for e in eventos if solucao.alocacao_atual.get(e.id_evento) is None]
+
+    for ev_id in nao_alocados_ids:
+        ev = next(e for e in eventos if e.id_evento == ev_id)
+        id_temporal = f"{ev.dia}_{ev.horario}"
+
+        if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+            sala_pinada = salas.get(ev.sala_pinada)
+            if sala_pinada is None:
+                continue
+            if solucao.matriz_alocacao[sala_pinada.id_sala][id_temporal] is None:
+                solucao.alocar_evento(ev.id_evento, sala_pinada.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            continue
+
+        salas_vazias = [s for s in salas.values() if solucao.matriz_alocacao[s.id_sala][id_temporal] is None]
+        if salas_vazias:
+            salas_compatibles = [s for s in salas_vazias if eh_sala_compativel(ev, s)]
+            if salas_compatibles:
+                salas_compatibles.sort(key=lambda s: abs(s.capacidade - ev.vagas))
+                sala_escolhida = salas_compatibles[0]
+                solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+                forcados.append({'id_evento': ev.id_evento, 'disciplina': ev.disciplina,
+                    'professor': ev.professor, 'turma': ev.turma, 'vagas': ev.vagas, 
+                    'dia': ev.dia, 'horario': ev.horario, 'id_sala': sala_escolhida.id_sala, 
+                    'nome_sala': sala_escolhida.nome, 'tipo_sala': sala_escolhida.tipo, 
+                    'capacidade_sala': sala_escolhida.capacidade, 'motivo': 'Forçado em sala compatível'})
+            else:
+                salas_com_suavizacao = [s for s in salas_vazias if s.capacidade > 0 and
+                    (s.unidade != 'TALIM' or getattr(ev, 'nivel_curso', '') == 'pos')]
+                if salas_com_suavizacao:
+                    salas_com_suavizacao.sort(key=lambda s: abs(s.capacidade - ev.vagas))
+                    sala_escolhida = salas_com_suavizacao[0]
+                    solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+                    forcados.append({'id_evento': ev.id_evento, 'disciplina': ev.disciplina,
+                        'professor': ev.professor, 'turma': ev.turma, 'vagas': ev.vagas, 
+                        'dia': ev.dia, 'horario': ev.horario, 'id_sala': sala_escolhida.id_sala, 
+                        'nome_sala': sala_escolhida.nome, 'tipo_sala': sala_escolhida.tipo, 
+                        'capacidade_sala': sala_escolhida.capacidade, 
+                        'motivo': f'Forçado (suavizadas HC3/HC4) - Vagas:{ev.vagas} > Cap:{sala_escolhida.capacidade}'})
+    
+    if forcados:
+        path_forcados = os.path.join(OUT_DIR_INIT, 'solucao_inicial_forcados.csv')
+        campos_forcados = ['id_evento', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'id_sala', 'nome_sala', 'tipo_sala', 'capacidade_sala', 'motivo']
+        salvar(path_forcados, forcados, campos_forcados)
+        print(f"    ✔ Disciplinas forçadas salvas em: {os.path.relpath(path_forcados, BASE_DIR)}")
+
+    _, _, l_nao2 = gerar_linhas(solucao, eventos, salas)
+    path_nao2 = os.path.join(OUT_DIR_INIT, 'solucao_inicial_nao_alocados_pos_forca.csv')
+    salvar(path_nao2, l_nao2, cabecalhos['nao_alocados'])
+    
+    if l_nao2:
+        print(f"    ⚠ Não alocados após força : {len(l_nao2):>3} eventos  →  {os.path.relpath(path_nao2, BASE_DIR)}")
+    else:
+        print("    ✔ 100% alocados após inserção forçada!")
+
+    # Reavalia após força
+    vh, cs, fitness_pos_forca = avaliar_e_relatar_custo(
+        solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+        label="Após Inserção Forçada"
+    )
+    
+    # ------------------------------------------------------------------
+    # [5] TEMPERATURA INICIAL
+    # ------------------------------------------------------------------
+    print("\n[5] CALCULANDO TEMPERATURA INICIAL (Ben Ameur)...")
+    temp_inicial = calcular_temperatura_inicial_ben_ameur(
+        solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+        n_perturbacoes=SA_PARAMS['n_perturbacoes'], p0=SA_PARAMS['p0'], seed=SA_PARAMS['seed']
+    ) 
+    print(f"    Temperatura inicial: {temp_inicial:.2f}")
+
+    total_alocados = sum(1 for e in eventos if solucao.alocacao_atual.get(e.id_evento) is not None)
+    print(f"\n[DEBUG] Eventos alocados antes do SA: {total_alocados} / {len(eventos)}")
+
+    # ------------------------------------------------------------------
+    # [6] OTIMIZAÇÃO COM SA
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[6] OTIMIZANDO COM SIMULATED ANNEALING")
+    print("="*60)
+
+    solucao_otimizada, custo_otimizado, historico = simulated_annealing(
+        decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
+        slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
+        max_iter=SA_PARAMS['max_iter'], 
+        temp_inicial=temp_inicial, 
+        temp_final=SA_PARAMS['temp_final'], 
+        alpha=SA_PARAMS['alpha'],  # Usar param centralizado, não hardcodar!
+        seed=SA_PARAMS['seed'], 
+        verbose=True
+    )
+    
+    total_alocados_otim = sum(1 for e in eventos if solucao_otimizada.alocacao_atual.get(e.id_evento) is not None)
+    print(f"[DEBUG] Eventos alocados após SA: {total_alocados_otim} / {len(eventos)}")
+
+    print(f"\n    Fitness inicial     : {fitness_pos_forca:>8,}")
+    print(f"    Fitness final       : {custo_otimizado:>8,}")
+    melhoria = fitness_pos_forca - custo_otimizado
+    perc = 100 * melhoria / fitness_pos_forca if fitness_pos_forca > 0 else 0
+    print(f"    Melhoria            : {melhoria:>8,} (Δ {perc:.2f}%)")
+
+    # ------------------------------------------------------------------
+    # [7] SALVAR GRADES OTIMIZADAS
+    # ------------------------------------------------------------------
+    print("\n[7] SALVANDO GRADES OTIMIZADAS...")
+    grades_opt = salvar_grades(solucao_otimizada, eventos, salas, OUT_DIR_OPT, 'solucao_SA', cabecalhos)
+    for tipo, (linhas, path) in grades_opt.items():
+        label = '✔' if linhas or tipo == 'nao' else '⚠'
+        print(f"    {label} {tipo.upper():<5} : {len(linhas):>3} eventos  →  {os.path.relpath(path, BASE_DIR)}")
+    
+    path_decoder_opt = os.path.join(OUT_DIR_OPT, 'decoder_otimizado.pkl')
+    with open(path_decoder_opt, 'wb') as f:
+        pickle.dump(solucao_otimizada, f)
+
+    print("\n" + "="*60)
+    print("✅ MOTOR CONCLUÍDO - Soluções salvas com sucesso")
+    print("="*60)
+    
+    # Salvar histórico de convergência para análise posterior
+    import json
+    path_historico = os.path.join(OUT_DIR_OPT, 'historico_convergencia.json')
+    with open(path_historico, 'w') as f:
+        json.dump(historico, f)
+    print(f"\n📊 Histórico de convergência salvo: {os.path.relpath(path_historico, BASE_DIR)}")
+    print("   Use para plotar: custo, melhor_custo, temperatura, aceitacoes por iteração")
+
+    # Relatório final
+    relatorio_final(
+        solucao_otimizada, custo_otimizado, 0, eventos, salas, 
+        grades_init['pq'][0], grades_init['talim'][0], grades_init['nao'][0],
+        grades_opt['pq'][0], grades_opt['talim'][0], grades_opt['nao'][0],
+        conflitos_sala_obr=conflitos_sala_obr,
+        temp_inicial=temp_inicial,
+        fitness_val=fitness_pos_forca,
+        alpha=SA_PARAMS['alpha'],
+        max_iter=SA_PARAMS['max_iter'],
+        temp_final=SA_PARAMS['temp_final'],
+        seed=SA_PARAMS['seed'],
+        BASE_DIR=BASE_DIR,
+        OUT_DIR_OPT=OUT_DIR_OPT
+    )
+
+
+if __name__ == "__main__":
+    menu_principal()
     
     print("\n" + "="*60)
     print("[1] GERANDO SOLUÇÃO INICIAL (Heurística Construtiva)")
