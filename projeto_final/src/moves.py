@@ -17,7 +17,7 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
     Move o evento de id `evento_id` para uma nova sala viável no mesmo timeslot.
     Retorna True se o movimento foi realizado, False caso contrário.
     
-    Não move eventos que já estão alocados na sua sala_obrigatoria (HC3).
+    Tenta encontrar uma sala melhor (sem violações hard) ou pelo menos diferente.
     """
     
     # Checagem defensiva: garantir que salas é dict
@@ -29,30 +29,36 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
         ev = next(e for e in eventos if e.id_evento == evento_id)
     except StopIteration:
         return False
-    
-    # Não mover eventos que já têm sala obrigatória fixa (HC3 — sala fixa por restrição)
-    if getattr(ev, 'sala_obrigatoria', None) not in (None, '', 'nan', '---'):
-        return False
 
     # Verificar se evento está alocado
     aloc = decoder.alocacao_atual.get(ev.id_evento)
     if aloc is None:
         return False
     
-    # Se evento já está na sua sala_obrigatoria, não move
-    id_sala_atual, id_temporal = aloc
-    if str(id_sala_atual) == str(ev.sala_obrigatoria):
-        return False
-    
     id_sala, id_temporal = aloc
-    candidatas = [s for s in salas.values() if s.id_sala != id_sala]
-    rng.shuffle(candidatas)
-    for sala in candidatas:
-        # Checa restrições hard via eh_sala_compativel (Single Source of Truth)
-        if eh_sala_compativel(ev, sala):
-            decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
-            decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
-            return True
+    
+    # Tentar salas compatíveis primeiro (sem violações hard)
+    candidatas_boas = [s for s in salas.values() 
+                       if s.id_sala != id_sala and eh_sala_compativel(ev, s)]
+    
+    if candidatas_boas:
+        rng.shuffle(candidatas_boas)
+        sala = candidatas_boas[0]
+        decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
+        decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+        return True
+    
+    # Se não há sala compatível, tentar qualquer outra sala (pode violar HC3/HC4/HC5)
+    # Isso ajuda o SA a explorar vizinhança e escapar de ótimos locais
+    candidatas_ruins = [s for s in salas.values() if s.id_sala != id_sala and s.capacidade > 0]
+    rng.shuffle(candidatas_ruins)
+    
+    if candidatas_ruins:
+        sala = candidatas_ruins[0]
+        decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
+        decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+        return True
+    
     return False
 
 

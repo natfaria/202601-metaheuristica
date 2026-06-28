@@ -17,7 +17,7 @@
 19;134;Análise Real I;Vanessa;I;65;seg;13:30;Tarde;grad;203;Sala Teórica;Sala Teórica;Qualquer;69;2;nenhum;4;0;0;0;0;0
 194;25;Fundamentos de Biologia Moderna;Fernando;IAC;110;seg;13:30;Tarde;grad;204;Sala Teórica;Sala Teórica;Qualquer;110;2;nenhum;0;0;0;0;0;0
 344;52;Probabilidade e Estatística;Luzia;IB;65;seg;13:30;Tarde;grad;206;Sala Teórica;Sala Teórica;Qualquer;100;2;nenhum;35;0;0;0;0;0
-427;190;Transdução de Grandezas Biomédicas;Saraiva;I;75;seg;13:30;Tarde;grad;210;Sala Teórica;Sala Teórica;Sala Teórica;110;2;teorica;35;0;0;0;0;0
+427;190;Transdução de Grandezas Biomédicas;Saraiva;I;75;seg;13:30;Tarde;grad;208;Sala Teórica;Sala Teórica;Sala Teórica;97;2;teorica;22;0;0;0;0;0
 75;3;Ciência, Tecnologia e Sociedade;Evandro;ID;65;seg;13:30;Tarde;grad;301;Sala Teórica;Sala Teórica;Qualquer;73;3;nenhum;8;0;0;0;0;0
 73;1;Ciência, Tecnologia e Sociedade;Pereira;IB;65;seg;13:30;Tarde;grad;302;Sala Teórica;Sala Teórica;Qualquer;69;3;nenhum;4;0;0;0;0;0
 109;42;Cálculo em várias variáveis;Robson;IA;65;seg;13:30;Tarde;grad;304;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;34;0;0;0;0;0
@@ -254,8 +254,8 @@
 241;172;Lab. de Controle Aplicado;Sergio;N;25;qua;19:00;Noite;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;Laboratório de Informática;26;4;computadores;1;0;0;0;0;0
 20;135;Análise Real I;Grasiele;N;65;qua;21:00;Noite;grad;203;Sala Teórica;Sala Teórica;Qualquer;69;2;nenhum;4;0;0;0;0;0
 272;124;Linguagens Formais e Autômatos;Luis;N;65;qua;21:00;Noite;grad;208;Sala Teórica;Sala Teórica;Qualquer;97;2;nenhum;32;0;0;0;0;0
-116;49;Cálculo em várias variáveis;DanielaOliveira;nan;65;qua;21:00;Noite;grad;301;Sala Teórica;Sala Teórica;Qualquer;73;3;nenhum;8;0;0;0;0;0
-169;100;Fenômenos de Transporte;Leonardo;N;65;qua;21:00;Noite;grad;302;Sala Teórica;Sala Teórica;Qualquer;69;3;nenhum;4;0;0;0;0;0
+169;100;Fenômenos de Transporte;Leonardo;N;65;qua;21:00;Noite;grad;301;Sala Teórica;Sala Teórica;Qualquer;73;3;nenhum;8;0;0;0;0;0
+116;49;Cálculo em várias variáveis;DanielaOliveira;nan;65;qua;21:00;Noite;grad;302;Sala Teórica;Sala Teórica;Qualquer;69;3;nenhum;4;0;0;0;0;0
 348;54;Probabilidade e Estatística;Samia;NB;65;qua;21:00;Noite;grad;304;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;34;0;0;0;0;0
 379;14;Química Geral;Hugo;nan;50;qua;21:00;Noite;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 33;186;Bioengenharia;Aoki;N;75;qua;21:00;Noite;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
@@ -266,10 +266,10 @@
 381;15;Química Geral;Maraísa;NB;50;qua;21:00;Noite;grad;405;Inf.;Laboratorio de Informatica;Qualquer;53;4;nenhum;3;0;0;0;0;0
 238;205;Introdução à Nanotecnologia;Elias;N;25;qua;21:00;Noite;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;Sala Teórica;26;4;teorica;1;0;0;0;0;0
 349;54;Probabilidade e Estatística;Samia;NB;65;qua;21:00;Noite;grad;407;Inf.;Laboratorio de Informatica;Laboratório de Informática;63;4;computadores;-2;0;1;1;0;0
+114;48;Cálculo em várias variáveis;Pedro;ID;65;qui;08:00;Manha;grad;203;Sala Teórica;Sala Teórica;Qualquer;69;2;nenhum;4;0;0;0;0;0
 435;212;Tópicos em Ciência e Tecnologia II;Walter;I;75;qui;08:00;Manha;grad;208;Sala Teórica;Sala Teórica;Qualquer;97;2;nenhum;22;0;0;0;0;0
 159;61;Fenômenos Mecânicos Experimental;Nirton;IC;15;qui;08:00;Manha;grad;212;Materiais Cerâmicos;Laboratorio;Sala Teórica;17;2;teorica;2;0;0;0;0;0
 160;61;Fenômenos Mecânicos Experimental;Nirton;IC;15;qui;08:00;Manha;grad;214;Fí­Sica I;Laboratorio;Laboratório;43;2;bancada;28;0;0;0;0;0
-114;48;Cálculo em várias variáveis;Pedro;ID;65;qui;08:00;Manha;grad;303;Sala Teórica;Sala Teórica;Qualquer;100;3;nenhum;35;0;0;0;0;0
 30;185;Bioengenharia;Gurjao;I;75;qui;08:00;Manha;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 300;105;Materiais Poliméricos;Passador;I;25;qui;08:00;Manha;grad;406;Engenharia De Computação Iii: Robótica E Controle Aplicado;Laboratorio de Informatica;Qualquer;26;4;nenhum;1;0;0;0;0;0
 161;62;Fenômenos Mecânicos Experimental;Nirton;ID;15;qui;10:00;Manha;grad;212;Materiais Cerâmicos;Laboratorio;Sala Teórica;17;2;teorica;2;0;0;0;0;0
@@ -371,10 +371,10 @@
 311;159;Metalurgia Física;Katia;I;75;sex;13:30;Tarde;grad;208;Sala Teórica;Sala Teórica;Qualquer;97;2;nenhum;22;0;0;0;0;0
 443;226;Validação e Verificação de Software;Otavio;I;50;sex;13:30;Tarde;grad;209;Sala Teórica;Sala Teórica;Qualquer;56;2;nenhum;6;0;0;0;0;0
 134;131;Engenharia Bioquímica I;Elisabeth;I;65;sex;13:30;Tarde;grad;301;Sala Teórica;Sala Teórica;Qualquer;73;3;nenhum;8;0;0;0;0;0
+34;76;Biologia Molecular da Célula;Claudia;I;65;sex;13:30;Tarde;grad;302;Sala Teórica;Sala Teórica;Qualquer;69;3;nenhum;4;0;0;0;0;0
 445;37;Álgebra Linear;Angelo;IA;65;sex;13:30;Tarde;grad;303;Sala Teórica;Sala Teórica;Qualquer;100;3;nenhum;35;0;0;0;0;0
 313;221;Metalurgia do Pó;Gisele;I;75;sex;13:30;Tarde;grad;304;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;24;0;0;0;0;0
 94;30;Cálculo em uma variável;Alfredo;IC;50;sex;13:30;Tarde;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
-34;76;Biologia Molecular da Célula;Claudia;I;65;sex;13:30;Tarde;grad;306;Sala Teórica;Sala Teórica;Qualquer;112;3;nenhum;47;0;0;0;0;0
 207;189;Imagens Biomédicas;Matheus;I;75;sex;13:30;Tarde;grad;307;Sala Teórica;Sala Teórica;Laboratório de Informática;58;3;computadores;-17;0;1;1;0;0
 52;155;Biotecnologia de Energias Renováveis I;Danielle;I;75;sex;13:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 171;55;Fenômenos do Contínuo;Manuel;IA;65;sex;13:30;Tarde;grad;310;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;34;0;0;0;0;0

@@ -1,4 +1,4 @@
-"""Ponto de entrada do motor de meta-heuristica para timetabling.
+"""Ponto de entrada do motor de meta-heuristica para CAP .
 
 Este script inicializa a instancia processada, carrega os objetos de dominio,
 monta as estruturas de decodificacao, gera a solucao inicial pela heuristica
@@ -250,7 +250,7 @@ def menu_principal():
     """Menu interativo para escolher entre testes e motor completo."""
     while True:
         print("\n" + "="*80)
-        print("🎯 MENU PRINCIPAL - MOTOR DE TIMETABLING")
+        print("🎯 MENU PRINCIPAL - MOTOR DE CAP ")
         print("="*80)
         print("[1] 🧪 Testar construção inicial (sem meta-heurística)")
         print("[2] 🚀 Rodar motor completo (Construção + Simulated Annealing)")

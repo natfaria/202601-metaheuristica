@@ -85,7 +85,7 @@ def simulated_annealing(
     criterio,
     slots_por_dia,
     periodo_por_slot,
-    max_iter=1000,
+    max_iter=1000000,
     temp_inicial=1000.0,
     temp_final=0.1,
     alpha=0.99995,
@@ -93,7 +93,7 @@ def simulated_annealing(
     verbose=True
 ):
     """
-    Loop principal do Simulated Annealing para UCTP.
+    Loop principal do Simulated Annealing para CAP (Classroom Assignment Problem).
     Aplica movimentos Room Shift e Room Swap, respeitando dupla alocação para laboratórios.
     """
     rng = random.Random(seed)
@@ -129,9 +129,7 @@ def simulated_annealing(
     # Contadores por tipo de movimento (tentativas, sucessos, falhas)
     stats_movimento = {
         'shift': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
-        'swap': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
         'insert': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
-        'desaloc_grad': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
         'mixed_group_swap': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
     }
     
@@ -185,9 +183,10 @@ def simulated_annealing(
         else:
             periodo = 'fim'
         
-        # 2. Sorteia a operação (43% Shift, 22% Swap, 22% Insert, 3% Desaloc Grad-TALIM, 10% Mixed Group Swap)
-        op = rng.choices(['shift', 'swap', 'insert', 'desaloc_grad', 'mixed_group_swap'], 
-                         weights=[0.43, 0.22, 0.22, 0.03, 0.10])[0]
+        # 2. Sorteia a operação (50% Shift, 40% Insert, 10% Mixed Group Swap)
+        # REMOVED: swap (0.9% sucesso), desaloc_grad (0% sucesso) - ambos ineficazes
+        op = rng.choices(['shift', 'insert', 'mixed_group_swap'], 
+                         weights=[0.50, 0.40, 0.10])[0]
         
         stats_movimento[op]['tentativas'] += 1
         historico_movimentos_periodo[periodo][op]['tentativas'] += 1
@@ -197,19 +196,11 @@ def simulated_annealing(
             evento_id = rng.choice(ev_ids)
             movimento_realizado = room_shift(vizinho, eventos, salas, evento_id, rng)
             
-        elif op == 'swap':
-            if len(ev_ids) >= 2:
-                evento_id1, evento_id2 = rng.sample(ev_ids, 2)
-                movimento_realizado = room_swap(vizinho, eventos, salas, evento_id1, evento_id2)
-            
         elif op == 'insert':
             nao_alocados = [e.id_evento for e in eventos if atual_decoder.alocacao_atual.get(e.id_evento) is None]
             if nao_alocados:
                 evento_id = rng.choice(nao_alocados)
                 movimento_realizado = force_insert(vizinho, eventos, salas, evento_id, rng)
-        
-        elif op == 'desaloc_grad':
-            movimento_realizado = desalocar_grad_from_talim(vizinho, eventos, salas, rng)
         
         elif op == 'mixed_group_swap':
             movimento_realizado = mixed_group_swap(vizinho, eventos, salas, rng)
