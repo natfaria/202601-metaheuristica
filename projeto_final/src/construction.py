@@ -187,6 +187,8 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 motivo_desalocacao = f"Desalocado para ceder espaço para evento pinado ({ev.disciplina})"
                 if getattr(ocupante, 'sala_pinada', None) not in (None, '', 'nan', '---'):
                     motivo_desalocacao += " [AVISO: ocupante também era pinado — erro de fabricação dos dados]"
+                # IMPORTANTE: Remover de eventos_alocados para evitar contagem duplicata
+                eventos_alocados.discard(ocupante.id_evento)
                 nao_alocados.append({
                     'id_evento':  ocupante.id_evento,
                     'disciplina': ocupante.disciplina,

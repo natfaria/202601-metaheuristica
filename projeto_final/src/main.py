@@ -45,7 +45,7 @@ def test_construction():
     horarios = loader.carregar_horarios()
     slots_por_dia, periodo_por_slot = preparar_slots(horarios)
     
-    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6', 'violacao_hc7']
+    CABECALHO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc2', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6']
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     # ==================================================================
