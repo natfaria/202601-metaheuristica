@@ -135,7 +135,7 @@ def simulated_annealing(
         print(f"  T final   : {temp_final}")
         print(f"  alpha     : {alpha}")
         print(f"  iterações : {max_iter:,}")
-        print(f"  custo inicial: {atual_custo:,}") # em notacao de dinheiro
+        print(f"  custo inicial: {atual_custo:,}")
         print(f"  seed      : {seed}")
         print("="*60)
     
