@@ -37,6 +37,7 @@ _sala_compativel
 
 from collections import defaultdict
 from typing import List, Dict, Tuple
+from constraints import eh_sala_compativel
 def _alocar_par_pratico_teorico(
     decoder,
     evento_pratico,
@@ -51,7 +52,7 @@ def _alocar_par_pratico_teorico(
     Retorna (True, '') se sucesso, (False, motivo) se falha.
     """
     # Filtra laboratórios compatíveis para o prático
-    labs = [s for s in salas.values() if _sala_compativel(evento_pratico, s) and decoder.matriz_alocacao[s.id_sala][id_temporal] is None]
+    labs = [s for s in salas.values() if eh_sala_compativel(evento_pratico, s) and decoder.matriz_alocacao[s.id_sala][id_temporal] is None]
     # Filtra salas teóricas para o teórico
     teoricas = [s for s in salas.values() if s.tipo == 'Teorica' and s.capacidade >= evento_teorico.vagas and decoder.matriz_alocacao[s.id_sala][id_temporal] is None]
     if not labs:
@@ -68,78 +69,8 @@ def _alocar_par_pratico_teorico(
     return True, ''
 
 
-# ---------------------------------------------------------------------------
-# Predicado de compatibilidade (HC3 + HC4 + HC5)
-# ---------------------------------------------------------------------------
-
-def _sala_compativel(evento, sala) -> bool:
-    """Retorna True se a sala atende as restricoes hard de capacidade e recurso.
-
-    Verifica:
-    - HC3: ``sala.capacidade >= evento.vagas`` (sala nao bloqueada).
-    - HC4: recurso exigido presente em ``sala.recursos`` (para computadores).
-    - HC5: tipo de sala compativel com o recurso:
-        - ``computadores`` → ``sala.tipo == 'Laboratorio de Informatica'``
-        - ``bancada``      → ``sala.tipo == 'Laboratorio'``
-        - ``nenhum``       → qualquer tipo de sala e aceito.
-
-    Parameters
-    ----------
-    evento : Evento
-    sala : Sala
-
-    Returns
-    -------
-    bool
-    """
-    # HC3 — capacidade minima; capacidade 0 = sala bloqueada
-    if sala.capacidade == 0 or sala.capacidade < evento.vagas:
-        return False
-
-    # HC7 — TALIM recebe apenas disciplinas de pos
-    if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
-        return False
-
-    recurso = evento.recurso_exigido
-
-    if recurso == 'computadores':
-        # HC4 — recurso presente
-        if 'computadores' not in sala.recursos:
-            return False
-        # HC5 — tipo correto (sala teorica pode ter computadores do professor,
-        # mas nao oferece estacoes para alunos)
-        if sala.tipo != 'Laboratorio de Informatica':
-            return False
-
-    elif recurso == 'bancada':
-        # HC5 — laboratorio especializado; bancada nao consta em sala.recursos
-        if sala.tipo != 'Laboratorio':
-            return False
-    
-    elif recurso == 'teorica':
-        # HC5 — eventos teóricos de disciplinas divididas (ex: Bioquímica)
-        # devem ser alocados apenas em salas teóricas, nunca em laboratórios.
-        # Isso garante sincronismo: aula prática no lab, teórica na sala.
-        if sala.tipo != 'Teorica':
-            return False
-
-    return True
-
-
-def _sala_compativel_sem_hc5(evento, sala) -> bool:
-    """Predicado de fallback: verifica apenas HC3 e HC4, ignorando HC5 (tipo).
-
-    Usado quando nao ha nenhuma sala que satisfaca completamente HC5 para o
-    recurso exigido — caso estrutural do inventario onde labs especializados
-    nao tem capacidade suficiente (ex: bancada com vagas > cap de todos os labs).
-    A violacao de HC5 e aceita pela construcao e penalizada pelo objetivo.
-    """
-    if sala.capacidade == 0 or sala.capacidade < evento.vagas:
-        return False
-    if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
-        return False
-    if evento.recurso_exigido == 'computadores' and 'computadores' not in sala.recursos:
-        return False
+# Nota: _sala_compativel e _sala_compativel_sem_hc5 removidas em favor de
+# eh_sala_compativel centralizada em constraints.py (Single Source of Truth)
     return True
 
 
@@ -448,7 +379,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 if sala.unidade == 'TALIM' and ev.nivel_curso != 'pos':
                     falhas.append('HC7_talim_apenas_pos')
                     continue
-                if not _sala_compativel(ev, sala):
+                if not eh_sala_compativel(ev, sala):
                     if ev.recurso_exigido == 'computadores':
                         if 'computadores' not in sala.recursos:
                             falhas.append('HC4_recurso_computadores')
@@ -471,7 +402,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 compativeis.append(sala)
             if not compativeis:
                 for sala in salas.values():
-                    if not _sala_compativel_sem_hc5(ev, sala):
+                    if not eh_sala_compativel(ev, sala):
                         continue
                     if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
                         continue
@@ -485,7 +416,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 salas_hc2 = 0
                 salas_livres = []
                 for sala in salas.values():
-                    if not _sala_compativel(ev, sala):
+                    if not eh_sala_compativel(ev, sala):
                         continue
                     if not (id_temporal in decoder.matriz_alocacao[sala.id_sala] and decoder.matriz_alocacao[sala.id_sala][id_temporal] is None):
                         salas_hc1 += 1
@@ -506,7 +437,7 @@ def construir_solucao_inicial(decoder, eventos: list, salas: dict) -> dict:
                 ):
                     motivo = "talim_apenas_pos_sem_alternativa_no_pq"
                     codigo = "HC7"
-                elif not any(_sala_compativel(ev, s) for s in salas.values()):
+                elif not any(eh_sala_compativel(ev, s) for s in salas.values()):
                     motivo = "nenhuma_sala_atende_hc4_hc5"
                     codigo = "HC4/HC5"
                 elif salas_hc1 > 0 or salas_hc2 > 0:

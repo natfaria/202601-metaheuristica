@@ -164,12 +164,12 @@ def _detectar_salas_pinadas(df: pd.DataFrame, salas_tipo: dict) -> dict:
                 pinning_map[(disc, prof)] = sala
 
     # Método 2: Pinagem expandida por extração de LAB e keywords
-    # Labs que podem ser pinados com prioridade decrescente:
-    # - Labs especializados: 312-318, 214, 216 (obrigatoriedade de recurso)
-    # - Labs ECOMP: 401, 402, 406 (prioridade de Engenharia de Computação)
-    # - Labs informatica genéricos: 403, 404, 405, 407 (fallback, qualquer disciplina com 'computadores')
-    LABS_PINAVEIS = ['312', '313', '314', '317', '318', '214', '216',  # Especializados
-                     '401', '402', '403', '404', '405', '406', '407']   # Computacionais
+    # Labs que podem ser pinados (especializados apenas):
+    # - Labs especializados OBRIGATÓRIOS: 312-318 (eletronica, biologia, quimica - andar 3)
+    # - Labs ECOMP preferenciais: 401, 402, 406 (SC6 soft, não hard)
+    # Nota: 403-407, 214-216 são labs genéricos, não devem ser pinados (HC5 já os restringe)
+    LABS_PINAVEIS = ['312', '313', '314', '315', '316', '317', '318',  # Especializados obrigatórios (andar 3)
+                     '401', '402', '406']   # ECOMP preferenciais (andar 4)
     
     for idx, row in df.iterrows():
         disc = row['UNIDADE CURRICULAR']
@@ -316,6 +316,37 @@ def gerar_salas_processed(path_interim, path_processed):
     df_final.to_csv(path_processed, sep=';', index=False, encoding='utf-8')
     return len(df_final)
 
+def validar_e_ajustar_sala_pinada(sala_pinada: str, recurso_exigido: str) -> str:
+    """Aplica regras de validação para sala_pinada.
+    
+    Regras:
+    1. Disciplinas teóricas NUNCA devem ter sala pinada
+    2. Labs genéricos informatica (403, 404, 405, 407) NÃO devem ser pinados
+       (apenas exigem recurso='computadores', sem sala específica)
+    
+    Parameters
+    ----------
+    sala_pinada : str
+        Código da sala pinada (ou '' se sem pinagem)
+    recurso_exigido : str
+        Tipo de recurso exigido (bancada, computadores, teorica, etc)
+    
+    Returns
+    -------
+    str
+        Sala pinada ajustada conforme regras
+    """
+    # Regra 1: Teóricos nunca têm sala pinada
+    if recurso_exigido == 'teorica':
+        return ''
+    
+    # Regra 2: Labs genéricos informatica não devem ser pinados
+    if sala_pinada and sala_pinada in ['403', '404', '405', '407']:
+        return ''
+    
+    return sala_pinada
+
+
 def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_processed=None):
     """Gera os arquivos processados que representam a instancia academica.
 
@@ -396,6 +427,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     # Evento teórico - sala teórica sem pinagem
                     recurso_final = 'teorica'
                     sala_pinada_final = ''
+                
+                # Aplicar validação de regras de pinagem
+                sala_pinada_final = validar_e_ajustar_sala_pinada(sala_pinada_final, recurso_final)
                     
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
@@ -490,6 +524,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 # pois será alocado em sala teórica (não laboratorial).
                 # Não forçamos pinagem para teóricos.
                 
+                # Aplicar validação de regras de pinagem
+                sala_pinada_geral = validar_e_ajustar_sala_pinada(sala_pinada_geral, 'teorica')
+                
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
                     'id_agrupador': row['ID_AGRUPADOR'],
@@ -528,6 +565,9 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     elif 'Circuitos Elétricos' in disciplina_full:
                         sala_pinada_geral = '312'
                 
+                # Aplicar validação de regras de pinagem
+                sala_pinada_geral = validar_e_ajustar_sala_pinada(sala_pinada_geral, 'bancada')
+                
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
                     'id_agrupador': row['ID_AGRUPADOR'],
@@ -560,6 +600,11 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
                 recurso_final = row['recurso_base']
                 vagas_evento = int(row['VAGAS'])
+                
+                # Aplicar validação de regras de pinagem
+                sala_pinada_ajustada = pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), '')
+                sala_pinada_ajustada = validar_e_ajustar_sala_pinada(sala_pinada_ajustada, recurso_final)
+                
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
                     'id_agrupador': row['ID_AGRUPADOR'],
@@ -573,7 +618,7 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'horario': row['HORARIO'],
                     'recurso_exigido': recurso_final,
                     'alocacao_historica': aloc_hist,
-                    'sala_pinada': pinning_map.get((disciplina_full, row['DOCENTE'], aloc_hist), ''),
+                    'sala_pinada': sala_pinada_ajustada,
                     'grupo_especifico': inferir_grupo_especifico(disciplina_full),
                 })
                 id_evento_counter += 1

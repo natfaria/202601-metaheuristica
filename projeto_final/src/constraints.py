@@ -46,6 +46,62 @@ RECURSO_LABS_MAP = {
 
 
 # ===========================================================================
+# PREDICADO CENTRAL: Compatibilidade de Sala (Single Source of Truth)
+# ===========================================================================
+
+def eh_sala_compativel(evento, sala):
+    """Verifica se evento pode ser alocado em sala (compatibilidade hard).
+    
+    Centraliza validação HC3 (capacidade), HC4 (recurso), HC5 (domínio de recurso).
+    Usado por construction.py, moves.py e objetivo.py.
+    
+    Estratégia:
+    - HC3: sala.capacidade >= evento.vagas (ou capacidade > 0 para labs pinados)
+    - HC5: recurso mapeado via RECURSO_LABS_MAP (domínio reduzido)
+    - HC7: TALIM apenas disciplinas pós
+    
+    Parameters
+    ----------
+    evento : Evento
+        Evento com recurso_exigido definido
+    sala : Sala
+        Sala com id_sala, capacidade, unidade, tipo
+    
+    Returns
+    -------
+    bool
+        True se sala é viável para evento, False caso contrário
+    """
+    # HC3: capacidade mínima
+    if sala.capacidade == 0:  # Sala bloqueada
+        return False
+    if sala.capacidade < evento.vagas:  # Insuficiente para evento
+        return False
+    
+    # HC7: TALIM apenas pós
+    if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
+        return False
+    
+    # HC5: domínio reduzido via RECURSO_LABS_MAP (Single Source of Truth)
+    recurso = evento.recurso_exigido or ''
+    
+    if recurso in RECURSO_LABS_MAP:
+        salas_permitidas = RECURSO_LABS_MAP[recurso]
+        
+        # 'nenhum' permite qualquer sala
+        if salas_permitidas is None:
+            return True
+        
+        # Verificar se sala está na lista permitida
+        if str(sala.id_sala) not in salas_permitidas:
+            return False
+        return True
+    
+    # Fallback retrocompatível (não deveria acontecer com RECURSO_LABS_MAP correto)
+    return True
+
+
+# ===========================================================================
 # HARD CONSTRAINTS
 # ===========================================================================
 

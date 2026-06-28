@@ -1,3 +1,27 @@
 ﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;codigo_hc;motivo
+146;111;Fenômenos Eletromagnéticos Experimental;Rossano;IA;18;seg;15:30;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+148;112;Fenômenos Eletromagnéticos Experimental;Rossano;IB;18;qui;13:30;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+150;109;Fenômenos Eletromagnéticos Experimental;Kelly;IC;18;seg;08:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+152;110;Fenômenos Eletromagnéticos Experimental;Kelly;ID;18;qui;10:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+154;113;Fenômenos Eletromagnéticos Experimental;Rossano;nan;18;seg;21:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+156;114;Fenômenos Eletromagnéticos Experimental;Rossano;NB;18;qui;19:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+158;59;Fenômenos Mecânicos Experimental;Espirito;IA;15;ter;13:30;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+160;60;Fenômenos Mecânicos Experimental;Espirito;IB;15;ter;15:30;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+162;61;Fenômenos Mecânicos Experimental;Nirton;IC;15;qui;08:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+164;62;Fenômenos Mecânicos Experimental;Nirton;ID;15;qui;10:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+166;63;Fenômenos Mecânicos Experimental;Antonelli;nan;15;ter;19:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+168;64;Fenômenos Mecânicos Experimental;Antonelli;NB;15;ter;21:00;HC1/HC2+HC6;HC1 — sala pinada ocupada neste timeslot (Fase 2)
+182;82;Fisiologia Humana I;Tatiana;IA;40;qua;15:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+184;82;Fisiologia Humana I;Tatiana;IA;40;seg;13:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+185;83;Fisiologia Humana I;Flavio;IB;40;qua;15:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+186;83;Fisiologia Humana I;Flavio;IB;40;qua;15:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+187;83;Fisiologia Humana I;Flavio;IB;40;seg;13:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+188;83;Fisiologia Humana I;Flavio;IB;40;seg;13:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+190;84;Fisiologia Humana I;Flavio;N;40;qua;21:00;HC3+HC6;Sala pinada não tem capacidade suficiente
+192;84;Fisiologia Humana I;Flavio;N;40;seg;19:00;HC3+HC6;Sala pinada não tem capacidade suficiente
+214;192;Instrumentos Eletromédicos;Karina;I;75;qua;15:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+216;192;Instrumentos Eletromédicos;Karina;I;75;seg;15:30;HC3+HC6;Sala pinada não tem capacidade suficiente
 258;193;Laboratório de Circuitos Elétricos;Aoki;I;25;ter;13:30;HC3+HC6;Sala pinada não tem capacidade suficiente
 259;194;Laboratório de Circuitos Elétricos;Aoki;N;25;ter;19:00;HC3+HC6;Sala pinada não tem capacidade suficiente
+317;80;Microbiologia Aplicada e Industrial;Elisa;I;50;qua;13:30;HC3+HC6;Sala pinada não tem capacidade suficiente
+432;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;HC3+HC6;Sala pinada não tem capacidade suficiente

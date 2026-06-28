@@ -1,6 +1,6 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:   476636.7287088945
+T inicial:   439959.80971728114
 T final:          0.001
 alpha:             0.95
 max iter:       1000000
@@ -9,12 +9,12 @@ seed:                42
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  |  584,613.00  |  584,613.00 
+Custo                  | 2,656,371.00 | 2,656,371.00
 
 Alocação Parque Tecnológico
 --------------------------
                        |   Inicial    |  Otimizada  
-Graduação              |     455      |     455     
+Graduação              |     441      |     441     
 Pós-graduação          |      0       |      0      
 
 Alocação TALIM
@@ -26,7 +26,7 @@ Pós-graduação          |      0       |      0
 Não alocados
 ------------
                        |   Inicial    |  Otimizada  
-Eventos não alocados |      2       |      2      
+Eventos não alocados |      20      |      20     
 
 Violacoes de restricao (solucao otimizada):
   Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pin: <sala_pinada>
@@ -36,47 +36,185 @@ Violacoes de restricao (solucao otimizada):
     HC6 (sala pinada): Evento possui sala_pinada e foi alocado em outra sala.
     HC7 (TALIM pos): Sala TALIM recebeu evento de graduação.
     Pin: Se o evento possui sala_pinada nos dados, será exibido o valor; caso contrário, será vazio.
-  Ev 420 - Teoria de Grafos | Sala 407 - Inf. | Viol.: HC3 (capacidade) | Pin: 
-  Ev 86 - Cultura dos Jogos Digitais | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 289 - Macroeconomia | Sala 304 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 348 - Probabilidade e Estatística | Sala 407 - Inf. | Viol.: HC3 (capacidade) | Pin: 
   Ev 250 - Laboratório de Bioquímica | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 260 - Laboratório de Matemática | Sala 205 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
+  Ev 261 - Laboratório de Matemática | Sala 207 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
+  Ev 262 - Laboratório de Matemática | Sala 209 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
   Ev 252 - Laboratório de Bioquímica | Sala 216 - Fí­Sica Ii | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 440 - Tópicos em Tecnologia da Computação IV (Comunica | Sala 301 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 277 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 442 - Validação e Verificação de Software | Sala 207 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 283 - Lógica de Programação | Sala 207 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 287 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 360 - Projeto Orientado a Objetos | Sala 305 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 84 - Cultura dos Jogos Digitais | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 263 - Laboratório de Matemática | Sala 309 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
+  Ev 265 - Laboratório de Matemática | Sala 207 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
+  Ev 267 - Laboratório de Matemática | Sala 307 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
   Ev 134 - Engenharia Bioquímica I | Sala 218 - Procesamento De Mat. Cerâmicos | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 347 - Probabilidade e Estatística | Sala 310 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 288 - Macroeconomia | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 419 - Teoria de Grafos | Sala 201 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 276 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 416 - TCC I - EC | Sala 301 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 344 - Probabilidade e Estatística | Sala 206 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 266 - Laboratório de Matemática | Sala 205 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
+  Ev 264 - Laboratório de Matemática | Sala 207 - Sala Teórica | Viol.: HC4 (recursos), HC5 (tipo de sala) | Pin: 
   Ev 254 - Laboratório de Bioquímica | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 282 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 256 - Laboratório de Bioquímica | Sala 216 - Fí­Sica Ii | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 437 - Tópicos em Tecnologia da Computação III (Bioinformá | Sala 307 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 286 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 209 - Imagens Biomédicas | Sala 208 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
+  Ev 256 - Laboratório de Bioquímica | Sala 406 - Engenharia De Computação Iii: Robótica E Controle Aplicado | Viol.: HC5 (tipo de sala) | Pin: 
   Ev 136 - Engenharia Bioquímica I | Sala 218 - Procesamento De Mat. Cerâmicos | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 210 - Imagens Biomédicas | Sala 304 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 59 - Circuitos Digitais | Sala 314 - Quí­Mica Geral Ii | Viol.: HC5 (tipo de sala) | Pin: 
-  Ev 455 - Álgebra Linear Computacional | Sala 207 - Sala Teórica | Viol.: HC5 (tipo de sala) | Pin: 
 
 Eventos com sala_pinada (fixos):
+  Evento 4 - Algoritmos e Estruturas de Dados II | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 5 - Algoritmos e Estruturas de Dados II | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 7 - Algoritmos e Estruturas de Dados II | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 9 - Algoritmos e Estruturas de Dados II | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 10 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 11 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 12 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 13 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 14 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 15 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 16 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 17 - Algoritmos em Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 26 - Aspectos de Implementação de Banco de Dados | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 27 - Aspectos de Implementação de Banco de Dados | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 28 - Banco de Dados | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 29 - Banco de Dados | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 56 - Circuitos Digitais | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 59 - Circuitos Digitais | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 61 - Circuitos Digitais | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 63 - Circuitos Digitais | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 65 - Circuitos Digitais | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 67 - Circuitos Digitais | Pinada: 405 | Alocada: 405 | Status: OK
   Evento 68 - Circuitos Elétricos II | Pinada: 312 | Alocada: 312 | Status: OK
   Evento 69 - Circuitos Elétricos II | Pinada: 312 | Alocada: 312 | Status: OK
   Evento 70 - Circuitos Elétricos II | Pinada: 312 | Alocada: 312 | Status: OK
   Evento 71 - Circuitos Elétricos II | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 84 - Cultura dos Jogos Digitais | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 86 - Cultura dos Jogos Digitais | Pinada: 407 | Alocada: 407 | Status: OK
   Evento 133 - Engenharia Bioquímica I | Pinada: 317 | Alocada: 317 | Status: OK
   Evento 135 - Engenharia Bioquímica I | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 145 - Fenômenos Eletromagnéticos Experimental | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 146 - Fenômenos Eletromagnéticos Experimental | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 147 - Fenômenos Eletromagnéticos Experimental | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 148 - Fenômenos Eletromagnéticos Experimental | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 149 - Fenômenos Eletromagnéticos Experimental | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 150 - Fenômenos Eletromagnéticos Experimental | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 151 - Fenômenos Eletromagnéticos Experimental | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 152 - Fenômenos Eletromagnéticos Experimental | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 153 - Fenômenos Eletromagnéticos Experimental | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 154 - Fenômenos Eletromagnéticos Experimental | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 155 - Fenômenos Eletromagnéticos Experimental | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 156 - Fenômenos Eletromagnéticos Experimental | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 157 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: 214 | Status: OK
+  Evento 158 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: None | Status: NÃO ALOCADO
+  Evento 159 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: 214 | Status: OK
+  Evento 160 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: None | Status: NÃO ALOCADO
+  Evento 161 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: 214 | Status: OK
+  Evento 162 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: None | Status: NÃO ALOCADO
+  Evento 163 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: 214 | Status: OK
+  Evento 164 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: None | Status: NÃO ALOCADO
+  Evento 165 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: 214 | Status: OK
+  Evento 166 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: None | Status: NÃO ALOCADO
+  Evento 167 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: 214 | Status: OK
+  Evento 168 - Fenômenos Mecânicos Experimental | Pinada: 214 | Alocada: None | Status: NÃO ALOCADO
+  Evento 173 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 174 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 175 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 176 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 177 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 178 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 179 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 180 - Fenômenos do Contínuo | Pinada: 216 | Alocada: 216 | Status: OK
+  Evento 181 - Fisiologia Humana I | Pinada: 318 | Alocada: 318 | Status: OK
+  Evento 182 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 183 - Fisiologia Humana I | Pinada: 318 | Alocada: 318 | Status: OK
+  Evento 184 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 185 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 186 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 187 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 188 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 189 - Fisiologia Humana I | Pinada: 318 | Alocada: 318 | Status: OK
+  Evento 190 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 191 - Fisiologia Humana I | Pinada: 318 | Alocada: 318 | Status: OK
+  Evento 192 - Fisiologia Humana I | Pinada: 318 | Alocada: None | Status: NÃO ALOCADO
+  Evento 209 - Imagens Biomédicas | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 210 - Imagens Biomédicas | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 213 - Instrumentos Eletromédicos | Pinada: 313 | Alocada: 313 | Status: OK
+  Evento 214 - Instrumentos Eletromédicos | Pinada: 313 | Alocada: None | Status: NÃO ALOCADO
+  Evento 215 - Instrumentos Eletromédicos | Pinada: 313 | Alocada: 313 | Status: OK
+  Evento 216 - Instrumentos Eletromédicos | Pinada: 313 | Alocada: None | Status: NÃO ALOCADO
+  Evento 217 - Inteligência Artificial | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 219 - Inteligência Artificial | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 221 - Interação Humano-Computador e Experiência do Usu | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 226 - Introdução à Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 228 - Introdução à Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 230 - Introdução à Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 232 - Introdução à Bioinformática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 239 - Introdução à Nanotecnologia | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 241 - Introdução à Nanotecnologia | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 242 - Lab. de Controle Aplicado | Pinada: 406 | Alocada: 406 | Status: OK
+  Evento 243 - Lab. de Controle Aplicado | Pinada: 406 | Alocada: 406 | Status: OK
+  Evento 244 - Lab. de Sist. Comp.: Compiladores | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 245 - Lab. de Sist. Comp.: Compiladores | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 246 - Lab. de Sist. Comp.: Compiladores | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 247 - Lab. de Sist. Comp.: Compiladores | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 248 - Lab. de Sist. Comp.: Comunicação Digital | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 249 - Lab. de Sist. Comp.: Comunicação Digital | Pinada: 401 | Alocada: 401 | Status: OK
   Evento 251 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
   Evento 253 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
   Evento 255 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
   Evento 257 - Laboratório de Bioquímica | Pinada: 317 | Alocada: 317 | Status: OK
   Evento 258 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: None | Status: NÃO ALOCADO
   Evento 259 - Laboratório de Circuitos Elétricos | Pinada: 312 | Alocada: None | Status: NÃO ALOCADO
+  Evento 268 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 269 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 270 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 271 - Laboratório de Sistemas Computacionais: Arquitetura | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 276 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 277 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 278 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 279 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 280 - Lógica de Programação | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 281 - Lógica de Programação | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 282 - Lógica de Programação | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 283 - Lógica de Programação | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 284 - Lógica de Programação | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 285 - Lógica de Programação | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 286 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 287 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 288 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 289 - Lógica de Programação | Pinada: 405 | Alocada: 405 | Status: OK
+  Evento 290 - Lógica de Programação | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 291 - Lógica de Programação | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 292 - Macroeconomia | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 293 - Macroeconomia | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 317 - Microbiologia Aplicada e Industrial | Pinada: 317 | Alocada: None | Status: NÃO ALOCADO
+  Evento 319 - Microbiologia Aplicada e Industrial | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 321 - Microbiologia Aplicada e Industrial | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 323 - Microbiologia Aplicada e Industrial | Pinada: 317 | Alocada: 317 | Status: OK
+  Evento 340 - Princípios e Técnicas de Encefalografia em Neurociên | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 344 - Probabilidade e Estatística | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 346 - Probabilidade e Estatística | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 348 - Probabilidade e Estatística | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 351 - Probabilidade e Estatística | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 357 - Programação Orientada a Objetos | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 360 - Programação Orientada a Objetos | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 361 - Projeto Orientado a Objetos | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 362 - Projeto Orientado a Objetos | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 363 - Projeto Orientado a Objetos | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 364 - Projeto Orientado a Objetos | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 367 - Projetos em Engenharia de Computação | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 369 - Projetos em Engenharia de Computação | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 370 - Projetos em Engenharia de Computação | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 388 - Química Inorgânica | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 390 - Química Inorgânica | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 392 - Química Inorgânica | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 394 - Química Inorgânica | Pinada: 314 | Alocada: 314 | Status: OK
+  Evento 405 - Resolução de Problemas Via Modelagem Matemática | Pinada: 403 | Alocada: 403 | Status: OK
+  Evento 407 - Sistemas Embarcados | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 408 - Sistemas Embarcados | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 409 - Sistemas Embarcados | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 410 - Sistemas Embarcados | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 414 - Sistemas Operacionais | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 416 - Sistemas Operacionais | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 420 - TCC I - EC | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 423 - Teoria de Grafos | Pinada: 407 | Alocada: 407 | Status: OK
+  Evento 428 - Transdução de Grandezas Biomédicas | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 430 - Transdução de Grandezas Biomédicas | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 432 - Transdução de Grandezas Biomédicas | Pinada: 312 | Alocada: None | Status: NÃO ALOCADO
+  Evento 434 - Transdução de Grandezas Biomédicas | Pinada: 312 | Alocada: 312 | Status: OK
+  Evento 439 - Tópicos em Tecnologia da Computação I | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 441 - Tópicos em Tecnologia da Computação III (Bioinformá | Pinada: 402 | Alocada: 402 | Status: OK
+  Evento 444 - Tópicos em Tecnologia da Computação IV (Comunica | Pinada: 401 | Alocada: 401 | Status: OK
+  Evento 446 - Validação e Verificação de Software | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 457 - Álgebra Linear Computacional | Pinada: 404 | Alocada: 404 | Status: OK
+  Evento 459 - Álgebra Linear Computacional | Pinada: 405 | Alocada: 405 | Status: OK
