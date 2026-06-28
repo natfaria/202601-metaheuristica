@@ -2,25 +2,13 @@
 59;92;Circuitos Digitais;Thaina;IB;20;sex;15:30;HC1;HC1: 4 sala(s) ocupada(s)
 84;207;Cultura dos Jogos Digitais;Pereira;I;75;qua;10:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
 86;206;Cultura dos Jogos Digitais;Pereira;N;75;seg;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-107;35;Cálculo em uma variável;Karen;NB;60;ter;19:00;HC1/HC2;HC1: 6 sala(s) ocupada(s), HC2: 8 sala(s) com conflito de professor
-179;82;Fisiologia Humana I;Tatiana;IA;40;qua;15:30;DUAL;Sem laboratório compatível para prático (biologia)
-180;82;Fisiologia Humana I;Tatiana;IA;40;qua;15:30;DUAL;Sem laboratório compatível para prático (biologia)
-181;82;Fisiologia Humana I;Tatiana;IA;40;seg;13:30;DUAL;Sem laboratório compatível para prático (biologia)
-182;82;Fisiologia Humana I;Tatiana;IA;40;seg;13:30;DUAL;Sem laboratório compatível para prático (biologia)
 207;189;Imagens Biomédicas;Matheus;I;75;sex;13:30;HC4/HC5;nenhuma_sala_atende_hc4_hc5
 208;189;Imagens Biomédicas;Matheus;I;75;sex;15:30;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-250;78;Laboratório de Bioquímica;Martin;I;25;ter;10:00;DUAL;Sem laboratório compatível para prático (biologia)
-251;78;Laboratório de Bioquímica;Martin;I;25;ter;10:00;DUAL;Sem laboratório compatível para prático (biologia)
-252;79;Laboratório de Bioquímica;Martin;N;25;qui;19:00;DUAL;Sem laboratório compatível para prático (biologia)
-253;79;Laboratório de Bioquímica;Martin;N;25;qui;19:00;DUAL;Sem laboratório compatível para prático (biologia)
-258;198;Laboratório de Matemática;Renato;IA;55;ter;10:00;HC4;Sala obrigatória 317 tem capacidade insuficiente (42 < 55)
-259;199;Laboratório de Matemática;Erwin;IB;55;ter;10:00;HC4;Sala obrigatória 317 tem capacidade insuficiente (42 < 55)
-260;200;Laboratório de Matemática;ClaudiaAline;IC;55;ter;10:00;HC4;Sala obrigatória 317 tem capacidade insuficiente (42 < 55)
-262;202;Laboratório de Matemática;Alfredo;nan;55;qui;19:00;HC4;Sala obrigatória 317 tem capacidade insuficiente (42 < 55)
-263;202;Laboratório de Matemática;Alfredo;nan;55;ter;19:00;HC4;Sala obrigatória 317 tem capacidade insuficiente (42 < 55)
+265;203;Laboratório de Matemática;Karen;NB;55;ter;19:00;HC1/HC2;HC1: 8 sala(s) ocupada(s), HC2: 12 sala(s) com conflito de professor
 278;19;Lógica de Programação;Quiles;IC;50;qui;15:30;HC1;HC1: 4 sala(s) ocupada(s)
 279;19;Lógica de Programação;Quiles;IC;50;ter;13:30;HC1;HC1: 4 sala(s) ocupada(s)
 284;22;Lógica de Programação;Ana;nan;50;qui;21:00;HC1;HC1: 4 sala(s) ocupada(s)
+285;22;Lógica de Programação;Ana;nan;50;ter;19:00;HC1;HC1: 4 sala(s) ocupada(s)
 288;24;Lógica de Programação;Kimura;NC;50;qui;21:00;HC1;HC1: 4 sala(s) ocupada(s)
 289;24;Lógica de Programação;Kimura;NC;50;ter;19:00;HC1;HC1: 4 sala(s) ocupada(s)
 290;210;Macroeconomia;Sato;I;75;qui;10:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5

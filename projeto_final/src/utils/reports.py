@@ -77,6 +77,7 @@ def salvar(path, linhas, cabecalho):
 
 def relatorio_final(
     solucao, custo, tempo_total, eventos, salas,
+    l_pq_init=None, l_talim_init=None, l_nao_init=None,
     l_pq_opt=None, l_talim_opt=None, l_nao_opt=None,
     temp_inicial=None, fitness_val=None, alpha=None, max_iter=None, temp_final=None, seed=None,
     BASE_DIR=None, OUT_DIR_OPT=None
@@ -97,11 +98,15 @@ def relatorio_final(
         )
 
     def _contar_alocacao_talim(linhas, nivel):
+        # TALIM só deve ter pós-graduação, então se nivel == 'pos', conta
+        # Se nivel == 'grad', sempre retorna 0 (não deve haver grad em TALIM)
+        if nivel.lower() == 'grad':
+            return 0
         return sum(
             1 for l in linhas
             if (
                 'id_sala' in l and l['id_sala'] in salas and getattr(salas[l['id_sala']], 'unidade', '') == 'TALIM'
-                and l.get('nivel_curso', '').lower() == nivel
+                and l.get('nivel_curso', '').lower() == 'pos'
             )
         )
 
@@ -130,11 +135,16 @@ def relatorio_final(
         return violacoes
 
     # Contagem de alocação
-    l_pq_init, l_talim_init, l_nao_init = gerar_linhas(solucao, eventos, salas)
-    parque_grad_init = _contar_alocacao_parque(l_pq_init, 'grad')
-    parque_pos_init = _contar_alocacao_parque(l_pq_init, 'pos')
+    # Se não forem passadas as linhas iniciais, gera a partir da solução (backwards compatibility)
+    if l_pq_init is None or l_talim_init is None or l_nao_init is None:
+        l_pq_init, l_talim_init, l_nao_init = gerar_linhas(solucao, eventos, salas)
+    
+    # Se não forem passadas as linhas otimizadas, usa as iniciais como padrão
     if l_pq_opt is None or l_talim_opt is None or l_nao_opt is None:
         l_pq_opt, l_talim_opt, l_nao_opt = l_pq_init, l_talim_init, l_nao_init
+    
+    parque_grad_init = _contar_alocacao_parque(l_pq_init, 'grad')
+    parque_pos_init = _contar_alocacao_parque(l_pq_init, 'pos')
     parque_grad_opt = _contar_alocacao_parque(l_pq_opt, 'grad')
     parque_pos_opt = _contar_alocacao_parque(l_pq_opt, 'pos')
     talim_grad_init = _contar_alocacao_talim(l_talim_init, 'grad')

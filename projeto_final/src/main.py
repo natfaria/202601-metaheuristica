@@ -181,13 +181,13 @@ def main():
     CABECALHO_NAO = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'codigo_hc', 'motivo']
 
     print("\n[3] SALVANDO GRADE INICIAL PURA (apenas alocados)...")
-    l_pq, l_talim, l_nao = gerar_linhas(solucao, eventos, salas)
+    l_pq_init, l_talim_init, l_nao_init = gerar_linhas(solucao, eventos, salas)
     path_pq    = os.path.join(OUT_DIR_INIT, 'solucao_inicial_pq.csv')
     path_talim = os.path.join(OUT_DIR_INIT, 'solucao_inicial_talim.csv')
-    salvar(path_pq, l_pq, CABECALHO)
-    salvar(path_talim, l_talim, CABECALHO)
-    print(f"\n    ✔ Parque Tecnológico : {len(l_pq):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
-    print(f"    ✔ TALIM              : {len(l_talim):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
+    salvar(path_pq, l_pq_init, CABECALHO)
+    salvar(path_talim, l_talim_init, CABECALHO)
+    print(f"\n    ✔ Parque Tecnológico : {len(l_pq_init):>3} eventos  →  {os.path.relpath(path_pq, BASE_DIR)}")
+    print(f"    ✔ TALIM              : {len(l_talim_init):>3} eventos  →  {os.path.relpath(path_talim, BASE_DIR)}")
 
     # ------------------------------------------------------------------
     # [4] INSERÇÃO FORÇADA DE NÃO ALOCADOS (RELAXANDO CAPACIDADE)
@@ -358,7 +358,9 @@ def main():
     # Calcule o tempo_total real se aplicável (exemplo: usando time.time() no início/fim)
     tempo_total = 0  # Substitua pelo tempo real se disponível
     relatorio_final(
-        solucao_otimizada, custo_otimizado, tempo_total, eventos, salas, l_pq_opt, l_talim_opt, l_nao_opt,
+        solucao_otimizada, custo_otimizado, tempo_total, eventos, salas, 
+        l_pq_init, l_talim_init, l_nao_init,
+        l_pq_opt, l_talim_opt, l_nao_opt,
         temp_inicial=temp_inicial,
         fitness_val=fitness_val,
         alpha=0.95,  # ou alpha_s se variável

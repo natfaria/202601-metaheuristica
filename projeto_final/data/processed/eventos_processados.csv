@@ -247,14 +247,12 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 253;79;5845;Laboratório de Bioquímica;Martin;N;25;grad;qui;19:00;bancada;LAB 317(QUI);317;317;biologia
 256;193;6089;Laboratório de Circuitos Elétricos;Aoki;I;25;grad;ter;13:30;eletronica;LAB 312;312;312;eletronica
 257;194;6089;Laboratório de Circuitos Elétricos;Aoki;N;25;grad;ter;19:00;eletronica;LAB 312;312;312;eletronica
-258;198;7684;Laboratório de Matemática;Renato;IA;55;grad;ter;10:00;bancada;SL 201;;317;biologia
-259;199;7684;Laboratório de Matemática;Erwin;IB;55;grad;ter;10:00;bancada;SL 204;;317;biologia
-260;200;7684;Laboratório de Matemática;ClaudiaAline;IC;55;grad;ter;10:00;bancada;SL 208;;317;biologia
-261;201;7684;Laboratório de Matemática;Thadeu;ID;55;grad;ter;10:00;bancada;SL 210;;317;biologia
-262;202;7684;Laboratório de Matemática;Alfredo;NA;55;grad;qui;19:00;bancada;SL 206;;317;biologia
-263;202;7684;Laboratório de Matemática;Alfredo;NA;55;grad;ter;19:00;bancada;SL 206;;317;biologia
-264;203;7684;Laboratório de Matemática;Karen;NB;55;grad;qui;19:00;bancada;SL 204;;317;biologia
-265;203;7684;Laboratório de Matemática;Karen;NB;55;grad;ter;19:00;bancada;SL 204;;317;biologia
+258;198;7684;Laboratório de Matemática;Renato;IA;55;grad;ter;10:00;teorica;SL 201;;;teorica
+259;199;7684;Laboratório de Matemática;Erwin;IB;55;grad;ter;10:00;teorica;SL 204;;;teorica
+260;200;7684;Laboratório de Matemática;ClaudiaAline;IC;55;grad;ter;10:00;teorica;SL 208;;;teorica
+261;201;7684;Laboratório de Matemática;Thadeu;ID;55;grad;ter;10:00;teorica;SL 210;;;teorica
+264;203;7684;Laboratório de Matemática;Karen;NB;55;grad;qui;19:00;teorica;SL 204;;;teorica
+265;203;7684;Laboratório de Matemática;Karen;NB;55;grad;ter;19:00;teorica;SL 204;;;teorica
 266;150;6090;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;grad;qua;13:30;computadores;LAB 401;401;401;computacao
 267;150;6090;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;grad;sex;15:30;computadores;LAB 401;401;401;computacao
 268;151;6090;Laboratório de Sistemas Computacionais: Arquitetura;Tiago;N;25;grad;qua;19:00;computadores;LAB 401;401;401;computacao
