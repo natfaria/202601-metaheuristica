@@ -26,17 +26,17 @@ id_sala;nome;capacidade;andar;unidade;tipo;recursos
 406;Engenharia De Computação Iii: Robótica E Controle Aplicado;26;4;PQ;Laboratorio de Informatica;computadores,projetor,bancada
 407;Inf.;63;4;PQ;Laboratorio de Informatica;computadores,projetor
 216;Fí­Sica Ii;28;2;PQ;Laboratorio;computadores,bancada
-214;Fí­Sica I;43;2;PQ;Laboratorio;computadores,bancada
-213;Processamento De Materiais Metálicos E Polímericos;12;2;PQ;Laboratorio;nenhum,bancada
 212;Materiais Cerâmicos;17;2;PQ;Laboratorio;nenhum,bancada
+213;Processamento De Materiais Metálicos E Polímericos;12;2;PQ;Laboratorio;nenhum,bancada
+214;Fí­Sica I;43;2;PQ;Laboratorio;computadores,bancada
+215;2° Andar - Trat. Térmicos;37;2;PQ;Laboratorio;bancada
 217;Metalografia E Ceramografia;39;2;PQ;Laboratorio;computadores,geladeira,bancada
 218;Procesamento De Mat. Cerâmicos;36;2;PQ;Laboratorio;nenhum, bancada
 312;Eletrônica;1;3;PQ;Laboratorio;computadores, bancada
 313;Bio Engenharia E Instrumentaçãoo Biomédica;1;3;PQ;Laboratorio;computadores,bancada
+314;Quí­Mica Geral Ii;37;3;PQ;Laboratorio;bancada
 315;Quí­Mica Organica E Sìntese;36;3;PQ;Laboratorio;bancada
 316;Química Geral I;38;3;PQ;Laboratorio;bancada
-314;Quí­Mica Geral Ii;37;3;PQ;Laboratorio;bancada
-215;2° Andar - Trat. Térmicos;37;2;PQ;Laboratorio;bancada
 317;3° Andar - Bio I;42;3;PQ;Laboratorio;computadores,microondas,geladeira,bancada
 318;3° Andar - Bio Ii/Fisiologia;38;3;PQ;Laboratorio;computadores,geladeira,bancada
 ALT;Auditório - Pq Tec;8;-1;PQ;Sala Teórica;computadores,projetor
