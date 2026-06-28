@@ -515,64 +515,6 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 id_evento_counter += 1
                 ajustados.add(idx)
         
-        elif ('Fisiologia' in disc_name or 'Instrumentos Eletromédicos' in disc_name):
-            # Divisão específica para Fisiologia Humana e Instrumentos Eletrônicos
-            # Esses dados têm estrutura: "SL305(SEG-QUA) / LAB 318 (SEG-QUA)"
-            # Precisam ser divididos em eventos teórico (SL305) e prático (LAB 318)
-            for idx in grupo.index:
-                if idx in ajustados:
-                    continue
-                row = df.loc[idx]
-                disciplina_full = row['UNIDADE CURRICULAR']
-                aloc_hist = row['ALOCACAO_HISTORICA']
-                nivel_curso = normalizar_nivel_curso(row.get('NIVEL_CURSO', ''), disciplina_full)
-                vagas_evento = int(row['VAGAS'])
-                
-                # Extrai ambas as salas (teórica e lab)
-                id_teorica, id_lab = extrair_teor_e_lab_do_historico(aloc_hist)
-                
-                # Criar evento teórico se tiver sala teórica
-                if id_teorica:
-                    eventos_processados.append({
-                        'id_evento': id_evento_counter,
-                        'id_agrupador': row['ID_AGRUPADOR'],
-                        'cod_uc': row['CÓD. UC'],
-                        'disciplina': disciplina_full,
-                        'professor': row['DOCENTE'],
-                        'turma': row['TURMA'],
-                        'vagas': vagas_evento,
-                        'nivel_curso': nivel_curso,
-                        'dia': row['DIA'],
-                        'horario': row['HORARIO'],
-                        'recurso_exigido': 'teorica',
-                        'alocacao_historica': aloc_hist,
-                        'sala_pinada': '',  # Teóricos nunca são pinados
-                        'grupo_especifico': inferir_grupo_especifico(disciplina_full),
-                    })
-                    id_evento_counter += 1
-                
-                # Criar evento prático se tiver lab
-                if id_lab:
-                    eventos_processados.append({
-                        'id_evento': id_evento_counter,
-                        'id_agrupador': row['ID_AGRUPADOR'],
-                        'cod_uc': row['CÓD. UC'],
-                        'disciplina': disciplina_full,
-                        'professor': row['DOCENTE'],
-                        'turma': row['TURMA'],
-                        'vagas': vagas_evento,
-                        'nivel_curso': nivel_curso,
-                        'dia': row['DIA'],
-                        'horario': row['HORARIO'],
-                        'recurso_exigido': 'bancada',
-                        'alocacao_historica': aloc_hist,
-                        'sala_pinada': id_lab,  # Lab é pinado
-                        'grupo_especifico': inferir_grupo_especifico(disciplina_full),
-                    })
-                    id_evento_counter += 1
-                
-                ajustados.add(idx)
-        
         elif any(r in recursos for r in ['fisica', 'quimica', 'biologia', 'eletronica']) and any(r in recursos for r in ['nenhum', 'teorica']):
             # Detecção automática de pares prático/teórico com recursos especializados
             # Ex: Fenômenos Mecânicos (física), Fenômenos Eletromagnéticos (física), etc.
