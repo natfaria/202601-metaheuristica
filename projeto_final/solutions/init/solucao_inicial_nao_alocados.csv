@@ -7,13 +7,13 @@
 265;203;Laboratório de Matemática;Karen;NB;55;ter;19:00;HC1/HC2;HC1: 8 sala(s) ocupada(s), HC2: 12 sala(s) com conflito de professor
 278;19;Lógica de Programação;Quiles;IC;50;qui;15:30;HC1;HC1: 4 sala(s) ocupada(s)
 279;19;Lógica de Programação;Quiles;IC;50;ter;13:30;HC1;HC1: 4 sala(s) ocupada(s)
-284;22;Lógica de Programação;Ana;nan;50;qui;21:00;HC1;HC1: 4 sala(s) ocupada(s)
-285;22;Lógica de Programação;Ana;nan;50;ter;19:00;HC1;HC1: 4 sala(s) ocupada(s)
+284;22;Lógica de Programação;Ana;NA;50;qui;21:00;HC1;HC1: 4 sala(s) ocupada(s)
+285;22;Lógica de Programação;Ana;NA;50;ter;19:00;HC1;HC1: 4 sala(s) ocupada(s)
 288;24;Lógica de Programação;Kimura;NC;50;qui;21:00;HC1;HC1: 4 sala(s) ocupada(s)
 289;24;Lógica de Programação;Kimura;NC;50;ter;19:00;HC1;HC1: 4 sala(s) ocupada(s)
 290;210;Macroeconomia;Sato;I;75;qui;10:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
 291;211;Macroeconomia;Sato;N;75;seg;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-346;53;Probabilidade e Estatística;Samia;nan;65;qui;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
+346;53;Probabilidade e Estatística;Samia;NA;65;qui;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
 349;54;Probabilidade e Estatística;Samia;NB;65;qua;21:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
 362;122;Projeto Orientado a Objetos;Fabio;N;50;ter;21:00;HC1;HC1: 4 sala(s) ocupada(s)
 421;119;Teoria de Grafos;Luis;I;65;qui;13:30;HC4/HC5;nenhuma_sala_atende_hc4_hc5

@@ -481,3 +481,57 @@ def resource_swap(decoder, eventos, salas, rng=None):
             return True
             
     return False
+
+
+def intra_group_swap(decoder, eventos, salas, rng=None):
+    """
+    Operador de sintonia fina: Troca duas disciplinas no MESMO horário que
+    exigem o MESMO recurso (ex: computadores) para otimizar as capacidades.
+    """
+    import random
+    rng = rng or random
+
+    # 1. Filtrar eventos alocados que precisam de recurso especial (exclui teóricas)
+    candidatos = []
+    for ev in eventos:
+        aloc = decoder.alocacao_atual.get(ev.id_evento)
+        if not aloc: continue
+        
+        # Pula se tem sala fixa obrigatória
+        sala_obr = getattr(ev, 'sala_obrigatoria', None)
+        if sala_obr not in (None, '', 'nan', '---'): continue
+            
+        recurso = getattr(ev, 'recurso_exigido', 'nenhum')
+        if recurso in ('nenhum', 'teorica', '', None): continue
+        
+        id_sala, id_temporal = aloc
+        candidatos.append((ev, id_sala, id_temporal, recurso))
+        
+    if len(candidatos) < 2:
+        return False
+        
+    rng.shuffle(candidatos)
+    
+    # 2. Tentar achar um par ideal
+    for ev1, sala1, t1, rec1 in candidatos:
+        # Busca outro evento no mesmo horário e com o mesmo recurso
+        possiveis_pares = [
+            (ev2, sala2) for ev2, sala2, t2, rec2 in candidatos
+            if ev2.id_evento != ev1.id_evento 
+            and t2 == t1       # MESMO HORÁRIO
+            and rec2 == rec1   # MESMO RECURSO (ex: ambos querem 'computadores')
+            and sala1 != sala2 # SALAS DIFERENTES
+        ]
+        
+        if possiveis_pares:
+            ev2, sala2 = rng.choice(possiveis_pares)
+            
+            # Faz a troca direta (como pedem o mesmo recurso, a troca é naturalmente válida)
+            decoder.desalocar_evento(ev1.id_evento, ev1.professor, str(ev1.id_agrupador))
+            decoder.desalocar_evento(ev2.id_evento, ev2.professor, str(ev2.id_agrupador))
+            
+            decoder.alocar_evento(ev1.id_evento, sala2, t1, ev1.professor, str(ev1.id_agrupador))
+            decoder.alocar_evento(ev2.id_evento, sala1, t1, ev2.professor, str(ev2.id_agrupador))
+            return True
+            
+    return False
