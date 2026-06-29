@@ -401,3 +401,83 @@ def alns_repair_hc(decoder, eventos, salas, rng=None):
                 return True
     
     return False
+
+def resource_swap(decoder, eventos, salas, rng=None):
+    """
+    Caçador de HC3: Tenta trocar eventos que estão em salas do tipo errado
+    por eventos no MESMO timeslot que estão em salas especializadas sem precisar delas.
+    """
+    from constraints import RECURSO_LABS_MAP
+    rng = rng or random
+
+    # 1. Encontrar quem está em sala errada (precisa de recurso e não tem)
+    violadores = []
+    for ev in eventos:
+        aloc = decoder.alocacao_atual.get(ev.id_evento)
+        if not aloc: continue
+        
+        id_sala_atual, id_temporal = aloc
+        
+        # Pula se já está na sala obrigatória
+        sala_obr = getattr(ev, 'sala_obrigatoria', None)
+        if sala_obr not in (None, '', 'nan', '---') and str(id_sala_atual) == str(sala_obr):
+            continue
+            
+        recurso = getattr(ev, 'recurso_exigido', 'nenhum')
+        if recurso in ('nenhum', 'teorica', '', None):
+            continue # Não exige sala especial
+            
+        salas_permitidas = RECURSO_LABS_MAP.get(recurso)
+        if salas_permitidas is not None and str(id_sala_atual) not in salas_permitidas:
+            violadores.append((ev, id_sala_atual, id_temporal))
+            
+    if not violadores:
+        return False
+        
+    rng.shuffle(violadores)
+    
+    for ev1, sala1_id, id_temporal in violadores:
+        recurso1 = getattr(ev1, 'recurso_exigido', '')
+        salas_permitidas1 = RECURSO_LABS_MAP.get(recurso1, [])
+        if not salas_permitidas1:
+            continue
+
+        candidatos = []
+        # Olhar todas as salas corretas possíveis para o ev1 naquele mesmo horário
+        for id_sala_alvo in salas_permitidas1:
+            ev2_id = decoder.matriz_alocacao.get(id_sala_alvo, {}).get(id_temporal)
+            
+            # Se a sala dos sonhos estiver vazia, apenas move para lá!
+            if ev2_id is None:
+                decoder.desalocar_evento(ev1.id_evento, ev1.professor, str(ev1.id_agrupador))
+                decoder.alocar_evento(ev1.id_evento, id_sala_alvo, id_temporal, ev1.professor, str(ev1.id_agrupador))
+                return True
+            
+            # Se estiver ocupada, verifica se o ocupante (ev2) aceita ir para a sala teórica (sala1)
+            try:
+                ev2 = next(e for e in eventos if e.id_evento == ev2_id)
+            except StopIteration:
+                continue
+                
+            sala_obr2 = getattr(ev2, 'sala_obrigatoria', None)
+            if sala_obr2 not in (None, '', 'nan', '---'):
+                continue # ev2 tem sala fixa, não pode sair
+                
+            recurso2 = getattr(ev2, 'recurso_exigido', 'nenhum')
+            salas_permitidas2 = RECURSO_LABS_MAP.get(recurso2)
+            
+            # O ev2 aceita a sala1? (Se ele pedir 'nenhum', salas_permitidas2 será None = aceita qualquer uma)
+            if salas_permitidas2 is None or str(sala1_id) in salas_permitidas2:
+                candidatos.append((ev2, id_sala_alvo))
+        
+        # Faz a troca com algum dos candidatos viáveis
+        if candidatos:
+            ev2, id_sala_alvo = rng.choice(candidatos)
+            decoder.desalocar_evento(ev1.id_evento, ev1.professor, str(ev1.id_agrupador))
+            decoder.desalocar_evento(ev2.id_evento, ev2.professor, str(ev2.id_agrupador))
+            
+            decoder.alocar_evento(ev1.id_evento, id_sala_alvo, id_temporal, ev1.professor, str(ev1.id_agrupador))
+            decoder.alocar_evento(ev2.id_evento, sala1_id, id_temporal, ev2.professor, str(ev2.id_agrupador))
+            return True
+            
+    return False

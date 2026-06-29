@@ -73,9 +73,8 @@ Inclui:
 
 import random
 import copy
-import math
 from objective import calcular_custo
-from moves import room_shift, room_swap, force_insert, desalocar_grad_from_talim, mixed_group_swap, alns_repair_hc
+from moves import room_shift, room_swap, force_insert, mixed_group_swap, alns_repair_hc, resource_swap
 
 def simulated_annealing(
     decoder,
@@ -132,6 +131,7 @@ def simulated_annealing(
         'swap': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
         'mixed_group_swap': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
         'alns_repair': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
+        'resource_swap': {'tentativas': 0, 'sucesso': 0, 'falha': 0}, # <--- ADICIONE ESTA LINHA
     }
     
     # Histórico de convergência (para análise posterior)
@@ -199,8 +199,8 @@ def simulated_annealing(
             periodo = 'fim'
         
         # 2. Sorteia a operação (30% Shift, 20% Insert, 15% Swap, 15% Mixed, 20% ALNS)
-        op = rng.choices(['shift', 'insert', 'swap', 'mixed_group_swap', 'alns_repair'], 
-                         weights=[0.30, 0.20, 0.15, 0.15, 0.20])[0]
+        op = rng.choices(['shift', 'insert', 'swap', 'mixed_group_swap', 'alns_repair', 'resource_swap'], 
+                         weights=[0.25, 0.10, 0.15, 0.10, 0.15, 0.25])[0]
         
         stats_movimento[op]['tentativas'] += 1
         historico_movimentos_periodo[periodo][op]['tentativas'] += 1
@@ -227,6 +227,9 @@ def simulated_annealing(
         elif op == 'alns_repair':
             # ALNS: detecta violações de HC e tenta resolvê-las
             movimento_realizado = alns_repair_hc(vizinho, eventos, salas, rng)
+        
+        elif op == 'resource_swap':
+            movimento_realizado = resource_swap(vizinho, eventos, salas, rng)
         
         if movimento_realizado:
             stats_movimento[op]['sucesso'] += 1

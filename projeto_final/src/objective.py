@@ -435,8 +435,8 @@ def delta_fitness_mover(decoder, ev, nova_sala: str, salas: dict,
 
     # --- ΔSC3 (sala grande demais) ---
     vagas_min = max(ev.vagas, 1)
-    old_sc3 = PESO_SC3 if (s_ant and s_ant.capacidade > 0 and s_ant.capacidade > 2 * vagas_min) else 0
-    new_sc3 = PESO_SC3 if (s_nov.capacidade > 0 and s_nov.capacidade > 2 * vagas_min) else 0
+    old_sc3 = PESO_SC3 * max(s_ant.capacidade - ev.vagas, 0) if (s_ant and s_ant.capacidade > 0) else 0
+    new_sc3 = PESO_SC3 * max(s_nov.capacidade - ev.vagas, 0) if s_nov.capacidade > 0 else 0
     delta += new_sc3 - old_sc3
 
     # --- ΔSC4 (unidade diferente da historica) ---

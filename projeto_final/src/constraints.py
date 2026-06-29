@@ -60,7 +60,7 @@ RECURSO_LABS_MAP = {
 # Usado para HC2/HC5 (validação) e SC7 (penalidades)
 GRUPO_SALAS_MAP = {
     'teorica': None,  # Qualquer sala
-    'informatica': ['403', '404', '405', '407'],  # Labs genéricos info (4º andar)
+    'informatica': ['403', '404', '405', '407', '401', '402', '406'],  # Labs genéricos info (4º andar)
     'computacao': ['401', '402', '406'],  # Labs específicos computação (4º andar - preferidos)
     'biologia': ['313', '317', '318'],  # Labs biologia (3º andar)
     'fisica': ['214', '216'],  # Labs física (2º andar)
@@ -136,30 +136,28 @@ def eh_sala_compativel(evento, sala):
     sala_obr = getattr(evento, 'sala_obrigatoria', None)
     if sala_obr not in (None, '', 'nan', '---'):
         if str(sala.id_sala) == str(sala_obr):
-            return True  # Se é a sala certa, ignora restrições de capacidade/recurso e aceita!
+            return True  
         else:
-            return False # Se não é a sala certa, rejeita imediatamente.
+            return False 
     
     # Capacidade mínima
-    if sala.capacidade == 0:  # Sala bloqueada
-        return False
-    if sala.capacidade < evento.vagas:  # Insuficiente para evento
-        return False
+    if sala.capacidade == 0: return False
+    if sala.capacidade < evento.vagas: return False
     
-    # HC6: TALIM apenas pós - TALIM NUNCA ACEITA GRADUAÇÃO
+    # HC6: TALIM apenas pós
     if sala.unidade == 'TALIM':
         nivel = getattr(evento, 'nivel_curso', '').lower()
         if not nivel or nivel != 'pos':
             return False
     
-    # HC5: Validar compatibilidade de recurso via GRUPO_SALAS_MAP
+    # RESTAURADO: Validação do departamento (Protege Bio, Quim, Fis...)
     if evento.grupo_especifico and evento.grupo_especifico in GRUPO_SALAS_MAP:
         salas_grupo = GRUPO_SALAS_MAP[evento.grupo_especifico]
         if salas_grupo is not None and str(sala.id_sala) not in salas_grupo:
             return False
     
     # HC5: Fallback para RECURSO_LABS_MAP
-    recurso = evento.recurso_exigido or ''
+    recurso = getattr(evento, 'recurso_exigido', '')
     if recurso in RECURSO_LABS_MAP:
         salas_permitidas = RECURSO_LABS_MAP[recurso]
         if salas_permitidas is not None and str(sala.id_sala) not in salas_permitidas:
@@ -210,9 +208,23 @@ def validar_hc2_sala_obrigatoria(evento, sala):
 
 def validar_hc3_tipo_sala(evento, sala):
     """HC3 - Tipo de sala compatível (laboratorio vs teórica vs específica)."""
-    if eh_sala_compativel(evento, sala):
+    if esta_em_sala_obrigatoria_correta(evento, sala.id_sala, None):
         return 0
-    return 1
+
+    # RESTAURADO: Validação do departamento para cobrar multa HC3
+    if evento.grupo_especifico and evento.grupo_especifico in GRUPO_SALAS_MAP:
+        salas_grupo = GRUPO_SALAS_MAP[evento.grupo_especifico]
+        if salas_grupo is not None and str(sala.id_sala) not in salas_grupo:
+            return 1
+            
+    # HC3 (Recursos)
+    recurso = getattr(evento, 'recurso_exigido', '')
+    if recurso in RECURSO_LABS_MAP:
+        salas_permitidas = RECURSO_LABS_MAP[recurso]
+        if salas_permitidas is not None and str(sala.id_sala) not in salas_permitidas:
+            return 1
+
+    return 0
 
 
 # Aliases para compatibilidade retroativa - CORRETOS
@@ -333,20 +345,10 @@ def calcular_sc2(evento, sala):
 
 
 def calcular_sc3(evento, sala):
-    """SC3 - Penalidade por sala grande demais (capacidade > 2 * vagas).
-    
-    Parameters
-    ----------
-    evento : Evento
-    sala : Sala
-    
-    Returns
-    -------
-    int
-        Custo (PESO_SC3 se penalidade aplicável, 0 caso contrário).
-    """
-    if sala.capacidade > 0 and sala.capacidade > 2 * max(evento.vagas, 1):
-        return PESO_SC3
+    """SC3 - Penalidade por cadeiras ociosas (capacidade > vagas)."""
+    if sala.capacidade > 0 and sala.capacidade > evento.vagas:
+        # Cobra o PESO (1) multiplicado por CADA cadeira que sobrou vazia
+        return PESO_SC3 * (sala.capacidade - evento.vagas)
     return 0
 
 
@@ -413,6 +415,7 @@ def calcular_sc6(evento, id_sala_alocada):
     # Grupos que têm preferência forte e devem penalizar desvio
     grupos_preferenciais = {
         'computacao': ['401', '402', '406'],  # Não penaliza informatica (403-405, 407)
+        'informatica': ['403', '404', '405', '407'],
         'biologia': ['313', '317', '318'],
         'fisica': ['214', '216'],
         'quimica': ['314', '315', '316'],
@@ -427,8 +430,9 @@ def calcular_sc6(evento, id_sala_alocada):
                 labs_fallback = ['403', '404', '405', '407']
                 if str(id_sala_alocada) not in labs_fallback:
                     return PESO_SC6
+            elif grupo == 'informatica' and str(id_sala_alocada) in ['401', '402', '406']:
+                return PESO_SC6
             else:
-                # Outros grupos: violação é mais grave
                 return PESO_SC6
     
     return 0

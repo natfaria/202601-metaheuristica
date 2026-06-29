@@ -1,5 +1,5 @@
 ﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;codigo_hc;motivo
-59;92;Circuitos Digitais;Thaina;IB;20;sex;15:30;HC1;HC1: 4 sala(s) ocupada(s)
+59;92;Circuitos Digitais;Thaina;IB;20;sex;15:30;HC1;HC1: 7 sala(s) ocupada(s)
 84;207;Cultura dos Jogos Digitais;Pereira;I;75;qua;10:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
 86;206;Cultura dos Jogos Digitais;Pereira;N;75;seg;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
 207;189;Imagens Biomédicas;Matheus;I;75;sex;13:30;HC4/HC5;nenhuma_sala_atende_hc4_hc5

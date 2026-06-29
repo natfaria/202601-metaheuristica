@@ -35,7 +35,7 @@ SA_PARAMS = {
     'max_iter': 500_000,
     'temp_final': 0.005,
     'alpha': 0.995,                # Resfriamento lento
-    'n_perturbacoes': 500,         # Amostra para T0
+    'n_perturbacoes': 200,         # Amostra para T0
     'p0': 0.10,                    # Taxa de aceitação inicial desejada
     'seed': None,
 }

@@ -126,9 +126,9 @@ def relatorio_final(
             if l.get('violacao_hc3'):
                 v.append('HC3 (tipo de sala)')
             if l.get('violacao_hc4'):
-                v.append('HC4 (capacidade)')
+                v.append(f"HC4 (capacidade) {l.get('vagas')} / {l.get('capacidade_sala')}")
             if l.get('violacao_hc5'):
-                v.append('HC5 (recursos)')
+                v.append(f"HC5 (recursos: exigido {l.get('recurso_exigido', 'nenhum')})")
             if l.get('violacao_hc6'):
                 v.append('HC6 (TALIM pós)')
             if v:
@@ -190,10 +190,30 @@ def relatorio_final(
         '    Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.\n'
     )
     if violacoes_opt:
-        violacoes_txt = violacoes_header + '\n'.join(
-            f"  Ev {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Viol.: {', '.join(vs)} | Recurso: {recurso} | Sala Obrigatória: {next((str(e.sala_obrigatoria) for e in eventos if e.id_evento == id_ev and getattr(e, 'sala_obrigatoria', None) not in (None, '', 'nan', '---')), '')}"
-            for id_ev, disc, vs, id_sala, nome_sala, recurso in violacoes_opt
-        )
+        linhas_texto = []
+        for id_ev, disc, vs, id_sala, nome_sala, recurso in violacoes_opt:
+            # Busca o evento uma única vez para pegar a turma e a sala obrigatória
+            ev = next((e for e in eventos if e.id_evento == id_ev), None)
+            turma = ev.turma if ev else 'N/A'
+            
+            sala_obr = getattr(ev, 'sala_obrigatoria', '') if ev else ''
+            if sala_obr in ('nan', '---', None): 
+                sala_obr = ''
+            
+            # 1. Monta a base da linha (que sempre aparece)
+            linha = f"  Ev {id_ev} - {disc} | Turma {turma} | Sala {id_sala} | Viol.: {', '.join(vs)}"
+            
+            # 2. Adiciona o Recurso APENAS se violou HC3 (Tipo) ou HC5 (Recursos)
+            if any('HC3' in v or 'HC5' in v for v in vs):
+                linha += f" | Pediu: {recurso}"
+                
+            # 3. Adiciona a Sala Obrigatória APENAS se violou HC2
+            if any('HC2' in v for v in vs) and sala_obr:
+                linha += f" | Obr: {sala_obr}"
+                
+            linhas_texto.append(linha)
+            
+        violacoes_txt = violacoes_header + '\n'.join(linhas_texto)
     else:
         violacoes_txt = '\nNenhuma violacao de restricao detectada na solucao otimizada.'
 

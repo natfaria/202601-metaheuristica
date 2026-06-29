@@ -1,6 +1,6 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:       2500.0
+T inicial:   1729.1829610143338
 T final:          0.005
 alpha:            0.995
 max iter:        500000
@@ -9,7 +9,7 @@ seed:                 ?
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  | 1,924,932.00 |  90,544.00  
+Custo                  | 1,929,132.00 |  40,699.00  
 
 Alocação Parque Tecnológico
 --------------------------
@@ -37,20 +37,19 @@ Violacoes de restricao (solucao otimizada):
     HC6 (TALIM pos): Sala TALIM recebeu evento de graduação.
     Recurso: Recurso/equipamento que a disciplina solicitava.
     Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.
-  Ev 291 - Macroeconomia | Sala 205 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Recurso: computadores | Sala Obrigatória: 
-  Ev 86 - Cultura dos Jogos Digitais | Sala 405 - Inf. | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Recurso: computadores | Sala Obrigatória: 
-  Ev 279 - Lógica de Programação | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 362 - Projeto Orientado a Objetos | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 84 - Cultura dos Jogos Digitais | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 349 - Probabilidade e Estatística | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 290 - Macroeconomia | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 421 - Teoria de Grafos | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 278 - Lógica de Programação | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 346 - Probabilidade e Estatística | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 288 - Lógica de Programação | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 207 - Imagens Biomédicas | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 208 - Imagens Biomédicas | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
-  Ev 437 - Tópicos em Tecnologia da Computação I | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 86 - Cultura dos Jogos Digitais | Turma N | Sala 402 | Viol.: HC4 (capacidade) 75 / 29)
+  Ev 291 - Macroeconomia | Turma N | Sala 403 | Viol.: HC4 (capacidade) 75 / 58)
+  Ev 279 - Lógica de Programação | Turma IC | Sala 406 | Viol.: HC4 (capacidade) 50 / 26)
+  Ev 362 - Projeto Orientado a Objetos | Turma N | Sala 401 | Viol.: HC4 (capacidade) 50 / 30)
+  Ev 84 - Cultura dos Jogos Digitais | Turma I | Sala 401 | Viol.: HC4 (capacidade) 75 / 30)
+  Ev 349 - Probabilidade e Estatística | Turma NB | Sala 401 | Viol.: HC4 (capacidade) 65 / 30)
+  Ev 290 - Macroeconomia | Turma I | Sala 401 | Viol.: HC4 (capacidade) 75 / 30)
+  Ev 421 - Teoria de Grafos | Turma I | Sala 402 | Viol.: HC4 (capacidade) 65 / 29)
+  Ev 278 - Lógica de Programação | Turma IC | Sala 406 | Viol.: HC4 (capacidade) 50 / 26)
+  Ev 346 - Probabilidade e Estatística | Turma nan | Sala 403 | Viol.: HC4 (capacidade) 65 / 58)
+  Ev 207 - Imagens Biomédicas | Turma I | Sala 401 | Viol.: HC4 (capacidade) 75 / 30)
+  Ev 208 - Imagens Biomédicas | Turma I | Sala 404 | Viol.: HC4 (capacidade) 75 / 50)
+  Ev 457 - Álgebra Linear Computacional | Turma N | Sala 401 | Viol.: HC4 (capacidade) 50 / 30)
 
 Nenhum conflito de sala obrigatória detectado na construção inicial.
 
