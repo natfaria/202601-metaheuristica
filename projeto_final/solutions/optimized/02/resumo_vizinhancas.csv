@@ -1,0 +1,22 @@
+Fase,Movimento,Tentativas,Sucessos,Aceitações,Taxa Sucesso (%),Taxa Aceitação (%)
+Inicio,shift,6399,6398,3049,99.98,47.66
+Inicio,insert,1543,13,13,0.84,100.00
+Inicio,swap,3047,37,27,1.21,72.97
+Inicio,mixed_group_swap,3190,0,0,0.00,0.00
+Inicio,alns_repair,4746,31,31,0.65,100.00
+Inicio,resource_swap,7919,22,22,0.28,100.00
+Inicio,intra_group_swap,4685,4685,4038,100.00,86.19
+Meio,shift,6393,6393,381,100.00,5.96
+Meio,insert,1666,0,0,0.00,0.00
+Meio,swap,3257,29,12,0.89,41.38
+Meio,mixed_group_swap,3221,0,0,0.00,0.00
+Meio,alns_repair,4823,0,0,0.00,0.00
+Meio,resource_swap,8068,0,0,0.00,0.00
+Meio,intra_group_swap,5057,5057,3723,100.00,73.62
+Fim,shift,6279,6279,116,100.00,1.85
+Fim,insert,1564,0,0,0.00,0.00
+Fim,swap,3216,37,12,1.15,32.43
+Fim,mixed_group_swap,3120,0,0,0.00,0.00
+Fim,alns_repair,4766,0,0,0.00,0.00
+Fim,resource_swap,7864,0,0,0.00,0.00
+Fim,intra_group_swap,4719,4719,3508,100.00,74.34
