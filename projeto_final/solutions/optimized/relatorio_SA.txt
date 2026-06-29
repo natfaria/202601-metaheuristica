@@ -1,6 +1,6 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:      25000.0
+T inicial:       2500.0
 T final:          0.005
 alpha:            0.999
 max iter:       1000000
@@ -9,7 +9,7 @@ seed:                 ?
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  |  248,775.00  |  248,775.00 
+Custo                  | 2,040,932.00 |  181,390.00 
 
 Alocação Parque Tecnológico
 --------------------------
@@ -39,40 +39,31 @@ Violacoes de restricao (solucao otimizada):
   Ev 428 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Pin: 
   Ev 182 - Fisiologia Humana I | Sala 318 - 3° Andar - Bio Ii/Fisiologia | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
   Ev 214 - Instrumentos Eletromédicos | Sala 313 - Bio Engenharia E Instrumentaçãoo Biomédica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 291 - Macroeconomia | Sala 307 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
+  Ev 291 - Macroeconomia | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
+  Ev 86 - Cultura dos Jogos Digitais | Sala 307 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
   Ev 432 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Pin: 
   Ev 190 - Fisiologia Humana I | Sala 318 - 3° Andar - Bio Ii/Fisiologia | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 86 - Cultura dos Jogos Digitais | Sala 407 - Inf. | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 279 - Lógica de Programação | Sala 307 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
   Ev 256 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
   Ev 442 - Tópicos em Tecnologia da Computação IV (Comunica | Sala 401 - Engenharia De Computação I: Sistemas Computacionais | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 444 - Validação e Verificação de Software | Sala 209 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
-  Ev 289 - Lógica de Programação | Sala 307 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
-  Ev 285 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
   Ev 257 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 362 - Projeto Orientado a Objetos | Sala 207 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
-  Ev 84 - Cultura dos Jogos Digitais | Sala 301 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
+  Ev 84 - Cultura dos Jogos Digitais | Sala 208 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
   Ev 426 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Pin: 
   Ev 315 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
   Ev 212 - Instrumentos Eletromédicos | Sala 313 - Bio Engenharia E Instrumentaçãoo Biomédica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
   Ev 184 - Fisiologia Humana I | Sala 318 - 3° Andar - Bio Ii/Fisiologia | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
   Ev 319 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 349 - Probabilidade e Estatística | Sala 407 - Inf. | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 290 - Macroeconomia | Sala 301 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
+  Ev 349 - Probabilidade e Estatística | Sala 310 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
+  Ev 290 - Macroeconomia | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
+  Ev 421 - Teoria de Grafos | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
   Ev 28 - Banco de Dados | Sala 401 - Engenharia De Computação I: Sistemas Computacionais | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 421 - Teoria de Grafos | Sala 407 - Inf. | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 278 - Lógica de Programação | Sala 214 - Fí­Sica I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
   Ev 418 - TCC I - EC | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 346 - Probabilidade e Estatística | Sala 307 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 284 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
-  Ev 288 - Lógica de Programação | Sala 309 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
+  Ev 346 - Probabilidade e Estatística | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
   Ev 430 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Pin: 
   Ev 439 - Tópicos em Tecnologia da Computação III (Bioinformá | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 207 - Imagens Biomédicas | Sala 307 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 59 - Circuitos Digitais | Sala 212 - Materiais Cerâmicos | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Pin: 
-  Ev 208 - Imagens Biomédicas | Sala 307 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
+  Ev 207 - Imagens Biomédicas | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
+  Ev 208 - Imagens Biomédicas | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
   Ev 317 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
-  Ev 457 - Álgebra Linear Computacional | Sala 207 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
+  Ev 457 - Álgebra Linear Computacional | Sala 210 - Sala Teórica | Viol.: HC3 (tipo de sala) | Pin: 
   Ev 321 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Pin: 
 
 Nenhum conflito de sala obrigatória detectado na construção inicial.
