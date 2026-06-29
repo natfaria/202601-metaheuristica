@@ -391,6 +391,13 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
     
     def determinar_sala_obrigatoria(recurso_exigido, sala_pinada, disciplina_full):
         """Determina a sala obrigatória e o grupo específico baseado no recurso e sala pinada."""
+        # CORREÇÃO PRIORITÁRIA: Se sala_pinada é 317 e é Bioquímica, devolver como química
+        # (Esta verificação DEVE ser antes do mapa genérico, pois 317 é genéricamente 'biologia')
+        if sala_pinada == '317':
+            disc_lower = str(disciplina_full).lower()
+            if 'bioquí' in disc_lower or 'bioqu' in disc_lower or 'engenharia bioquímica' in disc_lower:
+                return '317', 'quimica'
+        
         # Se tem sala_pinada válida em salas obrigatórias
         if sala_pinada and sala_pinada in SALAS_OBRIGATORIAS_MAP:
             grupo = SALAS_OBRIGATORIAS_MAP[sala_pinada]
@@ -406,18 +413,28 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
         elif recurso_exigido == 'materiais':
             return '212', 'materiais'  # Padrão: 212 para materiais
         elif recurso_exigido == 'eletronica':
-            return '312', 'eletronica'
-        elif recurso_exigido == 'computacao' or (recurso_exigido == 'computadores' and sala_pinada in ['401', '402', '406']):
-            # Computação: priorizar 401, 402, 406 (não 403-405, 407 que são informatica genérica)
-            return '401', 'computacao' if not sala_pinada else sala_pinada, 'computacao'
+            return '312', 'eletronica'  # Padrão: 312 para eletrônica
+        elif recurso_exigido == 'informatica':
+            # Informática: priorizar 403, 404, 405, 407 (genérico)
+            if sala_pinada and sala_pinada in ['403', '404', '405', '407']:
+                return sala_pinada, 'informatica'
+            return '403', 'informatica'  # Default para informática
+        elif recurso_exigido == 'computacao':
+            # Computação: priorizar 401, 402, 406 (preferencial)
+            if sala_pinada and sala_pinada in ['401', '402', '406']:
+                return sala_pinada, 'computacao'
+            return '401', 'computacao'  # Default para computação
         elif recurso_exigido == 'bancada':
             # Eventos com bancada genérica
             if sala_pinada and sala_pinada in SALAS_OBRIGATORIAS_MAP:
                 return sala_pinada, SALAS_OBRIGATORIAS_MAP[sala_pinada]
-            return '317', 'biologia'  # Default
+            # Default: 317 para biologia (casos que não são bioquímica/microbiologia)
+            return '317', 'biologia'
         elif recurso_exigido == 'computadores':
             # Computadores sem sala específica = informática genérica (403-407)
-            return '', 'informatica'
+            if sala_pinada and sala_pinada in ['401', '402', '406']:
+                return sala_pinada, 'computacao'  # Se pinado em lab ECOMP, retornar como computacao
+            return '', 'informatica'  # Caso genérico
         elif recurso_exigido in ['nenhum', 'teorica']:
             # Teóricos e genéricos
             return '', 'teorica'
@@ -729,6 +746,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                 
                 # Aplicar validação de regras de pinagem
                 sala_pinada_geral = validar_e_ajustar_sala_pinada(sala_pinada_geral, 'bancada')
+                # Determinar sala obrigatória baseada no recurso detectado
+                sala_obrigatoria_final, grupo_especifico_final = determinar_sala_obrigatoria('bancada', sala_pinada_geral, disciplina_full)
                 
                 eventos_processados.append({
                     'id_evento': id_evento_counter,
@@ -744,8 +763,8 @@ def gerar_eventos_processed(path_interim, path_processed_dir, path_salas_process
                     'recurso_exigido': 'bancada',
                     'alocacao_historica': aloc_hist,
                     'sala_pinada': sala_pinada_geral,
-                    'sala_obrigatoria': 1,
-                    'grupo_especifico': inferir_grupo_especifico(disciplina_full),
+                    'sala_obrigatoria': sala_obrigatoria_final,
+                    'grupo_especifico': grupo_especifico_final,
                 })
                 id_evento_counter += 1
                 ajustados.add(idx)

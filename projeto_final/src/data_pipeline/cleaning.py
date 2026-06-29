@@ -373,6 +373,10 @@ def inferir_recurso(disciplina, alocacao_historica=""):
         - 'fisica': Lab especializado de Física (salas 214, 216).
         - 'quimica': Lab especializado de Química (salas 314, 315, 316).
         - 'biologia': Lab especializado de Biologia (salas 313, 317, 318).
+        - 'materiais': Lab especializado de Materiais (salas 212, 213, 215, 217, 218, 313).
+        - 'eletronica': Lab especializado de Eletrônica (sala 312).
+        - 'computacao': Requer Laboratório de Computação (salas 401, 402, 406).
+        - 'informatica': Requer Laboratório de Informática (salas 403, 404, 405, 407).
         - 'bancada': Fallback genérico para laboratório especializado (compatível com anterior).
         - 'teorica': Requer Sala Teórica (para eventos teóricos de disciplinas divididas).
         - 'nenhum': Aceita qualquer tipo de sala.
@@ -401,7 +405,7 @@ def inferir_recurso(disciplina, alocacao_historica=""):
     is_lab_disc = 'lab' in disc_lower
 
     # Sem histórico: pode inferir por keywords de disciplina
-    sem_historico = aloc_lower.strip() in ('', 'nan', '-', 'none')
+    sem_historico = aloc_lower.strip() in ('', 'nan', '-', '---', 'none')
 
     # --- PRIORIDADE 1: Informatica (computadores) ---
     # HC5 computadores: histórico em Lab.Informatica  OU  sem histórico e nome é claramente TI
@@ -434,15 +438,38 @@ def inferir_recurso(disciplina, alocacao_historica=""):
     # --- PRIORIDADE 3: Keywords de Tags Específicas ---
     # Se não há histórico, tentar inferir por keywords
     if sem_historico and is_lab_disc:
-        # Fisica
+        # IMPORTANTE: Ordem de prioridade importa! Termos específicos ANTES de genéricos.
+        # Ex: "bioquímica" deve ser 'quimica', não 'biologia' (mesmo tendo 'bio')
+        
+        # Química (inclui bioquímica - checando ANTES de 'bio' genérico)
+        # 'bioquí' e 'bioqu' são específicos de bioquímica (química)
+        if any(x in disc_lower for x in ['bioquí', 'bioqu', 'química', 'quimica']):
+            return 'quimica'
+        
+        # Física
         if any(x in disc_lower for x in ['física', 'fisica', 'fenomen']):
             return 'fisica'
-        # Química
-        if any(x in disc_lower for x in ['química', 'quimica', 'bioqu']):
-            return 'quimica'
-        # Biologia
-        if any(x in disc_lower for x in ['biologia', 'bio', 'microb', 'fisiologia']):
+        
+        # Biologia (termos genéricos, depois de químicaespecíficos)
+        # Nota: 'microb' em microbiologia deve ser biologia
+        if any(x in disc_lower for x in ['biologia', 'microb', 'fisiologia', 'anatomia', 'biomedicas']):
             return 'biologia'
+        
+        if any(x in disc_lower for x in ['materiais', 'metais', 'cerâmicas', 'ceramicas']):
+            return 'materiais'
+        
+        if any(x in disc_lower for x in ['eletrônica', 'eletronica']):
+            return 'eletronica'
+        
+        if any(x in disc_lower for x in ['sistemas computacionais', 'computacionais', 'controle', 'programacao', 'software']):
+            return 'computacao'
+        
+        if any(x in disc_lower for x in ['informática', 'informatica', 
+                                         'programação', 'programacao', 
+                                         'algoritmos', 'grafos', 'Programação', 'programacao'
+                                         'inteligência artificial', 'inteligencia artificial', 
+                                         'logica', 'redes', 'banco de dados', 'engenharia de software']):
+            return 'informatica'
 
     # --- PRIORIDADE 4: Fallback Genérico (Retrocompatibilidade) ---
     # HC5 bancada: nome da disciplina contém 'lab' E indica laboratório presencial
