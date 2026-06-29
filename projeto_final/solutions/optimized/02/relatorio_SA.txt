@@ -1,6 +1,6 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:   1419.6073259626196
+T inicial:   1676.7134357231005
 T final:          0.001
 alpha:          0.99985
 max iter:       5000000
@@ -9,12 +9,12 @@ seed:                 ?
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  | 1,726,986.00 |  36,386.00  
+Custo                  | 3,125,597.00 |  44,647.00  
 
 Alocação Parque Tecnológico
 --------------------------
                        |   Inicial    |  Otimizada  
-Graduação              |     392      |     409     
+Graduação              |     378      |     409     
 Pós-graduação          |      0       |      0      
 
 Alocação TALIM
@@ -26,7 +26,7 @@ Pós-graduação          |      0       |      0
 Não alocados
 ------------
                        |   Inicial    |  Otimizada  
-Eventos não alocados |      17      |      0      
+Eventos não alocados |      31      |      0      
 
 Violacoes de restricao (solucao otimizada):
   Ev <id> - <disciplina> | Sala <id_sala>| Viol.: <lista> | Recurso: <recurso> | Sala Obrigatória: <sala_obrigatoria>
@@ -37,24 +37,32 @@ Violacoes de restricao (solucao otimizada):
     HC6 (TALIM pos): Sala TALIM recebeu evento de graduação.
     Recurso: Recurso/equipamento que a disciplina solicitava.
     Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.
-  Ev 281 - Metodologia da Pesquisa e Comunicação Científica | I | Sala 205 | Viol.: HC4 (capacidade) 75/56
-  Ev 286 - Modelagem Computacional | I | Sala 207 | Viol.: HC4 (capacidade) 60/56
-  Ev 106 - Ecologia Avançada | I | Sala 305 | Viol.: HC4 (capacidade) 75/51
-  Ev 208 - Introdução à Biologia de Sistemas | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
-  Ev 303 - Probabilidade | I | Sala 309 | Viol.: HC4 (capacidade) 75/56
-  Ev 272 - Matemática Geral | I | Sala 314 | Viol.: HC4 (capacidade) 65/37
-  Ev 132 - Equações Diferenciais Ordinárias | N | Sala 207 | Viol.: HC4 (capacidade) 75/56
-  Ev 72 - Ciência, Tecnologia, Sociedade e Ambiente (CTSA) | IB | Sala 309 | Viol.: HC4 (capacidade) 75/56
-  Ev 37 - Biologia Molecular do Gene | I | Sala 209 | Viol.: HC4 (capacidade) 75/56
-  Ev 358 - Seleção de Materiais | I | Sala 205 | Viol.: HC4 (capacidade) 75/56
-  Ev 308 - Processamento de Sinais | I | Sala 207 | Viol.: HC4 (capacidade) 60/56
-  Ev 302 - Probabilidade | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
-  Ev 391 - Termodinâmica Química | I | Sala 309 | Viol.: HC4 (capacidade) 75/56
-  Ev 135 - Farmacologia Molecular | I | Sala 403 | Viol.: HC4 (capacidade) 75/58
-  Ev 151 - Fenômenos Mecânicos | ID | Sala 405 | Viol.: HC4 (capacidade) 75/53
-  Ev 376 - Séries e Equações Diferenciais Ordinárias | NA | Sala 305 | Viol.: HC4 (capacidade) 65/51
-  Ev 131 - Equações Diferenciais Ordinárias | N | Sala 307 | Viol.: HC4 (capacidade) 75/58
-  Ev 217 - Introdução à Engenharia de Materiais | I | Sala 207 | Viol.: HC4 (capacidade) 75/56
+  Ev 19 - Análise Real II | I | Sala 205 | Viol.: HC4 (capacidade) 75/56
+  Ev 359 - Seleção de Materiais | I | Sala 209 | Viol.: HC4 (capacidade) 75/56
+  Ev 281 - Metodologia da Pesquisa e Comunicação Científica | I | Sala 305 | Viol.: HC4 (capacidade) 75/51
+  Ev 316 - Programação Orientada a Objetos | I | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 286 - Modelagem Computacional | I | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 9 - Algoritmos e Estruturas de Dados II | I | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 314 - Programação Concorrente e Distribuída | N | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 11 - Algoritmos e Estruturas de Dados II | N | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 124 - Engenharia de Software | N | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 322 - Projeto e Análise de Algoritmos | IB | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 72 - Ciência, Tecnologia, Sociedade e Ambiente (CTSA) | IB | Sala 405 | Viol.: HC4 (capacidade) 75/53
+  Ev 291 - Métodos Numéricos para Eq. Diferenciais | I | Sala 309 | Viol.: HC4 (capacidade) 75/56
+  Ev 63 - Circuitos Elétricos I | IB | Sala 207 | Viol.: HC4 (capacidade) 75/56
+  Ev 302 - Probabilidade | I | Sala 209 | Viol.: HC4 (capacidade) 75/56
+  Ev 182 - Geometria Analítica | IB | Sala 305 | Viol.: HC4 (capacidade) 65/51
+  Ev 8 - Algoritmos e Estruturas de Dados II | I | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 257 - Lógica de Programação | I | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 115 - Engenharia Médica Aplicada | I | Sala 405 | Viol.: HC4 (capacidade) 75/53
+  Ev 313 - Programação Concorrente e Distribuída | N | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 259 - Lógica de Programação | N | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 123 - Engenharia de Software | N | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 321 - Projeto e Análise de Algoritmos | IB | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 83 - Computação Gráfica | I | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 85 - Computação Gráfica | N | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 1 - Algoritmos e Estruturas de Dados I | IA | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 86 - Computação Gráfica | N | Sala 405 | Viol.: HC4 (capacidade) 60/53
 
 Nenhum conflito de sala obrigatória detectado na construção inicial.
 
