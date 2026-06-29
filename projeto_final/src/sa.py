@@ -90,14 +90,13 @@ def simulated_annealing(
     temp_final=0.1,
     alpha=0.99995,
     seed=None,
-    verbose=True
+    verbose=False
 ):
     """
-    Loop principal do Simulated Annealing para CAP (Classroom Assignment Problem).
+    Loop principal do Simulated Annealing para CAP (Cassroom Assignment Problem).
     Aplica movimentos Room Shift e Room Swap, respeitando dupla alocação para laboratórios.
     """
     rng = random.Random(seed)
-    
     # Estado inicial
     melhor_decoder = copy.deepcopy(decoder)
     # PASSO 2: Printar quantos eventos estão alocados em melhor_decoder após deepcopy
@@ -152,7 +151,7 @@ def simulated_annealing(
     }
     
     if verbose:
-        print(f"[SA] Total eventos: {len(eventos)}, Pinados: {len(pinados)}, Movíveis: {len(ev_ids)}")
+        print(f"[SA] Total eventos: {len(eventos)}, Salas Fixas: {len(pinados)}, Movíveis: {len(ev_ids)}")
         if len(ev_ids) == 0:
             print("⚠️ AVISO: NENHUM EVENTO MOVÍVEL ENCONTRADO!")
             print(f"  → Todos os {len(eventos)} eventos estão com sala_pinada definida")
@@ -175,17 +174,23 @@ def simulated_annealing(
     # Debug: contar melhorias potenciais
     melhorias_encontradas = 0
     iteracoes_com_melhoria = 0
-    movimentos_bem_sucedidos_debug = 0
-    movimentos_falhados_debug = 0
     custo_minimo_visitado = float('inf')  # Track minimum cost encountered
+    
+    # Calcular quantas iterações o SA realmente vai rodar
+    import math
+    try:
+        total_iters_reais = math.log(temp_final / temp_inicial) / math.log(alpha)
+    except:
+        total_iters_reais = max_iter
     
     while temp > temp_final and iteracao < max_iter:
         # 1. Copia o estado atual UMA ÚNICA VEZ por iteração
         vizinho = copy.deepcopy(atual_decoder)
         movimento_realizado = False
         
-        # Determinar período (início, meio, fim)
-        progresso = iteracao / max_iter
+        # Determinar período (início, meio, fim) com base em QUANTAS ITERAÇÕES REAIS vão rodar
+        progresso = min(iteracao / total_iters_reais, 1.0)
+        
         if progresso < 0.33:
             periodo = 'inicio'
         elif progresso < 0.67:

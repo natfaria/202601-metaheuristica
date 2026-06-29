@@ -32,10 +32,10 @@ CABECALHO_NAO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor'
 
 # Parâmetros padrão do SA (centralizados - usados em todas as etapas)
 SA_PARAMS = {
-    'max_iter': 1_000_000,
+    'max_iter': 500_000,
     'temp_final': 0.005,
-    'alpha': 0.999,                # Resfriamento lento
-    'n_perturbacoes': 800,         # Amostra para T0
+    'alpha': 0.995,                # Resfriamento lento
+    'n_perturbacoes': 500,         # Amostra para T0
     'p0': 0.10,                    # Taxa de aceitação inicial desejada
     'seed': None,
 }
