@@ -509,7 +509,7 @@ def main(semestre_num='1'):
     print("[6] OTIMIZANDO COM SIMULATED ANNEALING")
     print("="*60)
 
-    solucao_otimizada, custo_otimizado, historico = simulated_annealing(
+    solucao_otimizada, custo_otimizado, historico, historico_movimentos = simulated_annealing(
         decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
         slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
         max_iter=SA_PARAMS['max_iter'], 
@@ -557,6 +557,13 @@ def main(semestre_num='1'):
         json.dump(historico, f)
     print(f"\n📊 Histórico de convergência salvo: {os.path.relpath(path_historico, BASE_DIR)}")
     print("   Use para plotar: custo, melhor_custo, temperatura, aceitacoes por iteração")
+
+    # Salvar histórico de movimentos por período (vizinhanças)
+    path_historico_movimentos = os.path.join(OUT_DIR_OPT, 'historico_movimentos_periodo.json')
+    with open(path_historico_movimentos, 'w') as f:
+        json.dump(historico_movimentos, f, indent=2)
+    print(f"\n🔄 Histórico de movimentos por período salvo: {os.path.relpath(path_historico_movimentos, BASE_DIR)}")
+    print("   Use para plotar: distribuição de tentativas de vizinhanças por fase")
 
     # Relatório final (usando parâmetros centralizados)
     # IMPORTANTE: usar fitness_pos_forca (APÓS inserção forçada, ANTES do SA)

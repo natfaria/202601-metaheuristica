@@ -323,5 +323,5 @@ def simulated_annealing(
         print(f"  Custo final   : {melhor_custo:,}")
         print(f"  Temperatura   : {temp:.6f}")
     
-    # Retornar decoder, custo e histórico de convergência
-    return melhor_decoder, melhor_custo, historico_convergencia
+    # Retornar decoder, custo, histórico de convergência e histórico de movimentos por período
+    return melhor_decoder, melhor_custo, historico_convergencia, historico_movimentos_periodo
