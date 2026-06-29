@@ -209,20 +209,17 @@ def validar_hc5(evento, sala):
 
 
 def esta_em_sala_obrigatoria_correta(evento, id_sala_alocada, salas):
-    """Verifica se evento está em sua sala_obrigatoria correta (se houver).
-    
-    Usado para isentar eventos de penalidades HC4/HC5 quando em sala obrigatória.
+    """Verifica se evento está em sua sala_obrigatoria CORRETA (se houver).
     
     Returns
     -------
     bool
-        True se evento tem sala_obrigatoria E está alocado nela,
-        ou True se evento não tem sala_obrigatoria (sem restrição),
-        False se evento tem sala_obrigatoria MAS está em outra sala.
+        True ONLY se evento TEM sala_obrigatoria E está alocado NELA.
+        False caso contrário (incluindo eventos sem sala_obrigatoria).
     """
     sala_obr = getattr(evento, 'sala_obrigatoria', None)
     if sala_obr in (None, '', 'nan', '---'):
-        return True  # Sem restrição de sala obrigatória
+        return False  # Sem sala obrigatória = NUNCA está "correta"
     return str(id_sala_alocada) == str(sala_obr)
 
 
