@@ -61,7 +61,7 @@ def calcular_temperatura_inicial_ben_ameur(
 
     media_delta = sum(deltas) / len(deltas)
     T0 = -media_delta / math.log(p0)
-    return T0
+    return min(T0, 2500.0)
 """
 Movimentos de vizinhança para Simulated Annealing no UCTP (alocação de salas).
 
@@ -193,9 +193,9 @@ def simulated_annealing(
         else:
             periodo = 'fim'
         
-        # 2. Sorteia a operação (35% Shift, 25% Insert, 15% Swap, 15% Mixed, 10% ALNS)
+        # 2. Sorteia a operação (30% Shift, 20% Insert, 15% Swap, 15% Mixed, 20% ALNS)
         op = rng.choices(['shift', 'insert', 'swap', 'mixed_group_swap', 'alns_repair'], 
-                         weights=[0.35, 0.25, 0.15, 0.15, 0.10])[0]
+                         weights=[0.30, 0.20, 0.15, 0.15, 0.20])[0]
         
         stats_movimento[op]['tentativas'] += 1
         historico_movimentos_periodo[periodo][op]['tentativas'] += 1

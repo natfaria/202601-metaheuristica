@@ -1,15 +1,15 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:   442659.9937674892
+T inicial:      25000.0
 T final:          0.005
-alpha:           0.9985
+alpha:            0.999
 max iter:       1000000
-seed:                42
+seed:                 ?
 
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  | 2,024,927.00 |  26,275.00  
+Custo                  |  248,775.00  |  248,775.00 
 
 Alocação Parque Tecnológico
 --------------------------

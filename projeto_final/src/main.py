@@ -34,9 +34,9 @@ CABECALHO_NAO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor'
 SA_PARAMS = {
     'max_iter': 1_000_000,
     'temp_final': 0.005,
-    'alpha': 0.999,               # Resfriamento mais lento (0.9985 era agressivo)
-    'n_perturbacoes': 800,        # Amostra maior para T0 (era 300)
-    'p0': 0.85,                   # Taxa de aceitação inicial desejada
+    'alpha': 0.999,                # Resfriamento lento
+    'n_perturbacoes': 800,         # Amostra para T0
+    'p0': 0.10,                    # Taxa de aceitação inicial desejada
     'seed': None,
 }
 
@@ -370,19 +370,7 @@ def main():
                     'dia': ev.dia, 'horario': ev.horario, 'id_sala': sala_escolhida.id_sala, 
                     'nome_sala': sala_escolhida.nome, 'tipo_sala': sala_escolhida.tipo, 
                     'capacidade_sala': sala_escolhida.capacidade, 'motivo': 'Forçado em sala compatível'})
-            else:
-                salas_com_suavizacao = [s for s in salas_vazias if s.capacidade > 0 and
-                    (s.unidade != 'TALIM' or getattr(ev, 'nivel_curso', '') == 'pos')]
-                if salas_com_suavizacao:
-                    salas_com_suavizacao.sort(key=lambda s: abs(s.capacidade - ev.vagas))
-                    sala_escolhida = salas_com_suavizacao[0]
-                    solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
-                    forcados.append({'id_evento': ev.id_evento, 'disciplina': ev.disciplina,
-                        'professor': ev.professor, 'turma': ev.turma, 'vagas': ev.vagas, 
-                        'dia': ev.dia, 'horario': ev.horario, 'id_sala': sala_escolhida.id_sala, 
-                        'nome_sala': sala_escolhida.nome, 'tipo_sala': sala_escolhida.tipo, 
-                        'capacidade_sala': sala_escolhida.capacidade, 
-                        'motivo': f'Forçado (suavizadas HC3/HC4) - Vagas:{ev.vagas} > Cap:{sala_escolhida.capacidade}'})
+            # Se não houver sala compatível, deixa não alocado (sem suavização)
     
     if forcados:
         path_forcados = os.path.join(OUT_DIR_INIT, 'solucao_inicial_forcados.csv')

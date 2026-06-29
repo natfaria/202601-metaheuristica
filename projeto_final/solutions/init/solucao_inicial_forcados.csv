@@ -1,21 +1,2 @@
 ﻿id_evento;disciplina;professor;turma;vagas;dia;horario;id_sala;nome_sala;tipo_sala;capacidade_sala;motivo
-59;Circuitos Digitais;Thaina;IB;20;sex;15:30;212;Materiais Cerâmicos;Laboratorio;17;Forçado (suavizadas HC3/HC4) - Vagas:20 > Cap:17
-84;Cultura dos Jogos Digitais;Pereira;I;75;qua;10:00;301;Sala Teórica;Sala Teórica;73;Forçado (suavizadas HC3/HC4) - Vagas:75 > Cap:73
-86;Cultura dos Jogos Digitais;Pereira;N;75;seg;19:00;407;Inf.;Laboratorio de Informatica;63;Forçado (suavizadas HC3/HC4) - Vagas:75 > Cap:63
-207;Imagens Biomédicas;Matheus;I;75;sex;13:30;307;Sala Teórica;Sala Teórica;58;Forçado (suavizadas HC3/HC4) - Vagas:75 > Cap:58
-208;Imagens Biomédicas;Matheus;I;75;sex;15:30;307;Sala Teórica;Sala Teórica;58;Forçado (suavizadas HC3/HC4) - Vagas:75 > Cap:58
 265;Laboratório de Matemática;Karen;NB;55;ter;19:00;209;Sala Teórica;Sala Teórica;56;Forçado em sala compatível
-278;Lógica de Programação;Quiles;IC;50;qui;15:30;214;Fí­Sica I;Laboratorio;43;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:43
-279;Lógica de Programação;Quiles;IC;50;ter;13:30;307;Sala Teórica;Sala Teórica;58;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:58
-284;Lógica de Programação;Ana;nan;50;qui;21:00;209;Sala Teórica;Sala Teórica;56;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:56
-285;Lógica de Programação;Ana;nan;50;ter;19:00;309;Sala Teórica;Sala Teórica;56;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:56
-288;Lógica de Programação;Kimura;NC;50;qui;21:00;309;Sala Teórica;Sala Teórica;56;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:56
-289;Lógica de Programação;Kimura;NC;50;ter;19:00;307;Sala Teórica;Sala Teórica;58;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:58
-290;Macroeconomia;Sato;I;75;qui;10:00;301;Sala Teórica;Sala Teórica;73;Forçado (suavizadas HC3/HC4) - Vagas:75 > Cap:73
-291;Macroeconomia;Sato;N;75;seg;19:00;307;Sala Teórica;Sala Teórica;58;Forçado (suavizadas HC3/HC4) - Vagas:75 > Cap:58
-346;Probabilidade e Estatística;Samia;nan;65;qui;19:00;307;Sala Teórica;Sala Teórica;58;Forçado (suavizadas HC3/HC4) - Vagas:65 > Cap:58
-349;Probabilidade e Estatística;Samia;NB;65;qua;21:00;407;Inf.;Laboratorio de Informatica;63;Forçado (suavizadas HC3/HC4) - Vagas:65 > Cap:63
-362;Projeto Orientado a Objetos;Fabio;N;50;ter;21:00;207;Sala Teórica;Sala Teórica;56;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:56
-421;Teoria de Grafos;Luis;I;65;qui;13:30;407;Inf.;Laboratorio de Informatica;63;Forçado (suavizadas HC3/HC4) - Vagas:65 > Cap:63
-444;Validação e Verificação de Software;Otavio;I;50;ter;15:30;209;Sala Teórica;Sala Teórica;56;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:56
-457;Álgebra Linear Computacional;Leduino;N;50;sex;19:00;207;Sala Teórica;Sala Teórica;56;Forçado (suavizadas HC3/HC4) - Vagas:50 > Cap:56

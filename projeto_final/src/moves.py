@@ -20,9 +20,8 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
     Tenta encontrar uma sala melhor (sem violações hard) ou pelo menos diferente.
     """
     
-    # Checagem defensiva: garantir que salas é dict
     if not isinstance(salas, dict):
-        raise TypeError(f"O objeto 'salas' deve ser um dicionário, mas veio {type(salas)}. Verifique a origem dos dados.")
+        raise TypeError(f"O objeto 'salas' deve ser um dicionário, mas veio {type(salas)}.")
     
     rng = rng or random
     try:
@@ -30,16 +29,19 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
     except StopIteration:
         return False
 
-    # Verificar se evento está alocado
     aloc = decoder.alocacao_atual.get(ev.id_evento)
     if aloc is None:
         return False
     
     id_sala, id_temporal = aloc
     
-    # Tentar salas compatíveis primeiro (sem violações hard)
-    candidatas_boas = [s for s in salas.values() 
-                       if s.id_sala != id_sala and eh_sala_compativel(ev, s)]
+    # MODIFICAÇÃO CRÍTICA: Exigir sala VAZIA (is None) também para candidatas boas
+    candidatas_boas = [
+        s for s in salas.values() 
+        if s.id_sala != id_sala 
+        and eh_sala_compativel(ev, s)
+        and decoder.matriz_alocacao[s.id_sala].get(id_temporal) is None  # <-- ISSO EVITA A DESTRUIÇÃO
+    ]
     
     if candidatas_boas:
         rng.shuffle(candidatas_boas)
@@ -48,12 +50,16 @@ def room_shift(decoder, eventos, salas, evento_id, rng=None):
         decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
         return True
     
-    # Se não há sala compatível, tentar qualquer outra sala (pode violar HC3/HC4/HC5)
-    # Isso ajuda o SA a explorar vizinhança e escapar de ótimos locais
-    candidatas_ruins = [s for s in salas.values() if s.id_sala != id_sala and s.capacidade > 0]
-    rng.shuffle(candidatas_ruins)
+    # MODIFICAÇÃO CRÍTICA: Exigir sala VAZIA (is None) nas candidatas ruins
+    candidatas_ruins = [
+        s for s in salas.values() 
+        if s.id_sala != id_sala 
+        and s.capacidade > 0
+        and decoder.matriz_alocacao[s.id_sala].get(id_temporal) is None
+    ]
     
     if candidatas_ruins:
+        rng.shuffle(candidatas_ruins)
         sala = candidatas_ruins[0]
         decoder.desalocar_evento(ev.id_evento, ev.professor, str(ev.id_agrupador))
         decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
@@ -371,9 +377,6 @@ def alns_repair_hc(decoder, eventos, salas, rng=None):
     """ALNS: detecta violações HC e tenta reparar."""
     rng = rng or random
     
-    # DEBUG
-    # print(f"[ALNS] Chamado")
-    
     # HC0: eventos não alocados
     nao_alocados = [e for e in eventos if decoder.alocacao_atual.get(e.id_evento) is None]
     
@@ -397,7 +400,4 @@ def alns_repair_hc(decoder, eventos, salas, rng=None):
                 decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
                 return True
     
-    return False  # Sem violações detectáveis
-    
-    # Se nenhuma violação foi detectada e reparada, retornar False
     return False
