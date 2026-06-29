@@ -75,7 +75,7 @@ import random
 import copy
 import math
 from objective import calcular_custo
-from moves import room_shift, room_swap, force_insert, desalocar_grad_from_talim, mixed_group_swap
+from moves import room_shift, room_swap, force_insert, desalocar_grad_from_talim, mixed_group_swap, alns_repair_hc
 
 def simulated_annealing(
     decoder,
@@ -130,16 +130,18 @@ def simulated_annealing(
     stats_movimento = {
         'shift': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
         'insert': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
+        'swap': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
         'mixed_group_swap': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
+        'alns_repair': {'tentativas': 0, 'sucesso': 0, 'falha': 0},
     }
     
     # Histórico de convergência (para análise posterior)
     historico_convergencia = {
-        'iteracoes': [],
-        'temperaturas': [],
-        'custos': [],
-        'melhor_custo': [],
-        'aceitacoes': [],
+        'iteracoes': [0],  # Adicionar iteração 0 (início)
+        'temperaturas': [temp_inicial],
+        'custos': [atual_custo],  # IMPORTANTE: Custo inicial!
+        'melhor_custo': [melhor_custo],  # Melhor inicial
+        'aceitacoes': [0],
     }
     
     # Histórico de movimentos por período
@@ -164,10 +166,18 @@ def simulated_annealing(
         print(f"  T final   : {temp_final}")
         print(f"  alpha     : {alpha}")
         print(f"  iterações : {max_iter:,}")
-        print(f"  custo inicial: {atual_custo:,}")
+        print(f"  custo inicial: {atual_custo:,}")  # IMPORTANTE: Mostrar custo inicial explícito
+        print(f"  melhor inicial: {melhor_custo:,}")  # NOVO: Mostrar melhor inicial
         print(f"  seed      : {seed}")
         print("="*60)
     
+    
+    # Debug: contar melhorias potenciais
+    melhorias_encontradas = 0
+    iteracoes_com_melhoria = 0
+    movimentos_bem_sucedidos_debug = 0
+    movimentos_falhados_debug = 0
+    custo_minimo_visitado = float('inf')  # Track minimum cost encountered
     
     while temp > temp_final and iteracao < max_iter:
         # 1. Copia o estado atual UMA ÚNICA VEZ por iteração
@@ -183,10 +193,9 @@ def simulated_annealing(
         else:
             periodo = 'fim'
         
-        # 2. Sorteia a operação (50% Shift, 40% Insert, 10% Mixed Group Swap)
-        # REMOVED: swap (0.9% sucesso), desaloc_grad (0% sucesso) - ambos ineficazes
-        op = rng.choices(['shift', 'insert', 'mixed_group_swap'], 
-                         weights=[0.50, 0.40, 0.10])[0]
+        # 2. Sorteia a operação (35% Shift, 25% Insert, 15% Swap, 15% Mixed, 10% ALNS)
+        op = rng.choices(['shift', 'insert', 'swap', 'mixed_group_swap', 'alns_repair'], 
+                         weights=[0.35, 0.25, 0.15, 0.15, 0.10])[0]
         
         stats_movimento[op]['tentativas'] += 1
         historico_movimentos_periodo[periodo][op]['tentativas'] += 1
@@ -202,8 +211,17 @@ def simulated_annealing(
                 evento_id = rng.choice(nao_alocados)
                 movimento_realizado = force_insert(vizinho, eventos, salas, evento_id, rng)
         
+        elif op == 'swap':
+            evento_id1 = rng.choice(ev_ids)
+            evento_id2 = rng.choice(ev_ids)
+            movimento_realizado = room_swap(vizinho, eventos, salas, evento_id1, evento_id2)
+        
         elif op == 'mixed_group_swap':
             movimento_realizado = mixed_group_swap(vizinho, eventos, salas, rng)
+        
+        elif op == 'alns_repair':
+            # ALNS: detecta violações de HC e tenta resolvê-las
+            movimento_realizado = alns_repair_hc(vizinho, eventos, salas, rng)
         
         if movimento_realizado:
             stats_movimento[op]['sucesso'] += 1
@@ -220,6 +238,7 @@ def simulated_annealing(
                 vizinho, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot
             )
             novo_custo = vh_novo + cs_novo
+            custo_minimo_visitado = min(custo_minimo_visitado, novo_custo)  # Track minimum
             delta = novo_custo - atual_custo
             
             # Aceitação: Melhorou (delta < 0) OU Probabilidade Térmica
@@ -233,6 +252,10 @@ def simulated_annealing(
                 
                 # Salva o ótimo global
                 if novo_custo < melhor_custo:
+                    melhorias_encontradas += 1
+                    iteracoes_com_melhoria = iteracao
+                    if verbose and iteracao < 1000:
+                        print(f"    ✓ MELHORIA ENCONTRADA em it {iteracao}: {melhor_custo:,} → {novo_custo:,}")
                     melhor_decoder = copy.deepcopy(vizinho)
                     melhor_custo = novo_custo
         
@@ -273,6 +296,13 @@ def simulated_annealing(
                 taxa = dados['sucesso'] / dados['tentativas'] * 100 if dados['tentativas'] > 0 else 0
                 taxa_aceit = dados['aceitacoes'] / dados['sucesso'] * 100 if dados['sucesso'] > 0 else 0
                 print(f"    {op:<18} Tent:{dados['tentativas']:>4} Suc:{dados['sucesso']:>4} ({taxa:>5.1f}%) Aceit:{taxa_aceit:>5.1f}%")
+        
+        print(f"\n[SA] RESUMO DE MELHORIAS")
+        print(f"  Melhorias encontradas: {melhorias_encontradas}")
+        if melhorias_encontradas > 0:
+            print(f"  Última melhoria em iteração: {iteracoes_com_melhoria}")
+        print(f"  Custo mínimo VISITADO em qualquer movimento: {custo_minimo_visitado:,}")
+        print(f"  Custo melhor_custo (global best): {melhor_custo:,}")
         
         print(f"\n[SA] SOLUÇÃO FINAL")
         print(f"  Custo inicial : {historico_convergencia['custos'][0] if historico_convergencia['custos'] else melhor_custo:,}")

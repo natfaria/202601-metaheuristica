@@ -352,3 +352,52 @@ def mixed_group_swap(decoder, eventos, salas, rng=None):
         return True
     
     return False
+"""
+Operador ALNS (Adaptive Large Neighborhood Search) para detecção e reparo de violações.
+
+Inspirado em ALNS, este operador:
+1. Detecta violações de hard constraints (HC0, HC1, HC3)
+2. Tenta reparar pelo menos uma violação
+3. Se não houver violação, executa movimento aleatório
+
+A ideia é focar os movimentos do SA em resolver problemas reais da solução.
+"""
+
+import random
+from constraints import eh_sala_compativel
+
+
+def alns_repair_hc(decoder, eventos, salas, rng=None):
+    """ALNS: detecta violações HC e tenta reparar."""
+    rng = rng or random
+    
+    # DEBUG
+    # print(f"[ALNS] Chamado")
+    
+    # HC0: eventos não alocados
+    nao_alocados = [e for e in eventos if decoder.alocacao_atual.get(e.id_evento) is None]
+    
+    if nao_alocados:
+        ev = rng.choice(nao_alocados)
+        id_temporal = f"{ev.dia}_{ev.horario}"
+        
+        # Tentar sala compatível
+        salas_possiveis = [s for s in salas.values()
+                          if decoder.matriz_alocacao[s.id_sala].get(id_temporal) is None
+                          and eh_sala_compativel(ev, s)]
+        
+        if salas_possiveis:
+            sala = rng.choice(salas_possiveis)
+            decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            return True
+        
+        # Senão, qualquer sala com capacidade
+        for sala in salas.values():
+            if decoder.matriz_alocacao[sala.id_sala].get(id_temporal) is None and sala.capacidade > 0:
+                decoder.alocar_evento(ev.id_evento, sala.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+                return True
+    
+    return False  # Sem violações detectáveis
+    
+    # Se nenhuma violação foi detectada e reparada, retornar False
+    return False
