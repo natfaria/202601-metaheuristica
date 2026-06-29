@@ -41,11 +41,21 @@ SA_PARAMS = {
 }
 
 
-def carregar_dados_base(processed_dir):
-    """Carrega dados base (DRY - centralizado)."""
+def carregar_dados_base(processed_dir, semestre_dir):
+    """Carrega dados base (DRY - centralizado).
+    
+    Parameters
+    ----------
+    processed_dir : str
+        Diretório base de dados processados (contém arquivos compartilhados).
+    semestre_dir : str
+        Diretório específico do semestre (contém eventos_processados.csv).
+    """
     loader = DataLoader(processed_dir)
+    eventos_path = os.path.join(semestre_dir, 'eventos_processados.csv')
+    
     return {
-        'eventos': loader.carregar_eventos(),
+        'eventos': loader.carregar_eventos(eventos_path=eventos_path),
         'salas': loader.carregar_salas(),
         'horarios': loader.carregar_horarios(),
         'dist': loader.carregar_distancias(),
@@ -53,10 +63,22 @@ def carregar_dados_base(processed_dir):
     }
 
 
-def preparar_ambiente():
-    """Prepara slots e retorna estruturas (DRY)."""
-    processed_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
-    dados = carregar_dados_base(processed_dir)
+def preparar_ambiente(semestre_num='1'):
+    """Prepara slots e retorna estruturas (DRY).
+    
+    Parameters
+    ----------
+    semestre_num : str
+        Número do semestre ('1' ou '2').
+    """
+    base_dir = os.path.dirname(__file__)
+    processed_dir = os.path.join(base_dir, '..', 'data', 'processed')
+    
+    # Mapear número para pasta (1 → 01, 2 → 02)
+    semestre_folder = f'{int(semestre_num):02d}'
+    semestre_dir = os.path.join(processed_dir, semestre_folder)
+    
+    dados = carregar_dados_base(processed_dir, semestre_dir)
     slots_por_dia, periodo_por_slot = preparar_slots(dados['horarios'])
     return dados, slots_por_dia, periodo_por_slot
 
@@ -99,15 +121,24 @@ def avaliar_e_relatar_custo(decoder, eventos, salas, dist, criterio, slots_por_d
     return vh, cs, fitness
 
 
-def test_construction():
-    """Testa apenas a solução inicial sem rodar SA."""
+def test_construction(semestre_num='1'):
+    """Testa apenas a solução inicial sem rodar SA.
+    
+    Parameters
+    ----------
+    semestre_num : str
+        Número do semestre ('1' ou '2').
+    """
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init')
+    semestre_folder = f'{int(semestre_num):02d}'
+    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init', semestre_folder)
     os.makedirs(OUT_DIR_INIT, exist_ok=True)
 
     processed_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
+    semestre_dir = os.path.join(processed_dir, semestre_folder)
     loader = DataLoader(processed_dir)
-    eventos = loader.carregar_eventos()
+    eventos_path = os.path.join(semestre_dir, 'eventos_processados.csv')
+    eventos = loader.carregar_eventos(eventos_path=eventos_path)
     salas = loader.carregar_salas()
     if not isinstance(salas, dict):
         raise TypeError(f"O objeto 'salas' deve ser um dicionário, mas veio {type(salas)}. Verifique a origem dos dados.")
@@ -167,21 +198,30 @@ def test_construction():
     print("="*80 + "\n")
 
 
-def test_visualization():
-    """Exporta visualizações de grade horária por sala e professor."""
+def test_visualization(semestre_num='1'):
+    """Exporta visualizações de grade horária por sala e professor.
+    
+    Parameters
+    ----------
+    semestre_num : str
+        Número do semestre para visualizar ('1' ou '2').
+    """
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    semestre_folder = f'{int(semestre_num):02d}'
     processed_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
+    semestre_dir = os.path.join(processed_dir, semestre_folder)
     loader = DataLoader(processed_dir)
-    eventos = loader.carregar_eventos()
+    eventos_path = os.path.join(semestre_dir, 'eventos_processados.csv')
+    eventos = loader.carregar_eventos(eventos_path=eventos_path)
     salas = loader.carregar_salas()
     if not isinstance(salas, dict):
         raise TypeError(f"O objeto 'salas' deve ser um dicionário, mas veio {type(salas)}.")
     horarios = loader.carregar_horarios()
     slots_por_dia, periodo_por_slot = preparar_slots(horarios)
     
-    OUT_DIR_OPT = os.path.join(BASE_DIR, 'solutions', 'optimized')
-    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init')
-    OUT_DIR_VIS = os.path.join(BASE_DIR, 'solutions', 'visualizations')
+    OUT_DIR_OPT = os.path.join(BASE_DIR, 'solutions', 'optimized', semestre_folder)
+    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init', semestre_folder)
+    OUT_DIR_VIS = os.path.join(BASE_DIR, 'solutions', 'visualizations', semestre_folder)
     os.makedirs(OUT_DIR_OPT, exist_ok=True)
     os.makedirs(OUT_DIR_VIS, exist_ok=True)
     
@@ -254,6 +294,27 @@ def test_visualization():
     print("\n✅ Visualizações geradas com sucesso!\n")
 
 
+def menu_semestre():
+    """Menu para escolher qual semestre processar."""
+    while True:
+        print("\n" + "="*80)
+        print("📚 ESCOLHA O SEMESTRE")
+        print("="*80)
+        print("[1] Semestre 1")
+        print("[2] Semestre 2")
+        print("[V] Voltar")
+        print("="*80)
+        
+        opcao = input("Escolha o semestre: ").strip()
+        
+        if opcao in ["1", "2"]:
+            return opcao
+        elif opcao.upper() == "V":
+            return None
+        else:
+            print("❌ Opção inválida. Tente novamente.\n")
+
+
 def menu_principal():
     """Menu interativo para escolher entre testes e motor completo."""
     while True:
@@ -273,11 +334,17 @@ def menu_principal():
         if opcao == "0":
             reprocessar_csvs()
         elif opcao == "1":
-            test_construction()
+            semestre_num = menu_semestre()
+            if semestre_num:
+                test_construction(semestre_num=semestre_num)
         elif opcao == "2":
-            main()
+            semestre_num = menu_semestre()
+            if semestre_num:
+                main(semestre_num=semestre_num)
         elif opcao == "3":
-            test_visualization()
+            semestre_num = menu_semestre()
+            if semestre_num:
+                test_visualization(semestre_num=semestre_num)
         elif opcao.upper() == "Q":
             print("\n👋 Encerrando...")
             break
@@ -287,15 +354,29 @@ def menu_principal():
             print("❌ Opção inválida. Tente novamente.\n")
 
 
-def main():
+def main(semestre_num='1'):
+    """Executa o motor completo para um semestre específico.
+    
+    Parameters
+    ----------
+    semestre_num : str
+        Número do semestre a processar ('1' ou '2').
+    """
     BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init')
-    OUT_DIR_OPT = os.path.join(BASE_DIR, 'solutions', 'optimized')
+    semestre_folder = f'{int(semestre_num):02d}'
+    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'init', semestre_folder)
+    OUT_DIR_OPT = os.path.join(BASE_DIR, 'solutions', 'optimized', semestre_folder)
     os.makedirs(OUT_DIR_INIT, exist_ok=True)
     os.makedirs(OUT_DIR_OPT, exist_ok=True)
 
+    print(f"\n{'='*80}")
+    print(f"📅 PROCESSANDO SEMESTRE {semestre_num}")
+    print(f"  Dados: data/processed/{semestre_folder}")
+    print(f"  Saídas: solutions/init/{semestre_folder} e solutions/optimized/{semestre_folder}")
+    print(f"{'='*80}")
+
     # Carregar dados uma única vez (DRY)
-    dados, slots_por_dia, periodo_por_slot = preparar_ambiente()
+    dados, slots_por_dia, periodo_por_slot = preparar_ambiente(semestre_num=semestre_num)
     eventos, salas, dist, criterio = dados['eventos'], dados['salas'], dados['dist'], dados['criterio']
     
     if not isinstance(salas, dict):
