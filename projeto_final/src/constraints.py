@@ -74,33 +74,71 @@ GRUPO_SALAS_MAP = {
 # PREDICADO CENTRAL: Compatibilidade de Sala (Single Source of Truth)
 # ===========================================================================
 
+# def eh_sala_compativel(evento, sala):
+#     """Verifica se evento pode ser alocado em sala (compatibilidade hard).
+    
+#     Centraliza validação HC2 (tipo), HC3 (capacidade), HC5 (recurso/grupo).
+#     Usado por construction.py, moves.py e objetivo.py.
+    
+#     Estratégia:
+#     - HC3: sala_obrigatoria obrigatória se definida
+#     - Capacidade: sala.capacidade >= evento.vagas
+#     - HC5: recurso mapeado via RECURSO_LABS_MAP E grupo via GRUPO_SALAS_MAP
+#     - TALIM: apenas pós-graduação
+    
+#     Parameters
+#     ----------
+#     evento : Evento
+#         Evento com recurso_exigido, grupo_especifico e sala_obrigatoria
+#     sala : Sala
+#         Sala com id_sala, capacidade, unidade, tipo
+    
+#     Returns
+#     -------
+#     bool
+#         True se sala é viável para evento, False caso contrário
+#     """
+#     # HC3: Se evento tem sala_obrigatoria, DEVE ser essa sala (hard constraint)
+#     if evento.sala_obrigatoria and str(sala.id_sala) != str(evento.sala_obrigatoria):
+#         return False
+    
+#     # Capacidade mínima
+#     if sala.capacidade == 0:  # Sala bloqueada
+#         return False
+#     if sala.capacidade < evento.vagas:  # Insuficiente para evento
+#         return False
+    
+#     # HC6: TALIM apenas pós - TALIM NUNCA ACEITA GRADUAÇÃO
+#     if sala.unidade == 'TALIM':
+#         nivel = getattr(evento, 'nivel_curso', '').lower()
+#         # Se evento não tem nivel_curso ou é graduação, REJEITAR
+#         if not nivel or nivel != 'pos':
+#             return False
+    
+#     # HC5: Validar compatibilidade de recurso via GRUPO_SALAS_MAP (prioritário)
+#     if evento.grupo_especifico and evento.grupo_especifico in GRUPO_SALAS_MAP:
+#         salas_grupo = GRUPO_SALAS_MAP[evento.grupo_especifico]
+#         # Se grupo_especifico define domínio específico, validar
+#         if salas_grupo is not None and str(sala.id_sala) not in salas_grupo:
+#             return False
+    
+#     # HC5: Fallback para RECURSO_LABS_MAP (compatibilidade de recurso)
+#     recurso = evento.recurso_exigido or ''
+#     if recurso in RECURSO_LABS_MAP:
+#         salas_permitidas = RECURSO_LABS_MAP[recurso]
+#         # 'nenhum' e 'teorica' permitem qualquer sala
+#         if salas_permitidas is not None and str(sala.id_sala) not in salas_permitidas:
+#             return False
+    
+#     return True
 def eh_sala_compativel(evento, sala):
-    """Verifica se evento pode ser alocado em sala (compatibilidade hard).
-    
-    Centraliza validação HC2 (tipo), HC3 (capacidade), HC5 (recurso/grupo).
-    Usado por construction.py, moves.py e objetivo.py.
-    
-    Estratégia:
-    - HC3: sala_obrigatoria obrigatória se definida
-    - Capacidade: sala.capacidade >= evento.vagas
-    - HC5: recurso mapeado via RECURSO_LABS_MAP E grupo via GRUPO_SALAS_MAP
-    - TALIM: apenas pós-graduação
-    
-    Parameters
-    ----------
-    evento : Evento
-        Evento com recurso_exigido, grupo_especifico e sala_obrigatoria
-    sala : Sala
-        Sala com id_sala, capacidade, unidade, tipo
-    
-    Returns
-    -------
-    bool
-        True se sala é viável para evento, False caso contrário
-    """
-    # HC3: Se evento tem sala_obrigatoria, DEVE ser essa sala (hard constraint)
-    if evento.sala_obrigatoria and str(sala.id_sala) != str(evento.sala_obrigatoria):
-        return False
+    # HC2/HC3: Se evento tem sala_obrigatoria, DEVE ser essa sala
+    sala_obr = getattr(evento, 'sala_obrigatoria', None)
+    if sala_obr not in (None, '', 'nan', '---'):
+        if str(sala.id_sala) == str(sala_obr):
+            return True  # Se é a sala certa, ignora restrições de capacidade/recurso e aceita!
+        else:
+            return False # Se não é a sala certa, rejeita imediatamente.
     
     # Capacidade mínima
     if sala.capacidade == 0:  # Sala bloqueada
@@ -111,22 +149,19 @@ def eh_sala_compativel(evento, sala):
     # HC6: TALIM apenas pós - TALIM NUNCA ACEITA GRADUAÇÃO
     if sala.unidade == 'TALIM':
         nivel = getattr(evento, 'nivel_curso', '').lower()
-        # Se evento não tem nivel_curso ou é graduação, REJEITAR
         if not nivel or nivel != 'pos':
             return False
     
-    # HC5: Validar compatibilidade de recurso via GRUPO_SALAS_MAP (prioritário)
+    # HC5: Validar compatibilidade de recurso via GRUPO_SALAS_MAP
     if evento.grupo_especifico and evento.grupo_especifico in GRUPO_SALAS_MAP:
         salas_grupo = GRUPO_SALAS_MAP[evento.grupo_especifico]
-        # Se grupo_especifico define domínio específico, validar
         if salas_grupo is not None and str(sala.id_sala) not in salas_grupo:
             return False
     
-    # HC5: Fallback para RECURSO_LABS_MAP (compatibilidade de recurso)
+    # HC5: Fallback para RECURSO_LABS_MAP
     recurso = evento.recurso_exigido or ''
     if recurso in RECURSO_LABS_MAP:
         salas_permitidas = RECURSO_LABS_MAP[recurso]
-        # 'nenhum' e 'teorica' permitem qualquer sala
         if salas_permitidas is not None and str(sala.id_sala) not in salas_permitidas:
             return False
     
@@ -189,6 +224,11 @@ def validar_hc4(evento, sala):
     """HC4 - Capacidade suficiente.
     Retorna 1 se capacidade < vagas, 0 c.c.
     """
+    #return 1 if (sala.capacidade == 0 or sala.capacidade < evento.vagas) else 0
+    # Se está na sala obrigatória, perdoa a restrição de capacidade
+    if esta_em_sala_obrigatoria_correta(evento, sala.id_sala, None):
+        return 0
+        
     return 1 if (sala.capacidade == 0 or sala.capacidade < evento.vagas) else 0
 
 
@@ -197,6 +237,19 @@ def validar_hc5(evento, sala):
     
     Verifica se os recursos da sala atendem ao requisito do evento.
     """
+    # if evento.recurso_exigido in ('nenhum', '', None, 'teorica'):
+    #     return 0
+    
+    # recursos_sala = getattr(sala, 'recursos', []) or []
+    # if evento.recurso_exigido == 'computadores' and 'computadores' not in recursos_sala:
+    #     return 1
+    # if evento.recurso_exigido == 'bancada' and 'bancada' not in recursos_sala:
+    #     return 1
+    # return 0
+    # Se está na sala obrigatória, perdoa a restrição de recurso
+    if esta_em_sala_obrigatoria_correta(evento, sala.id_sala, None):
+        return 0
+        
     if evento.recurso_exigido in ('nenhum', '', None, 'teorica'):
         return 0
     
@@ -225,6 +278,13 @@ def esta_em_sala_obrigatoria_correta(evento, id_sala_alocada, salas):
 
 def validar_hc6(evento, sala):
     """HC6 - TALIM aceita apenas disciplinas de pós-graduação (MÍNIMO)."""
+    # if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
+    #     return 1
+    # return 0
+    # Perdoa caso a sala obrigatória exija ir pro TALIM
+    if esta_em_sala_obrigatoria_correta(evento, sala.id_sala, None):
+        return 0
+        
     if sala.unidade == 'TALIM' and evento.nivel_curso != 'pos':
         return 1
     return 0

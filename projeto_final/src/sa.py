@@ -161,7 +161,7 @@ def simulated_annealing(
         print("\n" + "="*60)
         print("[SA] SIMULATED ANNEALING")
         print("="*60)
-        print(f"  T inicial : {temp_inicial}")
+        print(f"  T inicial : {temp_inicial:,.2f}")
         print(f"  T final   : {temp_final}")
         print(f"  alpha     : {alpha}")
         print(f"  iterações : {max_iter:,}")
@@ -278,7 +278,7 @@ def simulated_annealing(
         
         if verbose and iteracao % 100 == 0:
             taxa_aceitacao = (movimentos_aceitos / movimentos_realizados * 100) if movimentos_realizados > 0 else 0
-            print(f"[SA] it={iteracao:,} temp={temp:,.4f} custo={atual_custo:,} melhor={melhor_custo:,} movs={movimentos_realizados:,} aceit={taxa_aceitacao:.1f}%")
+            print(f"[SA] it={iteracao:,} temp={temp:,.2f} custo={atual_custo:,} melhor={melhor_custo:,} movs={movimentos_realizados:,} aceit={taxa_aceitacao:.1f}%")
     
     if verbose:
         print(f"\n[SA] Finalizado após {iteracao:,} iterações")

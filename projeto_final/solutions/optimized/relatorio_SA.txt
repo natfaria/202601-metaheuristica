@@ -2,14 +2,14 @@ Relatório de Execução - Simulated Annealing
 ===========================================
 T inicial:       2500.0
 T final:          0.005
-alpha:           0.9995
+alpha:            0.995
 max iter:        500000
 seed:                 ?
 
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  | 2,040,932.00 |  181,172.00 
+Custo                  | 1,924,932.00 |  90,544.00  
 
 Alocação Parque Tecnológico
 --------------------------
@@ -29,42 +29,28 @@ Não alocados
 Eventos não alocados |      20      |      0      
 
 Violacoes de restricao (solucao otimizada):
-  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Obr: <sala_obrigatoria>
+  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pediu: <recurso> | Obr: <sala_obrigatoria>
     HC2 (sala obrigatoria): Evento com sala_obrigatoria alocado em sala diferente.
     HC3 (tipo de sala): Tipo de sala incompatível com o recurso exigido.
     HC4 (capacidade): Capacidade da sala menor que o número de vagas.
     HC5 (recursos): Sala não possui os recursos exigidos pelo evento.
     HC6 (TALIM pos): Sala TALIM recebeu evento de graduação.
-    Obr: Sala obrigatória para este evento (se definida); caso contrário, será vazio.
-  Ev 428 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Obr: 312
-  Ev 182 - Fisiologia Humana I | Sala 318 - 3° Andar - Bio Ii/Fisiologia | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 318
-  Ev 214 - Instrumentos Eletromédicos | Sala 313 - Bio Engenharia E Instrumentaçãoo Biomédica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 313
-  Ev 291 - Macroeconomia | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 86 - Cultura dos Jogos Digitais | Sala 214 - Fí­Sica I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 
-  Ev 432 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Obr: 312
-  Ev 190 - Fisiologia Humana I | Sala 318 - 3° Andar - Bio Ii/Fisiologia | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 318
-  Ev 256 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 312
-  Ev 442 - Tópicos em Tecnologia da Computação IV (Comunica | Sala 401 - Engenharia De Computação I: Sistemas Computacionais | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 401
-  Ev 257 - Laboratório de Circuitos Elétricos | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 312
-  Ev 84 - Cultura dos Jogos Digitais | Sala 206 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 426 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Obr: 312
-  Ev 315 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 317
-  Ev 212 - Instrumentos Eletromédicos | Sala 313 - Bio Engenharia E Instrumentaçãoo Biomédica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 313
-  Ev 184 - Fisiologia Humana I | Sala 318 - 3° Andar - Bio Ii/Fisiologia | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 318
-  Ev 319 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 317
-  Ev 349 - Probabilidade e Estatística | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 290 - Macroeconomia | Sala 308 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 421 - Teoria de Grafos | Sala 303 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 28 - Banco de Dados | Sala 401 - Engenharia De Computação I: Sistemas Computacionais | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 401
-  Ev 418 - TCC I - EC | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 402
-  Ev 346 - Probabilidade e Estatística | Sala 306 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 288 - Lógica de Programação | Sala 209 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 430 - Transdução de Grandezas Biomédicas | Sala 312 - Eletrônica | Viol.: HC3 (tipo de sala), HC4 (capacidade), HC5 (recursos) | Obr: 312
-  Ev 439 - Tópicos em Tecnologia da Computação III (Bioinformá | Sala 402 - Engenharia De Computação Ii: Sistemas Embarcados | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 402
-  Ev 207 - Imagens Biomédicas | Sala 306 - Sala Teórica | Viol.: HC3 (tipo de sala) | Obr: 
-  Ev 208 - Imagens Biomédicas | Sala 302 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 
-  Ev 317 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 317
-  Ev 321 - Microbiologia Aplicada e Industrial | Sala 317 - 3° Andar - Bio I | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Obr: 317
+    Recurso: Recurso/equipamento que a disciplina solicitava.
+    Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.
+  Ev 291 - Macroeconomia | Sala 205 - Sala Teórica | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Recurso: computadores | Sala Obrigatória: 
+  Ev 86 - Cultura dos Jogos Digitais | Sala 405 - Inf. | Viol.: HC3 (tipo de sala), HC4 (capacidade) | Recurso: computadores | Sala Obrigatória: 
+  Ev 279 - Lógica de Programação | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 362 - Projeto Orientado a Objetos | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 84 - Cultura dos Jogos Digitais | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 349 - Probabilidade e Estatística | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 290 - Macroeconomia | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 421 - Teoria de Grafos | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 278 - Lógica de Programação | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 346 - Probabilidade e Estatística | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 288 - Lógica de Programação | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 207 - Imagens Biomédicas | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 208 - Imagens Biomédicas | Sala 201 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
+  Ev 437 - Tópicos em Tecnologia da Computação I | Sala 204 - Sala Teórica | Viol.: HC3 (tipo de sala) | Recurso: computadores | Sala Obrigatória: 
 
 Nenhum conflito de sala obrigatória detectado na construção inicial.
 

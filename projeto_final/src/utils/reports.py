@@ -132,9 +132,15 @@ def relatorio_final(
             if l.get('violacao_hc6'):
                 v.append('HC6 (TALIM pós)')
             if v:
-                violacoes.append((l['id_evento'], l['disciplina'], v, l.get('id_sala'), l.get('nome_sala')))
+                # MODIFICAÇÃO: Pegar o recurso exigido (se vazio, coloca 'nenhum')
+                recurso = l.get('recurso_exigido')
+                if not recurso or recurso in ('nan', '---'):
+                    recurso = 'nenhum'
+                    
+                violacoes.append((l['id_evento'], l['disciplina'], v, l.get('id_sala'), l.get('nome_sala'), recurso))
         return violacoes
-
+    
+    
     # Contagem de alocação
     # Se não forem passadas as linhas iniciais, gera a partir da solução (backwards compatibility)
     if l_pq_init is None or l_talim_init is None or l_nao_init is None:
@@ -174,18 +180,19 @@ def relatorio_final(
     # Cabeçalho explicativo
     violacoes_header = (
         '\nViolacoes de restricao (solucao otimizada):\n'
-        '  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Obr: <sala_obrigatoria>\n'
+        '  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pediu: <recurso> | Obr: <sala_obrigatoria>\n'
         '    HC2 (sala obrigatoria): Evento com sala_obrigatoria alocado em sala diferente.\n'
         '    HC3 (tipo de sala): Tipo de sala incompatível com o recurso exigido.\n'
         '    HC4 (capacidade): Capacidade da sala menor que o número de vagas.\n'
         '    HC5 (recursos): Sala não possui os recursos exigidos pelo evento.\n'
         '    HC6 (TALIM pos): Sala TALIM recebeu evento de graduação.\n'
-        '    Obr: Sala obrigatória para este evento (se definida); caso contrário, será vazio.\n'
+        '    Recurso: Recurso/equipamento que a disciplina solicitava.\n'
+        '    Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.\n'
     )
     if violacoes_opt:
         violacoes_txt = violacoes_header + '\n'.join(
-            f"  Ev {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Viol.: {', '.join(vs)} | Sala Obrigatória: {next((str(e.sala_obrigatoria) for e in eventos if e.id_evento == id_ev and getattr(e, 'sala_obrigatoria', None) not in (None, '', 'nan', '---')), '')}"
-            for id_ev, disc, vs, id_sala, nome_sala in violacoes_opt
+            f"  Ev {id_ev} - {disc} | Sala {id_sala} - {nome_sala} | Viol.: {', '.join(vs)} | Recurso: {recurso} | Sala Obrigatória: {next((str(e.sala_obrigatoria) for e in eventos if e.id_evento == id_ev and getattr(e, 'sala_obrigatoria', None) not in (None, '', 'nan', '---')), '')}"
+            for id_ev, disc, vs, id_sala, nome_sala, recurso in violacoes_opt
         )
     else:
         violacoes_txt = '\nNenhuma violacao de restricao detectada na solucao otimizada.'

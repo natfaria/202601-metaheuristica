@@ -24,9 +24,9 @@
 225;132;Introdução à Bioinformática;André;I;50;seg;13:30;Tarde;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 209;152;Imunologia Geral;Loures;I;75;seg;13:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 168;99;Fenômenos de Transporte;Leonardo;I;65;seg;13:30;Tarde;grad;310;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;34;0;0;0;0;0
-428;190;Transdução de Grandezas Biomédicas;Saraiva;I;75;seg;13:30;Tarde;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;1;1;1;0
+428;190;Transdução de Grandezas Biomédicas;Saraiva;I;75;seg;13:30;Tarde;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;0;0;0;0
 185;83;Fisiologia Humana I;Flavio;IB;40;seg;13:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Sala Teórica;42;3;teorica;2;0;0;0;0;0
-182;82;Fisiologia Humana I;Tatiana;IA;40;seg;13:30;Tarde;grad;318;3° Andar - Bio Ii/Fisiologia;Laboratorio;Laboratório;38;3;bancada;-2;0;1;1;0;0
+182;82;Fisiologia Humana I;Tatiana;IA;40;seg;13:30;Tarde;grad;318;3° Andar - Bio Ii/Fisiologia;Laboratorio;Laboratório;38;3;bancada;-2;0;0;0;0;0
 243;169;Lab. de Sist. Comp.: Compiladores;Galvão;I;25;seg;13:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 140;179;Espaços Métricos;Patricia;I;50;seg;13:30;Tarde;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
 226;132;Introdução à Bioinformática;André;I;50;seg;13:30;Tarde;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -47,7 +47,7 @@
 422;119;Teoria de Grafos;Luis;I;65;seg;15:30;Tarde;grad;306;Sala Teórica;Sala Teórica;Qualquer;112;3;nenhum;47;0;0;0;0;0
 210;152;Imunologia Geral;Loures;I;75;seg;15:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 353;166;Processamento de Termoplásticos;Passador;I;75;seg;15:30;Tarde;grad;310;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;24;0;0;0;0;0
-214;192;Instrumentos Eletromédicos;Karina;I;75;seg;15:30;Tarde;grad;313;Bio Engenharia E Instrumentaçãoo Biomédica;Laboratorio;Laboratório;1;3;bancada;-74;0;1;1;0;0
+214;192;Instrumentos Eletromédicos;Karina;I;75;seg;15:30;Tarde;grad;313;Bio Engenharia E Instrumentaçãoo Biomédica;Laboratorio;Laboratório;1;3;bancada;-74;0;0;0;0;0
 247;177;Lab. de Sist. Comp.: Comunicação Digital;Marcorin;I;25;seg;15:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 143;111;Fenômenos Eletromagnéticos Experimental;Rossano;IA;18;seg;15:30;Tarde;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Sala Teórica;29;4;teorica;11;0;0;0;0;0
 29;235;Banco de Dados;Musa;I;50;seg;15:30;Tarde;grad;404;Inf.;Laboratorio de Informatica;Laboratório de Informática;50;4;computadores;0;0;0;0;0;0
@@ -65,8 +65,8 @@
 229;133;Introdução à Bioinformática;Michael;N;50;seg;19:00;Noite;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 85;206;Cultura dos Jogos Digitais;Pereira;N;75;seg;19:00;Noite;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 431;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;seg;19:00;Noite;grad;310;Sala Teórica;Sala Teórica;Sala Teórica;99;3;teorica;24;0;0;0;0;0
-432;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;seg;19:00;Noite;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;1;1;1;0
-190;84;Fisiologia Humana I;Flavio;N;40;seg;19:00;Noite;grad;318;3° Andar - Bio Ii/Fisiologia;Laboratorio;Laboratório;38;3;bancada;-2;0;1;1;0;0
+432;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;seg;19:00;Noite;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;0;0;0;0
+190;84;Fisiologia Humana I;Flavio;N;40;seg;19:00;Noite;grad;318;3° Andar - Bio Ii/Fisiologia;Laboratorio;Laboratório;38;3;bancada;-2;0;0;0;0;0
 245;170;Lab. de Sist. Comp.: Compiladores;Galvão;N;25;seg;19:00;Noite;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 27;224;Aspectos de Implementação de Banco de Dados;Musa;N;50;seg;19:00;Noite;grad;404;Inf.;Laboratorio de Informatica;Laboratório de Informática;50;4;computadores;0;0;0;0;0;0
 230;133;Introdução à Bioinformática;Michael;N;50;seg;19:00;Noite;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -108,9 +108,9 @@
 92;29;Cálculo em uma variável;Erwin;IB;50;ter;13:30;Tarde;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 322;156;Modelos Animais;Loures;I;75;ter;13:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 327;140;Otimização Linear;Felipe;I;50;ter;13:30;Tarde;grad;309;Sala Teórica;Sala Teórica;Qualquer;56;3;nenhum;6;0;0;0;0;0
-256;193;Laboratório de Circuitos Elétricos;Aoki;I;25;ter;13:30;Tarde;grad;312;Eletrônica;Laboratorio;Qualquer;1;3;eletronica;-24;0;1;1;0;0
+256;193;Laboratório de Circuitos Elétricos;Aoki;I;25;ter;13:30;Tarde;grad;312;Eletrônica;Laboratorio;Qualquer;1;3;eletronica;-24;0;0;0;0;0
 339;219;Princípios e Técnicas de Encefalografia em Neurociên;Adenauer;I;40;ter;13:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Qualquer;42;3;nenhum;2;0;0;0;0;0
-442;225;Tópicos em Tecnologia da Computação IV (Comunica;Kimura;I;50;ter;13:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;-20;0;1;1;0;0
+442;225;Tópicos em Tecnologia da Computação IV (Comunica;Kimura;I;50;ter;13:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;-20;0;0;0;0;0
 7;70;Algoritmos e Estruturas de Dados II;Reginaldo;IB;50;ter;13:30;Tarde;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
 1;233;Algoritmos e Estruturas de Dados I;Regina;I;50;ter;13:30;Tarde;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
 5;69;Algoritmos e Estruturas de Dados II;Alvaro;I;50;ter;13:30;Tarde;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -147,7 +147,7 @@
 325;242;Métodos Matemáticos para Engenharia;Paiva;N;75;ter;19:00;Noite;grad;304;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;24;0;0;0;0;0
 218;116;Inteligência Artificial;Didier;N;50;ter;19:00;Noite;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 136;167;Engenharia de Produtos Cerâmicos;Albers;N;75;ter;19:00;Noite;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
-257;194;Laboratório de Circuitos Elétricos;Aoki;N;25;ter;19:00;Noite;grad;312;Eletrônica;Laboratorio;Qualquer;1;3;eletronica;-24;0;1;1;0;0
+257;194;Laboratório de Circuitos Elétricos;Aoki;N;25;ter;19:00;Noite;grad;312;Eletrônica;Laboratorio;Qualquer;1;3;eletronica;-24;0;0;0;0;0
 15;87;Algoritmos em Bioinformática;Martini;nan;50;ter;19:00;Noite;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
 3;234;Algoritmos e Estruturas de Dados I;Regina;N;50;ter;19:00;Noite;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
 9;71;Algoritmos e Estruturas de Dados II;Alvaro;N;50;ter;19:00;Noite;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -192,10 +192,10 @@
 425;190;Transdução de Grandezas Biomédicas;Saraiva;I;75;qua;13:30;Tarde;grad;304;Sala Teórica;Sala Teórica;Sala Teórica;99;3;teorica;24;0;0;0;0;0
 314;80;Microbiologia Aplicada e Industrial;Elisa;I;50;qua;13:30;Tarde;grad;305;Sala Teórica;Sala Teórica;Sala Teórica;51;3;teorica;1;0;0;0;0;0
 123;208;Econometria;Scriptore;I;75;qua;13:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
-426;190;Transdução de Grandezas Biomédicas;Saraiva;I;75;qua;13:30;Tarde;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;1;1;1;0
+426;190;Transdução de Grandezas Biomédicas;Saraiva;I;75;qua;13:30;Tarde;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;0;0;0;0
 386;65;Química Inorgânica;Raquel;I;25;qua;13:30;Tarde;grad;314;Quí­Mica Geral Ii;Laboratorio;Laboratório;37;3;bancada;12;0;0;0;0;0
 58;92;Circuitos Digitais;Thaina;IB;20;qua;13:30;Tarde;grad;315;Quí­Mica Organica E Sìntese;Laboratorio;Qualquer;36;3;nenhum;16;0;0;0;0;0
-315;80;Microbiologia Aplicada e Industrial;Elisa;I;50;qua;13:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;1;1;0;0
+315;80;Microbiologia Aplicada e Industrial;Elisa;I;50;qua;13:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;0;0;0;0
 266;150;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;qua;13:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 365;173;Projetos em Engenharia de Computação;Tiago;I;25;qua;13:30;Tarde;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Laboratório de Informática;29;4;computadores;4;0;0;0;0;0
 403;181;Resolução de Problemas Via Modelagem Matemática;Horácio;I;50;qua;13:30;Tarde;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
@@ -216,9 +216,9 @@
 223;132;Introdução à Bioinformática;André;I;50;qua;15:30;Tarde;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 81;168;Corrosão;Maraísa;I;75;qua;15:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 306;161;Matérias Primas-Cerâmicas;Quinteiro;I;75;qua;15:30;Tarde;grad;310;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;24;0;0;0;0;0
-212;192;Instrumentos Eletromédicos;Karina;I;75;qua;15:30;Tarde;grad;313;Bio Engenharia E Instrumentaçãoo Biomédica;Laboratorio;Laboratório;1;3;bancada;-74;0;1;1;0;0
+212;192;Instrumentos Eletromédicos;Karina;I;75;qua;15:30;Tarde;grad;313;Bio Engenharia E Instrumentaçãoo Biomédica;Laboratorio;Laboratório;1;3;bancada;-74;0;0;0;0;0
 179;82;Fisiologia Humana I;Tatiana;IA;40;qua;15:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Sala Teórica;42;3;teorica;2;0;0;0;0;0
-184;83;Fisiologia Humana I;Flavio;IB;40;qua;15:30;Tarde;grad;318;3° Andar - Bio Ii/Fisiologia;Laboratorio;Laboratório;38;3;bancada;-2;0;1;1;0;0
+184;83;Fisiologia Humana I;Flavio;IB;40;qua;15:30;Tarde;grad;318;3° Andar - Bio Ii/Fisiologia;Laboratorio;Laboratório;38;3;bancada;-2;0;0;0;0;0
 246;177;Lab. de Sist. Comp.: Comunicação Digital;Marcorin;I;25;qua;15:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 139;179;Espaços Métricos;Patricia;I;50;qua;15:30;Tarde;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
 224;132;Introdução à Bioinformática;André;I;50;qua;15:30;Tarde;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -237,7 +237,7 @@
 227;133;Introdução à Bioinformática;Michael;N;50;qua;19:00;Noite;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 32;186;Bioengenharia;Aoki;N;75;qua;19:00;Noite;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 390;66;Química Inorgânica;Raquel;N;25;qua;19:00;Noite;grad;314;Quí­Mica Geral Ii;Laboratorio;Laboratório;37;3;bancada;12;0;0;0;0;0
-319;81;Microbiologia Aplicada e Industrial;Elisa;N;50;qua;19:00;Noite;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;1;1;0;0
+319;81;Microbiologia Aplicada e Industrial;Elisa;N;50;qua;19:00;Noite;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;0;0;0;0
 268;151;Laboratório de Sistemas Computacionais: Arquitetura;Tiago;N;25;qua;19:00;Noite;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 407;176;Sistemas Embarcados;Marcorin;N;25;qua;19:00;Noite;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Laboratório de Informática;29;4;computadores;4;0;0;0;0;0
 66;96;Circuitos Digitais;Denise;N;50;qua;19:00;Noite;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
@@ -279,7 +279,7 @@
 415;160;Síntese de Polímeros;Mauricio;I;75;qui;13:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 341;51;Probabilidade e Estatística;Luzia;IA;65;qui;13:30;Tarde;grad;310;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;34;0;0;0;0;0
 99;33;Cálculo em uma variável;Mattos;IE;40;qui;13:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Qualquer;42;3;nenhum;2;0;0;0;0;0
-28;235;Banco de Dados;Musa;I;50;qui;13:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;-20;0;1;1;0;0
+28;235;Banco de Dados;Musa;I;50;qui;13:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;-20;0;0;0;0;0
 280;20;Lógica de Programação;Marcio;ID;50;qui;13:30;Tarde;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
 87;28;Cálculo em uma variável;Renato;IA;50;qui;13:30;Tarde;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
 276;18;Lógica de Programação;Arlindo;IB;50;qui;13:30;Tarde;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -296,7 +296,7 @@
 351;164;Processamento de Materiais Metálicos;Dilermando;I;75;qui;15:30;Tarde;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 417;249;TCC I - EC;Silva;I;50;qui;15:30;Tarde;grad;309;Sala Teórica;Sala Teórica;Qualquer;56;3;nenhum;6;0;0;0;0;0
 242;169;Lab. de Sist. Comp.: Compiladores;Galvão;I;25;qui;15:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
-418;249;TCC I - EC;Silva;I;50;qui;15:30;Tarde;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Laboratório de Informática;29;4;computadores;-21;0;1;1;0;0
+418;249;TCC I - EC;Silva;I;50;qui;15:30;Tarde;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Laboratório de Informática;29;4;computadores;-21;0;0;0;0;0
 215;115;Inteligência Artificial;Berton;I;50;qui;15:30;Tarde;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
 0;233;Algoritmos e Estruturas de Dados I;Regina;I;50;qui;15:30;Tarde;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
 4;69;Algoritmos e Estruturas de Dados II;Alvaro;I;50;qui;15:30;Tarde;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -326,9 +326,9 @@
 70;147;Circuitos Elétricos II;Henrique;N;65;qui;21:00;Noite;grad;302;Sala Teórica;Sala Teórica;Qualquer;69;3;nenhum;4;0;0;0;0;0
 8;71;Algoritmos e Estruturas de Dados II;Alvaro;N;50;qui;21:00;Noite;grad;305;Sala Teórica;Sala Teórica;Qualquer;51;3;nenhum;1;0;0;0;0;0
 429;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;Noite;grad;308;Sala Teórica;Sala Teórica;Sala Teórica;90;3;teorica;15;0;0;0;0;0
-430;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;Noite;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;1;1;1;0
+430;191;Transdução de Grandezas Biomédicas;Fabiano;N;75;qui;21:00;Noite;grad;312;Eletrônica;Laboratorio;Laboratório;1;3;bancada;-74;0;0;0;0;0
 244;170;Lab. de Sist. Comp.: Compiladores;Galvão;N;25;qui;21:00;Noite;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
-439;231;Tópicos em Tecnologia da Computação III (Bioinformá;Reginaldo;N;50;qui;21:00;Noite;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Laboratório de Informática;29;4;computadores;-21;0;1;1;0;0
+439;231;Tópicos em Tecnologia da Computação III (Bioinformá;Reginaldo;N;50;qui;21:00;Noite;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Laboratório de Informática;29;4;computadores;-21;0;0;0;0;0
 217;116;Inteligência Artificial;Didier;N;50;qui;21:00;Noite;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
 2;234;Algoritmos e Estruturas de Dados I;Regina;N;50;qui;21:00;Noite;grad;404;Inf.;Laboratorio de Informatica;Qualquer;50;4;nenhum;0;0;0;0;0;0
 14;87;Algoritmos em Bioinformática;Martini;nan;50;qui;21:00;Noite;grad;405;Inf.;Laboratorio de Informatica;Laboratório de Informática;53;4;computadores;3;0;0;0;0;0
@@ -383,7 +383,7 @@
 404;181;Resolução de Problemas Via Modelagem Matemática;Horácio;I;50;sex;15:30;Tarde;grad;309;Sala Teórica;Sala Teórica;Qualquer;56;3;nenhum;6;0;0;0;0;0
 312;159;Metalurgia Física;Katia;I;75;sex;15:30;Tarde;grad;310;Sala Teórica;Sala Teórica;Qualquer;99;3;nenhum;24;0;0;0;0;0
 388;65;Química Inorgânica;Raquel;I;25;sex;15:30;Tarde;grad;314;Quí­Mica Geral Ii;Laboratorio;Laboratório;37;3;bancada;12;0;0;0;0;0
-317;80;Microbiologia Aplicada e Industrial;Elisa;I;50;sex;15:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;1;1;0;0
+317;80;Microbiologia Aplicada e Industrial;Elisa;I;50;sex;15:30;Tarde;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;0;0;0;0
 267;150;Laboratório de Sistemas Computacionais: Arquitetura;Sergio;I;25;sex;15:30;Tarde;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 387;65;Química Inorgânica;Raquel;I;25;sex;15:30;Tarde;grad;402;Engenharia De Computação Ii: Sistemas Embarcados;Laboratorio de Informatica;Sala Teórica;29;4;teorica;4;0;0;0;0;0
 412;117;Sistemas Operacionais;Joahannes;I;50;sex;15:30;Tarde;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
@@ -417,7 +417,7 @@
 320;81;Microbiologia Aplicada e Industrial;Elisa;N;50;sex;21:00;Noite;grad;305;Sala Teórica;Sala Teórica;Sala Teórica;51;3;teorica;1;0;0;0;0;0
 126;209;Econometria;Scriptore;N;75;sex;21:00;Noite;grad;308;Sala Teórica;Sala Teórica;Qualquer;90;3;nenhum;15;0;0;0;0;0
 392;66;Química Inorgânica;Raquel;N;25;sex;21:00;Noite;grad;314;Quí­Mica Geral Ii;Laboratorio;Laboratório;37;3;bancada;12;0;0;0;0;0
-321;81;Microbiologia Aplicada e Industrial;Elisa;N;50;sex;21:00;Noite;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;1;1;0;0
+321;81;Microbiologia Aplicada e Industrial;Elisa;N;50;sex;21:00;Noite;grad;317;3° Andar - Bio I;Laboratorio;Laboratório;42;3;bancada;-8;0;0;0;0;0
 269;151;Laboratório de Sistemas Computacionais: Arquitetura;Tiago;N;25;sex;21:00;Noite;grad;401;Engenharia De Computação I: Sistemas Computacionais;Laboratorio de Informatica;Laboratório de Informática;30;4;computadores;5;0;0;0;0;0
 414;118;Sistemas Operacionais;Joahannes;N;50;sex;21:00;Noite;grad;403;Inf.;Laboratorio de Informatica;Laboratório de Informática;58;4;computadores;8;0;0;0;0;0
 67;96;Circuitos Digitais;Denise;N;50;sex;21:00;Noite;grad;404;Inf.;Laboratorio de Informatica;Laboratório de Informática;50;4;computadores;0;0;0;0;0;0
