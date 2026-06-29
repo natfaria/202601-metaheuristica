@@ -1,0 +1,113 @@
+{
+  "inicio": {
+    "shift": {
+      "tentativas": 6432,
+      "sucesso": 6432,
+      "aceitacoes": 3744
+    },
+    "insert": {
+      "tentativas": 1615,
+      "sucesso": 3,
+      "aceitacoes": 3
+    },
+    "swap": {
+      "tentativas": 3274,
+      "sucesso": 43,
+      "aceitacoes": 33
+    },
+    "mixed_group_swap": {
+      "tentativas": 3252,
+      "sucesso": 13,
+      "aceitacoes": 12
+    },
+    "alns_repair": {
+      "tentativas": 4894,
+      "sucesso": 19,
+      "aceitacoes": 19
+    },
+    "resource_swap": {
+      "tentativas": 8032,
+      "sucesso": 24,
+      "aceitacoes": 24
+    },
+    "intra_group_swap": {
+      "tentativas": 5006,
+      "sucesso": 5006,
+      "aceitacoes": 4202
+    }
+  },
+  "meio": {
+    "shift": {
+      "tentativas": 6668,
+      "sucesso": 6668,
+      "aceitacoes": 548
+    },
+    "insert": {
+      "tentativas": 1662,
+      "sucesso": 0,
+      "aceitacoes": 0
+    },
+    "swap": {
+      "tentativas": 3461,
+      "sucesso": 27,
+      "aceitacoes": 6
+    },
+    "mixed_group_swap": {
+      "tentativas": 3307,
+      "sucesso": 19,
+      "aceitacoes": 9
+    },
+    "alns_repair": {
+      "tentativas": 5073,
+      "sucesso": 0,
+      "aceitacoes": 0
+    },
+    "resource_swap": {
+      "tentativas": 8360,
+      "sucesso": 0,
+      "aceitacoes": 0
+    },
+    "intra_group_swap": {
+      "tentativas": 4958,
+      "sucesso": 4958,
+      "aceitacoes": 1768
+    }
+  },
+  "fim": {
+    "shift": {
+      "tentativas": 6570,
+      "sucesso": 6570,
+      "aceitacoes": 82
+    },
+    "insert": {
+      "tentativas": 1597,
+      "sucesso": 0,
+      "aceitacoes": 0
+    },
+    "swap": {
+      "tentativas": 3335,
+      "sucesso": 22,
+      "aceitacoes": 4
+    },
+    "mixed_group_swap": {
+      "tentativas": 3242,
+      "sucesso": 16,
+      "aceitacoes": 4
+    },
+    "alns_repair": {
+      "tentativas": 4767,
+      "sucesso": 0,
+      "aceitacoes": 0
+    },
+    "resource_swap": {
+      "tentativas": 8127,
+      "sucesso": 0,
+      "aceitacoes": 0
+    },
+    "intra_group_swap": {
+      "tentativas": 4866,
+      "sucesso": 4866,
+      "aceitacoes": 1623
+    }
+  }
+}

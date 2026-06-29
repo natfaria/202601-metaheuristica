@@ -1,6 +1,6 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:   2568.408821791632
+T inicial:   2612.3608740493246
 T final:          0.001
 alpha:          0.99985
 max iter:       5000000
@@ -9,7 +9,7 @@ seed:                 ?
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  | 1,929,132.00 |  28,110.00  
+Custo                  | 1,929,132.00 |  28,180.00  
 
 Alocação Parque Tecnológico
 --------------------------
@@ -39,13 +39,13 @@ Violacoes de restricao (solucao otimizada):
     Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.
   Ev 291 - Macroeconomia | N | Sala 403 | Viol.: HC4 (capacidade) 75/58
   Ev 86 - Cultura dos Jogos Digitais | N | Sala 407 | Viol.: HC4 (capacidade) 75/63
-  Ev 84 - Cultura dos Jogos Digitais | I | Sala 403 | Viol.: HC4 (capacidade) 75/58
-  Ev 349 - Probabilidade e Estatística | NB | Sala 407 | Viol.: HC4 (capacidade) 65/63
+  Ev 84 - Cultura dos Jogos Digitais | I | Sala 407 | Viol.: HC4 (capacidade) 75/63
+  Ev 349 - Probabilidade e Estatística | NB | Sala 403 | Viol.: HC4 (capacidade) 65/58
   Ev 290 - Macroeconomia | I | Sala 407 | Viol.: HC4 (capacidade) 75/63
-  Ev 421 - Teoria de Grafos | I | Sala 403 | Viol.: HC4 (capacidade) 65/58
-  Ev 346 - Probabilidade e Estatística | NA | Sala 403 | Viol.: HC4 (capacidade) 65/58
+  Ev 421 - Teoria de Grafos | I | Sala 407 | Viol.: HC4 (capacidade) 65/63
+  Ev 346 - Probabilidade e Estatística | NA | Sala 404 | Viol.: HC4 (capacidade) 65/50
   Ev 207 - Imagens Biomédicas | I | Sala 403 | Viol.: HC4 (capacidade) 75/58
-  Ev 208 - Imagens Biomédicas | I | Sala 403 | Viol.: HC4 (capacidade) 75/58
+  Ev 208 - Imagens Biomédicas | I | Sala 405 | Viol.: HC4 (capacidade) 75/53
 
 Nenhum conflito de sala obrigatória detectado na construção inicial.
 
