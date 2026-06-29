@@ -72,8 +72,9 @@ class DataLoader:
         list of Evento
             Eventos prontos para serem inseridos na matriz de alocacao.
         """
-        df = pd.read_csv(os.path.join(self.dir, 'eventos_processados.csv'), sep=';')
+        df = pd.read_csv(os.path.join(self.dir, 'eventos_processados.csv'), sep=';', na_filter=False)
         eventos = []
+        
         for _, row in df.iterrows():
             try:
                 vagas_evento = int(float(row['vagas']))

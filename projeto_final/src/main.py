@@ -34,7 +34,7 @@ CABECALHO_NAO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor'
 SA_PARAMS = {
     'max_iter': 500_000,
     'temp_final': 0.005,
-    'alpha': 0.995,                # Resfriamento lento
+    'alpha': 0.9995,                # Resfriamento lento
     'n_perturbacoes': 200,         # Amostra para T0
     'p0': 0.10,                    # Taxa de aceitação inicial desejada
     'seed': None,
