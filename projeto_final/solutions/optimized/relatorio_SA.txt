@@ -1,6 +1,6 @@
 Relatório de Execução - Simulated Annealing
 ===========================================
-T inicial:   1084.9206962310002
+T inicial:   1544.003742062441
 T final:          0.005
 alpha:          0.99985
 max iter:       5000000
@@ -9,7 +9,7 @@ seed:                 ?
 Custo (Fitness)
 ----------------
                        |   Inicial    |  Otimizada  
-Custo                  | 1,726,986.00 |  35,524.00  
+Custo                  | 1,726,986.00 |  36,442.00  
 
 Alocação Parque Tecnológico
 --------------------------
@@ -37,23 +37,24 @@ Violacoes de restricao (solucao otimizada):
     HC6 (TALIM pos): Sala TALIM recebeu evento de graduação.
     Recurso: Recurso/equipamento que a disciplina solicitava.
     Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.
-  Ev 258 - Lógica de Programação | I | Sala 209 | Viol.: HC4 (capacidade) 60/56
-  Ev 19 - Análise Real II | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
-  Ev 303 - Probabilidade | I | Sala 309 | Viol.: HC4 (capacidade) 75/56
-  Ev 281 - Metodologia da Pesquisa e Comunicação Científica | I | Sala 317 | Viol.: HC4 (capacidade) 75/42
-  Ev 386 - Teoria de Grafos | I | Sala 403 | Viol.: HC4 (capacidade) 60/58
-  Ev 136 - Farmacologia Molecular | I | Sala 405 | Viol.: HC4 (capacidade) 75/53
-  Ev 70 - Ciência e Tecnologia dos Materiais | N | Sala 403 | Viol.: HC4 (capacidade) 75/58
-  Ev 406 - Álgebra Linear II | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
-  Ev 151 - Fenômenos Mecânicos | ID | Sala 205 | Viol.: HC4 (capacidade) 75/56
-  Ev 115 - Engenharia Médica Aplicada | I | Sala 207 | Viol.: HC4 (capacidade) 75/56
-  Ev 207 - Introdução à Biologia de Sistemas | I | Sala 209 | Viol.: HC4 (capacidade) 75/56
-  Ev 182 - Geometria Analítica | IB | Sala 307 | Viol.: HC4 (capacidade) 65/58
-  Ev 385 - Teoria de Grafos | I | Sala 309 | Viol.: HC4 (capacidade) 60/56
-  Ev 135 - Farmacologia Molecular | I | Sala 405 | Viol.: HC4 (capacidade) 75/53
+  Ev 152 - Fenômenos Mecânicos | ID | Sala 205 | Viol.: HC4 (capacidade) 75/56
+  Ev 64 - Circuitos Elétricos I | IB | Sala 207 | Viol.: HC4 (capacidade) 75/56
+  Ev 392 - Termodinâmica Química | I | Sala 209 | Viol.: HC4 (capacidade) 75/56
+  Ev 116 - Engenharia Médica Aplicada | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
+  Ev 359 - Seleção de Materiais | I | Sala 309 | Viol.: HC4 (capacidade) 75/56
+  Ev 258 - Lógica de Programação | I | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 35 - Biologia Geral | N | Sala 405 | Viol.: HC4 (capacidade) 75/53
+  Ev 366 - Sistemas Mecânicos | I | Sala 301 | Viol.: HC4 (capacidade) 75/73
+  Ev 112 - Engenharia Bioquímica II | I | Sala 405 | Viol.: HC4 (capacidade) 75/53
+  Ev 63 - Circuitos Elétricos I | IB | Sala 207 | Viol.: HC4 (capacidade) 75/56
+  Ev 151 - Fenômenos Mecânicos | ID | Sala 209 | Viol.: HC4 (capacidade) 75/56
+  Ev 105 - Ecologia Avançada | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
+  Ev 18 - Análise Real II | I | Sala 403 | Viol.: HC4 (capacidade) 75/58
+  Ev 315 - Programação Orientada a Objetos | I | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 8 - Algoritmos e Estruturas de Dados II | I | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 313 - Programação Concorrente e Distribuída | N | Sala 205 | Viol.: HC4 (capacidade) 60/56
   Ev 153 - Fenômenos Mecânicos | NA | Sala 209 | Viol.: HC4 (capacidade) 75/56
-  Ev 313 - Programação Concorrente e Distribuída | N | Sala 307 | Viol.: HC4 (capacidade) 60/58
-  Ev 215 - Introdução à Eletrotécnica | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
+  Ev 217 - Introdução à Engenharia de Materiais | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
 
 Nenhum conflito de sala obrigatória detectado na construção inicial.
 
