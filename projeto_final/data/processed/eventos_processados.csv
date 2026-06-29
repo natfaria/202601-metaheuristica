@@ -1,16 +1,16 @@
 id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;horario;recurso_exigido;alocacao_historica;sala_pinada;sala_obrigatoria;grupo_especifico
-0;33;2832;Algoritmos e Estruturas de Dados I;Regina;IA;60;grad;qui;15:30;nenhum;---;;;teorica
-1;33;2832;Algoritmos e Estruturas de Dados I;Regina;IA;60;grad;sex;15:30;nenhum;---;;;teorica
-2;34;2832;Algoritmos e Estruturas de Dados I;Arlindo;IB;60;grad;qui;13:30;nenhum;---;;;teorica
-3;34;2832;Algoritmos e Estruturas de Dados I;Arlindo;IB;60;grad;ter;13:30;nenhum;---;;;teorica
-4;35;2832;Algoritmos e Estruturas de Dados I;Regina;NA;60;grad;qui;21:00;nenhum;---;;;teorica
-5;35;2832;Algoritmos e Estruturas de Dados I;Regina;NA;60;grad;sex;21:00;nenhum;---;;;teorica
-6;36;2832;Algoritmos e Estruturas de Dados I;Luis;NB;60;grad;qua;21:00;nenhum;---;;;teorica
-7;36;2832;Algoritmos e Estruturas de Dados I;Luis;NB;60;grad;seg;21:00;nenhum;---;;;teorica
-8;229;2833;Algoritmos e Estruturas de Dados II;Berton;I;60;grad;qua;15:30;nenhum;---;;;teorica
-9;229;2833;Algoritmos e Estruturas de Dados II;Berton;I;60;grad;seg;15:30;nenhum;---;;;teorica
-10;230;2833;Algoritmos e Estruturas de Dados II;Berton;N;60;grad;qua;19:00;nenhum;---;;;teorica
-11;230;2833;Algoritmos e Estruturas de Dados II;Berton;N;60;grad;seg;19:00;nenhum;---;;;teorica
+0;33;2832;Algoritmos e Estruturas de Dados I;Regina;IA;60;grad;qui;15:30;computadores;---;;;informatica
+1;33;2832;Algoritmos e Estruturas de Dados I;Regina;IA;60;grad;sex;15:30;computadores;---;;;informatica
+2;34;2832;Algoritmos e Estruturas de Dados I;Arlindo;IB;60;grad;qui;13:30;computadores;---;;;informatica
+3;34;2832;Algoritmos e Estruturas de Dados I;Arlindo;IB;60;grad;ter;13:30;computadores;---;;;informatica
+4;35;2832;Algoritmos e Estruturas de Dados I;Regina;NA;60;grad;qui;21:00;computadores;---;;;informatica
+5;35;2832;Algoritmos e Estruturas de Dados I;Regina;NA;60;grad;sex;21:00;computadores;---;;;informatica
+6;36;2832;Algoritmos e Estruturas de Dados I;Luis;NB;60;grad;qua;21:00;computadores;---;;;informatica
+7;36;2832;Algoritmos e Estruturas de Dados I;Luis;NB;60;grad;seg;21:00;computadores;---;;;informatica
+8;229;2833;Algoritmos e Estruturas de Dados II;Berton;I;60;grad;qua;15:30;computadores;---;;;informatica
+9;229;2833;Algoritmos e Estruturas de Dados II;Berton;I;60;grad;seg;15:30;computadores;---;;;informatica
+10;230;2833;Algoritmos e Estruturas de Dados II;Berton;N;60;grad;qua;19:00;computadores;---;;;informatica
+11;230;2833;Algoritmos e Estruturas de Dados II;Berton;N;60;grad;seg;19:00;computadores;---;;;informatica
 12;201;5095;Analise de Investimentos e Riscos;Sato;I;50;grad;qui;13:30;nenhum;---;;;teorica
 13;201;5095;Analise de Investimentos e Riscos;Sato;I;50;grad;ter;13:30;nenhum;---;;;teorica
 14;202;5095;Analise de Investimentos e Riscos;Sato;N;50;grad;qui;19:00;nenhum;---;;;teorica
@@ -82,10 +82,10 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 80;143;2615;Compiladores;Rodrigo;I;60;grad;ter;15:30;nenhum;---;;;teorica
 81;144;2615;Compiladores;Galvão;N;60;grad;sex;19:00;nenhum;---;;;teorica
 82;144;2615;Compiladores;Galvão;N;60;grad;ter;21:00;nenhum;---;;;teorica
-83;139;3051;Computação Gráfica;Ana;I;60;grad;qui;15:30;nenhum;---;;;teorica
-84;139;3051;Computação Gráfica;Ana;I;60;grad;sex;15:30;nenhum;---;;;teorica
-85;140;3051;Computação Gráfica;Ana;N;60;grad;qui;21:00;nenhum;---;;;teorica
-86;140;3051;Computação Gráfica;Ana;N;60;grad;sex;21:00;nenhum;---;;;teorica
+83;139;3051;Computação Gráfica;Ana;I;60;grad;qui;15:30;computadores;---;;;informatica
+84;139;3051;Computação Gráfica;Ana;I;60;grad;sex;15:30;computadores;---;;;informatica
+85;140;3051;Computação Gráfica;Ana;N;60;grad;qui;21:00;computadores;---;;;informatica
+86;140;3051;Computação Gráfica;Ana;N;60;grad;sex;21:00;computadores;---;;;informatica
 87;145;5386;Controle de Sistemas Dinâmicos;Paiva;I;60;grad;seg;10:00;nenhum;---;;;teorica
 88;145;5386;Controle de Sistemas Dinâmicos;Paiva;I;60;grad;sex;10:00;nenhum;---;;;teorica
 89;146;5386;Controle de Sistemas Dinâmicos;Sérgio;N;60;grad;qua;19:00;nenhum;---;;;teorica
@@ -120,10 +120,10 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 118;180;6112;Engenharia Médica Aplicada;Adenauer;N;75;grad;seg;19:00;nenhum;---;;;teorica
 119;182;9689;Engenharia de Microestrutura de Metais e Ligas;Kátia;I;75;grad;qua;08:00;nenhum;---;;;teorica
 120;182;9689;Engenharia de Microestrutura de Metais e Ligas;Kátia;I;75;grad;seg;08:00;nenhum;---;;;teorica
-121;137;2614;Engenharia de Software;Fabio;I;60;grad;qui;10:00;nenhum;---;;;teorica
-122;137;2614;Engenharia de Software;Fabio;I;60;grad;ter;10:00;nenhum;---;;;teorica
-123;138;2614;Engenharia de Software;Otavio;N;60;grad;qua;21:00;nenhum;---;;;teorica
-124;138;2614;Engenharia de Software;Otavio;N;60;grad;seg;21:00;nenhum;---;;;teorica
+121;137;2614;Engenharia de Software;Fabio;I;60;grad;qui;10:00;computadores;---;;;informatica
+122;137;2614;Engenharia de Software;Fabio;I;60;grad;ter;10:00;computadores;---;;;informatica
+123;138;2614;Engenharia de Software;Otavio;N;60;grad;qua;21:00;computadores;---;;;informatica
+124;138;2614;Engenharia de Software;Otavio;N;60;grad;seg;21:00;computadores;---;;;informatica
 125;123;5387;Ensaio de Materiais;Dilermando;I;40;grad;sex;13:30;nenhum;---;;;teorica
 126;123;5387;Ensaio de Materiais;Dilermando;I;40;grad;sex;15:30;nenhum;---;;;teorica
 127;124;5387;Ensaio de Materiais;Dilermando;N;40;grad;ter;19:00;nenhum;---;;;teorica
@@ -226,40 +226,40 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 224;213;--;Introdução à Pesquisa Operacional;Chaves;N;60;grad;seg;19:00;nenhum;---;;;teorica
 225;216;--;Introdução à Redes Neurais Artificiais;Quiles;I;60;grad;qua;13:30;nenhum;---;;;teorica
 226;216;--;Introdução à Redes Neurais Artificiais;Quiles;I;60;grad;seg;13:30;nenhum;---;;;teorica
-227;100;4375;Lab. Biologia Molecular e Celular;Claudia;I;25;grad;sex;13:30;bancada;---;;317;biologia
-228;100;4375;Lab. Biologia Molecular e Celular;Claudia;I;25;grad;sex;15:30;bancada;---;;317;biologia
-229;101;4375;Lab. Biologia Molecular e Celular;Claudia;N;25;grad;sex;19:00;bancada;---;;317;biologia
-230;101;4375;Lab. Biologia Molecular e Celular;Claudia;N;25;grad;sex;21:00;bancada;---;;317;biologia
-231;82;5928;Lab. De Sistemas Computacionais: Circuitos Digitais;Sérgio;IA;25;grad;seg;13:30;bancada;---;;401;computacao
-232;83;5928;Lab. De Sistemas Computacionais: Circuitos Digitais;Marcorin;IB;25;grad;qui;15:30;bancada;---;;401;computacao
-233;84;5928;Lab. De Sistemas Computacionais: Circuitos Digitais;Marcorin;N;25;grad;qui;19:00;bancada;---;;401;computacao
-234;169;6102;Lab. de Sistemas Computacionais: SO;Tiago;N;25;grad;qua;19:00;bancada;---;;401;computacao
-235;169;6102;Lab. de Sistemas Computacionais: SO;Tiago;N;25;grad;seg;19:00;bancada;---;;401;computacao
-236;168;6102;Lab.de Sistemas Computacionais: SO;Tiago;I;25;grad;qua;15:30;bancada;---;;401;computacao
-237;168;6102;Lab.de Sistemas Computacionais: SO;Tiago;I;25;grad;seg;15:30;bancada;---;;401;computacao
-238;156;5850;Laboratório de Bioquímica Analítica;Conceição;I;25;grad;qui;08:00;bancada;---;317;317;biologia
+227;100;4375;Lab. Biologia Molecular e Celular;Claudia;I;25;grad;sex;13:30;biologia;---;;317;biologia
+228;100;4375;Lab. Biologia Molecular e Celular;Claudia;I;25;grad;sex;15:30;biologia;---;;317;biologia
+229;101;4375;Lab. Biologia Molecular e Celular;Claudia;N;25;grad;sex;19:00;biologia;---;;317;biologia
+230;101;4375;Lab. Biologia Molecular e Celular;Claudia;N;25;grad;sex;21:00;biologia;---;;317;biologia
+231;82;5928;Lab. De Sistemas Computacionais (Circuitos Digitais;Sérgio;IA;25;grad;seg;13:30;computacao;---;;401;computacao
+232;83;5928;Lab. De Sistemas Computacionais (Circuitos Digitais;Marcorin;IB;25;grad;qui;15:30;computacao;---;;401;computacao
+233;84;5928;Lab. De Sistemas Computacionais (Circuitos Digitais;Marcorin;N;25;grad;qui;19:00;computacao;---;;401;computacao
+234;169;6102;Lab. de Sistemas Computacionais: SO;Tiago;N;25;grad;qua;19:00;computacao;---;;401;computacao
+235;169;6102;Lab. de Sistemas Computacionais: SO;Tiago;N;25;grad;seg;19:00;computacao;---;;401;computacao
+236;168;6102;Lab.de Sistemas Computacionais: SO;Tiago;I;25;grad;qua;15:30;computacao;---;;401;computacao
+237;168;6102;Lab.de Sistemas Computacionais: SO;Tiago;I;25;grad;seg;15:30;computacao;---;;401;computacao
+238;156;5850;Laboratório de Bioquímica Analítica;Conceição;I;25;grad;qui;08:00;bancada;---;317;317;quimica
 239;156;5850;Laboratório de Bioquímica Analítica;Conceição;I;12;grad;qui;08:00;teorica;---;;;teorica
-240;156;5850;Laboratório de Bioquímica Analítica;Conceição;I;25;grad;qui;10:00;bancada;---;317;317;biologia
+240;156;5850;Laboratório de Bioquímica Analítica;Conceição;I;25;grad;qui;10:00;bancada;---;317;317;quimica
 241;156;5850;Laboratório de Bioquímica Analítica;Conceição;I;12;grad;qui;10:00;teorica;---;;;teorica
 242;235;;Laboratório de Circuitos Elétricos;Gabriel;I;25;grad;ter;15:30;bancada;---;312;312;eletronica
 243;236;;Laboratório de Circuitos Elétricos;Gabriel;N;25;grad;ter;21:00;bancada;---;312;312;eletronica
-244;110;5930;Laboratório de Eletrônica Digital;Karina;IA;15;grad;qui;15:30;bancada;---;312;312;eletronica
-245;111;5930;Laboratório de Eletrônica Digital;Karina;IB;15;grad;sex;15:30;bancada;---;312;312;eletronica
-246;112;5930;Laboratório de Eletrônica Digital;Gurjão;IC;15;grad;qua;10:00;bancada;---;312;312;eletronica
-247;113;5930;Laboratório de Eletrônica Digital;Karina;NA;15;grad;qui;19:00;bancada;---;312;312;eletronica
-248;114;5930;Laboratório de Eletrônica Digital;Karina;NB;15;grad;sex;19:00;bancada;---;312;312;eletronica
-249;157;5852;Laboratório de Engenharia Bioquímica;Elisabeth;I;25;grad;seg;08:00;bancada;---;317;317;biologia
+244;110;5930;Laboratório de Eletrônica Digital;Karina;IA;15;grad;qui;15:30;eletronica;---;;312;eletronica
+245;111;5930;Laboratório de Eletrônica Digital;Karina;IB;15;grad;sex;15:30;eletronica;---;;312;eletronica
+246;112;5930;Laboratório de Eletrônica Digital;Gurjão;IC;15;grad;qua;10:00;eletronica;---;;312;eletronica
+247;113;5930;Laboratório de Eletrônica Digital;Karina;NA;15;grad;qui;19:00;eletronica;---;;312;eletronica
+248;114;5930;Laboratório de Eletrônica Digital;Karina;NB;15;grad;sex;19:00;eletronica;---;;312;eletronica
+249;157;5852;Laboratório de Engenharia Bioquímica;Elisabeth;I;25;grad;seg;08:00;bancada;---;317;317;quimica
 250;157;5852;Laboratório de Engenharia Bioquímica;Elisabeth;I;12;grad;seg;08:00;teorica;---;;;teorica
-251;157;5852;Laboratório de Engenharia Bioquímica;Elisabeth;I;25;grad;seg;10:00;bancada;---;317;317;biologia
+251;157;5852;Laboratório de Engenharia Bioquímica;Elisabeth;I;25;grad;seg;10:00;bancada;---;317;317;quimica
 252;157;5852;Laboratório de Engenharia Bioquímica;Elisabeth;I;12;grad;seg;10:00;teorica;---;;;teorica
-253;102;5848;Laboratório de Microbiologia;Elisa;I;25;grad;qua;15:30;bancada;---;317;317;biologia
-254;103;5848;Laboratório de Microbiologia;Elisa;N;25;grad;qua;19:00;bancada;---;;317;biologia
-255;149;6095;Laboratório de Sistemas computacionais - Eng.de Sistemas;Silva;I;25;grad;qua;15:30;bancada;---;;402;computacao
-256;150;6095;Laboratório de Sistemas computacionais - Eng.de Sistemas;Silva;N;25;grad;qua;19:00;bancada;---;;402;computacao
-257;227;9394;Lógica de Programação;Didier;I;60;grad;qua;15:30;nenhum;---;;;teorica
-258;227;9394;Lógica de Programação;Didier;I;60;grad;seg;15:30;nenhum;---;;;teorica
-259;228;9394;Lógica de Programação;Didier;N;60;grad;qua;19:00;nenhum;---;;;teorica
-260;228;9394;Lógica de Programação;Didier;N;60;grad;seg;19:00;nenhum;---;;;teorica
+253;102;5848;Laboratório de Microbiologia;Elisa;I;25;grad;qua;15:30;biologia;---;;317;biologia
+254;103;5848;Laboratório de Microbiologia;Elisa;N;25;grad;qua;19:00;biologia;---;;317;biologia
+255;149;6095;Laboratório de Sistemas computacionais - Eng.de Si;Silva;I;25;grad;qua;15:30;computacao;---;;402;computacao
+256;150;6095;Laboratório de Sistemas computacionais - Eng.de Si;Silva;N;25;grad;qua;19:00;computacao;---;;402;computacao
+257;227;9394;Lógica de Programação;Didier;I;60;grad;qua;15:30;computadores;---;;;informatica
+258;227;9394;Lógica de Programação;Didier;I;60;grad;seg;15:30;computadores;---;;;informatica
+259;228;9394;Lógica de Programação;Didier;N;60;grad;qua;19:00;computadores;---;;;informatica
+260;228;9394;Lógica de Programação;Didier;N;60;grad;seg;19:00;computadores;---;;;informatica
 261;26;2201;Matemática Discreta;Erwin;IA;65;grad;sex;13:30;nenhum;---;;;teorica
 262;26;2201;Matemática Discreta;Erwin;IA;65;grad;ter;15:30;nenhum;---;;;teorica
 263;27;2201;Matemática Discreta;Erwin;IB;65;grad;qui;13:30;nenhum;---;;;teorica
@@ -310,20 +310,20 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 308;115;8218;Processamento de Sinais;Martini;I;60;grad;qua;15:30;nenhum;---;;;teorica
 309;116;8218;Processamento de Sinais;Martini;N;60;grad;qua;21:00;nenhum;---;;;teorica
 310;161;9801;Processamento de Termorrígidos e Elastômeros;Passador;I;75;grad;qui;15:30;nenhum;---;;;teorica
-311;141;3580;Programação Concorrente e Distribuída;Alvaro;I;60;grad;qua;13:30;nenhum;---;;;teorica
-312;141;3580;Programação Concorrente e Distribuída;Alvaro;I;60;grad;seg;13:30;nenhum;---;;;teorica
-313;142;3580;Programação Concorrente e Distribuída;Denise;N;60;grad;qua;19:00;nenhum;---;;;teorica
-314;142;3580;Programação Concorrente e Distribuída;Denise;N;60;grad;seg;19:00;nenhum;---;;;teorica
-315;78;2471;Programação Orientada a Objetos;Otavio;I;60;grad;qua;15:30;nenhum;---;;;teorica
-316;78;2471;Programação Orientada a Objetos;Otavio;I;60;grad;seg;15:30;nenhum;---;;;teorica
-317;79;2471;Programação Orientada a Objetos;Rodrigo;N;60;grad;sex;19:00;nenhum;---;;;teorica
-318;79;2471;Programação Orientada a Objetos;Rodrigo;N;60;grad;ter;21:00;nenhum;---;;;teorica
-319;75;3579;Projeto e Análise de Algoritmos;Sanderson;IA;56;grad;qui;13:30;nenhum;---;;;teorica
-320;75;3579;Projeto e Análise de Algoritmos;Sanderson;IA;56;grad;ter;13:30;nenhum;---;;;teorica
-321;76;3579;Projeto e Análise de Algoritmos;Reginaldo;IB;60;grad;qui;13:30;nenhum;---;;;teorica
-322;76;3579;Projeto e Análise de Algoritmos;Reginaldo;IB;60;grad;ter;13:30;nenhum;---;;;teorica
-323;77;3579;Projeto e Análise de Algoritmos;Reginaldo;N;60;grad;qui;19:00;nenhum;---;;;teorica
-324;77;3579;Projeto e Análise de Algoritmos;Reginaldo;N;60;grad;ter;19:00;nenhum;---;;;teorica
+311;141;3580;Programação Concorrente e Distribuída;Alvaro;I;60;grad;qua;13:30;computadores;---;;;informatica
+312;141;3580;Programação Concorrente e Distribuída;Alvaro;I;60;grad;seg;13:30;computadores;---;;;informatica
+313;142;3580;Programação Concorrente e Distribuída;Denise;N;60;grad;qua;19:00;computadores;---;;;informatica
+314;142;3580;Programação Concorrente e Distribuída;Denise;N;60;grad;seg;19:00;computadores;---;;;informatica
+315;78;2471;Programação Orientada a Objetos;Otavio;I;60;grad;qua;15:30;computadores;---;;;informatica
+316;78;2471;Programação Orientada a Objetos;Otavio;I;60;grad;seg;15:30;computadores;---;;;informatica
+317;79;2471;Programação Orientada a Objetos;Rodrigo;N;60;grad;sex;19:00;computadores;---;;;informatica
+318;79;2471;Programação Orientada a Objetos;Rodrigo;N;60;grad;ter;21:00;computadores;---;;;informatica
+319;75;3579;Projeto e Análise de Algoritmos;Sanderson;IA;56;grad;qui;13:30;computadores;---;;;informatica
+320;75;3579;Projeto e Análise de Algoritmos;Sanderson;IA;56;grad;ter;13:30;computadores;---;;;informatica
+321;76;3579;Projeto e Análise de Algoritmos;Reginaldo;IB;60;grad;qui;13:30;computadores;---;;;informatica
+322;76;3579;Projeto e Análise de Algoritmos;Reginaldo;IB;60;grad;ter;13:30;computadores;---;;;informatica
+323;77;3579;Projeto e Análise de Algoritmos;Reginaldo;N;60;grad;qui;19:00;computadores;---;;;informatica
+324;77;3579;Projeto e Análise de Algoritmos;Reginaldo;N;60;grad;ter;19:00;computadores;---;;;informatica
 325;183;;Projetos Sustentáveis em Polímeros;Lemes;I;75;grad;qui;10:00;nenhum;---;;;teorica
 326;183;;Projetos Sustentáveis em Polímeros;Lemes;I;75;grad;ter;10:00;nenhum;---;;;teorica
 327;177;9795;Projetos em Engenharia Biomédica;Urban;I;75;grad;qua;15:30;nenhum;---;;;teorica
@@ -361,10 +361,10 @@ id_evento;id_agrupador;cod_uc;disciplina;professor;turma;vagas;nivel_curso;dia;h
 359;125;9799;Seleção de Materiais;Quinteiro;I;75;grad;seg;15:30;nenhum;---;;;teorica
 360;126;9799;Seleção de Materiais;Quinteiro;N;75;grad;qua;19:00;nenhum;---;;;teorica
 361;126;9799;Seleção de Materiais;Quinteiro;N;75;grad;seg;19:00;nenhum;---;;;teorica
-362;174;6033;Sistemas Embarcados;Fernanda;I;25;grad;qua;13:30;nenhum;---;;;teorica
-363;174;6033;Sistemas Embarcados;Fernanda;I;25;grad;seg;13:30;nenhum;---;;;teorica
-364;175;6033;Sistemas Embarcados;Aoki;N;25;grad;qui;19:00;nenhum;---;;;teorica
-365;175;6033;Sistemas Embarcados;Aoki;N;25;grad;ter;19:00;nenhum;---;;;teorica
+362;174;6033;Sistemas Embarcados;Fernanda;I;25;grad;qua;13:30;computadores;---;402;402;computacao
+363;174;6033;Sistemas Embarcados;Fernanda;I;25;grad;seg;13:30;computadores;---;402;402;computacao
+364;175;6033;Sistemas Embarcados;Aoki;N;25;grad;qui;19:00;computadores;---;402;402;computacao
+365;175;6033;Sistemas Embarcados;Aoki;N;25;grad;ter;19:00;computadores;---;402;402;computacao
 366;108;5398;Sistemas Mecânicos;Kunkel;I;75;grad;ter;13:30;nenhum;---;;;teorica
 367;108;5398;Sistemas Mecânicos;Kunkel;I;75;grad;ter;15:30;nenhum;---;;;teorica
 368;109;5398;Sistemas Mecânicos;Kunkel;N;75;grad;qui;19:00;nenhum;---;;;teorica

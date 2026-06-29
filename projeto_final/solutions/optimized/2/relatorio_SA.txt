@@ -1,0 +1,68 @@
+Relatório de Execução - Simulated Annealing
+===========================================
+T inicial:   1270.408240643744
+T final:          0.001
+alpha:          0.99985
+max iter:       5000000
+seed:                 ?
+
+Custo (Fitness)
+----------------
+                       |   Inicial    |  Otimizada  
+Custo                  | 3,125,597.00 |  44,092.00  
+
+Alocação Parque Tecnológico
+--------------------------
+                       |   Inicial    |  Otimizada  
+Graduação              |     378      |     409     
+Pós-graduação          |      0       |      0      
+
+Alocação TALIM
+--------------
+                       |   Inicial    |  Otimizada  
+Graduação              |      0       |      0      
+Pós-graduação          |      0       |      0      
+
+Não alocados
+------------
+                       |   Inicial    |  Otimizada  
+Eventos não alocados |      31      |      0      
+
+Violacoes de restricao (solucao otimizada):
+  Ev <id> - <disciplina> | Sala <id_sala>| Viol.: <lista> | Recurso: <recurso> | Sala Obrigatória: <sala_obrigatoria>
+    HC2 (sala obrigatoria): Evento com sala_obrigatoria alocado em sala diferente.
+    HC3 (tipo de sala): Tipo de sala incompatível com o recurso exigido.
+    HC4 (capacidade): Capacidade da sala menor que o número de vagas.
+    HC5 (recursos): Sala não possui os recursos exigidos pelo evento.
+    HC6 (TALIM pos): Sala TALIM recebeu evento de graduação.
+    Recurso: Recurso/equipamento que a disciplina solicitava.
+    Sala Obrigatória: Sala obrigatória para este evento (se definida); caso contrário, será vazio.
+  Ev 359 - Seleção de Materiais | I | Sala 209 | Viol.: HC4 (capacidade) 75/56
+  Ev 297 - Otimização Inteira | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
+  Ev 392 - Termodinâmica Química | I | Sala 309 | Viol.: HC4 (capacidade) 75/56
+  Ev 106 - Ecologia Avançada | I | Sala 314 | Viol.: HC4 (capacidade) 75/37
+  Ev 9 - Algoritmos e Estruturas de Dados II | I | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 316 - Programação Orientada a Objetos | I | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 314 - Programação Concorrente e Distribuída | N | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 11 - Algoritmos e Estruturas de Dados II | N | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 124 - Engenharia de Software | N | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 396 - Termodinâmica dos Sólidos | I | Sala 301 | Viol.: HC4 (capacidade) 75/73
+  Ev 322 - Projeto e Análise de Algoritmos | IB | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 207 - Introdução à Biologia de Sistemas | I | Sala 205 | Viol.: HC4 (capacidade) 75/56
+  Ev 151 - Fenômenos Mecânicos | ID | Sala 207 | Viol.: HC4 (capacidade) 75/56
+  Ev 327 - Projetos em Engenharia Biomédica | I | Sala 307 | Viol.: HC4 (capacidade) 75/58
+  Ev 302 - Probabilidade | I | Sala 309 | Viol.: HC4 (capacidade) 75/56
+  Ev 8 - Algoritmos e Estruturas de Dados II | I | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 315 - Programação Orientada a Objetos | I | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 313 - Programação Concorrente e Distribuída | N | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 259 - Lógica de Programação | N | Sala 404 | Viol.: HC4 (capacidade) 60/50
+  Ev 6 - Algoritmos e Estruturas de Dados I | NB | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 321 - Projeto e Análise de Algoritmos | IB | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 0 - Algoritmos e Estruturas de Dados I | IA | Sala 403 | Viol.: HC4 (capacidade) 60/58
+  Ev 4 - Algoritmos e Estruturas de Dados I | NA | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 84 - Computação Gráfica | I | Sala 405 | Viol.: HC4 (capacidade) 60/53
+  Ev 5 - Algoritmos e Estruturas de Dados I | NA | Sala 403 | Viol.: HC4 (capacidade) 60/58
+
+Nenhum conflito de sala obrigatória detectado na construção inicial.
+
+Nenhum evento com sala_pinada detectado.

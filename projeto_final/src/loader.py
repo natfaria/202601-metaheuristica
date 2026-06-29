@@ -64,15 +64,24 @@ class DataLoader:
             )
         return salas
 
-    def carregar_eventos(self) -> list:
+    def carregar_eventos(self, eventos_path=None) -> list:
         """Carrega a lista de eventos atomicos da instancia.
+        
+        Parameters
+        ----------
+        eventos_path : str, optional
+            Caminho customizado para eventos_processados.csv.
+            Se None, usa o caminho padrão (self.dir/eventos_processados.csv).
 
         Returns
         -------
         list of Evento
             Eventos prontos para serem inseridos na matriz de alocacao.
         """
-        df = pd.read_csv(os.path.join(self.dir, 'eventos_processados.csv'), sep=';', na_filter=False)
+        if eventos_path is None:
+            eventos_path = os.path.join(self.dir, 'eventos_processados.csv')
+        
+        df = pd.read_csv(eventos_path, sep=';', na_filter=False)
         eventos = []
         
         for _, row in df.iterrows():

@@ -1,0 +1,2 @@
+﻿id_evento;disciplina;professor;turma;vagas;dia;horario;id_sala;nome_sala;tipo_sala;capacidade_sala;motivo
+265;Laboratório de Matemática;Karen;NB;55;ter;19:00;209;Sala Teórica;Sala Teórica;56;Forçado em sala compatível
