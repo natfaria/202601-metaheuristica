@@ -126,7 +126,7 @@ def relatorio_final(
             if l.get('violacao_hc3'):
                 v.append('HC3 (tipo de sala)')
             if l.get('violacao_hc4'):
-                v.append(f"HC4 (capacidade) {l.get('vagas')} / {l.get('capacidade_sala')}")
+                v.append(f"HC4 (capacidade) {l.get('vagas')}/{l.get('capacidade_sala')}")
             if l.get('violacao_hc5'):
                 v.append(f"HC5 (recursos: exigido {l.get('recurso_exigido', 'nenhum')})")
             if l.get('violacao_hc6'):
@@ -180,7 +180,7 @@ def relatorio_final(
     # Cabeçalho explicativo
     violacoes_header = (
         '\nViolacoes de restricao (solucao otimizada):\n'
-        '  Ev <id> - <disciplina> | Sala <id_sala> - <nome_sala> | Viol.: <lista> | Pediu: <recurso> | Obr: <sala_obrigatoria>\n'
+        '  Ev <id> - <disciplina> | Sala <id_sala>| Viol.: <lista> | Recurso: <recurso> | Sala Obrigatória: <sala_obrigatoria>\n'
         '    HC2 (sala obrigatoria): Evento com sala_obrigatoria alocado em sala diferente.\n'
         '    HC3 (tipo de sala): Tipo de sala incompatível com o recurso exigido.\n'
         '    HC4 (capacidade): Capacidade da sala menor que o número de vagas.\n'
@@ -201,7 +201,7 @@ def relatorio_final(
                 sala_obr = ''
             
             # 1. Monta a base da linha (que sempre aparece)
-            linha = f"  Ev {id_ev} - {disc} | Turma {turma} | Sala {id_sala} | Viol.: {', '.join(vs)}"
+            linha = f"  Ev {id_ev} - {disc} | {turma} | Sala {id_sala} | Viol.: {', '.join(vs)}"
             
             # 2. Adiciona o Recurso APENAS se violou HC3 (Tipo) ou HC5 (Recursos)
             if any('HC3' in v or 'HC5' in v for v in vs):
@@ -209,7 +209,7 @@ def relatorio_final(
                 
             # 3. Adiciona a Sala Obrigatória APENAS se violou HC2
             if any('HC2' in v for v in vs) and sala_obr:
-                linha += f" | Obr: {sala_obr}"
+                linha += f" | Sala Obrigatória: {sala_obr}"
                 
             linhas_texto.append(linha)
             
@@ -230,7 +230,7 @@ def relatorio_final(
             ev_desaloc = conflito['evento_desalocado']
             conflitos_linhas.append(
                 f"  [{i}] ALOCADO: {ev_novo['disciplina']} ({ev_novo['turma']}) | Prof: {ev_novo['professor']} | Timeslot: {ev_novo['dia']} {ev_novo['horario']}\n"
-                f"       DESALOCADO: {ev_desaloc['disciplina']} ({ev_desaloc['turma']}) | Prof: {ev_desaloc['professor']} | Sala obr. conflito: {ev_novo['sala_obr']}"
+                f"       DESALOCADO: {ev_desaloc['disciplina']} ({ev_desaloc['turma']}) | Prof: {ev_desaloc['professor']} | Sala obrigatória conflito: {ev_novo['sala_obr']}"
             )
         conflitos_txt = conflitos_header + '\n'.join(conflitos_linhas)
     else:

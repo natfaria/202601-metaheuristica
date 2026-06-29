@@ -61,7 +61,7 @@ def calcular_temperatura_inicial_ben_ameur(
 
     media_delta = sum(deltas) / len(deltas)
     T0 = -media_delta / math.log(p0)
-    return min(T0, 5000.0)
+    return min(T0, 10_000)
 """
 Movimentos de vizinhança para Simulated Annealing no UCTP (alocação de salas).
 

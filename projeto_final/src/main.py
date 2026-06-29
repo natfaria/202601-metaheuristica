@@ -32,9 +32,9 @@ CABECALHO_NAO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor'
 
 # Parâmetros padrão do SA (centralizados - usados em todas as etapas)
 SA_PARAMS = {
-    'max_iter': 500_000,
+    'max_iter': 5_000_000,
     'temp_final': 0.005,
-    'alpha': 0.9995,                # Resfriamento lento
+    'alpha': 0.99985,                # Resfriamento lento
     'n_perturbacoes': 200,         # Amostra para T0
     'p0': 0.10,                    # Taxa de aceitação inicial desejada
     'seed': None,
@@ -78,6 +78,13 @@ def salvar_grades(decoder, eventos, salas, saida, nome_prefix, cabecalhos):
         'talim': (l_talim, path_talim),
         'nao': (l_nao, path_nao),
     }
+    
+def reprocessar_csvs():
+    """Reprocessa os CSVs de entrada (DRY)."""
+    from build_data import main as executar_pipeline_dados
+    print("\n[0] Reprocessando CSVs de entrada...")
+    executar_pipeline_dados()
+    print("    ✔ CSVs reprocessados com sucesso!\n")
 
 
 def avaliar_e_relatar_custo(decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot, label=""):
@@ -179,11 +186,12 @@ def test_visualization():
     os.makedirs(OUT_DIR_VIS, exist_ok=True)
     
     print("\n" + "="*80)
-    print("📊 GERADOR DE VISUALIZAÇÕES DE GRADE HORÁRIA")
+    print("📊 GERADOR DE **VISUALIZAÇÕES** DE GRADE HORÁRIA")
     print("="*80)
     print("[1] Visualizar solução otimizada (SA)")
     print("[2] Visualizar solução inicial (construção)")
-    print("[0] Voltar ao menu principal")
+    print("[V] Voltar ao menu principal")
+    print("[Q] Sair")
     print("="*80)
     
     opcao = input("Escolha uma opção: ").strip()
@@ -252,6 +260,7 @@ def menu_principal():
         print("\n" + "="*80)
         print("🎯 MENU PRINCIPAL - MOTOR DE CAP ")
         print("="*80)
+        print("[0] ⚙️ Reprocessar CSVs de entrada (salas, agendamentos, etc.)")
         print("[1] 🧪 Testar construção inicial (sem meta-heurística)")
         print("[2] 🚀 Rodar motor completo (Construção + Simulated Annealing)")
         print("[3] 📊 Gerar visualizações de grade horária")
@@ -261,7 +270,9 @@ def menu_principal():
         
         opcao = input("Escolha uma opção: ").strip()
         
-        if opcao == "1":
+        if opcao == "0":
+            reprocessar_csvs()
+        elif opcao == "1":
             test_construction()
         elif opcao == "2":
             main()

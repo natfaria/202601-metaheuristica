@@ -173,7 +173,7 @@ def main():
         print("✔ Inventário de Salas Processado.")
 
         # Etapa de Agendamentos
-        file_raw_a = os.path.join(RAW_DIR, 'agendamento_1_2026.csv')
+        file_raw_a = os.path.join(RAW_DIR, 'agendamento_2_2026.csv')
         file_int_a = os.path.join(INT_DIR, 'agendamentos_limpos.csv')
         
         processar_agendamentos_para_interim(file_raw_a, file_int_a)

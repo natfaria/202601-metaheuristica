@@ -1,20 +1,18 @@
 ﻿id_evento;id_agrupador;disciplina;professor;turma;vagas;dia;horario;codigo_hc;motivo
-59;92;Circuitos Digitais;Thaina;IB;20;sex;15:30;HC1;HC1: 7 sala(s) ocupada(s)
-84;207;Cultura dos Jogos Digitais;Pereira;I;75;qua;10:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-86;206;Cultura dos Jogos Digitais;Pereira;N;75;seg;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-207;189;Imagens Biomédicas;Matheus;I;75;sex;13:30;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-208;189;Imagens Biomédicas;Matheus;I;75;sex;15:30;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-278;19;Lógica de Programação;Quiles;IC;50;qui;15:30;HC1;HC1: 4 sala(s) ocupada(s)
-279;19;Lógica de Programação;Quiles;IC;50;ter;13:30;HC1;HC1: 4 sala(s) ocupada(s)
-284;22;Lógica de Programação;Ana;NA;50;qui;21:00;HC1;HC1: 4 sala(s) ocupada(s)
-285;22;Lógica de Programação;Ana;NA;50;ter;19:00;HC1;HC1: 4 sala(s) ocupada(s)
-288;24;Lógica de Programação;Kimura;NC;50;qui;21:00;HC1;HC1: 4 sala(s) ocupada(s)
-289;24;Lógica de Programação;Kimura;NC;50;ter;19:00;HC1;HC1: 4 sala(s) ocupada(s)
-290;210;Macroeconomia;Sato;I;75;qui;10:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-291;211;Macroeconomia;Sato;N;75;seg;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-346;53;Probabilidade e Estatística;Samia;NA;65;qui;19:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-349;54;Probabilidade e Estatística;Samia;NB;65;qua;21:00;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-362;122;Projeto Orientado a Objetos;Fabio;N;50;ter;21:00;HC1;HC1: 4 sala(s) ocupada(s)
-421;119;Teoria de Grafos;Luis;I;65;qui;13:30;HC4/HC5;nenhuma_sala_atende_hc4_hc5
-444;226;Validação e Verificação de Software;Otavio;I;50;ter;15:30;HC1;HC1: 4 sala(s) ocupada(s)
-457;143;Álgebra Linear Computacional;Leduino;N;50;sex;19:00;HC1;HC1: 4 sala(s) ocupada(s)
+257;227;Lógica de Programação;Didier;I;60;qua;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+258;227;Lógica de Programação;Didier;I;60;seg;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+259;228;Lógica de Programação;Didier;N;60;qua;19:00;HC1;HC1: 14 sala(s) ocupada(s)
+286;211;Modelagem Computacional;Lobosco;I;60;seg;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+308;115;Processamento de Sinais;Martini;I;60;qua;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+313;142;Programação Concorrente e Distribuída;Denise;N;60;qua;19:00;HC1;HC1: 14 sala(s) ocupada(s)
+314;142;Programação Concorrente e Distribuída;Denise;N;60;seg;19:00;HC1;HC1: 14 sala(s) ocupada(s)
+315;78;Programação Orientada a Objetos;Otavio;I;60;qua;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+316;78;Programação Orientada a Objetos;Otavio;I;60;seg;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+358;125;Seleção de Materiais;Quinteiro;I;75;qua;15:30;HC1;HC1: 10 sala(s) ocupada(s)
+359;125;Seleção de Materiais;Quinteiro;I;75;seg;15:30;HC1;HC1: 10 sala(s) ocupada(s)
+385;231;Teoria de Grafos;Luis;I;60;qua;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+386;231;Teoria de Grafos;Luis;I;60;seg;15:30;HC1;HC1: 14 sala(s) ocupada(s)
+391;61;Termodinâmica Química;Silvia;I;75;qua;15:30;HC1;HC1: 10 sala(s) ocupada(s)
+392;61;Termodinâmica Química;Silvia;I;75;seg;15:30;HC1;HC1: 10 sala(s) ocupada(s)
+401;217;Tópicos - Acessibilidade Digital;Silva;I;60;qui;13:30;HC1;HC1: 14 sala(s) ocupada(s)
+406;127;Álgebra Linear II;Abbas;I;75;ter;13:30;HC1;HC1: 10 sala(s) ocupada(s)

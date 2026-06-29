@@ -98,12 +98,22 @@ def normalizar_timeslot(dia_raw, horario_raw, turma_raw=''):
 
     if not dia or dia in ('nan', ''):
         return None
+    
+    dia = dia.replace('-feira', '').strip()
+    mapeamento_extenso = {
+        'segunda': 'seg', 'terça': 'ter', 'quarta': 'qua', 
+        'quinta': 'qui', 'sexta': 'sex', 'sábado': 'sab'
+    }
+    dia = mapeamento_extenso.get(dia, dia)
 
     # Normaliza o dia: remove acentos e abreviações com ponto
     dia = _NORMALIZACAO_DIA.get(dia, dia)
 
     if dia not in DIAS_VALIDOS:
         return None
+    
+    if 'às' in hor:
+        hor = hor.split('às')[0].strip()
 
     # Normaliza o horário: troca ';' ou 'h' por ':' e remove espaços
     hor = re.sub(r'[;h]', ':', hor)

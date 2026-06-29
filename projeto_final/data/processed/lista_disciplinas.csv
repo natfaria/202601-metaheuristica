@@ -1,110 +1,125 @@
 id_disciplina;nome;creditos
-10427;Princípios e Técnicas de Encefalografia em Neurociên;---
+---;- Aplicações de Redes Neurais de Aprendizado Profun;---
+---;- Cultura dos Jogos Digitais;---
+---;- Farmacologia Molecular;---
+---;- Introdução aos PEPICTs II;---
+---;- Introdução à Nanotecnologia;---
+---;- Laboratório de Circuitos Elétricos;---
+---;- Mudança do Clima e Sociedade;---
+---;- Praticas em Projetos Extensionistas II;---
+---;- Projetos Sustentáveis em Polímeros;---
+---;- Química Analítica;---
+---;- Química Geral;---
+---;- Química Orgânica Experimental;---
+---;- RBVMM;---
+---;- RPVMM;---
+---;- TECNOLOGIA SOCIAL: PRÁXIS E CONTRA-HEGEMONIA;---
+---;-- - Competições em Ciências de Dados;---
+---;-- - Introdução à Pesquisa Operacional;---
+---;-- - Introdução à Redes Neurais Artificiais;---
+---;-- - Neurociência;---
+---;-- - Tópicos - Acessibilidade Digital;---
+10517;Experimentando a Engenharia de Materiais;---
+2201;Matemática Discreta;---
 2471;Programação Orientada a Objetos;---
-2475;Álgebra Linear;---
-2609;Probabilidade e Estatística;---
-2612;Sistemas Operacionais;---
-2616;Linguagens Formais e Autômatos;---
-2650;Geometria Análitica;---
-2672;Ciência, Tecnologia e Sociedade;---
+2614;Engenharia de Software;---
+2615;Compiladores;---
+2617;Redes de Computadores;---
+2650;Geometria Analítica;---
+2828;Cálculo Numérico;---
 2831;Banco de Dados;---
 2832;Algoritmos e Estruturas de Dados I;---
 2833;Algoritmos e Estruturas de Dados II;---
 2975;Teoria de Grafos;---
-3050;Validação e Verificação de Software;---
-3490;Inteligência Artificial;---
-3518;Circuitos Digitais;---
+3051;Computação Gráfica;---
+3163;Probabilidade;---
+3519;Arquitetura e organização de Computadores;---
 3579;Projeto e Análise de Algoritmos;---
-4146;Álgebra Linear Computacional;---
-4148;Otimização Linear;---
-4164;Metaheurística;---
-4165;Imagens Biomédicas;---
-4348;Fenômenos do Contínuo;---
-4350;Química Orgânica;---
-4402;Otimização Não-Linear;---
-4405;Espaços Métricos;---
-4537;Tecnologia e Meio Ambiente;---
-4538;Fenômenos Mecânicos Experimental;---
-4545;Eq. Diferenciais Parciais;---
-4714;Introdução à Ecologia;---
-4772;Química Inorgânica;---
-4775;Macroeconomia;---
-4782;Aspectos de Implementação de Banco de Dados;---
-5121;Microbiologia Aplicada e Industrial;---
-5132;Análise de Sinais;---
-5136;Fenômenos de Transporte;---
-5137;Fenômenos Eletromagnéticos Experimental;---
-5142;Materiais Cerâmicos;---
-5143;Materiais Metálicos;---
-5144;Materiais Poliméricos;---
-5145;Resistência dos Materiais;---
-5168;Projeto Orientado a Objetos;---
-5169;Introdução à Nanotecnologia;---
-5170;Biomateriais;---
-5359;Cálculo em várias variáveis;---
-5372;Introdução à Bioinformática;---
-5384;Bioética e Biossegurança;---
+3580;Programação Concorrente e Distribuída;---
+3584;Funções Analíticas;---
+4328;Séries e Equações Diferenciais Ordinárias;---
+4352;Modelagem Computacional;---
+4369;Fenômenos Mecânicos;---
+4370;Química Geral Experimental;---
+4373;Introdução à Engenharia de Materiais;---
+4374;Metodologia da Pesquisa e Comunicação Científica;---
+4375;Lab. Biologia Molecular e Celular;---
+4401;Inferência e Análise de Regressão;---
+4406;Teoria dos Números e Criptografia;---
+4748;Fenômenos Eletromagnéticos;---
+4760;Introdução a Biotecnologia;---
+4764;Ciência e Tecnologia dos Materiais;---
+4770;Mecânica Geral;---
+4773;Termodinâmica Química;---
+5063;Biotecnologia de Energias Renováveis II;---
+5095;Analise de Investimentos e Riscos;---
+5102;Otimização Inteira;---
+5119;Fundamentos da Eng. Bioquímica;---
+5120;Microbiologia Geral;---
+5124;Anatomia;---
+5364;Fenômenos do Contínuo Experimental;---
+5373;Álgebra Linear II;---
+5386;Controle de Sistemas Dinâmicos;---
+5387;Ensaio de Materiais;---
+5390;Introdução à Biologia de Sistemas;---
 5398;Sistemas Mecânicos;---
-5408;Econometria;---
-5414;Algoritmos em Bioinformática;---
-5702;Cálculo em uma variável;---
+5401;Termodinâmica dos Sólidos;---
+5402;Vidros, Vitrocerâmicos e Vidrados;---
+5453;Introdução à Eletrotécnica;---
 5703;Fundamentos de Biologia Moderna;---
-5704;Química Geral;---
-5739;Biologia do Desenvolvimento;---
-5741;Biologia Molecular da Célula;---
-5746;Física Geral;---
-5760;Bioquimica Analítica;---
-5762;Engenharia Bioquímica I;---
-5763;Transdução de Grandezas Biomédicas;---
-5773;Análise Real I;---
-5776;Biomecânica;---
-5784;Matérias Primas-Cerâmicas;---
-5785;Reologia dos Materiais;---
-5786;Síntese de Polímeros;---
-5787;Técnicas Experimentais;---
-5845;Laboratório de Bioquímica;---
-5855;Imunologia Geral;---
-5865;Biotecnologia Ambiental II;---
-5866;Modelos Animais;---
-5867;Biotecnologia Vegetal;---
-5871;Estrutura e Propriedades de Polímeros (4) - Alteração de PPC;---
-5877;Processamento de Materiais Metálicos;---
-5878;Metalurgia Extrativa;---
-5879;Processamento de Termoplásticos;---
-5881;Corrosão;---
-5888;Metalurgia do Pó;---
-5903;Circuitos Elétricos II;---
+5740;Biologia Geral;---
+5782;Tecnologia de Tintas e Vernizes;---
+5785;Reologia;---
+5842;Bioquímica I;---
+5843;Biologia Molecular do Gene;---
+5844;Matemática Geral;---
+5847;Bioquímica II;---
+5848;Laboratório de Microbiologia;---
+5850;Laboratório de Bioquímica Analítica;---
+5851;Engenharia Bioquímica II;---
+5852;Laboratório de Engenharia Bioquímica;---
+5857;Biotecnologia Ambiental I;---
+5858;Biotecnologia Animal;---
+5859;Botânica e Fisiologia Vegetal;---
+5864;Imunologia Aplicada;---
+5869;Ecologia Avançada;---
+5870;Ciência, Tecnologia, Sociedade e Ambiente (CTSA);---
+5873;Processamento de Materiais Cerâmicos;---
+5875;Cerâmicas Refratárias;---
+5879;Reof - Processamento de Termoplásticos;---
+5886;Gestão de projetos;---
+5900;Desenho Técnico Básico;---
+5902;Circuitos Elétricos I;---
+5918;Análise Real II;---
+5928;Lab. De Sistemas Computacionais (Circuitos Digitais;---
+5930;Laboratório de Eletrônica Digital;---
+5933;Biossensores;---
 6033;Sistemas Embarcados;---
-6062;Elementos de Álgebra;---
-6076;Cultura dos Jogos Digitais;---
-6079;Tópicos em Ciência e Tecnologia II;---
-6084;Direitos Humanos, Multiculturalismo e Ciência e Tecno;---
-6088;Biotecnologia de Energias Renováveis I;---
-6089;Laboratório de Circuitos Elétricos;---
-6090;Laboratório de Sistemas Computacionais: Arquitetura;---
-6098;Lab. de Sist. Comp.: Compiladores;---
-6111;Bioengenharia;---
-6168;Tópicos em Tecnologia da Computação I;---
-6671;Metalurgia Física;---
-6674;Reciclagem de Materiais (2)  (reof 5T);---
-6682;Engenharia de Produtos Cerâmicos;---
-6927;Materiais de construção civil (reof 6T);---
-7217;Tópicos em Tecnologia da Computação III (Bioinformá;---
-7218;Tópicos em Tecnologia da Computação IV (Comunica;---
-7671;Empreendedorismo;---
-7684;Laboratório de Matemática;---
-8215;Fisiologia Humana I;---
-8217;Instrumentos Eletromédicos;---
-8240;PRÁTICA EM PROJETOS EXTENSIONISTAS I;---
-8271;Lab. de Sist. Comp.: Comunicação Digital;---
+6085;Introdução à Geometria Diferencial;---
+6094;Equações Diferenciais Ordinárias;---
+6095;Laboratório de Sistemas computacionais - Eng.de Si;---
+6102;Lab. de Sistemas Computacionais: SO;---
+6102;Lab.de Sistemas Computacionais: SO;---
+6104;Métodos Numéricos para Eq. Diferenciais;---
+6106;TCC-I - EC;---
+6107;Engenharia Clínica Hospitalar Aplicada;---
+6112;Engenharia Médica Aplicada;---
+6674;Reciclagem de Materiais (Reof);---
+6928;Metalurgia Mecânica;---
+8218;Processamento de Sinais;---
+8272;Fisiologia Humana II;---
+8273;Instrumentos Biomédicos;---
+8288;Segurança da Informação;---
+8521;Eletrônica;---
+8533;Métodos matemáticos para engenharia;---
+8536;Desenvolvimento de Games;---
 9394;Lógica de Programação;---
-9792;Métodos Matemáticos para Engenharia;---
+9689;Engenharia de Microestrutura de Metais e Ligas;---
 9793;Introdução à Economia;---
 9794;Fundamentos de Administração;---
-9802;Introdução aos Materiais Elétricos;---
-9804;TCC I - EC;---
-9806;Lab. de Controle Aplicado;---
-9819;INICIAÇÃO AOS PEPICT I;---
-9826;Resolução de Problemas Via Modelagem Matemática;---
-9880;Interação Humano-Computador e Experiência do Usu;---
-9882;Projetos em Engenharia de Computação;---
+9795;Projetos em Engenharia Biomédica;---
+9799;Seleção de Materiais;---
+9800;Tratamentos Térmicos;---
+9801;Processamento de Termorrígidos e Elastômeros;---
+9803;Fundamentos de Eletrônica Aplicada;---
+9881;Internet das Coisas;---
