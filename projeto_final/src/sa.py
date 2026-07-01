@@ -63,7 +63,7 @@ def calcular_temperatura_inicial_ben_ameur(
     T0 = -media_delta / math.log(p0)
     return min(T0, 10_000)
 """
-Movimentos de vizinhança para Simulated Annealing no UCTP (alocação de salas).
+Movimentos de vizinhança para Simulated Annealing  para alocação de salas.
 
 Inclui:
 - Room Shift: move um evento para outra sala no mesmo timeslot.

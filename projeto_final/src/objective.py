@@ -204,6 +204,8 @@ def _custo_deslocamento(decoder, dist: dict, criterio: dict,
       volta para cada aula separadamente, percorrendo o trajeto
       sala ↔ elevador do seu andar em cada extremo.
       Custo: ``2 * dist_elev(sala_A) + 2 * dist_elev(sala_B)``.
+      
+      
 
     Parameters
     ----------
