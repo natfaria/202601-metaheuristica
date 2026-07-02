@@ -36,6 +36,8 @@ import time
 import json
 import argparse
 import csv
+import io
+from contextlib import redirect_stdout, redirect_stderr
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 
@@ -137,37 +139,66 @@ def contar_violacoes_hc(decoder, eventos, salas):
     return violacoes
 
 
-def executar_uma_rodada(instancia, seed, run_idx):
+def executar_uma_rodada(instancia, seed, run_idx, quiet_worker_logs=True):
     """Executa uma rodada completa (prep + T0 + SA) para uma instância/seed.
 
     Retorna um dict com os resultados da rodada. O tempo medido
     (``tempo_sa_segundos``) cobre SOMENTE a chamada de ``simulated_annealing``.
     """
-    dados, slots_por_dia, periodo_por_slot = preparar_ambiente(semestre_num=str(int(instancia)))
-    eventos, salas = dados['eventos'], dados['salas']
-    dist, criterio = dados['dist'], dados['criterio']
+    if quiet_worker_logs:
+        log_stream = io.StringIO()
+        with redirect_stdout(log_stream), redirect_stderr(log_stream):
+            dados, slots_por_dia, periodo_por_slot = preparar_ambiente(semestre_num=str(int(instancia)))
+            eventos, salas = dados['eventos'], dados['salas']
+            dist, criterio = dados['dist'], dados['criterio']
 
-    solucao_base = preparar_solucao_base(dados)
+            solucao_base = preparar_solucao_base(dados)
 
-    temp_inicial = calcular_temperatura_inicial_ben_ameur(
-        solucao_base, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
-        n_perturbacoes=SA_PARAMS['n_perturbacoes'], p0=SA_PARAMS['p0'], seed=seed,
-    )
+            temp_inicial = calcular_temperatura_inicial_ben_ameur(
+                solucao_base, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+                n_perturbacoes=SA_PARAMS['n_perturbacoes'], p0=SA_PARAMS['p0'], seed=seed,
+            )
 
-    # ---- Trecho medido: SOMENTE o laço do Simulated Annealing ----
-    t_inicio = time.perf_counter()
-    solucao_otimizada, custo_otimizado, historico, _ = simulated_annealing(
-        decoder=solucao_base, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
-        slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
-        max_iter=SA_PARAMS['max_iter'],
-        temp_inicial=temp_inicial,
-        temp_final=SA_PARAMS['temp_final'],
-        alpha=SA_PARAMS['alpha'],
-        seed=seed,
-        verbose=False,
-    )
-    tempo_sa_segundos = time.perf_counter() - t_inicio
-    # ----------------------------------------------------------------
+            # ---- Trecho medido: SOMENTE o laço do Simulated Annealing ----
+            t_inicio = time.perf_counter()
+            solucao_otimizada, custo_otimizado, historico, _ = simulated_annealing(
+                decoder=solucao_base, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
+                slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
+                max_iter=SA_PARAMS['max_iter'],
+                temp_inicial=temp_inicial,
+                temp_final=SA_PARAMS['temp_final'],
+                alpha=SA_PARAMS['alpha'],
+                seed=seed,
+                verbose=False,
+            )
+            tempo_sa_segundos = time.perf_counter() - t_inicio
+            # ----------------------------------------------------------------
+    else:
+        dados, slots_por_dia, periodo_por_slot = preparar_ambiente(semestre_num=str(int(instancia)))
+        eventos, salas = dados['eventos'], dados['salas']
+        dist, criterio = dados['dist'], dados['criterio']
+
+        solucao_base = preparar_solucao_base(dados)
+
+        temp_inicial = calcular_temperatura_inicial_ben_ameur(
+            solucao_base, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+            n_perturbacoes=SA_PARAMS['n_perturbacoes'], p0=SA_PARAMS['p0'], seed=seed,
+        )
+
+        # ---- Trecho medido: SOMENTE o laço do Simulated Annealing ----
+        t_inicio = time.perf_counter()
+        solucao_otimizada, custo_otimizado, historico, _ = simulated_annealing(
+            decoder=solucao_base, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
+            slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
+            max_iter=SA_PARAMS['max_iter'],
+            temp_inicial=temp_inicial,
+            temp_final=SA_PARAMS['temp_final'],
+            alpha=SA_PARAMS['alpha'],
+            seed=seed,
+            verbose=False,
+        )
+        tempo_sa_segundos = time.perf_counter() - t_inicio
+        # ----------------------------------------------------------------
 
     vh, cs = calcular_custo(solucao_otimizada, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot)
     fitness_final = vh + cs
@@ -265,6 +296,10 @@ def parse_args():
     parser.add_argument('--workers', type=int, default=os.cpu_count(), help='Número de processos paralelos (padrão: nº de CPUs).')
     parser.add_argument('--seed-base', type=int, default=SEED_BASE_PADRAO, help='Seed inicial; seeds usadas serão seed_base+1..seed_base+runs.')
     parser.add_argument('--instancias', nargs='+', default=INSTANCIAS_PADRAO, help="Pastas de instância em data/processed (padrão: 01 02).")
+    parser.add_argument('--quiet-worker-logs', action='store_true', default=True,
+                        help='Silencia prints internos da construção/SA dentro dos workers (padrão: ligado).')
+    parser.add_argument('--verbose-worker-logs', action='store_false', dest='quiet_worker_logs',
+                        help='Exibe logs internos dos workers (construction/SA/debug).')
     return parser.parse_args()
 
 
@@ -289,7 +324,7 @@ def main():
     t0_total = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
         futuros = {
-            executor.submit(executar_uma_rodada, instancia, seed, run_idx): (instancia, run_idx, seed)
+            executor.submit(executar_uma_rodada, instancia, seed, run_idx, args.quiet_worker_logs): (instancia, run_idx, seed)
             for instancia, seed, run_idx in tarefas
         }
         for futuro in as_completed(futuros):
