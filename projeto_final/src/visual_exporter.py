@@ -276,7 +276,7 @@ def _exportar_por_unidade(dados, output_file, nome_unidade, horarios_unicos):
                             # Juntar múltiplos eventos se houver conflito (turmas diferentes)
                             eventos_str = []
                             for _, row in evento_dia.iterrows():
-                                evt_info = f"{row['disciplina']}\n({row['professor']})"
+                                evt_info = f"{row['disciplina']}\n({row['professor']}) ({row['vagas']})"
                                 eventos_str.append(evt_info)
                             # Usar separador visual para conflitos/turmas múltiplas
                             linha[dia] = '\n—\n'.join(eventos_str)
@@ -390,7 +390,11 @@ def exportar_visualizacao_por_professor(decoder, eventos, salas, slots_por_dia_d
                             eventos_str = []
                             for _, row in evento_dia.iterrows():
                                 # Usar id_sala (identificador único) em vez de nome genérico
-                                evt_info = f"{row['disciplina']}\nSala: {row['id_sala']}"
+                                evt_info = (
+                                    f"{row['disciplina']}\n"
+                                    f"({row['professor']}) ({row['vagas']})\n"
+                                    f"Sala: {row['id_sala']}"
+                                )
                                 eventos_str.append(evt_info)
                             # Usar separador visual para turmas múltiplas
                             linha[dia] = '\n—\n'.join(eventos_str)
