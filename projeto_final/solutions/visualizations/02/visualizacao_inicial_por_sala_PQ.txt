@@ -1,7 +1,7 @@
 
 ================================================================================
 VISUALIZAÇÃO DE GRADE HORÁRIA — Parque Tecnológico (PQ)
-Gerado em: 29/06/2026 14:43:51
+Gerado em: 01/07/2026 21:03:14
 ================================================================================
 
 
@@ -15,25 +15,25 @@ SALA: 201 - Sala Teórica (Capacidade: 100 | Tipo: Sala Teórica)
 | 08:00     | [Livre]           | [Livre]              | [Livre]             | [Livre]             | [Livre]              | [Livre] |
 +-----------+-------------------+----------------------+---------------------+---------------------+----------------------+---------+
 | 10:00     | [Livre]           | Projetos             | Metalurgia Mecânica | [Livre]             | [Livre]              | [Livre] |
-|           |                   | Sustentáveis em      | (Danieli)           |                     |                      |         |
+|           |                   | Sustentáveis em      | (Danieli) (75)      |                     |                      |         |
 |           |                   | Polím                |                     |                     |                      |         |
-|           |                   | (Lemes)              |                     |                     |                      |         |
+|           |                   | (Lemes) (75)         |                     |                     |                      |         |
 +-----------+-------------------+----------------------+---------------------+---------------------+----------------------+---------+
 | 13:30     | Introdução à      | Fundamentos da Eng.  | Introdução à        | Fundamentos de      | [Livre]              | [Livre] |
 |           | Geometria Diferen | Bioquímica           | Geometria Diferen   | Biologia Modern     |                      |         |
-|           | (Patricia)        | (Saraiva)            | (Patricia)          | (Villaverde)        |                      |         |
+|           | (Patricia) (75)   | (Saraiva) (75)       | (Patricia) (75)     | (Villaverde) (75)   |                      |         |
 +-----------+-------------------+----------------------+---------------------+---------------------+----------------------+---------+
 | 15:30     | Farmacologia      | Ciência, Tecnologia, | Farmacologia        | Instrumentos        | TECNOLOGIA SOCIAL:   | [Livre] |
 |           | Molecular         | Sociedade            | Molecular           | Biomédicos          | PRÁXIS E CO          |         |
-|           | (Flavio)          | (Walter)             | (Flavio)            | (Saraiva)           | (Evandro)            |         |
+|           | (Flavio) (75)     | (Walter) (75)        | (Flavio) (75)       | (Saraiva) (75)      | (Evandro) (75)       |         |
 +-----------+-------------------+----------------------+---------------------+---------------------+----------------------+---------+
 | 19:00     | Fenômenos         | Mecânica Geral       | Fenômenos           | Microbiologia Geral | Álgebra Linear II    | [Livre] |
-|           | Eletromagnéticos  | (Eudes)              | Eletromagnéticos    | (Fernando)          | (Macedo)             |         |
-|           | (Nirton)          |                      | (Nirton)            |                     |                      |         |
+|           | Eletromagnéticos  | (Eudes) (75)         | Eletromagnéticos    | (Fernando) (75)     | (Macedo) (75)        |         |
+|           | (Nirton) (75)     |                      | (Nirton) (75)       |                     |                      |         |
 +-----------+-------------------+----------------------+---------------------+---------------------+----------------------+---------+
 | 21:00     | Probabilidade     | Eletrônica           | Projetos em         | Eletrônica          | Teoria dos Números e | [Livre] |
-|           | (Samia)           | (Aoki)               | Engenharia Biomédi  | (Aoki)              | Criptogra            |         |
-|           |                   |                      | (Urban)             |                     | (Robson)             |         |
+|           | (Samia) (75)      | (Aoki) (75)          | Engenharia Biomédi  | (Aoki) (75)         | Criptogra            |         |
+|           |                   |                      | (Urban) (75)        |                     | (Robson) (75)        |         |
 +-----------+-------------------+----------------------+---------------------+---------------------+----------------------+---------+
 
 
@@ -45,25 +45,25 @@ SALA: 203 - Sala Teórica (Capacidade: 69 | Tipo: Sala Teórica)
 | HORÁRIO   | SEG                 | TER                 | QUA                 | QUI                 | SEX                 | SAB     |
 +===========+=====================+=====================+=====================+=====================+=====================+=========+
 | 08:00     | [Livre]             | Geometria Analítica | Matemática Discreta | Geometria Analítica | Matemática Discreta | [Livre] |
-|           |                     | (Vanessa)           | (Felipe)            | (Vanessa)           | (Felipe)            |         |
+|           |                     | (Vanessa) (65)      | (Felipe) (65)       | (Vanessa) (65)      | (Felipe) (65)       |         |
 +-----------+---------------------+---------------------+---------------------+---------------------+---------------------+---------+
-| 10:00     | [Livre]             | Engenharia de       | [Livre]             | Engenharia de       | [Livre]             | [Livre] |
-|           |                     | Software            |                     | Software            |                     |         |
-|           |                     | (Fabio)             |                     | (Fabio)             |                     |         |
+| 10:00     | [Livre]             | [Livre]             | [Livre]             | [Livre]             | [Livre]             | [Livre] |
 +-----------+---------------------+---------------------+---------------------+---------------------+---------------------+---------+
 | 13:30     | Geometria Analítica | Matemática Discreta | Geometria Analítica | Matemática Discreta | Matemática Discreta | [Livre] |
-|           | (Renato)            | (Erwin)             | (Renato)            | (Erwin)             | (Erwin)             |         |
+|           | (Renato) (65)       | (Erwin) (65)        | (Renato) (65)       | (Erwin) (65)        | (Erwin) (65)        |         |
 +-----------+---------------------+---------------------+---------------------+---------------------+---------------------+---------+
 | 15:30     | Geometria Analítica | Matemática Discreta | Geometria Analítica | Séries e Equações   | Banco de Dados      | [Livre] |
-|           | (Renato)            | (Erwin)             | (Renato)            | Diferenciais        | (Musa)              |         |
-|           |                     |                     |                     | (Castilho)          |                     |         |
+|           | (Renato) (65)       | (Erwin) (65)        | (Renato) (65)       | Diferenciais        | (Musa) (60)         |         |
+|           |                     |                     |                     | (Castilho) (65)     |                     |         |
 +-----------+---------------------+---------------------+---------------------+---------------------+---------------------+---------+
 | 19:00     | Séries e Equações   | Geometria Analítica | Séries e Equações   | Geometria Analítica | Cálculo Numérico    | [Livre] |
-|           | Diferenciais        | (AnaMoreira)        | Diferenciais        | (AnaMoreira)        | (Leduino)           |         |
+|           | Diferenciais        | (AnaMoreira) (65)   | Diferenciais        | (AnaMoreira) (65)   | (Leduino) (65)      |         |
 |           | (DanielaOliveira)   |                     | (DanielaOliveira)   |                     |                     |         |
+|           | (65)                |                     | (65)                |                     |                     |         |
 +-----------+---------------------+---------------------+---------------------+---------------------+---------------------+---------+
 | 21:00     | Matemática Geral    | Cálculo Numérico    | Matemática Geral    | Matemática Discreta | Matemática Discreta | [Livre] |
-|           | (DanielaOliveira)   | (Leduino)           | (DanielaOliveira)   | (Macedo)            | (Macedo)            |         |
+|           | (DanielaOliveira)   | (Leduino) (65)      | (DanielaOliveira)   | (Macedo) (65)       | (Macedo) (65)       |         |
+|           | (65)                |                     | (65)                |                     |                     |         |
 +-----------+---------------------+---------------------+---------------------+---------------------+---------------------+---------+
 
 
@@ -79,44 +79,21 @@ SALA: 204 - Sala Teórica (Capacidade: 110 | Tipo: Sala Teórica)
 | 10:00     | [Livre]              | [Livre]              | [Livre]            | [Livre]              | [Livre] | [Livre] |
 +-----------+----------------------+----------------------+--------------------+----------------------+---------+---------+
 | 13:30     | Projetos em          | Reof - Processamento | [Livre]            | Mecânica Geral       | [Livre] | [Livre] |
-|           | Engenharia Biomédi   | de Termop            |                    | (Eudes)              |         |         |
-|           | (Urban)              | (Passador)           |                    |                      |         |         |
+|           | Engenharia Biomédi   | de Termop            |                    | (Eudes) (75)         |         |         |
+|           | (Urban) (75)         | (Passador) (75)      |                    |                      |         |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+---------+---------+
 | 15:30     | Metodologia da       | Métodos Numéricos    | Otimização Inteira | [Livre]              | [Livre] | [Livre] |
-|           | Pesquisa e Comu      | para Eq. Dif         | (Horácio)          |                      |         |         |
-|           | (Gurjão)             | (Thadeu)             |                    |                      |         |         |
+|           | Pesquisa e Comu      | para Eq. Dif         | (Horácio) (75)     |                      |         |         |
+|           | (Gurjão) (75)        | (Thadeu) (75)        |                    |                      |         |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+---------+---------+
 | 19:00     | Seleção de Materiais | Sistemas Mecânicos   | Mudança do Clima e | Tópicos -            | [Livre] | [Livre] |
-|           | (Quinteiro)          | (Kunkel)             | Sociedade          | Acessibilidade Digit |         |         |
-|           |                      |                      | (Amado)            | (Silva)              |         |         |
+|           | (Quinteiro) (75)     | (Kunkel) (75)        | Sociedade          | Acessibilidade Digit |         |         |
+|           |                      |                      | (Amado) (75)       | (Silva) (60)         |         |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+---------+---------+
-| 21:00     | Modelagem            | Programação          | [Livre]            | Teoria dos Números e | [Livre] | [Livre] |
-|           | Computacional        | Orientada a Objeto   |                    | Criptogra            |         |         |
-|           | (Lobosco)            | (Rodrigo)            |                    | (Robson)             |         |         |
+| 21:00     | [Livre]              | [Livre]              | [Livre]            | Teoria dos Números e | [Livre] | [Livre] |
+|           |                      |                      |                    | Criptogra            |         |         |
+|           |                      |                      |                    | (Robson) (75)        |         |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+---------+---------+
-
-
-================================================================================
-SALA: 205 - Sala Teórica (Capacidade: 56 | Tipo: Sala Teórica)
-================================================================================
-
-+-----------+---------+----------------------+---------+----------------------+---------+---------+
-| HORÁRIO   | SEG     | TER                  | QUA     | QUI                  | SEX     | SAB     |
-+===========+=========+======================+=========+======================+=========+=========+
-| 08:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
-+-----------+---------+----------------------+---------+----------------------+---------+---------+
-| 10:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
-+-----------+---------+----------------------+---------+----------------------+---------+---------+
-| 13:30     | [Livre] | Projeto e Análise de | [Livre] | Projeto e Análise de | [Livre] | [Livre] |
-|           |         | Algoritmo            |         | Algoritmo            |         |         |
-|           |         | (Sanderson)          |         | (Sanderson)          |         |         |
-+-----------+---------+----------------------+---------+----------------------+---------+---------+
-| 15:30     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
-+-----------+---------+----------------------+---------+----------------------+---------+---------+
-| 19:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
-+-----------+---------+----------------------+---------+----------------------+---------+---------+
-| 21:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
-+-----------+---------+----------------------+---------+----------------------+---------+---------+
 
 
 ================================================================================
@@ -129,24 +106,23 @@ SALA: 206 - Sala Teórica (Capacidade: 100 | Tipo: Sala Teórica)
 | 08:00     | [Livre]             | [Livre]             | [Livre]             | [Livre]            | [Livre]              | [Livre] |
 +-----------+---------------------+---------------------+---------------------+--------------------+----------------------+---------+
 | 10:00     | [Livre]             | Reciclagem de       | RBVMM               | [Livre]            | [Livre]              | [Livre] |
-|           |                     | Materiais (Reof)    | (Horácio)           |                    |                      |         |
-|           |                     | (Lilia)             |                     |                    |                      |         |
+|           |                     | Materiais (Reof)    | (Horácio) (75)      |                    |                      |         |
+|           |                     | (Lilia) (75)        |                     |                    |                      |         |
 +-----------+---------------------+---------------------+---------------------+--------------------+----------------------+---------+
 | 13:30     | Microbiologia Geral | Fundamentos de      | Microbiologia Geral | Introdução à       | [Livre]              | [Livre] |
-|           | (Elisa)             | Biologia Modern     | (Elisa)             | Eletrotécnica      |                      |         |
-|           |                     | (Villaverde)        |                     | (Fabiano)          |                      |         |
+|           | (Elisa) (75)        | Biologia Modern     | (Elisa) (75)        | Eletrotécnica      |                      |         |
+|           |                     | (Villaverde) (75)   |                     | (Fabiano) (75)     |                      |         |
 +-----------+---------------------+---------------------+---------------------+--------------------+----------------------+---------+
 | 15:30     | Fenômenos Mecânicos | Desenho Técnico     | Fenômenos Mecânicos | Processamento de   | Teoria dos Números e | [Livre] |
-|           | (Espirito)          | Básico              | (Espirito)          | Termorrígidos      | Criptogra            |         |
-|           |                     | (Shida)             |                     | (Passador)         | (Grasiele)           |         |
+|           | (Espirito) (75)     | Básico              | (Espirito) (75)     | Termorrígidos      | Criptogra            |         |
+|           |                     | (Shida) (75)        |                     | (Passador) (75)    | (Grasiele) (75)      |         |
 +-----------+---------------------+---------------------+---------------------+--------------------+----------------------+---------+
-| 19:00     | Fenômenos Mecânicos | Microbiologia Geral | Fenômenos Mecânicos | Sistemas Mecânicos | Programação          | [Livre] |
-|           | (Espirito)          | (Fernando)          | (Espirito)          | (Kunkel)           | Orientada a Objeto   |         |
-|           |                     |                     |                     |                    | (Rodrigo)            |         |
+| 19:00     | Fenômenos Mecânicos | Microbiologia Geral | Fenômenos Mecânicos | Sistemas Mecânicos | [Livre]              | [Livre] |
+|           | (Espirito) (75)     | (Fernando) (75)     | (Espirito) (75)     | (Kunkel) (75)      |                      |         |
 +-----------+---------------------+---------------------+---------------------+--------------------+----------------------+---------+
 | 21:00     | Projetos em         | Funções Analíticas  | Termodinâmica dos   | Introdução à       | [Livre]              | [Livre] |
-|           | Engenharia Biomédi  | (AnaMoreira)        | Sólidos             | Economia           |                      |         |
-|           | (Urban)             |                     | (Capella)           | (Scriptore)        |                      |         |
+|           | Engenharia Biomédi  | (AnaMoreira) (75)   | Sólidos             | Economia           |                      |         |
+|           | (Urban) (75)        |                     | (Capella) (75)      | (Scriptore) (75)   |                      |         |
 +-----------+---------------------+---------------------+---------------------+--------------------+----------------------+---------+
 
 
@@ -158,28 +134,28 @@ SALA: 208 - Sala Teórica (Capacidade: 97 | Tipo: Sala Teórica)
 | HORÁRIO   | SEG                  | TER                  | QUA                  | QUI                 | SEX                  | SAB     |
 +===========+======================+======================+======================+=====================+======================+=========+
 | 08:00     | Métodos matemáticos  | Fundamentos de       | Funções Analíticas   | Fundamentos de      | Métodos matemáticos  | [Livre] |
-|           | para engen           | Biologia Modern      | (Leandro)            | Biologia Modern     | para engen           |         |
-|           | (Paiva)              | (Villaverde)         |                      | (Villaverde)        | (Paiva)              |         |
+|           | para engen           | Biologia Modern      | (Leandro) (75)       | Biologia Modern     | para engen           |         |
+|           | (Paiva) (75)         | (Villaverde) (75)    |                      | (Villaverde) (75)   | (Paiva) (75)         |         |
 +-----------+----------------------+----------------------+----------------------+---------------------+----------------------+---------+
 | 10:00     | Metalurgia Mecânica  | Ciência, Tecnologia, | Fenômenos Mecânicos  | Fenômenos           | Cálculo Numérico     | [Livre] |
-|           | (Danieli)            | Sociedade            | (Thaciana)           | Eletromagnéticos    | (Felipe)             |         |
-|           |                      | (Pereira)            |                      | (Kelly)             |                      |         |
+|           | (Danieli) (75)       | Sociedade            | (Thaciana) (75)      | Eletromagnéticos    | (Felipe) (75)        |         |
+|           |                      | (Pereira) (75)       |                      | (Kelly) (75)        |                      |         |
 +-----------+----------------------+----------------------+----------------------+---------------------+----------------------+---------+
 | 13:30     | Eletrônica           | Biossensores         | Eletrônica           | Desenho Técnico     | Ciência, Tecnologia, | [Livre] |
-|           | (Gurjão)             | (Marli)              | (Gurjão)             | Básico              | Sociedade            |         |
-|           |                      |                      |                      | (Shida)             | (Evandro)            |         |
+|           | (Gurjão) (75)        | (Marli) (75)         | (Gurjão) (75)        | Básico              | Sociedade            |         |
+|           |                      |                      |                      | (Shida) (75)        | (Evandro) (75)       |         |
 +-----------+----------------------+----------------------+----------------------+---------------------+----------------------+---------+
 | 15:30     | Circuitos Elétricos  | Bioquímica II        | Circuitos Elétricos  | Bioquímica II       | Engenharia Clínica   | [Livre] |
-|           | I                    | (Conceição)          | I                    | (Conceição)         | Hospitalar           |         |
-|           | (Henrique)           |                      | (Henrique)           |                     | (Matheus)            |         |
+|           | I                    | (Conceição) (75)     | I                    | (Conceição) (75)    | Hospitalar           |         |
+|           | (Henrique) (75)      |                      | (Henrique) (75)      |                     | (Matheus) (75)       |         |
 +-----------+----------------------+----------------------+----------------------+---------------------+----------------------+---------+
 | 19:00     | Ciência e Tecnologia | Ciência, Tecnologia, | Ciência e Tecnologia | Fundamentos da Eng. | Funções Analíticas   | [Livre] |
-|           | dos Mater            | Sociedade            | dos Mater            | Bioquímica          | (AnaMoreira)         |         |
-|           | (Leonardo)           | (Walter)             | (Leonardo)           | (Elisabeth)         |                      |         |
+|           | dos Mater            | Sociedade            | dos Mater            | Bioquímica          | (AnaMoreira) (75)    |         |
+|           | (Leonardo) (75)      | (Walter) (75)        | (Leonardo) (75)      | (Elisabeth) (75)    |                      |         |
 +-----------+----------------------+----------------------+----------------------+---------------------+----------------------+---------+
 | 21:00     | Fenômenos            | Bioquímica II        | Fenômenos            | Bioquímica I        | Circuitos Elétricos  | [Livre] |
-|           | Eletromagnéticos     | (Conceição)          | Eletromagnéticos     | (Martin)            | I                    |         |
-|           | (Nirton)             |                      | (Nirton)             |                     | (Edson)              |         |
+|           | Eletromagnéticos     | (Conceição) (75)     | Eletromagnéticos     | (Martin) (75)       | I                    |         |
+|           | (Nirton) (75)        |                      | (Nirton) (75)        |                     | (Edson) (75)         |         |
 +-----------+----------------------+----------------------+----------------------+---------------------+----------------------+---------+
 
 
@@ -195,21 +171,21 @@ SALA: 210 - Sala Teórica (Capacidade: 110 | Tipo: Sala Teórica)
 | 10:00     | [Livre]            | [Livre]              | [Livre]              | [Livre]           | [Livre] | [Livre] |
 +-----------+--------------------+----------------------+----------------------+-------------------+---------+---------+
 | 13:30     | [Livre]            | Sistemas Mecânicos   | [Livre]              | Termodinâmica dos | [Livre] | [Livre] |
-|           |                    | (Kunkel)             |                      | Sólidos           |         |         |
-|           |                    |                      |                      | (Gisele)          |         |         |
+|           |                    | (Kunkel) (75)        |                      | Sólidos           |         |         |
+|           |                    |                      |                      | (Gisele) (75)     |         |         |
 +-----------+--------------------+----------------------+----------------------+-------------------+---------+---------+
 | 15:30     | Otimização Inteira | Reof - Processamento | Probabilidade        | [Livre]           | [Livre] | [Livre] |
-|           | (Horácio)          | de Termop            | (Samia)              |                   |         |         |
-|           |                    | (Passador)           |                      |                   |         |         |
+|           | (Horácio) (75)     | de Termop            | (Samia) (75)         |                   |         |         |
+|           |                    | (Passador) (75)      |                      |                   |         |         |
 +-----------+--------------------+----------------------+----------------------+-------------------+---------+---------+
 | 19:00     | Termodinâmica      | TECNOLOGIA SOCIAL:   | Seleção de Materiais | [Livre]           | [Livre] | [Livre] |
-|           | Química            | PRÁXIS E CO          | (Quinteiro)          |                   |         |         |
-|           | (Silvia)           | (Evandro)            |                      |                   |         |         |
+|           | Química            | PRÁXIS E CO          | (Quinteiro) (75)     |                   |         |         |
+|           | (Silvia) (75)      | (Evandro) (75)       |                      |                   |         |         |
 +-----------+--------------------+----------------------+----------------------+-------------------+---------+---------+
 | 21:00     | [Livre]            | [Livre]              | [Livre]              | Vidros,           | [Livre] | [Livre] |
 |           |                    |                      |                      | Vitrocerâmicos e  |         |         |
 |           |                    |                      |                      | Vidra             |         |         |
-|           |                    |                      |                      | (Eliandra)        |         |         |
+|           |                    |                      |                      | (Eliandra) (75)   |         |         |
 +-----------+--------------------+----------------------+----------------------+-------------------+---------+---------+
 
 
@@ -217,25 +193,25 @@ SALA: 210 - Sala Teórica (Capacidade: 110 | Tipo: Sala Teórica)
 SALA: 213 - Processamento De Materiais Metálicos E P (Capacidade: 12 | Tipo: Laboratorio)
 ================================================================================
 
-+-----------+-----------------+---------+---------+-----------------+---------+---------+
-| HORÁRIO   | SEG             | TER     | QUA     | QUI             | SEX     | SAB     |
-+===========+=================+=========+=========+=================+=========+=========+
-| 08:00     | Laboratório de  | [Livre] | [Livre] | Laboratório de  | [Livre] | [Livre] |
-|           | Engenharia Bioq |         |         | Bioquímica Anal |         |         |
-|           | (Elisabeth)     |         |         | (Conceição)     |         |         |
-+-----------+-----------------+---------+---------+-----------------+---------+---------+
-| 10:00     | Laboratório de  | [Livre] | [Livre] | Laboratório de  | [Livre] | [Livre] |
-|           | Engenharia Bioq |         |         | Bioquímica Anal |         |         |
-|           | (Elisabeth)     |         |         | (Conceição)     |         |         |
-+-----------+-----------------+---------+---------+-----------------+---------+---------+
-| 13:30     | [Livre]         | [Livre] | [Livre] | [Livre]         | [Livre] | [Livre] |
-+-----------+-----------------+---------+---------+-----------------+---------+---------+
-| 15:30     | [Livre]         | [Livre] | [Livre] | [Livre]         | [Livre] | [Livre] |
-+-----------+-----------------+---------+---------+-----------------+---------+---------+
-| 19:00     | [Livre]         | [Livre] | [Livre] | [Livre]         | [Livre] | [Livre] |
-+-----------+-----------------+---------+---------+-----------------+---------+---------+
-| 21:00     | [Livre]         | [Livre] | [Livre] | [Livre]         | [Livre] | [Livre] |
-+-----------+-----------------+---------+---------+-----------------+---------+---------+
++-----------+------------------+---------+---------+------------------+---------+---------+
+| HORÁRIO   | SEG              | TER     | QUA     | QUI              | SEX     | SAB     |
++===========+==================+=========+=========+==================+=========+=========+
+| 08:00     | Laboratório de   | [Livre] | [Livre] | Laboratório de   | [Livre] | [Livre] |
+|           | Engenharia Bioq  |         |         | Bioquímica Anal  |         |         |
+|           | (Elisabeth) (12) |         |         | (Conceição) (12) |         |         |
++-----------+------------------+---------+---------+------------------+---------+---------+
+| 10:00     | Laboratório de   | [Livre] | [Livre] | Laboratório de   | [Livre] | [Livre] |
+|           | Engenharia Bioq  |         |         | Bioquímica Anal  |         |         |
+|           | (Elisabeth) (12) |         |         | (Conceição) (12) |         |         |
++-----------+------------------+---------+---------+------------------+---------+---------+
+| 13:30     | [Livre]          | [Livre] | [Livre] | [Livre]          | [Livre] | [Livre] |
++-----------+------------------+---------+---------+------------------+---------+---------+
+| 15:30     | [Livre]          | [Livre] | [Livre] | [Livre]          | [Livre] | [Livre] |
++-----------+------------------+---------+---------+------------------+---------+---------+
+| 19:00     | [Livre]          | [Livre] | [Livre] | [Livre]          | [Livre] | [Livre] |
++-----------+------------------+---------+---------+------------------+---------+---------+
+| 21:00     | [Livre]          | [Livre] | [Livre] | [Livre]          | [Livre] | [Livre] |
++-----------+------------------+---------+---------+------------------+---------+---------+
 
 
 ================================================================================
@@ -248,15 +224,15 @@ SALA: 214 - Fí­Sica I (Capacidade: 43 | Tipo: Laboratorio)
 | 08:00     | [Livre]              | [Livre] | [Livre]          | [Livre] | [Livre]             | [Livre] |
 +-----------+----------------------+---------+------------------+---------+---------------------+---------+
 | 10:00     | Fisiologia Humana II | [Livre] | [Livre]          | [Livre] | [Livre]             | [Livre] |
-|           | (Tatiana)            |         |                  |         |                     |         |
+|           | (Tatiana) (40)       |         |                  |         |                     |         |
 +-----------+----------------------+---------+------------------+---------+---------------------+---------+
 | 13:30     | Tratamentos Térmicos | [Livre] | Processamento de | [Livre] | Ensaio de Materiais | [Livre] |
-|           | (Capella)            |         | Materiais Cer    |         | (Dilermando)        |         |
-|           |                      |         | (Leonardo)       |         |                     |         |
+|           | (Capella) (40)       |         | Materiais Cer    |         | (Dilermando) (40)   |         |
+|           |                      |         | (Leonardo) (40)  |         |                     |         |
 +-----------+----------------------+---------+------------------+---------+---------------------+---------+
 | 15:30     | [Livre]              | [Livre] | Processamento de | [Livre] | Ensaio de Materiais | [Livre] |
-|           |                      |         | Materiais Cer    |         | (Dilermando)        |         |
-|           |                      |         | (Leonardo)       |         |                     |         |
+|           |                      |         | Materiais Cer    |         | (Dilermando) (40)   |         |
+|           |                      |         | (Leonardo) (40)  |         |                     |         |
 +-----------+----------------------+---------+------------------+---------+---------------------+---------+
 | 19:00     | [Livre]              | [Livre] | [Livre]          | [Livre] | [Livre]             | [Livre] |
 +-----------+----------------------+---------+------------------+---------+---------------------+---------+
@@ -265,90 +241,90 @@ SALA: 214 - Fí­Sica I (Capacidade: 43 | Tipo: Laboratorio)
 
 
 ================================================================================
-SALA: 216 - Fí­Sica II (Capacidade: 28 | Tipo: Laboratorio)
+SALA: 216 - Fí­Sica Ii (Capacidade: 28 | Tipo: Laboratorio)
 ================================================================================
 
-+-----------+---------------------+---------------+---------------------+----------------+---------------+---------+
-| HORÁRIO   | SEG                 | TER           | QUA                 | QUI            | SEX           | SAB     |
-+===========+=====================+===============+=====================+================+===============+=========+
-| 08:00     | [Livre]             | [Livre]       | [Livre]             | [Livre]        | [Livre]       | [Livre] |
-+-----------+---------------------+---------------+---------------------+----------------+---------------+---------+
-| 10:00     | [Livre]             | [Livre]       | [Livre]             | [Livre]        | [Livre]       | [Livre] |
-+-----------+---------------------+---------------+---------------------+----------------+---------------+---------+
-| 13:30     | Internet das Coisas | [Livre]       | Internet das Coisas | [Livre]        | Química Geral | [Livre] |
-|           | (Gabriel)           |               | (Gabriel)           |                | Experimental  |         |
-|           |                     |               |                     |                | (Hugo)        |         |
-+-----------+---------------------+---------------+---------------------+----------------+---------------+---------+
-| 15:30     | [Livre]             | [Livre]       | [Livre]             | Introdução à   | Química Geral | [Livre] |
-|           |                     |               |                     | Nanotecnologia | Experimental  |         |
-|           |                     |               |                     | (Elias)        | (Hugo)        |         |
-+-----------+---------------------+---------------+---------------------+----------------+---------------+---------+
-| 19:00     | Fundamentos de      | Química Geral | [Livre]             | Introdução à   | Química Geral | [Livre] |
-|           | Eletrônica Apli     | Experimental  |                     | Nanotecnologia | Experimental  |         |
-|           | (Fernanda)          | (Maraisa)     |                     | (Elias)        | (Maraisa)     |         |
-+-----------+---------------------+---------------+---------------------+----------------+---------------+---------+
-| 21:00     | [Livre]             | [Livre]       | [Livre]             | [Livre]        | Química Geral | [Livre] |
-|           |                     |               |                     |                | Experimental  |         |
-|           |                     |               |                     |                | (Maraisa)     |         |
-+-----------+---------------------+---------------+---------------------+----------------+---------------+---------+
++-----------+---------------------+----------------+---------------------+----------------+----------------+---------+
+| HORÁRIO   | SEG                 | TER            | QUA                 | QUI            | SEX            | SAB     |
++===========+=====================+================+=====================+================+================+=========+
+| 08:00     | [Livre]             | [Livre]        | [Livre]             | [Livre]        | [Livre]        | [Livre] |
++-----------+---------------------+----------------+---------------------+----------------+----------------+---------+
+| 10:00     | [Livre]             | [Livre]        | [Livre]             | [Livre]        | [Livre]        | [Livre] |
++-----------+---------------------+----------------+---------------------+----------------+----------------+---------+
+| 13:30     | Internet das Coisas | [Livre]        | Internet das Coisas | [Livre]        | Química Geral  | [Livre] |
+|           | (Gabriel) (25)      |                | (Gabriel) (25)      |                | Experimental   |         |
+|           |                     |                |                     |                | (Hugo) (25)    |         |
++-----------+---------------------+----------------+---------------------+----------------+----------------+---------+
+| 15:30     | [Livre]             | [Livre]        | [Livre]             | Introdução à   | Química Geral  | [Livre] |
+|           |                     |                |                     | Nanotecnologia | Experimental   |         |
+|           |                     |                |                     | (Elias) (25)   | (Hugo) (25)    |         |
++-----------+---------------------+----------------+---------------------+----------------+----------------+---------+
+| 19:00     | Fundamentos de      | Química Geral  | [Livre]             | Introdução à   | Química Geral  | [Livre] |
+|           | Eletrônica Apli     | Experimental   |                     | Nanotecnologia | Experimental   |         |
+|           | (Fernanda) (25)     | (Maraisa) (25) |                     | (Elias) (25)   | (Maraisa) (25) |         |
++-----------+---------------------+----------------+---------------------+----------------+----------------+---------+
+| 21:00     | [Livre]             | [Livre]        | [Livre]             | [Livre]        | Química Geral  | [Livre] |
+|           |                     |                |                     |                | Experimental   |         |
+|           |                     |                |                     |                | (Maraisa) (25) |         |
++-----------+---------------------+----------------+---------------------+----------------+----------------+---------+
 
 
 ================================================================================
 SALA: 301 - Sala Teórica (Capacidade: 73 | Tipo: Sala Teórica)
 ================================================================================
 
-+-----------+--------------------+---------------------+--------------------+--------------------+---------------------+---------+
-| HORÁRIO   | SEG                | TER                 | QUA                | QUI                | SEX                 | SAB     |
-+===========+====================+=====================+====================+====================+=====================+=========+
-| 08:00     | [Livre]            | [Livre]             | [Livre]            | [Livre]            | [Livre]             | [Livre] |
-+-----------+--------------------+---------------------+--------------------+--------------------+---------------------+---------+
-| 10:00     | [Livre]            | [Livre]             | [Livre]            | [Livre]            | [Livre]             | [Livre] |
-+-----------+--------------------+---------------------+--------------------+--------------------+---------------------+---------+
-| 13:30     | Programação        | Redes de            | Programação        | Redes de           | [Livre]             | [Livre] |
-|           | Concorrente e Dist | Computadores        | Concorrente e Dist | Computadores       |                     |         |
-|           | (Alvaro)           | (Kimura)            | (Alvaro)           | (Kimura)           |                     |         |
-+-----------+--------------------+---------------------+--------------------+--------------------+---------------------+---------+
-| 15:30     | Séries e Equações  | Compiladores        | Séries e Equações  | Computação Gráfica | [Livre]             | [Livre] |
-|           | Diferenciais       | (Rodrigo)           | Diferenciais       | (Ana)              |                     |         |
-|           | (Angelo)           |                     | (Angelo)           |                    |                     |         |
-+-----------+--------------------+---------------------+--------------------+--------------------+---------------------+---------+
-| 19:00     | Introdução à       | Redes de            | Introdução à       | Redes de           | Matemática Discreta | [Livre] |
-|           | Pesquisa Operacio  | Computadores        | Pesquisa Operacio  | Computadores       | (Robson)            |         |
-|           | (Chaves)           | (Arlindo)           | (Chaves)           | (Arlindo)          |                     |         |
-+-----------+--------------------+---------------------+--------------------+--------------------+---------------------+---------+
-| 21:00     | Engenharia de      | Matemática Discreta | Engenharia de      | Computação Gráfica | Computação Gráfica  | [Livre] |
-|           | Software           | (Robson)            | Software           | (Ana)              | (Ana)               |         |
-|           | (Otavio)           |                     | (Otavio)           |                    |                     |         |
-+-----------+--------------------+---------------------+--------------------+--------------------+---------------------+---------+
++-----------+-------------------+---------------------+-------------------+----------------------+---------------------+---------+
+| HORÁRIO   | SEG               | TER                 | QUA               | QUI                  | SEX                 | SAB     |
++===========+===================+=====================+===================+======================+=====================+=========+
+| 08:00     | [Livre]           | [Livre]             | [Livre]           | [Livre]              | [Livre]             | [Livre] |
++-----------+-------------------+---------------------+-------------------+----------------------+---------------------+---------+
+| 10:00     | [Livre]           | [Livre]             | [Livre]           | [Livre]              | [Livre]             | [Livre] |
++-----------+-------------------+---------------------+-------------------+----------------------+---------------------+---------+
+| 13:30     | [Livre]           | [Livre]             | [Livre]           | Tópicos -            | [Livre]             | [Livre] |
+|           |                   |                     |                   | Acessibilidade Digit |                     |         |
+|           |                   |                     |                   | (Silva) (60)         |                     |         |
++-----------+-------------------+---------------------+-------------------+----------------------+---------------------+---------+
+| 15:30     | Séries e Equações | Compiladores        | Séries e Equações | [Livre]              | [Livre]             | [Livre] |
+|           | Diferenciais      | (Rodrigo) (60)      | Diferenciais      |                      |                     |         |
+|           | (Angelo) (65)     |                     | (Angelo) (65)     |                      |                     |         |
++-----------+-------------------+---------------------+-------------------+----------------------+---------------------+---------+
+| 19:00     | Introdução à      | Redes de            | Introdução à      | Redes de             | Matemática Discreta | [Livre] |
+|           | Pesquisa Operacio | Computadores        | Pesquisa Operacio | Computadores         | (Robson) (65)       |         |
+|           | (Chaves) (60)     | (Arlindo) (60)      | (Chaves) (60)     | (Arlindo) (60)       |                     |         |
++-----------+-------------------+---------------------+-------------------+----------------------+---------------------+---------+
+| 21:00     | Modelagem         | Matemática Discreta | Processamento de  | [Livre]              | [Livre]             | [Livre] |
+|           | Computacional     | (Robson) (65)       | Sinais            |                      |                     |         |
+|           | (Lobosco) (60)    |                     | (Martini) (60)    |                      |                     |         |
++-----------+-------------------+---------------------+-------------------+----------------------+---------------------+---------+
 
 
 ================================================================================
 SALA: 302 - Sala Teórica (Capacidade: 69 | Tipo: Sala Teórica)
 ================================================================================
 
-+-----------+----------------------+----------------------+----------------------+----------------------+---------------------+---------+
-| HORÁRIO   | SEG                  | TER                  | QUA                  | QUI                  | SEX                 | SAB     |
-+===========+======================+======================+======================+======================+=====================+=========+
-| 08:00     | [Livre]              | [Livre]              | [Livre]              | [Livre]              | [Livre]             | [Livre] |
-+-----------+----------------------+----------------------+----------------------+----------------------+---------------------+---------+
-| 10:00     | [Livre]              | [Livre]              | [Livre]              | [Livre]              | [Livre]             | [Livre] |
-+-----------+----------------------+----------------------+----------------------+----------------------+---------------------+---------+
-| 13:30     | Séries e Equações    | Projeto e Análise de | Séries e Equações    | Projeto e Análise de | Compiladores        | [Livre] |
-|           | Diferenciais         | Algoritmo            | Diferenciais         | Algoritmo            | (Rodrigo)           |         |
-|           | (Angelo)             | (Reginaldo)          | (Angelo)             | (Reginaldo)          |                     |         |
-+-----------+----------------------+----------------------+----------------------+----------------------+---------------------+---------+
-| 15:30     | Matemática Geral     | Séries e Equações    | Matemática Geral     | Banco de Dados       | Computação Gráfica  | [Livre] |
-|           | (Karen)              | Diferenciais         | (Karen)              | (Musa)               | (Ana)               |         |
-|           |                      | (Castilho)           |                      |                      |                     |         |
-+-----------+----------------------+----------------------+----------------------+----------------------+---------------------+---------+
-| 19:00     | Controle de Sistemas | Séries e Equações    | Controle de Sistemas | Séries e Equações    | Geometria Analítica | [Livre] |
-|           | Dinâmicos            | Diferenciais         | Dinâmicos            | Diferenciais         | (Thadeu)            |         |
-|           | (Sérgio)             | (Castilho)           | (Sérgio)             | (Castilho)           |                     |         |
-+-----------+----------------------+----------------------+----------------------+----------------------+---------------------+---------+
-| 21:00     | Arquitetura e        | Geometria Analítica  | Arquitetura e        | Banco de Dados       | Banco de Dados      | [Livre] |
-|           | organização de C     | (Thadeu)             | organização de C     | (Musa)               | (Musa)              |         |
-|           | (Denise)             |                      | (Denise)             |                      |                     |         |
-+-----------+----------------------+----------------------+----------------------+----------------------+---------------------+---------+
++-----------+----------------------+---------------------+----------------------+-------------------+---------------------+---------+
+| HORÁRIO   | SEG                  | TER                 | QUA                  | QUI               | SEX                 | SAB     |
++===========+======================+=====================+======================+===================+=====================+=========+
+| 08:00     | [Livre]              | [Livre]             | [Livre]              | [Livre]           | [Livre]             | [Livre] |
++-----------+----------------------+---------------------+----------------------+-------------------+---------------------+---------+
+| 10:00     | [Livre]              | [Livre]             | [Livre]              | [Livre]           | [Livre]             | [Livre] |
++-----------+----------------------+---------------------+----------------------+-------------------+---------------------+---------+
+| 13:30     | Séries e Equações    | Redes de            | Séries e Equações    | Redes de          | Compiladores        | [Livre] |
+|           | Diferenciais         | Computadores        | Diferenciais         | Computadores      | (Rodrigo) (60)      |         |
+|           | (Angelo) (65)        | (Kimura) (60)       | (Angelo) (65)        | (Kimura) (60)     |                     |         |
++-----------+----------------------+---------------------+----------------------+-------------------+---------------------+---------+
+| 15:30     | Matemática Geral     | Séries e Equações   | Matemática Geral     | Banco de Dados    | [Livre]             | [Livre] |
+|           | (Karen) (65)         | Diferenciais        | (Karen) (65)         | (Musa) (60)       |                     |         |
+|           |                      | (Castilho) (65)     |                      |                   |                     |         |
++-----------+----------------------+---------------------+----------------------+-------------------+---------------------+---------+
+| 19:00     | Controle de Sistemas | Séries e Equações   | Controle de Sistemas | Séries e Equações | Geometria Analítica | [Livre] |
+|           | Dinâmicos            | Diferenciais        | Dinâmicos            | Diferenciais      | (Thadeu) (65)       |         |
+|           | (Sérgio) (60)        | (Castilho) (65)     | (Sérgio) (60)        | (Castilho) (65)   |                     |         |
++-----------+----------------------+---------------------+----------------------+-------------------+---------------------+---------+
+| 21:00     | Arquitetura e        | Geometria Analítica | Arquitetura e        | Banco de Dados    | Banco de Dados      | [Livre] |
+|           | organização de C     | (Thadeu) (65)       | organização de C     | (Musa) (60)       | (Musa) (60)         |         |
+|           | (Denise) (60)        |                     | (Denise) (60)        |                   |                     |         |
++-----------+----------------------+---------------------+----------------------+-------------------+---------------------+---------+
 
 
 ================================================================================
@@ -363,21 +339,21 @@ SALA: 303 - Sala Teórica (Capacidade: 100 | Tipo: Sala Teórica)
 | 10:00     | [Livre]            | [Livre]           | [Livre]           | [Livre]              | [Livre] | [Livre] |
 +-----------+--------------------+-------------------+-------------------+----------------------+---------+---------+
 | 13:30     | Mudança do Clima e | Mecânica Geral    | [Livre]           | Introdução à         | [Livre] | [Livre] |
-|           | Sociedade          | (Eudes)           |                   | Engenharia de Mat    |         |         |
-|           | (Amado)            |                   |                   | (Passador)           |         |         |
+|           | Sociedade          | (Eudes) (75)      |                   | Engenharia de Mat    |         |         |
+|           | (Amado) (75)       |                   |                   | (Passador) (75)      |         |         |
 +-----------+--------------------+-------------------+-------------------+----------------------+---------+---------+
 | 15:30     | Introdução à       | Instrumentos      | Introdução à      | Teoria dos Números e | [Livre] | [Livre] |
 |           | Biologia de Siste  | Biomédicos        | Biologia de Siste | Criptogra            |         |         |
-|           | (André)            | (Saraiva)         | (André)           | (Grasiele)           |         |         |
+|           | (André) (75)       | (Saraiva) (75)    | (André) (75)      | (Grasiele) (75)      |         |         |
 +-----------+--------------------+-------------------+-------------------+----------------------+---------+---------+
 | 19:00     | Introdução à       | RPVMM             | Introdução à      | Vidros,              | [Livre] | [Livre] |
-|           | Biologia de Siste  | (Leduino)         | Biologia de Siste | Vitrocerâmicos e     |         |         |
-|           | (André)            |                   | (André)           | Vidra                |         |         |
-|           |                    |                   |                   | (Eliandra)           |         |         |
+|           | Biologia de Siste  | (Leduino) (75)    | Biologia de Siste | Vitrocerâmicos e     |         |         |
+|           | (André) (75)       |                   | (André) (75)      | Vidra                |         |         |
+|           |                    |                   |                   | (Eliandra) (75)      |         |         |
 +-----------+--------------------+-------------------+-------------------+----------------------+---------+---------+
-| 21:00     | Termodinâmica dos  | Álgebra Linear II | Processamento de  | Introdução à         | [Livre] | [Livre] |
-|           | Sólidos            | (Macedo)          | Sinais            | Engenharia de Mat    |         |         |
-|           | (Capella)          |                   | (Martini)         | (Albers)             |         |         |
+| 21:00     | Termodinâmica dos  | Álgebra Linear II | [Livre]           | Introdução à         | [Livre] | [Livre] |
+|           | Sólidos            | (Macedo) (75)     |                   | Engenharia de Mat    |         |         |
+|           | (Capella) (75)     |                   |                   | (Albers) (75)        |         |         |
 +-----------+--------------------+-------------------+-------------------+----------------------+---------+---------+
 
 
@@ -385,62 +361,62 @@ SALA: 303 - Sala Teórica (Capacidade: 100 | Tipo: Sala Teórica)
 SALA: 304 - Sala Teórica (Capacidade: 99 | Tipo: Sala Teórica)
 ================================================================================
 
-+-----------+---------------------+----------------------+---------------------+-----------------+---------------------+---------+
-| HORÁRIO   | SEG                 | TER                  | QUA                 | QUI             | SEX                 | SAB     |
-+===========+=====================+======================+=====================+=================+=====================+=========+
-| 08:00     | Química Geral       | Introdução à         | Química Geral       | [Livre]         | [Livre]             | [Livre] |
-|           | (Raquel)            | Economia             | (Raquel)            |                 |                     |         |
-|           |                     | (Scriptore)          |                     |                 |                     |         |
-+-----------+---------------------+----------------------+---------------------+-----------------+---------------------+---------+
-| 10:00     | RBVMM               | Fenômenos            | Fenômenos Mecânicos | Projetos        | Fenômenos Mecânicos | [Livre] |
-|           | (Horácio)           | Eletromagnéticos     | (Antonelli)         | Sustentáveis em | (Antonelli)         |         |
-|           |                     | (Kelly)              |                     | Polím           |                     |         |
-|           |                     |                      |                     | (Lemes)         |                     |         |
-+-----------+---------------------+----------------------+---------------------+-----------------+---------------------+---------+
-| 13:30     | Equações            | Ciência, Tecnologia, | Equações            | Engenharia      | Engenharia Clínica  | [Livre] |
-|           | Diferenciais        | Sociedade            | Diferenciais        | Bioquímica II   | Hospitalar          |         |
-|           | Ordinári            | (Pereira)            | Ordinári            | (Elisabeth)     | (Matheus)           |         |
-|           | (Karen)             |                      | (Karen)             |                 |                     |         |
-+-----------+---------------------+----------------------+---------------------+-----------------+---------------------+---------+
-| 15:30     | Ecologia Avançada   | Biotecnologia        | Ecologia Avançada   | Biotecnologia   | Experimentando a    | [Livre] |
-|           | (Amado)             | Ambiental I          | (Amado)             | Ambiental I     | Engenharia de       |         |
-|           |                     | (Danielle)           |                     | (Danielle)      | (Albers)            |         |
-+-----------+---------------------+----------------------+---------------------+-----------------+---------------------+---------+
-| 19:00     | Engenharia Médica   | Desenho Técnico      | Engenharia Médica   | Introdução à    | Introdução a        | [Livre] |
-|           | Aplicada            | Básico               | Aplicada            | Economia        | Biotecnologia       |         |
-|           | (Adenauer)          | (Shida)              | (Adenauer)          | (Scriptore)     | (Dayane)            |         |
-+-----------+---------------------+----------------------+---------------------+-----------------+---------------------+---------+
-| 21:00     | Fenômenos Mecânicos | Ciência, Tecnologia, | Fenômenos Mecânicos | Bioquímica II   | RPVMM               | [Livre] |
-|           | (Manuel)            | Sociedade            | (Manuel)            | (Conceição)     | (Leduino)           |         |
-|           |                     | (Evandro)            |                     |                 |                     |         |
-+-----------+---------------------+----------------------+---------------------+-----------------+---------------------+---------+
++-----------+---------------------+----------------------+---------------------+------------------+---------------------+---------+
+| HORÁRIO   | SEG                 | TER                  | QUA                 | QUI              | SEX                 | SAB     |
++===========+=====================+======================+=====================+==================+=====================+=========+
+| 08:00     | Química Geral       | Introdução à         | Química Geral       | [Livre]          | [Livre]             | [Livre] |
+|           | (Raquel) (75)       | Economia             | (Raquel) (75)       |                  |                     |         |
+|           |                     | (Scriptore) (75)     |                     |                  |                     |         |
++-----------+---------------------+----------------------+---------------------+------------------+---------------------+---------+
+| 10:00     | RBVMM               | Fenômenos            | Fenômenos Mecânicos | Projetos         | Fenômenos Mecânicos | [Livre] |
+|           | (Horácio) (75)      | Eletromagnéticos     | (Antonelli) (75)    | Sustentáveis em  | (Antonelli) (75)    |         |
+|           |                     | (Kelly) (75)         |                     | Polím            |                     |         |
+|           |                     |                      |                     | (Lemes) (75)     |                     |         |
++-----------+---------------------+----------------------+---------------------+------------------+---------------------+---------+
+| 13:30     | Equações            | Ciência, Tecnologia, | Equações            | Engenharia       | Engenharia Clínica  | [Livre] |
+|           | Diferenciais        | Sociedade            | Diferenciais        | Bioquímica II    | Hospitalar          |         |
+|           | Ordinári            | (Pereira) (75)       | Ordinári            | (Elisabeth) (75) | (Matheus) (75)      |         |
+|           | (Karen) (75)        |                      | (Karen) (75)        |                  |                     |         |
++-----------+---------------------+----------------------+---------------------+------------------+---------------------+---------+
+| 15:30     | Ecologia Avançada   | Biotecnologia        | Ecologia Avançada   | Biotecnologia    | Experimentando a    | [Livre] |
+|           | (Amado) (75)        | Ambiental I          | (Amado) (75)        | Ambiental I      | Engenharia de       |         |
+|           |                     | (Danielle) (75)      |                     | (Danielle) (75)  | (Albers) (75)       |         |
++-----------+---------------------+----------------------+---------------------+------------------+---------------------+---------+
+| 19:00     | Engenharia Médica   | Desenho Técnico      | Engenharia Médica   | Introdução à     | Introdução a        | [Livre] |
+|           | Aplicada            | Básico               | Aplicada            | Economia         | Biotecnologia       |         |
+|           | (Adenauer) (75)     | (Shida) (75)         | (Adenauer) (75)     | (Scriptore) (75) | (Dayane) (75)       |         |
++-----------+---------------------+----------------------+---------------------+------------------+---------------------+---------+
+| 21:00     | Fenômenos Mecânicos | Ciência, Tecnologia, | Fenômenos Mecânicos | Bioquímica II    | RPVMM               | [Livre] |
+|           | (Manuel) (75)       | Sociedade            | (Manuel) (75)       | (Conceição) (75) | (Leduino) (75)      |         |
+|           |                     | (Evandro) (75)       |                     |                  |                     |         |
++-----------+---------------------+----------------------+---------------------+------------------+---------------------+---------+
 
 
 ================================================================================
 SALA: 305 - Sala Teórica (Capacidade: 51 | Tipo: Sala Teórica)
 ================================================================================
 
-+-----------+---------+--------------------+---------+---------+----------------+---------+
-| HORÁRIO   | SEG     | TER                | QUA     | QUI     | SEX            | SAB     |
-+===========+=========+====================+=========+=========+================+=========+
-| 08:00     | [Livre] | [Livre]            | [Livre] | [Livre] | [Livre]        | [Livre] |
-+-----------+---------+--------------------+---------+---------+----------------+---------+
-| 10:00     | [Livre] | [Livre]            | [Livre] | [Livre] | [Livre]        | [Livre] |
-+-----------+---------+--------------------+---------+---------+----------------+---------+
-| 13:30     | [Livre] | [Livre]            | [Livre] | [Livre] | [Livre]        | [Livre] |
-+-----------+---------+--------------------+---------+---------+----------------+---------+
-| 15:30     | [Livre] | [Livre]            | [Livre] | [Livre] | Segurança da   | [Livre] |
-|           |         |                    |         |         | Informação     |         |
-|           |         |                    |         |         | (Cappabianco)  |         |
-+-----------+---------+--------------------+---------+---------+----------------+---------+
-| 19:00     | [Livre] | [Livre]            | [Livre] | [Livre] | Introdução aos | [Livre] |
-|           |         |                    |         |         | PEPICTs II     |         |
-|           |         |                    |         |         | (Edson)        |         |
-+-----------+---------+--------------------+---------+---------+----------------+---------+
-| 21:00     | [Livre] | Desenvolvimento de | [Livre] | [Livre] | [Livre]        | [Livre] |
-|           |         | Games              |         |         |                |         |
-|           |         | (Cappabianco)      |         |         |                |         |
-+-----------+---------+--------------------+---------+---------+----------------+---------+
++-----------+---------+--------------------+---------+---------+--------------------+---------+
+| HORÁRIO   | SEG     | TER                | QUA     | QUI     | SEX                | SAB     |
++===========+=========+====================+=========+=========+====================+=========+
+| 08:00     | [Livre] | [Livre]            | [Livre] | [Livre] | [Livre]            | [Livre] |
++-----------+---------+--------------------+---------+---------+--------------------+---------+
+| 10:00     | [Livre] | [Livre]            | [Livre] | [Livre] | [Livre]            | [Livre] |
++-----------+---------+--------------------+---------+---------+--------------------+---------+
+| 13:30     | [Livre] | [Livre]            | [Livre] | [Livre] | [Livre]            | [Livre] |
++-----------+---------+--------------------+---------+---------+--------------------+---------+
+| 15:30     | [Livre] | [Livre]            | [Livre] | [Livre] | Segurança da       | [Livre] |
+|           |         |                    |         |         | Informação         |         |
+|           |         |                    |         |         | (Cappabianco) (50) |         |
++-----------+---------+--------------------+---------+---------+--------------------+---------+
+| 19:00     | [Livre] | [Livre]            | [Livre] | [Livre] | Introdução aos     | [Livre] |
+|           |         |                    |         |         | PEPICTs II         |         |
+|           |         |                    |         |         | (Edson) (50)       |         |
++-----------+---------+--------------------+---------+---------+--------------------+---------+
+| 21:00     | [Livre] | Desenvolvimento de | [Livre] | [Livre] | [Livre]            | [Livre] |
+|           |         | Games              |         |         |                    |         |
+|           |         | (Cappabianco) (50) |         |         |                    |         |
++-----------+---------+--------------------+---------+---------+--------------------+---------+
 
 
 ================================================================================
@@ -455,16 +431,16 @@ SALA: 306 - Sala Teórica (Capacidade: 112 | Tipo: Sala Teórica)
 | 10:00     | [Livre]       | [Livre]            | [Livre]            | [Livre]           | [Livre] | [Livre] |
 +-----------+---------------+--------------------+--------------------+-------------------+---------+---------+
 | 13:30     | [Livre]       | Termodinâmica dos  | [Livre]            | Álgebra Linear II | [Livre] | [Livre] |
-|           |               | Sólidos            |                    | (Abbas)           |         |         |
-|           |               | (Gisele)           |                    |                   |         |         |
+|           |               | Sólidos            |                    | (Abbas) (75)      |         |         |
+|           |               | (Gisele) (75)      |                    |                   |         |         |
 +-----------+---------------+--------------------+--------------------+-------------------+---------+---------+
 | 15:30     | Probabilidade | Sistemas Mecânicos | Projetos em        | [Livre]           | [Livre] | [Livre] |
-|           | (Samia)       | (Kunkel)           | Engenharia Biomédi |                   |         |         |
-|           |               |                    | (Urban)            |                   |         |         |
+|           | (Samia) (75)  | (Kunkel) (75)      | Engenharia Biomédi |                   |         |         |
+|           |               |                    | (Urban) (75)       |                   |         |         |
 +-----------+---------------+--------------------+--------------------+-------------------+---------+---------+
-| 19:00     | Lógica de     | [Livre]            | Termodinâmica      | [Livre]           | [Livre] | [Livre] |
-|           | Programação   |                    | Química            |                   |         |         |
-|           | (Didier)      |                    | (Silvia)           |                   |         |         |
+| 19:00     | [Livre]       | [Livre]            | Termodinâmica      | [Livre]           | [Livre] | [Livre] |
+|           |               |                    | Química            |                   |         |         |
+|           |               |                    | (Silvia) (75)      |                   |         |         |
 +-----------+---------------+--------------------+--------------------+-------------------+---------+---------+
 | 21:00     | [Livre]       | [Livre]            | [Livre]            | [Livre]           | [Livre] | [Livre] |
 +-----------+---------------+--------------------+--------------------+-------------------+---------+---------+
@@ -474,33 +450,33 @@ SALA: 306 - Sala Teórica (Capacidade: 112 | Tipo: Sala Teórica)
 SALA: 308 - Sala Teórica (Capacidade: 90 | Tipo: Sala Teórica)
 ================================================================================
 
-+-----------+---------------------+--------------------+---------------------+------------------+--------------------+---------+
-| HORÁRIO   | SEG                 | TER                | QUA                 | QUI              | SEX                | SAB     |
-+===========+=====================+====================+=====================+==================+====================+=========+
-| 08:00     | Engenharia de       | Fenômenos          | Engenharia de       | Fenômenos        | Funções Analíticas | [Livre] |
-|           | Microestrutura d    | Eletromagnéticos   | Microestrutura d    | Eletromagnéticos | (Leandro)          |         |
-|           | (Kátia)             | (Kelly)            | (Kátia)             | (Kelly)          |                    |         |
-+-----------+---------------------+--------------------+---------------------+------------------+--------------------+---------+
-| 10:00     | Fenômenos Mecânicos | Biologia Geral     | Cálculo Numérico    | Biologia Geral   | Cerâmicas          | [Livre] |
-|           | (Thaciana)          | (Villaverde)       | (Felipe)            | (Villaverde)     | Refratárias        |         |
-|           |                     |                    |                     |                  | (Albers)           |         |
-+-----------+---------------------+--------------------+---------------------+------------------+--------------------+---------+
-| 13:30     | Circuitos Elétricos | Anatomia           | Circuitos Elétricos | Biossensores     | Biologia Molecular | [Livre] |
-|           | I                   | (Fernando)         | I                   | (Marli)          | do Gene            |         |
-|           | (Henrique)          |                    | (Henrique)          |                  | (Luciane)          |         |
-+-----------+---------------------+--------------------+---------------------+------------------+--------------------+---------+
-| 15:30     | Análise Real II     | Biologia Molecular | Análise Real II     | Bioquímica I     | Bioquímica I       | [Livre] |
-|           | (Vanessa)           | do Gene            | (Vanessa)           | (Martin)         | (Martin)           |         |
-|           |                     | (Luciane)          |                     |                  |                    |         |
-+-----------+---------------------+--------------------+---------------------+------------------+--------------------+---------+
-| 19:00     | Biologia Geral      | Biotecnologia      | Biologia Geral      | Biotecnologia    | Biologia Molecular | [Livre] |
-|           | (Michael)           | Ambiental I        | (Michael)           | Ambiental I      | do Gene            |         |
-|           |                     | (Danielle)         |                     | (Danielle)       | (Luciane)          |         |
-+-----------+---------------------+--------------------+---------------------+------------------+--------------------+---------+
-| 21:00     | Análise Real II     | Biologia Molecular | Análise Real II     | Anatomia         | Bioquímica I       | [Livre] |
-|           | (ClaudiaAline)      | do Gene            | (ClaudiaAline)      | (Fernando)       | (Martin)           |         |
-|           |                     | (Luciane)          |                     |                  |                    |         |
-+-----------+---------------------+--------------------+---------------------+------------------+--------------------+---------+
++-----------+---------------------+--------------------+---------------------+-------------------+--------------------+---------+
+| HORÁRIO   | SEG                 | TER                | QUA                 | QUI               | SEX                | SAB     |
++===========+=====================+====================+=====================+===================+====================+=========+
+| 08:00     | Engenharia de       | Fenômenos          | Engenharia de       | Fenômenos         | Funções Analíticas | [Livre] |
+|           | Microestrutura d    | Eletromagnéticos   | Microestrutura d    | Eletromagnéticos  | (Leandro) (75)     |         |
+|           | (Kátia) (75)        | (Kelly) (75)       | (Kátia) (75)        | (Kelly) (75)      |                    |         |
++-----------+---------------------+--------------------+---------------------+-------------------+--------------------+---------+
+| 10:00     | Fenômenos Mecânicos | Biologia Geral     | Cálculo Numérico    | Biologia Geral    | Cerâmicas          | [Livre] |
+|           | (Thaciana) (75)     | (Villaverde) (75)  | (Felipe) (75)       | (Villaverde) (75) | Refratárias        |         |
+|           |                     |                    |                     |                   | (Albers) (75)      |         |
++-----------+---------------------+--------------------+---------------------+-------------------+--------------------+---------+
+| 13:30     | Circuitos Elétricos | Anatomia           | Circuitos Elétricos | Biossensores      | Biologia Molecular | [Livre] |
+|           | I                   | (Fernando) (75)    | I                   | (Marli) (75)      | do Gene            |         |
+|           | (Henrique) (75)     |                    | (Henrique) (75)     |                   | (Luciane) (75)     |         |
++-----------+---------------------+--------------------+---------------------+-------------------+--------------------+---------+
+| 15:30     | Análise Real II     | Biologia Molecular | Análise Real II     | Bioquímica I      | Bioquímica I       | [Livre] |
+|           | (Vanessa) (75)      | do Gene            | (Vanessa) (75)      | (Martin) (75)     | (Martin) (75)      |         |
+|           |                     | (Luciane) (75)     |                     |                   |                    |         |
++-----------+---------------------+--------------------+---------------------+-------------------+--------------------+---------+
+| 19:00     | Biologia Geral      | Biotecnologia      | Biologia Geral      | Biotecnologia     | Biologia Molecular | [Livre] |
+|           | (Michael) (75)      | Ambiental I        | (Michael) (75)      | Ambiental I       | do Gene            |         |
+|           |                     | (Danielle) (75)    |                     | (Danielle) (75)   | (Luciane) (75)     |         |
++-----------+---------------------+--------------------+---------------------+-------------------+--------------------+---------+
+| 21:00     | Análise Real II     | Biologia Molecular | Análise Real II     | Anatomia          | Bioquímica I       | [Livre] |
+|           | (ClaudiaAline) (75) | do Gene            | (ClaudiaAline) (75) | (Fernando) (75)   | (Martin) (75)      |         |
+|           |                     | (Luciane) (75)     |                     |                   |                    |         |
++-----------+---------------------+--------------------+---------------------+-------------------+--------------------+---------+
 
 
 ================================================================================
@@ -511,28 +487,28 @@ SALA: 310 - Sala Teórica (Capacidade: 99 | Tipo: Sala Teórica)
 | HORÁRIO   | SEG                 | TER                  | QUA                 | QUI                  | SEX                  | SAB     |
 +===========+=====================+======================+=====================+======================+======================+=========+
 | 08:00     | [Livre]             | Reologia             | [Livre]             | [Livre]              | [Livre]              | [Livre] |
-|           |                     | (Lilia)              |                     |                      |                      |         |
+|           |                     | (Lilia) (75)         |                     |                      |                      |         |
 +-----------+---------------------+----------------------+---------------------+----------------------+----------------------+---------+
 | 10:00     | [Livre]             | Introdução à         | Fundamentos de      | [Livre]              | Introdução a         | [Livre] |
 |           |                     | Economia             | Administração       |                      | Biotecnologia        |         |
-|           |                     | (Scriptore)          | (Iraci)             |                      | (Dayane)             |         |
+|           |                     | (Scriptore) (75)     | (Iraci) (75)        |                      | (Dayane) (75)        |         |
 +-----------+---------------------+----------------------+---------------------+----------------------+----------------------+---------+
 | 13:30     | Fenômenos Mecânicos | Engenharia           | Fenômenos Mecânicos | Fundamentos da Eng.  | Experimentando a     | [Livre] |
-|           | (Thaciana)          | Bioquímica II        | (Thaciana)          | Bioquímica           | Engenharia de        |         |
-|           |                     | (Elisabeth)          |                     | (Saraiva)            | (Albers)             |         |
+|           | (Thaciana) (75)     | Bioquímica II        | (Thaciana) (75)     | Bioquímica           | Engenharia de        |         |
+|           |                     | (Elisabeth) (75)     |                     | (Saraiva) (75)       | (Albers) (75)        |         |
 +-----------+---------------------+----------------------+---------------------+----------------------+----------------------+---------+
 | 15:30     | Engenharia Médica   | Ciência e Tecnologia | Engenharia Médica   | Ciência e Tecnologia | Métodos Numéricos    | [Livre] |
 |           | Aplicada            | dos Mater            | Aplicada            | dos Mater            | para Eq. Dif         |         |
-|           | (Adenauer)          | (Gisele)             | (Adenauer)          | (Gisele)             | (Thadeu)             |         |
+|           | (Adenauer) (75)     | (Gisele) (75)        | (Adenauer) (75)     | (Gisele) (75)        | (Thadeu) (75)        |         |
 +-----------+---------------------+----------------------+---------------------+----------------------+----------------------+---------+
 | 19:00     | Equações            | Fundamentos da Eng.  | Equações            | Mecânica Geral       | Tecnologia de Tintas | [Livre] |
-|           | Diferenciais        | Bioquímica           | Diferenciais        | (Eudes)              | e Vernize            |         |
-|           | Ordinári            | (Elisabeth)          | Ordinári            |                      | (Maurício)           |         |
-|           | (ClaudiaAline)      |                      | (ClaudiaAline)      |                      |                      |         |
+|           | Diferenciais        | Bioquímica           | Diferenciais        | (Eudes) (75)         | e Vernize            |         |
+|           | Ordinári            | (Elisabeth) (75)     | Ordinári            |                      | (Maurício) (75)      |         |
+|           | (ClaudiaAline) (75) |                      | (ClaudiaAline) (75) |                      |                      |         |
 +-----------+---------------------+----------------------+---------------------+----------------------+----------------------+---------+
 | 21:00     | Introdução à        | Desenho Técnico      | Probabilidade       | Circuitos Elétricos  | Tecnologia de Tintas | [Livre] |
-|           | Eletrotécnica       | Básico               | (Samia)             | I                    | e Vernize            |         |
-|           | (Fabiano)           | (Shida)              |                     | (Edson)              | (Maurício)           |         |
+|           | Eletrotécnica       | Básico               | (Samia) (75)        | I                    | e Vernize            |         |
+|           | (Fabiano) (75)      | (Shida) (75)         |                     | (Edson) (75)         | (Maurício) (75)      |         |
 +-----------+---------------------+----------------------+---------------------+----------------------+----------------------+---------+
 
 
@@ -547,21 +523,21 @@ SALA: 312 - Eletrônica (Capacidade: 1 | Tipo: Laboratorio)
 +-----------+---------+-----------------+-----------------+-----------------+-----------------+---------+
 | 10:00     | [Livre] | [Livre]         | Laboratório de  | [Livre]         | [Livre]         | [Livre] |
 |           |         |                 | Eletrônica Digi |                 |                 |         |
-|           |         |                 | (Gurjão)        |                 |                 |         |
+|           |         |                 | (Gurjão) (15)   |                 |                 |         |
 +-----------+---------+-----------------+-----------------+-----------------+-----------------+---------+
 | 13:30     | [Livre] | [Livre]         | [Livre]         | [Livre]         | [Livre]         | [Livre] |
 +-----------+---------+-----------------+-----------------+-----------------+-----------------+---------+
 | 15:30     | [Livre] | Laboratório de  | [Livre]         | Laboratório de  | Laboratório de  | [Livre] |
 |           |         | Circuitos Elétr |                 | Eletrônica Digi | Eletrônica Digi |         |
-|           |         | (Gabriel)       |                 | (Karina)        | (Karina)        |         |
+|           |         | (Gabriel) (25)  |                 | (Karina) (15)   | (Karina) (15)   |         |
 +-----------+---------+-----------------+-----------------+-----------------+-----------------+---------+
 | 19:00     | [Livre] | [Livre]         | [Livre]         | Laboratório de  | Laboratório de  | [Livre] |
 |           |         |                 |                 | Eletrônica Digi | Eletrônica Digi |         |
-|           |         |                 |                 | (Karina)        | (Karina)        |         |
+|           |         |                 |                 | (Karina) (15)   | (Karina) (15)   |         |
 +-----------+---------+-----------------+-----------------+-----------------+-----------------+---------+
 | 21:00     | [Livre] | Laboratório de  | [Livre]         | [Livre]         | [Livre]         | [Livre] |
 |           |         | Circuitos Elétr |                 |                 |                 |         |
-|           |         | (Gabriel)       |                 |                 |                 |         |
+|           |         | (Gabriel) (25)  |                 |                 |                 |         |
 +-----------+---------+-----------------+-----------------+-----------------+-----------------+---------+
 
 
@@ -569,86 +545,109 @@ SALA: 312 - Eletrônica (Capacidade: 1 | Tipo: Laboratorio)
 SALA: 317 - 3° Andar - Bio I (Capacidade: 42 | Tipo: Laboratorio)
 ================================================================================
 
-+-----------+----------------------+---------------------+----------------------+-----------------+------------------+---------+
-| HORÁRIO   | SEG                  | TER                 | QUA                  | QUI             | SEX              | SAB     |
-+===========+======================+=====================+======================+=================+==================+=========+
-| 08:00     | Laboratório de       | [Livre]             | [Livre]              | Laboratório de  | [Livre]          | [Livre] |
-|           | Engenharia Bioq      |                     |                      | Bioquímica Anal |                  |         |
-|           | (Elisabeth)          |                     |                      | (Conceição)     |                  |         |
-+-----------+----------------------+---------------------+----------------------+-----------------+------------------+---------+
-| 10:00     | Laboratório de       | [Livre]             | Fisiologia Humana II | Laboratório de  | [Livre]          | [Livre] |
-|           | Engenharia Bioq      |                     | (Tatiana)            | Bioquímica Anal |                  |         |
-|           | (Elisabeth)          |                     |                      | (Conceição)     |                  |         |
-+-----------+----------------------+---------------------+----------------------+-----------------+------------------+---------+
-| 13:30     | Fisiologia Humana II | [Livre]             | Fisiologia Humana II | [Livre]         | Lab. Biologia    | [Livre] |
-|           | (Tatiana)            |                     | (Tatiana)            |                 | Molecular e Celu |         |
-|           |                      |                     |                      |                 | (Claudia)        |         |
-+-----------+----------------------+---------------------+----------------------+-----------------+------------------+---------+
-| 15:30     | Tratamentos Térmicos | [Livre]             | Laboratório de       | [Livre]         | Lab. Biologia    | [Livre] |
-|           | (Capella)            |                     | Microbiologia        |                 | Molecular e Celu |         |
-|           |                      |                     | (Elisa)              |                 | (Claudia)        |         |
-+-----------+----------------------+---------------------+----------------------+-----------------+------------------+---------+
-| 19:00     | [Livre]              | Ensaio de Materiais | Laboratório de       | [Livre]         | Lab. Biologia    | [Livre] |
-|           |                      | (Dilermando)        | Microbiologia        |                 | Molecular e Celu |         |
-|           |                      |                     | (Elisa)              |                 | (Claudia)        |         |
-+-----------+----------------------+---------------------+----------------------+-----------------+------------------+---------+
-| 21:00     | Fisiologia Humana II | Ensaio de Materiais | Fisiologia Humana II | [Livre]         | Lab. Biologia    | [Livre] |
-|           | (Flavio)             | (Dilermando)        | (Flavio)             |                 | Molecular e Celu |         |
-|           |                      |                     |                      |                 | (Claudia)        |         |
-+-----------+----------------------+---------------------+----------------------+-----------------+------------------+---------+
++-----------+----------------------+---------------------+----------------------+------------------+------------------+---------+
+| HORÁRIO   | SEG                  | TER                 | QUA                  | QUI              | SEX              | SAB     |
++===========+======================+=====================+======================+==================+==================+=========+
+| 08:00     | Laboratório de       | [Livre]             | [Livre]              | Laboratório de   | [Livre]          | [Livre] |
+|           | Engenharia Bioq      |                     |                      | Bioquímica Anal  |                  |         |
+|           | (Elisabeth) (25)     |                     |                      | (Conceição) (25) |                  |         |
++-----------+----------------------+---------------------+----------------------+------------------+------------------+---------+
+| 10:00     | Laboratório de       | [Livre]             | Fisiologia Humana II | Laboratório de   | [Livre]          | [Livre] |
+|           | Engenharia Bioq      |                     | (Tatiana) (40)       | Bioquímica Anal  |                  |         |
+|           | (Elisabeth) (25)     |                     |                      | (Conceição) (25) |                  |         |
++-----------+----------------------+---------------------+----------------------+------------------+------------------+---------+
+| 13:30     | Fisiologia Humana II | [Livre]             | Fisiologia Humana II | [Livre]          | Lab. Biologia    | [Livre] |
+|           | (Tatiana) (40)       |                     | (Tatiana) (40)       |                  | Molecular e Celu |         |
+|           |                      |                     |                      |                  | (Claudia) (25)   |         |
++-----------+----------------------+---------------------+----------------------+------------------+------------------+---------+
+| 15:30     | Tratamentos Térmicos | [Livre]             | Laboratório de       | [Livre]          | Lab. Biologia    | [Livre] |
+|           | (Capella) (40)       |                     | Microbiologia        |                  | Molecular e Celu |         |
+|           |                      |                     | (Elisa) (25)         |                  | (Claudia) (25)   |         |
++-----------+----------------------+---------------------+----------------------+------------------+------------------+---------+
+| 19:00     | [Livre]              | Ensaio de Materiais | Laboratório de       | [Livre]          | Lab. Biologia    | [Livre] |
+|           |                      | (Dilermando) (40)   | Microbiologia        |                  | Molecular e Celu |         |
+|           |                      |                     | (Elisa) (25)         |                  | (Claudia) (25)   |         |
++-----------+----------------------+---------------------+----------------------+------------------+------------------+---------+
+| 21:00     | Fisiologia Humana II | Ensaio de Materiais | Fisiologia Humana II | [Livre]          | Lab. Biologia    | [Livre] |
+|           | (Flavio) (40)        | (Dilermando) (40)   | (Flavio) (40)        |                  | Molecular e Celu |         |
+|           |                      |                     |                      |                  | (Claudia) (25)   |         |
++-----------+----------------------+---------------------+----------------------+------------------+------------------+---------+
 
 
 ================================================================================
 SALA: 401 - Engenharia De Computação I: Sistemas Com (Capacidade: 30 | Tipo: Laboratorio de Informatica)
 ================================================================================
 
-+-----------+------------------+---------+---------------------+------------------+---------+---------+
-| HORÁRIO   | SEG              | TER     | QUA                 | QUI              | SEX     | SAB     |
-+===========+==================+=========+=====================+==================+=========+=========+
-| 08:00     | [Livre]          | [Livre] | [Livre]             | [Livre]          | [Livre] | [Livre] |
-+-----------+------------------+---------+---------------------+------------------+---------+---------+
-| 10:00     | [Livre]          | [Livre] | [Livre]             | [Livre]          | [Livre] | [Livre] |
-+-----------+------------------+---------+---------------------+------------------+---------+---------+
-| 13:30     | Lab. De Sistemas | [Livre] | Sistemas Embarcados | [Livre]          | [Livre] | [Livre] |
-|           | Computacionai    |         | (Fernanda)          |                  |         |         |
-|           | (Sérgio)         |         |                     |                  |         |         |
-+-----------+------------------+---------+---------------------+------------------+---------+---------+
-| 15:30     | Lab.de Sistemas  | [Livre] | Lab.de Sistemas     | Lab. De Sistemas | [Livre] | [Livre] |
-|           | Computacionais   |         | Computacionais      | Computacionai    |         |         |
-|           | (Tiago)          |         | (Tiago)             | (Marcorin)       |         |         |
-+-----------+------------------+---------+---------------------+------------------+---------+---------+
-| 19:00     | Lab. de Sistemas | [Livre] | Lab. de Sistemas    | Lab. De Sistemas | [Livre] | [Livre] |
-|           | Computacionai    |         | Computacionai       | Computacionai    |         |         |
-|           | (Tiago)          |         | (Tiago)             | (Marcorin)       |         |         |
-+-----------+------------------+---------+---------------------+------------------+---------+---------+
-| 21:00     | [Livre]          | [Livre] | [Livre]             | [Livre]          | [Livre] | [Livre] |
-+-----------+------------------+---------+---------------------+------------------+---------+---------+
++-----------+------------------+---------+-------------------+------------------+---------+---------+
+| HORÁRIO   | SEG              | TER     | QUA               | QUI              | SEX     | SAB     |
++===========+==================+=========+===================+==================+=========+=========+
+| 08:00     | [Livre]          | [Livre] | [Livre]           | [Livre]          | [Livre] | [Livre] |
++-----------+------------------+---------+-------------------+------------------+---------+---------+
+| 10:00     | [Livre]          | [Livre] | [Livre]           | [Livre]          | [Livre] | [Livre] |
++-----------+------------------+---------+-------------------+------------------+---------+---------+
+| 13:30     | Lab. De Sistemas | [Livre] | Química Analítica | [Livre]          | [Livre] | [Livre] |
+|           | Computacionai    |         | (Elias) (25)      |                  |         |         |
+|           | (Sérgio) (25)    |         |                   |                  |         |         |
++-----------+------------------+---------+-------------------+------------------+---------+---------+
+| 15:30     | Lab.de Sistemas  | [Livre] | Lab.de Sistemas   | Lab. De Sistemas | [Livre] | [Livre] |
+|           | Computacionais   |         | Computacionais    | Computacionai    |         |         |
+|           | (Tiago) (25)     |         | (Tiago) (25)      | (Marcorin) (25)  |         |         |
++-----------+------------------+---------+-------------------+------------------+---------+---------+
+| 19:00     | Lab. de Sistemas | [Livre] | Lab. de Sistemas  | Lab. De Sistemas | [Livre] | [Livre] |
+|           | Computacionai    |         | Computacionai     | Computacionai    |         |         |
+|           | (Tiago) (25)     |         | (Tiago) (25)      | (Marcorin) (25)  |         |         |
++-----------+------------------+---------+-------------------+------------------+---------+---------+
+| 21:00     | [Livre]          | [Livre] | [Livre]           | [Livre]          | [Livre] | [Livre] |
++-----------+------------------+---------+-------------------+------------------+---------+---------+
 
 
 ================================================================================
-SALA: 402 - Engenharia De Computação II: Sistemas Em (Capacidade: 29 | Tipo: Laboratorio de Informatica)
+SALA: 402 - Engenharia De Computação Ii: Sistemas Em (Capacidade: 29 | Tipo: Laboratorio de Informatica)
 ================================================================================
 
-+-----------+---------------------+---------------------+-------------------+---------------------+---------+---------+
-| HORÁRIO   | SEG                 | TER                 | QUA               | QUI                 | SEX     | SAB     |
-+===========+=====================+=====================+===================+=====================+=========+=========+
-| 08:00     | [Livre]             | [Livre]             | [Livre]           | [Livre]             | [Livre] | [Livre] |
-+-----------+---------------------+---------------------+-------------------+---------------------+---------+---------+
-| 10:00     | [Livre]             | [Livre]             | [Livre]           | [Livre]             | [Livre] | [Livre] |
-+-----------+---------------------+---------------------+-------------------+---------------------+---------+---------+
-| 13:30     | Sistemas Embarcados | [Livre]             | Química Analítica | [Livre]             | [Livre] | [Livre] |
-|           | (Fernanda)          |                     | (Elias)           |                     |         |         |
-+-----------+---------------------+---------------------+-------------------+---------------------+---------+---------+
-| 15:30     | [Livre]             | [Livre]             | Laboratório de    | [Livre]             | [Livre] | [Livre] |
-|           |                     |                     | Sistemas comput   |                     |         |         |
-|           |                     |                     | (Silva)           |                     |         |         |
-+-----------+---------------------+---------------------+-------------------+---------------------+---------+---------+
-| 19:00     | [Livre]             | Sistemas Embarcados | Laboratório de    | Sistemas Embarcados | [Livre] | [Livre] |
-|           |                     | (Aoki)              | Sistemas comput   | (Aoki)              |         |         |
-|           |                     |                     | (Silva)           |                     |         |         |
-+-----------+---------------------+---------------------+-------------------+---------------------+---------+---------+
-| 21:00     | [Livre]             | [Livre]             | [Livre]           | [Livre]             | [Livre] | [Livre] |
-+-----------+---------------------+---------------------+-------------------+---------------------+---------+---------+
++-----------+---------------------+---------------------+---------------------+---------------------+---------+---------+
+| HORÁRIO   | SEG                 | TER                 | QUA                 | QUI                 | SEX     | SAB     |
++===========+=====================+=====================+=====================+=====================+=========+=========+
+| 08:00     | [Livre]             | [Livre]             | [Livre]             | [Livre]             | [Livre] | [Livre] |
++-----------+---------------------+---------------------+---------------------+---------------------+---------+---------+
+| 10:00     | [Livre]             | [Livre]             | [Livre]             | [Livre]             | [Livre] | [Livre] |
++-----------+---------------------+---------------------+---------------------+---------------------+---------+---------+
+| 13:30     | Sistemas Embarcados | [Livre]             | Sistemas Embarcados | [Livre]             | [Livre] | [Livre] |
+|           | (Fernanda) (25)     |                     | (Fernanda) (25)     |                     |         |         |
++-----------+---------------------+---------------------+---------------------+---------------------+---------+---------+
+| 15:30     | [Livre]             | [Livre]             | Laboratório de      | [Livre]             | [Livre] | [Livre] |
+|           |                     |                     | Sistemas comput     |                     |         |         |
+|           |                     |                     | (Silva) (25)        |                     |         |         |
++-----------+---------------------+---------------------+---------------------+---------------------+---------+---------+
+| 19:00     | [Livre]             | Sistemas Embarcados | Laboratório de      | Sistemas Embarcados | [Livre] | [Livre] |
+|           |                     | (Aoki) (25)         | Sistemas comput     | (Aoki) (25)         |         |         |
+|           |                     |                     | (Silva) (25)        |                     |         |         |
++-----------+---------------------+---------------------+---------------------+---------------------+---------+---------+
+| 21:00     | [Livre]             | [Livre]             | [Livre]             | [Livre]             | [Livre] | [Livre] |
++-----------+---------------------+---------------------+---------------------+---------------------+---------+---------+
+
+
+================================================================================
+SALA: 403 - Inf. (Capacidade: 58 | Tipo: Laboratorio de Informatica)
+================================================================================
+
++-----------+---------+----------------------+---------+----------------------+---------+---------+
+| HORÁRIO   | SEG     | TER                  | QUA     | QUI                  | SEX     | SAB     |
++===========+=========+======================+=========+======================+=========+=========+
+| 08:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
++-----------+---------+----------------------+---------+----------------------+---------+---------+
+| 10:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
++-----------+---------+----------------------+---------+----------------------+---------+---------+
+| 13:30     | [Livre] | Projeto e Análise de | [Livre] | Projeto e Análise de | [Livre] | [Livre] |
+|           |         | Algoritmo            |         | Algoritmo            |         |         |
+|           |         | (Sanderson) (56)     |         | (Sanderson) (56)     |         |         |
++-----------+---------+----------------------+---------+----------------------+---------+---------+
+| 15:30     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
++-----------+---------+----------------------+---------+----------------------+---------+---------+
+| 19:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
++-----------+---------+----------------------+---------+----------------------+---------+---------+
+| 21:00     | [Livre] | [Livre]              | [Livre] | [Livre]              | [Livre] | [Livre] |
++-----------+---------+----------------------+---------+----------------------+---------+---------+
 
 
 ================================================================================
@@ -663,20 +662,20 @@ SALA: 404 - Inf. (Capacidade: 50 | Tipo: Laboratorio de Informatica)
 | 10:00     | [Livre]              | [Livre]             | [Livre]              | [Livre]             | [Livre]             | [Livre] |
 +-----------+----------------------+---------------------+----------------------+---------------------+---------------------+---------+
 | 13:30     | [Livre]              | Analise de          | Gestão de projetos   | Analise de          | Cultura dos Jogos   | [Livre] |
-|           |                      | Investimentos e Ris | (Iraci)              | Investimentos e Ris | Digitais            |         |
-|           |                      | (Sato)              |                      | (Sato)              | (Pereira)           |         |
+|           |                      | Investimentos e Ris | (Iraci) (50)         | Investimentos e Ris | Digitais            |         |
+|           |                      | (Sato) (50)         |                      | (Sato) (50)         | (Pereira) (50)      |         |
 +-----------+----------------------+---------------------+----------------------+---------------------+---------------------+---------+
 | 15:30     | [Livre]              | [Livre]             | [Livre]              | [Livre]             | Introdução aos      | [Livre] |
 |           |                      |                     |                      |                     | PEPICTs II          |         |
-|           |                      |                     |                      |                     | (Edson)             |         |
+|           |                      |                     |                      |                     | (Edson) (50)        |         |
 +-----------+----------------------+---------------------+----------------------+---------------------+---------------------+---------+
 | 19:00     | Imunologia Aplicada  | Analise de          | Imunologia Aplicada  | Analise de          | Aplicações de Redes | [Livre] |
-|           | (Loures)             | Investimentos e Ris | (Loures)             | Investimentos e Ris | Neurais de          |         |
-|           |                      | (Sato)              |                      | (Sato)              | (Matheus)           |         |
+|           | (Loures) (50)        | Investimentos e Ris | (Loures) (50)        | Investimentos e Ris | Neurais de          |         |
+|           |                      | (Sato) (50)         |                      | (Sato) (50)         | (Matheus) (50)      |         |
 +-----------+----------------------+---------------------+----------------------+---------------------+---------------------+---------+
 | 21:00     | Biotecnologia Animal | Biotecnologia de    | Biotecnologia Animal | Biotecnologia de    | Aplicações de Redes | [Livre] |
-|           | (Loures)             | Energias Reno       | (Loures)             | Energias Reno       | Neurais de          |         |
-|           |                      | (Danielle)          |                      | (Danielle)          | (Matheus)           |         |
+|           | (Loures) (50)        | Energias Reno       | (Loures) (50)        | Energias Reno       | Neurais de          |         |
+|           |                      | (Danielle) (50)     |                      | (Danielle) (50)     | (Matheus) (50)      |         |
 +-----------+----------------------+---------------------+----------------------+---------------------+---------------------+---------+
 
 
@@ -684,30 +683,30 @@ SALA: 404 - Inf. (Capacidade: 50 | Tipo: Laboratorio de Informatica)
 SALA: 405 - Inf. (Capacidade: 53 | Tipo: Laboratorio de Informatica)
 ================================================================================
 
-+-----------+------------------+----------------------+------------------+----------------------+------------+---------+
-| HORÁRIO   | SEG              | TER                  | QUA              | QUI                  | SEX        | SAB     |
-+===========+==================+======================+==================+======================+============+=========+
-| 08:00     | [Livre]          | [Livre]              | [Livre]          | [Livre]              | [Livre]    | [Livre] |
-+-----------+------------------+----------------------+------------------+----------------------+------------+---------+
-| 10:00     | [Livre]          | [Livre]              | [Livre]          | [Livre]              | [Livre]    | [Livre] |
-+-----------+------------------+----------------------+------------------+----------------------+------------+---------+
-| 13:30     | Cálculo Numérico | [Livre]              | Cálculo Numérico | [Livre]              | [Livre]    | [Livre] |
-|           | (Lobosco)        |                      | (Lobosco)        |                      |            |         |
-+-----------+------------------+----------------------+------------------+----------------------+------------+---------+
-| 15:30     | [Livre]          | Inferência e Análise | [Livre]          | Inferência e Análise | [Livre]    | [Livre] |
-|           |                  | de Regres            |                  | de Regres            |            |         |
-|           |                  | (Luzia)              |                  | (Luzia)              |            |         |
-+-----------+------------------+----------------------+------------------+----------------------+------------+---------+
-| 19:00     | Cálculo Numérico | Inferência e Análise | Cálculo Numérico | Inferência e Análise | TCC-I - EC | [Livre] |
-|           | (Lobosco)        | de Regres            | (Lobosco)        | de Regres            | (Marcorin) |         |
-|           |                  | (Luzia)              |                  | (Luzia)              |            |         |
-+-----------+------------------+----------------------+------------------+----------------------+------------+---------+
-| 21:00     | [Livre]          | [Livre]              | [Livre]          | [Livre]              | [Livre]    | [Livre] |
-+-----------+------------------+----------------------+------------------+----------------------+------------+---------+
++-----------+------------------+----------------------+------------------+----------------------+-----------------+---------+
+| HORÁRIO   | SEG              | TER                  | QUA              | QUI                  | SEX             | SAB     |
++===========+==================+======================+==================+======================+=================+=========+
+| 08:00     | [Livre]          | [Livre]              | [Livre]          | [Livre]              | [Livre]         | [Livre] |
++-----------+------------------+----------------------+------------------+----------------------+-----------------+---------+
+| 10:00     | [Livre]          | [Livre]              | [Livre]          | [Livre]              | [Livre]         | [Livre] |
++-----------+------------------+----------------------+------------------+----------------------+-----------------+---------+
+| 13:30     | Cálculo Numérico | [Livre]              | Cálculo Numérico | [Livre]              | [Livre]         | [Livre] |
+|           | (Lobosco) (53)   |                      | (Lobosco) (53)   |                      |                 |         |
++-----------+------------------+----------------------+------------------+----------------------+-----------------+---------+
+| 15:30     | [Livre]          | Inferência e Análise | [Livre]          | Inferência e Análise | [Livre]         | [Livre] |
+|           |                  | de Regres            |                  | de Regres            |                 |         |
+|           |                  | (Luzia) (53)         |                  | (Luzia) (53)         |                 |         |
++-----------+------------------+----------------------+------------------+----------------------+-----------------+---------+
+| 19:00     | Cálculo Numérico | Inferência e Análise | Cálculo Numérico | Inferência e Análise | TCC-I - EC      | [Livre] |
+|           | (Lobosco) (53)   | de Regres            | (Lobosco) (53)   | de Regres            | (Marcorin) (50) |         |
+|           |                  | (Luzia) (53)         |                  | (Luzia) (53)         |                 |         |
++-----------+------------------+----------------------+------------------+----------------------+-----------------+---------+
+| 21:00     | [Livre]          | [Livre]              | [Livre]          | [Livre]              | [Livre]         | [Livre] |
++-----------+------------------+----------------------+------------------+----------------------+-----------------+---------+
 
 
 ================================================================================
-SALA: 406 - Engenharia De Computação III: Robótica E (Capacidade: 26 | Tipo: Laboratorio de Informatica)
+SALA: 406 - Engenharia De Computação Iii: Robótica E (Capacidade: 26 | Tipo: Laboratorio de Informatica)
 ================================================================================
 
 +-----------+--------------------+---------------------+--------------------+---------------------+----------------------+---------+
@@ -719,19 +718,19 @@ SALA: 406 - Engenharia De Computação III: Robótica E (Capacidade: 26 | Tipo: 
 +-----------+--------------------+---------------------+--------------------+---------------------+----------------------+---------+
 | 13:30     | Botânica e         | Química Geral       | Botânica e         | [Livre]             | Praticas em Projetos | [Livre] |
 |           | Fisiologia Vegetal | Experimental        | Fisiologia Vegetal |                     | Extension            |         |
-|           | (Michael)          | (Hugo)              | (Michael)          |                     | (Marli)              |         |
+|           | (Michael) (25)     | (Hugo) (25)         | (Michael) (25)     |                     | (Marli) (25)         |         |
 +-----------+--------------------+---------------------+--------------------+---------------------+----------------------+---------+
 | 15:30     | Fundamentos de     | Química Geral       | Química Analítica  | Fenômenos do        | Praticas em Projetos | [Livre] |
-|           | Eletrônica Apli    | Experimental        | (Elias)            | Contínuo Experime   | Extension            |         |
-|           | (Fernanda)         | (Hugo)              |                    | (Fabiano)           | (Marli)              |         |
+|           | Eletrônica Apli    | Experimental        | (Elias) (25)       | Contínuo Experime   | Extension            |         |
+|           | (Fernanda) (25)    | (Hugo) (25)         |                    | (Fabiano) (25)      | (Marli) (25)         |         |
 +-----------+--------------------+---------------------+--------------------+---------------------+----------------------+---------+
 | 19:00     | Fenômenos do       | Internet das Coisas | Química Orgânica   | Internet das Coisas | Praticas em Projetos | [Livre] |
-|           | Contínuo Experime  | (Gabriel)           | Experimental       | (Gabriel)           | Extension            |         |
-|           | (Fabiano)          |                     | (João)             |                     | (Marli)              |         |
+|           | Contínuo Experime  | (Gabriel) (25)      | Experimental       | (Gabriel) (25)      | Extension            |         |
+|           | (Fabiano) (25)     |                     | (João) (25)        |                     | (Marli) (25)         |         |
 +-----------+--------------------+---------------------+--------------------+---------------------+----------------------+---------+
 | 21:00     | [Livre]            | Química Geral       | Química Orgânica   | [Livre]             | Praticas em Projetos | [Livre] |
 |           |                    | Experimental        | Experimental       |                     | Extension            |         |
-|           |                    | (Maraisa)           | (João)             |                     | (Marli)              |         |
+|           |                    | (Maraisa) (25)      | (João) (25)        |                     | (Marli) (25)         |         |
 +-----------+--------------------+---------------------+--------------------+---------------------+----------------------+---------+
 
 
@@ -743,26 +742,26 @@ SALA: 407 - Inf. (Capacidade: 63 | Tipo: Laboratorio de Informatica)
 | HORÁRIO   | SEG                  | TER                  | QUA                | QUI                  | SEX                  | SAB     |
 +===========+======================+======================+====================+======================+======================+=========+
 | 08:00     | Neurociência         | [Livre]              | Neurociência       | [Livre]              | [Livre]              | [Livre] |
-|           | (Elbert)             |                      | (Elbert)           |                      |                      |         |
+|           | (Elbert) (60)        |                      | (Elbert) (60)      |                      |                      |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+----------------------+---------+
 | 10:00     | Controle de Sistemas | Competições em       | [Livre]            | Competições em       | Controle de Sistemas | [Livre] |
 |           | Dinâmicos            | Ciências de Dad      |                    | Ciências de Dad      | Dinâmicos            |         |
-|           | (Paiva)              | (Marcio)             |                    | (Marcio)             | (Paiva)              |         |
+|           | (Paiva) (60)         | (Marcio) (60)        |                    | (Marcio) (60)        | (Paiva) (60)         |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+----------------------+---------+
 | 13:30     | Introdução à Redes   | Algoritmos e         | Introdução à Redes | Algoritmos e         | Arquitetura e        | [Livre] |
 |           | Neurais Art          | Estruturas de Dad    | Neurais Art        | Estruturas de Dad    | organização de C     |         |
-|           | (Quiles)             | (Arlindo)            | (Quiles)           | (Arlindo)            | (Cappabianco)        |         |
+|           | (Quiles) (60)        | (Arlindo) (60)       | (Quiles) (60)      | (Arlindo) (60)       | (Cappabianco) (60)   |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+----------------------+---------+
 | 15:30     | Algoritmos e         | Arquitetura e        | Algoritmos e       | Algoritmos e         | Algoritmos e         | [Livre] |
 |           | Estruturas de Dad    | organização de C     | Estruturas de Dad  | Estruturas de Dad    | Estruturas de Dad    |         |
-|           | (Berton)             | (Cappabianco)        | (Berton)           | (Regina)             | (Regina)             |         |
+|           | (Berton) (60)        | (Cappabianco) (60)   | (Berton) (60)      | (Regina) (60)        | (Regina) (60)        |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+----------------------+---------+
 | 19:00     | Algoritmos e         | Projeto e Análise de | Algoritmos e       | Projeto e Análise de | Compiladores         | [Livre] |
-|           | Estruturas de Dad    | Algoritmo            | Estruturas de Dad  | Algoritmo            | (Galvão)             |         |
-|           | (Berton)             | (Reginaldo)          | (Berton)           | (Reginaldo)          |                      |         |
+|           | Estruturas de Dad    | Algoritmo            | Estruturas de Dad  | Algoritmo            | (Galvão) (60)        |         |
+|           | (Berton) (60)        | (Reginaldo) (60)     | (Berton) (60)      | (Reginaldo) (60)     |                      |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+----------------------+---------+
 | 21:00     | Algoritmos e         | Compiladores         | Algoritmos e       | Algoritmos e         | Algoritmos e         | [Livre] |
-|           | Estruturas de Dad    | (Galvão)             | Estruturas de Dad  | Estruturas de Dad    | Estruturas de Dad    |         |
-|           | (Luis)               |                      | (Luis)             | (Regina)             | (Regina)             |         |
+|           | Estruturas de Dad    | (Galvão) (60)        | Estruturas de Dad  | Estruturas de Dad    | Estruturas de Dad    |         |
+|           | (Luis) (60)          |                      | (Luis) (60)        | (Regina) (60)        | (Regina) (60)        |         |
 +-----------+----------------------+----------------------+--------------------+----------------------+----------------------+---------+
 
