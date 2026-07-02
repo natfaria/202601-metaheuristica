@@ -25,6 +25,7 @@ from visual_exporter import exportar_visualizacao_por_sala, exportar_visualizaca
 
 # Chamada do relatório final
 from utils.reports import relatorio_final, gerar_linhas, salvar
+from loader_secretaria import carregar_solucao_secretaria
 
 # Constantes globais (DRY - não repetir)
 CABECALHO_ALOCADOS = ['id_evento', 'id_agrupador', 'disciplina', 'professor', 'turma', 'vagas', 'dia', 'horario', 'periodo', 'nivel_curso', 'id_sala', 'nome_sala', 'tipo_sala', 'tipo_sala_requisitado', 'capacidade_sala', 'andar', 'recurso_exigido', 'folga_cap', 'violacao_hc2', 'violacao_hc3', 'violacao_hc4', 'violacao_hc5', 'violacao_hc6']
@@ -294,6 +295,222 @@ def test_visualization(semestre_num='1'):
     print("\n✅ Visualizações geradas com sucesso!\n")
 
 
+def main_secretaria(semestre_num='1'):
+    """Roda o SA completo usando a solução manual da secretaria como ponto de partida.
+
+    Difere de ``main()`` apenas no passo [1]: a solução inicial vem de
+    ``carregar_solucao_secretaria()`` em vez da heurística construtiva.
+    Eventos que ficaram em conflito HC1 no planejamento da secretaria
+    (dois eventos atribuídos à mesma sala/slot) são tratados como
+    não-alocados e passam pelo mesmo bloco de inserção forçada.
+
+    Saídas são gravadas em ``solutions/secretaria_sa/{semestre}/`` para não
+    sobrescrever as soluções geradas pelo fluxo normal.
+
+    Parameters
+    ----------
+    semestre_num : str
+        Número do semestre (``'1'`` ou ``'2'``).
+    """
+    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    semestre_folder = f'{int(semestre_num):02d}'
+    OUT_DIR_INIT = os.path.join(BASE_DIR, 'solutions', 'secretaria_sa', semestre_folder, 'init')
+    OUT_DIR_OPT  = os.path.join(BASE_DIR, 'solutions', 'secretaria_sa', semestre_folder, 'optimized')
+    os.makedirs(OUT_DIR_INIT, exist_ok=True)
+    os.makedirs(OUT_DIR_OPT,  exist_ok=True)
+
+    print(f"\n{'='*80}")
+    print(f"🔄 SA PARTIR DA SOLUÇÃO DA SECRETARIA — SEMESTRE {semestre_num}")
+    print(f"  Saídas: solutions/secretaria_sa/{semestre_folder}/")
+    print(f"{'='*80}")
+
+    dados, slots_por_dia, periodo_por_slot = preparar_ambiente(semestre_num=semestre_num)
+    eventos, salas, dist, criterio = dados['eventos'], dados['salas'], dados['dist'], dados['criterio']
+    cabecalhos = {'alocados': CABECALHO_ALOCADOS, 'nao_alocados': CABECALHO_NAO_ALOCADOS}
+
+    # ------------------------------------------------------------------
+    # [1] SOLUÇÃO INICIAL: planejamento da secretaria
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[1] CARREGANDO SOLUÇÃO DA SECRETARIA")
+    print("="*60)
+    solucao = carregar_solucao_secretaria(eventos, salas, dados['horarios'], verbose=True)
+
+    # Eventos do segundo parceiro de cada conflito HC1 estão em alocacao_atual
+    # mas não em matriz_alocacao (ver _alocar_permissivo). Para que o SA os
+    # trate como movíveis, marcamos esses como não-alocados agora.
+    conflitos_hc1 = getattr(solucao, 'conflitos_secretaria', [])
+    nao_alocados_conflito = set(ev_novo for _, ev_novo, _, _ in conflitos_hc1)
+    for ev_id in nao_alocados_conflito:
+        solucao.alocacao_atual[ev_id] = None
+
+    if nao_alocados_conflito:
+        print(f"    ⚠ {len(nao_alocados_conflito)} evento(s) do conflito HC1 marcados como não-alocados para reinserção.")
+
+    # ------------------------------------------------------------------
+    # [2] AVALIAÇÃO DA SOLUÇÃO INICIAL DA SECRETARIA
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[2] AVALIAÇÃO INICIAL (solução secretaria)")
+    print("="*60)
+    vh, cs, fitness_init = avaliar_e_relatar_custo(
+        solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+        label="Solução Secretaria (antes de qualquer ajuste)"
+    )
+
+    grades_init = salvar_grades(solucao, eventos, salas, OUT_DIR_INIT, 'secretaria_inicial', cabecalhos)
+    for tipo, (linhas, path) in grades_init.items():
+        label = '✔' if linhas or tipo == 'nao' else '⚠'
+        print(f"    {label} {tipo.upper():<5} : {len(linhas):>3} eventos  →  {os.path.relpath(path, BASE_DIR)}")
+
+    # ------------------------------------------------------------------
+    # [3] INSERÇÃO FORÇADA dos eventos não-alocados (conflitos HC1)
+    # ------------------------------------------------------------------
+    print("\n[3] INSERÇÃO FORÇADA DE NÃO ALOCADOS (conflitos HC1)...")
+    forcados = []
+    nao_alocados_ids = [e.id_evento for e in eventos if solucao.alocacao_atual.get(e.id_evento) is None]
+
+    for ev_id in nao_alocados_ids:
+        ev = next(e for e in eventos if e.id_evento == ev_id)
+        id_temporal = f"{ev.dia}_{ev.horario}"
+
+        if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+            sala_pinada = salas.get(ev.sala_pinada)
+            if sala_pinada and solucao.matriz_alocacao[sala_pinada.id_sala][id_temporal] is None:
+                solucao.alocar_evento(ev.id_evento, sala_pinada.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            continue
+
+        salas_vazias = [s for s in salas.values() if solucao.matriz_alocacao[s.id_sala][id_temporal] is None]
+        salas_compat = [s for s in salas_vazias if eh_sala_compativel(ev, s)]
+        if salas_compat:
+            salas_compat.sort(key=lambda s: abs(s.capacidade - ev.vagas))
+            sala_escolhida = salas_compat[0]
+            solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            forcados.append(ev.id_evento)
+
+    if forcados:
+        print(f"    ✔ {len(forcados)} evento(s) reinserido(s) em salas compatíveis.")
+    else:
+        print("    ✔ Nenhuma reinserção necessária.")
+
+    vh, cs, fitness_pos_forca = avaliar_e_relatar_custo(
+        solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+        label="Após reinserção forçada"
+    )
+
+    # ------------------------------------------------------------------
+    # [4] TEMPERATURA INICIAL
+    # ------------------------------------------------------------------
+    print("\n[4] CALCULANDO TEMPERATURA INICIAL (Ben Ameur)...")
+    temp_inicial = calcular_temperatura_inicial_ben_ameur(
+        solucao, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+        n_perturbacoes=SA_PARAMS['n_perturbacoes'], p0=SA_PARAMS['p0'], seed=SA_PARAMS['seed']
+    )
+    print(f"    Temperatura inicial: {temp_inicial:.2f}")
+
+    # ------------------------------------------------------------------
+    # [5] OTIMIZAÇÃO COM SA
+    # ------------------------------------------------------------------
+    print("\n" + "="*60)
+    print("[5] OTIMIZANDO COM SIMULATED ANNEALING")
+    print("="*60)
+    solucao_otimizada, custo_otimizado, historico, historico_movimentos = simulated_annealing(
+        decoder=solucao, eventos=eventos, salas=salas, dist=dist, criterio=criterio,
+        slots_por_dia=slots_por_dia, periodo_por_slot=periodo_por_slot,
+        max_iter=SA_PARAMS['max_iter'],
+        temp_inicial=temp_inicial,
+        temp_final=SA_PARAMS['temp_final'],
+        alpha=SA_PARAMS['alpha'],
+        seed=SA_PARAMS['seed'],
+        verbose=True
+    )
+
+    melhoria = fitness_pos_forca - custo_otimizado
+    perc = 100 * melhoria / fitness_pos_forca if fitness_pos_forca > 0 else 0
+    print(f"\n" + "="*60)
+    print("[RESUMO]")
+    print("="*60)
+    print(f"    Fitness secretaria (baseline)   : {fitness_init:>10,}")
+    print(f"    Fitness antes SA (pós-força)   : {fitness_pos_forca:>10,}")
+    print(f"    Fitness depois SA               : {custo_otimizado:>10,}")
+    print(f"    Melhoria SA                     : {melhoria:>10,}  (Δ {perc:.2f}%)")
+    print("="*60)
+
+    # ------------------------------------------------------------------
+    # [6] SALVAR GRADES OTIMIZADAS
+    # ------------------------------------------------------------------
+    print("\n[6] SALVANDO GRADES OTIMIZADAS...")
+    grades_opt = salvar_grades(solucao_otimizada, eventos, salas, OUT_DIR_OPT, 'secretaria_SA', cabecalhos)
+    for tipo, (linhas, path) in grades_opt.items():
+        label = '✔' if linhas or tipo == 'nao' else '⚠'
+        print(f"    {label} {tipo.upper():<5} : {len(linhas):>3} eventos  →  {os.path.relpath(path, BASE_DIR)}")
+
+    import pickle, json
+    with open(os.path.join(OUT_DIR_OPT, 'decoder_otimizado.pkl'), 'wb') as f:
+        pickle.dump(solucao_otimizada, f)
+    with open(os.path.join(OUT_DIR_OPT, 'historico_convergencia.json'), 'w') as f:
+        json.dump(historico, f)
+
+    print("\n" + "="*60)
+    print("✅ CONCLUÍDO — soluções salvas em solutions/secretaria_sa/")
+    print("="*60 + "\n")
+
+
+def avaliar_solucao_secretaria(semestre_num='1'):
+    """Carrega e avalia a solução manual da secretaria usando a função objetivo.
+
+    Não roda nenhuma metaheurística. Serve como linha de base (baseline) para
+    comparar com as soluções geradas pelo SA.
+
+    Parameters
+    ----------
+    semestre_num : str
+        Número do semestre ('1' ou '2').
+    """
+    BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    semestre_folder = f'{int(semestre_num):02d}'
+    OUT_DIR = os.path.join(BASE_DIR, 'solutions', 'secretaria', semestre_folder)
+    os.makedirs(OUT_DIR, exist_ok=True)
+
+    print(f"\n{'='*80}")
+    print(f"📋 AVALIANDO SOLUÇÃO DA SECRETARIA — SEMESTRE {semestre_num}")
+    print(f"{'='*80}")
+
+    dados, slots_por_dia, periodo_por_slot = preparar_ambiente(semestre_num=semestre_num)
+    eventos, salas, dist, criterio = dados['eventos'], dados['salas'], dados['dist'], dados['criterio']
+
+    # Carrega decoder fiel à alocação da secretaria (permissivo, sem correções)
+    decoder = carregar_solucao_secretaria(eventos, salas, dados['horarios'], verbose=True)
+
+    # Avalia pela função objetivo
+    vh, cs, fitness = avaliar_e_relatar_custo(
+        decoder, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
+        label="Solução Manual da Secretaria"
+    )
+
+    # Salva grades no mesmo formato das soluções do SA
+    cabecalhos = {'alocados': CABECALHO_ALOCADOS, 'nao_alocados': CABECALHO_NAO_ALOCADOS}
+    grades = salvar_grades(decoder, eventos, salas, OUT_DIR, 'solucao_secretaria', cabecalhos)
+    print(f"\n[SECRETARIA] Grades salvas em: solutions/secretaria/{semestre_folder}/")
+    for tipo, (linhas, path) in grades.items():
+        print(f"    {tipo.upper():<5} : {len(linhas):>3} eventos  →  {os.path.relpath(path, BASE_DIR)}")
+
+    # Relatório de conflitos HC1 detectados
+    conflitos = getattr(decoder, 'conflitos_secretaria', [])
+    if conflitos:
+        import csv
+        path_conflitos = os.path.join(OUT_DIR, 'conflitos_hc1.csv')
+        with open(path_conflitos, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f, delimiter=';')
+            writer.writerow(['ev_ocupante', 'ev_novo', 'id_sala', 'id_temporal'])
+            writer.writerows(conflitos)
+        print(f"    ⚠ Conflitos HC1: {len(conflitos)} registros → {os.path.relpath(path_conflitos, BASE_DIR)}")
+
+    print(f"\n{'='*80}")
+    print(f"✅ Avaliação da secretaria concluída — fitness={fitness:,}  (HC={vh:,} + SC={cs:,})")
+    print(f"{'='*80}\n")
+
+
 def menu_semestre():
     """Menu para escolher qual semestre processar."""
     while True:
@@ -325,6 +542,8 @@ def menu_principal():
         print("[1] 🧪 Testar construção inicial (sem meta-heurística)")
         print("[2] 🚀 Rodar motor completo (Construção + Simulated Annealing)")
         print("[3] 📊 Gerar visualizações de grade horária")
+        print("[4] 📋 Avaliar solução manual da secretaria")
+        print("[5] 🔄 Rodar SA a partir da solução da secretaria")
         print("[V] 🔙 Voltar")
         print("[Q] 🚪 Sair")
         print("="*80)
@@ -345,6 +564,14 @@ def menu_principal():
             semestre_num = menu_semestre()
             if semestre_num:
                 test_visualization(semestre_num=semestre_num)
+        elif opcao == "4":
+            semestre_num = menu_semestre()
+            if semestre_num:
+                avaliar_solucao_secretaria(semestre_num=semestre_num)
+        elif opcao == "5":
+            semestre_num = menu_semestre()
+            if semestre_num:
+                main_secretaria(semestre_num=semestre_num)
         elif opcao.upper() == "Q":
             print("\n👋 Encerrando...")
             break
