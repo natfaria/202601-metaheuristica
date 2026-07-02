@@ -55,9 +55,11 @@ from sa import simulated_annealing, calcular_temperatura_inicial_ben_ameur
 # Reaproveita a preparação de dados e os parâmetros oficiais de main.py
 # (mesma fonte de verdade usada pelo motor principal; nada é alterado aqui).
 from main import preparar_ambiente, SA_PARAMS
+from loader_secretaria import carregar_solucao_secretaria
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 OUT_DIR = os.path.join(BASE_DIR, 'reports', 'experimentos')
+OUT_DIR_SECRETARIA = os.path.join(BASE_DIR, 'reports', 'experimentos', 'secretaria')
 
 INSTANCIAS_PADRAO = ['01', '02']
 N_EXECUCOES_PADRAO = 30
@@ -94,6 +96,40 @@ def preparar_solucao_base(dados):
                 salas_compatibles.sort(key=lambda s: abs(s.capacidade - ev.vagas))
                 sala_escolhida = salas_compatibles[0]
                 solucao.alocar_evento(ev.id_evento, sala_escolhida.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+
+    return solucao
+
+
+def preparar_solucao_secretaria(dados):
+    """Replica os passos [1]+[3] de main_secretaria(): carrega a solução da
+    secretaria e resolve os conflitos HC1 por inserção forçada.
+
+    Apenas válido para instância '01' (semestre 1), única com solução manual.
+    """
+    eventos, salas = dados['eventos'], dados['salas']
+
+    solucao = carregar_solucao_secretaria(eventos, salas, dados['horarios'], verbose=False)
+
+    # Marca os eventos do segundo parceiro de cada conflito HC1 como não-alocados
+    conflitos_hc1 = getattr(solucao, 'conflitos_secretaria', [])
+    for _, ev_novo, _, _ in conflitos_hc1:
+        solucao.alocacao_atual[ev_novo] = None
+
+    # Inserção forçada dos não-alocados (mesmo bloco de main_secretaria)
+    nao_alocados_ids = [e.id_evento for e in eventos if solucao.alocacao_atual.get(e.id_evento) is None]
+    for ev_id in nao_alocados_ids:
+        ev = next(e for e in eventos if e.id_evento == ev_id)
+        id_temporal = f"{ev.dia}_{ev.horario}"
+        if getattr(ev, 'sala_pinada', None) not in (None, '', 'nan', '---'):
+            sala_pinada = salas.get(ev.sala_pinada)
+            if sala_pinada and solucao.matriz_alocacao[sala_pinada.id_sala][id_temporal] is None:
+                solucao.alocar_evento(ev.id_evento, sala_pinada.id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
+            continue
+        salas_vazias = [s for s in salas.values() if solucao.matriz_alocacao[s.id_sala][id_temporal] is None]
+        salas_compat = [s for s in salas_vazias if eh_sala_compativel(ev, s)]
+        if salas_compat:
+            salas_compat.sort(key=lambda s: abs(s.capacidade - ev.vagas))
+            solucao.alocar_evento(ev.id_evento, salas_compat[0].id_sala, id_temporal, ev.professor, str(ev.id_agrupador))
 
     return solucao
 
@@ -139,12 +175,20 @@ def contar_violacoes_hc(decoder, eventos, salas):
     return violacoes
 
 
-def executar_uma_rodada(instancia, seed, run_idx, quiet_worker_logs=True):
+def executar_uma_rodada(instancia, seed, run_idx, quiet_worker_logs=True, usar_secretaria=False):
     """Executa uma rodada completa (prep + T0 + SA) para uma instância/seed.
 
     Retorna um dict com os resultados da rodada. O tempo medido
     (``tempo_sa_segundos``) cobre SOMENTE a chamada de ``simulated_annealing``.
+
+    Parameters
+    ----------
+    usar_secretaria : bool
+        Se ``True``, usa ``preparar_solucao_secretaria()`` como ponto de partida
+        em vez da heurística construtiva. Apenas válido para instância ``'01'``.
     """
+    _preparar = preparar_solucao_secretaria if usar_secretaria else preparar_solucao_base
+
     if quiet_worker_logs:
         log_stream = io.StringIO()
         with redirect_stdout(log_stream), redirect_stderr(log_stream):
@@ -152,7 +196,7 @@ def executar_uma_rodada(instancia, seed, run_idx, quiet_worker_logs=True):
             eventos, salas = dados['eventos'], dados['salas']
             dist, criterio = dados['dist'], dados['criterio']
 
-            solucao_base = preparar_solucao_base(dados)
+            solucao_base = _preparar(dados)
 
             temp_inicial = calcular_temperatura_inicial_ben_ameur(
                 solucao_base, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
@@ -178,7 +222,7 @@ def executar_uma_rodada(instancia, seed, run_idx, quiet_worker_logs=True):
         eventos, salas = dados['eventos'], dados['salas']
         dist, criterio = dados['dist'], dados['criterio']
 
-        solucao_base = preparar_solucao_base(dados)
+        solucao_base = _preparar(dados)
 
         temp_inicial = calcular_temperatura_inicial_ben_ameur(
             solucao_base, eventos, salas, dist, criterio, slots_por_dia, periodo_por_slot,
@@ -300,31 +344,51 @@ def parse_args():
                         help='Silencia prints internos da construção/SA dentro dos workers (padrão: ligado).')
     parser.add_argument('--verbose-worker-logs', action='store_false', dest='quiet_worker_logs',
                         help='Exibe logs internos dos workers (construction/SA/debug).')
+    parser.add_argument('--secretaria', action='store_true', default=False,
+                        help='Usa a solução manual da secretaria como ponto de partida (somente instância 01). '
+                             'Salva em reports/experimentos/secretaria/ sem sobrescrever experimentos anteriores.')
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
-    os.makedirs(OUT_DIR, exist_ok=True)
+
+    # Modo secretaria: força instância 01 apenas (sem. 2 não tem solução manual)
+    if args.secretaria:
+        if args.instancias != INSTANCIAS_PADRAO:
+            instancias = args.instancias
+        else:
+            instancias = ['01']
+        out_dir = OUT_DIR_SECRETARIA
+        label_modo = 'SA+SECRETARIA'
+    else:
+        instancias = args.instancias
+        out_dir = OUT_DIR
+        label_modo = 'SA+CONSTRUTIVO'
+
+    os.makedirs(out_dir, exist_ok=True)
 
     seeds = [args.seed_base + i for i in range(1, args.runs + 1)]
     tarefas = [
         (instancia, seed, run_idx)
-        for instancia in args.instancias
+        for instancia in instancias
         for run_idx, seed in enumerate(seeds, start=1)
     ]
 
     print("=" * 80)
-    print(f"🧪 EXPERIMENTO SA — {args.runs} execuções x {len(args.instancias)} instância(s) "
+    print(f"🧪 EXPERIMENTO {label_modo} — {args.runs} execuções x {len(instancias)} instância(s) "
           f"= {len(tarefas)} rodadas totais (workers={args.workers})")
-    print(f"   Instâncias: {args.instancias}  |  Seeds: {seeds[0]}..{seeds[-1]}")
+    print(f"   Instâncias: {instancias}  |  Seeds: {seeds[0]}..{seeds[-1]}")
+    if args.secretaria:
+        print(f"   Modo: solução inicial = SECRETARIA  |  Saída: reports/experimentos/secretaria/")
     print("=" * 80)
 
     resultados = []
     t0_total = time.perf_counter()
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
         futuros = {
-            executor.submit(executar_uma_rodada, instancia, seed, run_idx, args.quiet_worker_logs): (instancia, run_idx, seed)
+            executor.submit(executar_uma_rodada, instancia, seed, run_idx,
+                            args.quiet_worker_logs, args.secretaria): (instancia, run_idx, seed)
             for instancia, seed, run_idx in tarefas
         }
         for futuro in as_completed(futuros):
@@ -341,19 +405,20 @@ def main():
     tempo_total = time.perf_counter() - t0_total
     resultados.sort(key=lambda r: (r['instancia'], r['run']))
 
-    path_brutos = os.path.join(OUT_DIR, 'resultados_brutos.csv')
+    path_brutos = os.path.join(out_dir, 'resultados_brutos.csv')
     salvar_csv(path_brutos, resultados, CAMPOS_BRUTOS)
 
     resumo = calcular_estatisticas(resultados)
-    path_resumo = os.path.join(OUT_DIR, 'estatisticas_resumo.csv')
+    path_resumo = os.path.join(out_dir, 'estatisticas_resumo.csv')
     salvar_csv(path_resumo, resumo, CAMPOS_RESUMO)
 
-    path_params = os.path.join(OUT_DIR, 'parametros_execucao.json')
+    path_params = os.path.join(out_dir, 'parametros_execucao.json')
     with open(path_params, 'w', encoding='utf-8') as f:
         json.dump({
             'data_execucao': datetime.now().isoformat(timespec='seconds'),
+            'modo_solucao_inicial': 'secretaria' if args.secretaria else 'construtivo',
             'n_execucoes_por_instancia': args.runs,
-            'instancias': args.instancias,
+            'instancias': instancias,
             'seeds_utilizadas': seeds,
             'workers_paralelos': args.workers,
             'sa_params': SA_PARAMS,
