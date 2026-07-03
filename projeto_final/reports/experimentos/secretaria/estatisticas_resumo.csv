@@ -1,0 +1,2 @@
+instancia,n_execucoes,custo_media,custo_mediana,custo_desvio_padrao,custo_q1,custo_q3,custo_min,custo_max,tempo_sa_media_s,tempo_sa_mediana_s,tempo_sa_desvio_padrao_s,tempo_sa_q1_s,tempo_sa_q3_s,tempo_sa_min_s,tempo_sa_max_s,execucoes_com_violacao_hard,tipos_restricoes_violadas
+01,30,33499.566666666666,33432.5,908.5721151927057,32804.0,34319.5,31962.0,35215.0,195.74728458199993,211.9927175414996,25.88981953758465,183.1792461772502,217.61386818725077,151.88950424999712,222.91528345900224,30,HC4_capacidade

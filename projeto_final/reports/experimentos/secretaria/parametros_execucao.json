@@ -1,0 +1,50 @@
+{
+  "data_execucao": "2026-07-02T20:37:53",
+  "modo_solucao_inicial": "secretaria",
+  "n_execucoes_por_instancia": 30,
+  "instancias": [
+    "01"
+  ],
+  "seeds_utilizadas": [
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72
+  ],
+  "workers_paralelos": 8,
+  "sa_params": {
+    "max_iter": 5000000,
+    "temp_final": 0.001,
+    "alpha": 0.9985,
+    "n_perturbacoes": 300,
+    "p0": 0.1,
+    "seed": null
+  },
+  "tempo_total_experimento_segundos": 801.351038208999
+}
